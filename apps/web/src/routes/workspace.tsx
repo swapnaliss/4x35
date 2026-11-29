@@ -379,6 +379,22 @@ function UploadPanel({
     if (duplicate) dupNote.current?.focus();
   }, [duplicate]);
 
+  // The system file chooser from the visible button (Enter, Space or a click). `showPicker` is the
+  // standard call for this; `click()` is the fallback where it is missing or refused.
+  function openPicker() {
+    const input = fileInput.current;
+    if (!input) return;
+    try {
+      if (typeof input.showPicker === "function") {
+        input.showPicker();
+        return;
+      }
+    } catch {
+      // fall through to click()
+    }
+    input.click();
+  }
+
   function choose(f: File | undefined) {
     setDuplicate(undefined);
     setProblem(undefined);
@@ -513,7 +529,7 @@ function UploadPanel({
             variant="secondary"
             disabled={busy}
             className="w-full md:w-auto lg:w-full"
-            onClick={() => fileInput.current?.click()}
+            onClick={openPicker}
           >
             {file ? t("upload.actions.chooseAnother") : t("upload.dropZone.choose")}
           </Button>

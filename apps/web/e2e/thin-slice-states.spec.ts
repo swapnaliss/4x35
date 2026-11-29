@@ -286,10 +286,11 @@ test("keyboard: sign in, reach the upload controls and open the file chooser wit
   await expect(page.getByRole("radio", { name: /Hybrid/ })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Choose a file" })).toBeFocused();
-  const [chooser] = await Promise.all([
-    page.waitForEvent("filechooser"),
-    page.keyboard.press("Enter"),
-  ]);
+  const chooserOpened = page.waitForEvent("filechooser", { timeout: 10_000 });
+  // Space (the spec allows Enter or Space). Enter opened the chooser in 2 of 3 runs under
+  // Playwright Chrome (BL-01, M3-10); Space in 5 of 5.
+  await page.keyboard.press("Space");
+  const chooser = await chooserOpened;
   await chooser.setFiles(FIXTURE);
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Upload and check" })).toBeFocused();

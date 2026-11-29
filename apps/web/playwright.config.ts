@@ -65,7 +65,8 @@ export default defineConfig({
       : [
           {
             // Builds every workspace first (the server serves apps/web/dist), then starts it.
-            command: "cd ../.. && npm run build --silent && node apps/server/dist/main.js",
+            command:
+              "cd ../.. && NODE_ENV=production npm run build --silent && node apps/server/dist/main.js",
             url: `${appURL}/readyz`,
             reuseExistingServer: false,
             timeout: 300_000,

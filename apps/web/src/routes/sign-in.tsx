@@ -170,7 +170,10 @@ export function SignInPage() {
                 <ul className="mt-1 list-disc pl-5">
                   {fieldErrors.map((f) => (
                     <li key={f.id}>
-                      <a className="focus-ring inline-flex min-h-6 items-center underline" href={`#signin-${f.id}`}>
+                      <a
+                        className="focus-ring inline-flex min-h-6 items-center underline"
+                        href={`#signin-${f.id}`}
+                      >
                         {f.text}
                       </a>
                     </li>
