@@ -62,13 +62,17 @@ if [ -f package.json ]; then
     npm run lint
     # Unit projects; the Postgres `integration` project runs in the slow block below.
     npm run test -- --project '!integration'
-  elif [ -z "$scope" ]; then
-    echo "landing-checks --fast: no workspace changed; npm checks skipped"
   else
+    # Biome runs once from the root at every level (BL-01 7236058445): most workspaces define no
+    # `lint` script, so a per-workspace `npm run lint -w … --if-present` silently skipped it, and
+    # root-level files (scripts/, biome.json) belong to no workspace. `biome check .` is fast.
+    npm run lint
+    if [ -z "$scope" ]; then
+      echo "landing-checks --fast: no workspace changed; typecheck and tests skipped"
+    fi
     for w in $scope; do
       echo "landing-checks --fast: $w"
       npm run typecheck -w "$w" --if-present
-      npm run lint -w "$w" --if-present
       npm run test -w "$w" --if-present
     done
   fi
