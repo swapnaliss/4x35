@@ -254,8 +254,8 @@ Each property ran once against a deliberately wrong implementation (kept in `csv
 | Property | Planted bug | Caught | Seed |
 |---|---|---|---|
 | P1 (P-CSV-1) | the writer rebuilds the text and normalises EOLs to LF | first run (a CRLF table) | 2011 |
-| P2 (P-CSV-2) | the writer re-serialises every row and passes the original cells through `escapeCell` | after 2 runs (a cell starting with `-`) | 2012 |
-| P3 (P-CSV-3) | the detector breaks delimiter ties with state left from the previous call | after 149 runs | 2013 |
+| P2 (P-CSV-2) | the writer re-serialises every row and passes the original cells through `escapeCell` | first run | 2012 |
+| P3 (P-CSV-3) | the quote-style check uses a shared `/^"/g` regex whose `lastIndex` survives between calls, so `quoteAll` alternates | first run | 2013 |
 
 Review notes (Claude Code): the P-CSV-1 test also checks that `parseCsv` returns exactly the generated
 cells; the tests live beside the codec (`src/csv/*.test.ts`, as the ticket's deliverables list) and the

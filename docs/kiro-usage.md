@@ -161,5 +161,5 @@ The tasks were implemented by Claude Code from the spec's task list; Kiro author
 spec (Claude Code): R14.2 ("usable by `apps/mcp`") removed, the ticket does not ask for it; R15.2 now records the
 planted bugs in `design.md` rather than in this log; `tasks.md` paths aligned with the ticket's deliverables (tests
 beside the codec in `src/csv/`, one `csv.property.test.ts`, arbitraries in `src/csv/test-support.ts`) and the planted
-bugs as built (seeds 2011–2013, table in `design.md`). **M2-01 total: 10.62 credits** (124.24 → 134.86; the pool is
+bugs as built (seeds 2011–2013, table in `design.md`). The P3 planted bug was changed once: a stateful delimiter tie-break stopped being caught after the generator gained limit-length cells, so it became a shared `/g` regex state leak. **M2-01 total: 10.62 credits** (124.24 → 134.86; the pool is
 shared with the concurrent M2-06, BL-01 7183592046).

@@ -154,14 +154,17 @@ const p3 = (detect: Detect) =>
     expect(again).toEqual(first);
   });
 
-/** Planted bug: a detector that breaks delimiter ties with state left over from the last call. */
-let turn = 0;
+/**
+ * Planted bug: the quote-style check uses a shared regex with the `g` flag, whose `lastIndex`
+ * survives between calls (a classic JS state leak), so `quoteAll` alternates for the same bytes.
+ */
+const QUOTED_START = { '"': /^"/g, "'": /^'/g } as const;
 const detectStateful: Detect = (bytes) => {
   const r = detectCsvFormat(bytes);
-  if (!r.ok || r.candidates.delimiter.length < 2) return r;
-  turn++;
-  const delimiter = r.candidates.delimiter[turn % r.candidates.delimiter.length] ?? ",";
-  const format: CsvFormat = { ...r.format, delimiter };
+  if (!r.ok) return r;
+  const text = decodeCsvText(bytes, r.format);
+  const quoteAll = QUOTED_START[r.format.quote].test(text);
+  const format: CsvFormat = { ...r.format, quoteAll };
   return { ...r, format };
 };
 
@@ -169,7 +172,7 @@ describe("P3 (P-CSV-3): detection is deterministic", () => {
   it(`P-CSV-3 holds (${NUM_RUNS} runs)`, () => {
     fc.assert(p3(detectCsvFormat), { numRuns: NUM_RUNS });
   }, 300_000);
-  it("P-CSV-3 catches a planted bug (stateful tie-break)", () => {
+  it("P-CSV-3 catches a planted bug (shared /g regex state)", () => {
     expectCaught("P-CSV-3", p3(detectStateful), 2013);
   }, 300_000);
 });

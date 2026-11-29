@@ -97,14 +97,14 @@ Tasks that edit the same file sit in different waves.
     - **Property 2: Written rows keep the original as an unchanged prefix (P-CSV-2)**
     - **Validates: P2**
     - Test name contains `P2` and `P-CSV-2`; `numRuns` at least 500; includes original cells that start with `=`, `+`, `-` or `@`
-    - Planted bug (as built): a writer that re-serialises every row and escapes the original cells too; caught after 2 runs, seed 2012 (recorded in `design.md`)
+    - Planted bug (as built): a writer that re-serialises every row and escapes the original cells too; caught on the first run, seed 2012 (recorded in `design.md`)
     - _Requirements: R8.1, R8.2, R4.3, R4.4, R6.1, R6.2, R6.3, R9.1, R15.2_
 
   - [x] 7.4 Write property test P3 in `csv.property.test.ts`
     - **Property 3: Detection is deterministic (P-CSV-3)**
     - **Validates: P3**
     - Test name contains `P3` and `P-CSV-3`; `numRuns` at least 500; includes tables with tied delimiters
-    - Planted bug (as built): a detector that breaks delimiter ties with state left over from the previous call; caught after 149 runs, seed 2013 (recorded in `design.md`)
+    - Planted bug (as built): a quote-style check with a shared `/g` regex whose `lastIndex` leaks between calls; caught on the first run, seed 2013 (recorded in `design.md`)
     - _Requirements: R1.4, R1.5, R9.1, R15.2_
 
 - [x] 8. Checkpoint - codec and properties
