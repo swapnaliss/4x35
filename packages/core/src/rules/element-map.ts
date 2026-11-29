@@ -148,7 +148,7 @@ export type PlacementCode = (typeof PLACEMENT_CODES)[number];
 export interface PlacementFinding {
   readonly code: PlacementCode;
   readonly severity: "reject" | "warn";
-  /** i18n key in `apps/web/src/i18n/en/rules.json`. */
+  /** i18n key in `apps/web/src/i18n/en.json` (under `rules.*`). */
   readonly messageKey: string;
   readonly element: MapElement;
   readonly params: Readonly<Record<string, string | number>>;

@@ -1,22 +1,11 @@
-/** AC 3: every vocabulary check and placement finding has its message in `en/rules.json`. */
+/** AC 3: every vocabulary check and placement finding has its message in the web catalogue `apps/web/src/i18n/en.json` (M1-07 keeps one catalogue). */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CHECK_IDS, CHECKED_AGAINST_KEY, PLACEMENT_CODES, place, VOCABULARY } from "@4x35/core";
 import { describe, expect, it } from "vitest";
 import { PACKS_DIR } from "../src/index.js";
 
-const CATALOGUE = join(
-  PACKS_DIR,
-  "..",
-  "..",
-  "..",
-  "apps",
-  "web",
-  "src",
-  "i18n",
-  "en",
-  "rules.json",
-);
+const CATALOGUE = join(PACKS_DIR, "..", "..", "..", "apps", "web", "src", "i18n", "en.json");
 
 function lookup(tree: unknown, key: string): unknown {
   return key
@@ -30,7 +19,7 @@ function lookup(tree: unknown, key: string): unknown {
     );
 }
 
-describe("rules.json message keys", () => {
+describe("en.json rules.* message keys", () => {
   it("the catalogue exists", () => {
     expect(existsSync(CATALOGUE), CATALOGUE).toBe(true);
   });

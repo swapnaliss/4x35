@@ -20,7 +20,7 @@ export interface Violation {
 
 export interface VocabularyCheck<P = unknown> {
   readonly id: string;
-  /** i18n key in `apps/web/src/i18n/en/rules.json`. */
+  /** i18n key in `apps/web/src/i18n/en.json` (under `rules.*`). */
   readonly messageKey: string;
   /** Validates a rule's `params` (the loader rejects a pack whose params fail it). */
   readonly params: z.ZodType<P>;
