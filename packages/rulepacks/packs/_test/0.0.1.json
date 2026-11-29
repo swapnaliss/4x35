@@ -1,0 +1,167 @@
+{
+  "id": "_test",
+  "version": "0.0.1",
+  "title": "Test pack (tests only, never the demo)",
+  "sources": [
+    {
+      "id": "iso-xsd-pain-001-001-09",
+      "url": "https://raw.githubusercontent.com/phoughton/pyiso20022/22ee422418c20e09c634eee6f16cc978fde4fe88/xsd/payments_initiation/pain.001/pain.001.001.09.xsd",
+      "title": "CustomerCreditTransferInitiationV09 XSD (PostalAddress24)",
+      "docVersion": "pain.001.001.09",
+      "retrieved": "2026-11-24",
+      "evidence": "docs/evidence/sources.json#iso-xsd-pain-001-001-09"
+    },
+    {
+      "id": "pmpg-hybrid-grace-period-guide",
+      "url": "https://www.bde.es/f/webbe/INF/MenuHorizontal/entidades-profesionales/operativa_gestiones/sispago/target/01_PMPG_Hybrid_Postal_Address.pdf",
+      "title": "Hybrid Postal Address: Grace Period Guide for Banks (December 2025)",
+      "docVersion": "December 2025",
+      "retrieved": "2026-11-24",
+      "evidence": "docs/evidence/sources.json#pmpg-hybrid-grace-period-guide"
+    }
+  ],
+  "effective_from": "not_set",
+  "stated_dates": [
+    {
+      "date": "2026-11-14",
+      "scope": "test fixture: a date stated before the deferral",
+      "sourceRef": "pmpg-hybrid-grace-period-guide",
+      "status": "predates_deferral"
+    }
+  ],
+  "messageVersions": {
+    "pain.001.001.03": { "forms": ["structured", "hybrid"], "adrLineOverflow": true },
+    "pain.001.001.09": { "forms": ["structured", "hybrid"], "adrLineOverflow": false },
+    "pain.001.001.12": { "forms": ["structured", "hybrid"], "adrLineOverflow": true }
+  },
+  "charset": "sepa-latin",
+  "rules": [
+    {
+      "id": "town-country-required",
+      "check": "required-elements",
+      "params": { "elements": ["TwnNm", "Ctry"] },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "severity": "reject",
+      "sourceRef": "pmpg-hybrid-grace-period-guide",
+      "note": "Test rule: town and country present."
+    },
+    {
+      "id": "no-post-box",
+      "check": "forbidden-elements",
+      "params": { "elements": ["PstBx"] },
+      "parties": ["creditor"],
+      "severity": "warn",
+      "sourceRef": "iso-xsd-pain-001-001-09",
+      "note": "Test rule: no post box for the creditor."
+    },
+    {
+      "id": "hybrid-two-lines",
+      "check": "max-adrline",
+      "params": { "max": 2 },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "severity": "reject",
+      "sourceRef": "pmpg-hybrid-grace-period-guide",
+      "note": "Test rule: at most two address lines."
+    },
+    {
+      "id": "agent-one-line",
+      "check": "min-adrline",
+      "params": { "min": 1 },
+      "parties": ["debtor_agent", "creditor_agent"],
+      "severity": "warn",
+      "sourceRef": "iso-xsd-pain-001-001-09",
+      "note": "Test rule: agents carry at least one line."
+    },
+    {
+      "id": "line-length",
+      "check": "adrline-length",
+      "params": { "max": 70 },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "severity": "reject",
+      "sourceRef": "iso-xsd-pain-001-001-09#Max70Text",
+      "note": "Test rule: lines fit the schema length."
+    },
+    {
+      "id": "no-duplication",
+      "check": "no-duplication",
+      "params": {},
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "severity": "warn",
+      "sourceRef": "pmpg-hybrid-grace-period-guide",
+      "note": "Test rule: lines do not repeat structured values."
+    },
+    {
+      "id": "element-length",
+      "check": "max-length",
+      "params": {},
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "severity": "reject",
+      "sourceRef": "iso-xsd-pain-001-001-09",
+      "note": "Test rule: values fit their element."
+    },
+    {
+      "id": "latin-only",
+      "check": "charset",
+      "params": {},
+      "parties": ["debtor", "creditor"],
+      "severity": "strip",
+      "sourceRef": "iso-xsd-pain-001-001-09",
+      "note": "Test rule: characters within the pack set."
+    },
+    {
+      "id": "no-placeholders",
+      "check": "placeholder-value",
+      "params": { "values": ["N/A", "UNKNOWN", "TBD"] },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "severity": "reject",
+      "sourceRef": "pmpg-hybrid-grace-period-guide",
+      "note": "Test rule: no placeholder values."
+    },
+    {
+      "id": "country-not-in-town",
+      "check": "country-in-town",
+      "params": { "names": { "DE": ["Germany"], "FR": ["France"] } },
+      "parties": ["creditor"],
+      "severity": "warn",
+      "sourceRef": "pmpg-hybrid-grace-period-guide",
+      "note": "Test rule: town does not carry the country."
+    },
+    {
+      "id": "town-not-postcode",
+      "check": "town-is-postcode",
+      "params": {},
+      "parties": ["debtor", "creditor"],
+      "severity": "warn",
+      "sourceRef": "pmpg-hybrid-grace-period-guide",
+      "note": "Test rule: town is not a postcode."
+    },
+    {
+      "id": "name-without-address",
+      "check": "address-in-name",
+      "params": {},
+      "parties": ["creditor"],
+      "severity": "warn",
+      "sourceRef": "pmpg-hybrid-grace-period-guide",
+      "note": "Test rule: name carries no address."
+    },
+    {
+      "id": "country-code",
+      "check": "country-code-valid",
+      "params": {},
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "severity": "reject",
+      "sourceRef": "iso-xsd-pain-001-001-09#CountryCode",
+      "note": "Test rule: country is an ISO code."
+    },
+    {
+      "id": "address-cross-border-urgent",
+      "check": "address-required-when",
+      "params": {},
+      "parties": ["creditor"],
+      "when": { "crossBorder": true, "serviceLevel": ["URGP"], "currency": ["EUR", "USD"] },
+      "severity": "reject",
+      "sourceRef": "pmpg-hybrid-grace-period-guide",
+      "note": "Test rule: cross-border urgent payments carry a creditor address."
+    }
+  ]
+}

@@ -1057,5 +1057,32 @@
       "copyFailed": "Could not copy. Select the link and copy it with Ctrl+C (Cmd+C on macOS).",
       "done": "Done"
     }
+  },
+  "rules": {
+    "checked_against": "Checked against {{pack}}@{{version}}",
+    "check": {
+      "required_elements": "{{element}} is required by this rule pack.",
+      "forbidden_elements": "{{element}} is not used by this rule pack.",
+      "max_adrline": "{{count}} address lines; this rule pack allows at most {{max}}.",
+      "min_adrline": "{{count}} address lines; this rule pack expects at least {{min}}.",
+      "adrline_length": "Address line {{line}} is {{length}} characters; the limit is {{max}}.",
+      "no_duplication": "Address line {{line}} repeats the {{duplicates}} value.",
+      "max_length": "{{element}} is {{length}} characters; the limit is {{max}}. Nothing was shortened.",
+      "charset": "{{element}} has characters outside the {{charset}} set: {{characters}}",
+      "placeholder_value": "{{element}} looks like a placeholder ({{reason}}).",
+      "country_in_town": "The town name carries the country ({{country}}).",
+      "town_is_postcode": "The town name looks like a postcode ({{reason}}).",
+      "address_in_name": "The party name carries the {{element}} value.",
+      "country_code_valid": "{{value}} is not an ISO 3166-1 country code.",
+      "address_required_when": "This payment needs an address for this party."
+    },
+    "placement": {
+      "length_exceeded": "{{element}} is {{length}} characters; the limit is {{max}}. It was left out, not shortened.",
+      "element_unavailable_in_version": "{{element}} does not exist in {{version}} ({{addressType}}) and could not go to an address line.",
+      "element_unavailable_in_form": "{{element}} is not used in {{form}} form.",
+      "adrline_limit_exceeded": "Hybrid form allows at most {{max}} address lines; this line was left out.",
+      "adrline_duplicates_structured": "This address line repeats a structured value and was left out.",
+      "form_not_allowed_by_pack": "{{pack}} does not list {{form}} form for {{version}}."
+    }
   }
 }

@@ -53,6 +53,7 @@ export {
   type RuleCheck,
   type TargetForm,
 } from "./rules/core-minimal.js";
+export * from "./rules/index.js";
 export * from "./state/batch.js";
 export { IllegalTransition, type Machine, type MachineName } from "./state/machine.js";
 export * from "./state/record.js";

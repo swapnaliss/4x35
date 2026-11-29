@@ -1,0 +1,138 @@
+/**
+ * `evaluate`: run a resolved pack's rules over one party's address in one payment context, and
+ * `checkedAgainst`: the label params for "checked against <pack>@<version>". Pure and
+ * deterministic (P-RULE-1): rules run in the pack's resolved order, and every check walks elements
+ * in fixed order, so object key order never changes the result.
+ */
+import type { CharsetId } from "./charsets.js";
+import type {
+  MessageVersion,
+  PlacementPack,
+  RuleAddress,
+  StructuredElement,
+} from "./element-map.js";
+import { isMessageVersion } from "./element-map.js";
+import { type CheckId, VOCABULARY } from "./vocabulary/index.js";
+
+export const SEVERITIES = ["reject", "strip", "warn"] as const;
+export type Severity = (typeof SEVERITIES)[number];
+
+/** pain.001 parties that carry a `PstlAdr`. */
+export const PARTY_ROLES = [
+  "debtor",
+  "creditor",
+  "ultimate_debtor",
+  "ultimate_creditor",
+  "debtor_agent",
+  "creditor_agent",
+] as const;
+export type PartyRole = (typeof PARTY_ROLES)[number];
+
+/** A rule applies only when every condition it states holds. */
+export interface RuleCondition {
+  readonly serviceLevel?: readonly string[] | undefined;
+  /** true: debtor country differs from creditor country; false: they are equal. */
+  readonly crossBorder?: boolean | undefined;
+  readonly party?: readonly PartyRole[] | undefined;
+  readonly currency?: readonly string[] | undefined;
+}
+
+export interface ResolvedRule {
+  readonly id: string;
+  readonly check: CheckId;
+  readonly params: unknown;
+  readonly parties: readonly PartyRole[];
+  readonly when?: RuleCondition;
+  readonly severity: Severity;
+  readonly sourceRef: string;
+  readonly note: string;
+  /** The pack that defines the rule, `<id>@<version>` (itself or an `extends` ancestor). */
+  readonly origin: string;
+}
+
+/** A pack after `extends` resolution: what the loader in `@4x35/rulepacks` produces. */
+export interface EvaluablePack extends PlacementPack {
+  readonly charset: CharsetId;
+  readonly rules: readonly ResolvedRule[];
+}
+
+export interface EvaluationContext {
+  readonly serviceLevel?: string | undefined;
+  readonly debtorCountry?: string;
+  readonly creditorCountry?: string;
+  readonly currency?: string | undefined;
+}
+
+export interface RuleFinding {
+  readonly ruleId: string;
+  readonly check: CheckId;
+  readonly severity: Severity;
+  readonly messageKey: string;
+  readonly params: Readonly<Record<string, string | number>>;
+  readonly element?: StructuredElement | "AdrLine";
+}
+
+function applies(rule: ResolvedRule, party: PartyRole, ctx: EvaluationContext): boolean {
+  if (!rule.parties.includes(party)) return false;
+  const w = rule.when;
+  if (w === undefined) return true;
+  if (w.party !== undefined && !w.party.includes(party)) return false;
+  if (w.serviceLevel !== undefined) {
+    if (ctx.serviceLevel === undefined || !w.serviceLevel.includes(ctx.serviceLevel)) return false;
+  }
+  if (w.currency !== undefined) {
+    if (ctx.currency === undefined || !w.currency.includes(ctx.currency)) return false;
+  }
+  if (w.crossBorder !== undefined) {
+    // Unknown countries: the condition cannot be shown to hold, so the rule does not apply.
+    if (ctx.debtorCountry === undefined || ctx.creditorCountry === undefined) return false;
+    if ((ctx.debtorCountry !== ctx.creditorCountry) !== w.crossBorder) return false;
+  }
+  return true;
+}
+
+/**
+ * Findings for one party's address. Throws `TypeError` when the pack does not declare `version`
+ * (callers check `pack.messageVersions` first) or a rule's params fail its check's schema (the
+ * loader rejects such packs, so this means a pack was built around the loader).
+ */
+export function evaluate(
+  pack: EvaluablePack,
+  version: MessageVersion,
+  party: PartyRole,
+  address: RuleAddress,
+  context: EvaluationContext,
+): RuleFinding[] {
+  if (!isMessageVersion(version) || pack.messageVersions[version] === undefined) {
+    throw new TypeError(`${pack.id}@${pack.version} does not declare ${String(version)}`);
+  }
+  const findings: RuleFinding[] = [];
+  for (const rule of pack.rules) {
+    if (!applies(rule, party, context)) continue;
+    const check = VOCABULARY[rule.check];
+    const parsed = check.params.safeParse(rule.params);
+    if (!parsed.success) throw new TypeError(`rule ${rule.id}: params invalid for ${rule.check}`);
+    for (const v of check.run({ address, version, packCharset: pack.charset }, parsed.data)) {
+      const f: RuleFinding = {
+        ruleId: rule.id,
+        check: rule.check,
+        severity: rule.severity,
+        messageKey: check.messageKey,
+        params: Object.freeze({ ...v.params }),
+        ...(v.element === undefined ? {} : { element: v.element }),
+      };
+      findings.push(Object.freeze(f));
+    }
+  }
+  return findings;
+}
+
+export const CHECKED_AGAINST_KEY = "rules.checked_against";
+
+/** Label params for "checked against <pack>@<version>" (never "the bank will accept"). */
+export function checkedAgainst(pack: { readonly id: string; readonly version: string }): {
+  key: typeof CHECKED_AGAINST_KEY;
+  params: { pack: string; version: string };
+} {
+  return { key: CHECKED_AGAINST_KEY, params: { pack: pack.id, version: pack.version } };
+}

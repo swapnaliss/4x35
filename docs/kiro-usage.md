@@ -133,3 +133,20 @@ The tasks were implemented by Claude Code from the specs' task lists; Kiro autho
 specs (Claude Code): ingest R1.3 answers 400 (not 422) for an invalid `form`, as the API's schema errors do; the
 `ingest` header line names the extending tickets (M2-01, M2-05, M2-10) as the prompt asked. **M1-07 total: 10.75
 credits** (101.20 → 111.95; the pool is shared with concurrent workers, BL-01 7183592046).
+
+### M2-06 · rule-packs spec
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-11-29 | M2-06 | Spec | `--mode spec` created `.kiro/specs/rule-packs/` from the ticket, ADR 0009 and the address steering, with the design decisions supplied in the prompt (core `EvaluablePack`/`ResolvedRule`, `RuleAddress`, `when` semantics, `place` outcomes, the XSD-verified element map, loader error codes, wording guard): EARS `requirements.md` (R1–R9), `design.md` with P1–P5 = `P-RULE-1`..`P-RULE-5` and one planted bug each, `tasks.md` with a dependency graph, `.config.kiro` | CLI 3.7.1 | 12.29 | 124.24 |
+| 2026-11-29 | M2-06 | Spec (checkpoint) | Tried a checkpoint to align `design.md`/`tasks.md` with the code as built. Kiro failed before starting (`ModelRegistryUnavailableError`, a server error, while api.github.com was also unreachable), so no credits were used and the alignment below was done by hand | CLI 3.7.1 | 0 | 124.24 |
+
+Claude Code implemented the code and tests from the spec's tasks. Kiro wrote the spec. Claude Code reviewed it and made these edits:
+- `requirements.md` R5.6 now says the `max-length` check reports the over-length finding. Kiro had written that the Evaluator returns `length.exceeded`, but that is the placer's code. Nothing else was invented: R1–R9 were diffed against the ticket's scope and AC.
+- `design.md` was aligned by hand after the failed checkpoint:
+  - The properties live in `packages/rulepacks/test/rules.property.test.ts`, because they run over the loaded test packs.
+  - Sources gained an `id`, which is what `sourceRef` names.
+  - The cycle test uses an in-memory reader.
+  - The planted-bug seeds 6101–6105 are recorded.
+
+**M2-06 total: 12.29 credits** (111.95 → 124.24; the pool is shared with concurrent workers, BL-01 7183592046).
