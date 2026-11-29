@@ -7,19 +7,28 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestDatabase, hasDatabase, type TestDb } from "../../../packages/db/test/harness.js";
 import { type App, createApp } from "../src/app.js";
+import { type JobRuntime, startBoss } from "../src/jobs/boss.js";
 import { selectOne } from "../src/obs/health.js";
 import { CONTENT_SECURITY_POLICY, HSTS } from "../src/security/headers.js";
 import { AUTH, call, type SeededWorkspace, seedWorkspace, sessionFor } from "./identity-support.js";
 import { uploadAndProcess } from "./slice-support.js";
+import { urlFor } from "./support.js";
 
 describe.skipIf(!hasDatabase)("security headers (M1-08)", () => {
   let t: TestDb;
+  let jobs: JobRuntime;
   let dev: App;
   let prod: App;
   let w: SeededWorkspace;
 
   beforeAll(async () => {
     t = await createTestDatabase("headers", { migrate: true });
+    jobs = await startBoss({
+      connectionString: urlFor(t.name),
+      mode: "all",
+      db: t.db,
+      pollingIntervalSeconds: 0.5,
+    });
     const dist = mkdtempSync(join(process.env.TMPDIR ?? "/tmp", "m1-08-web-"));
     writeFileSync(join(dist, "index.html"), "<!doctype html><title>4x35</title>");
     const deps = {
@@ -33,6 +42,7 @@ describe.skipIf(!hasDatabase)("security headers (M1-08)", () => {
     w = await seedWorkspace(t.db, "headers");
   });
   afterAll(async () => {
+    await jobs?.stop();
     await t?.dropAndClose();
   });
 

@@ -540,7 +540,12 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
       fc.constantFrom(...csrfRoutes.map(([k]) => k)),
       fc.nat(),
       async (key, seed) => {
-        const owner = await sessionFor(t.db, ws.owner.id);
+        // A fresh owner per run: the per-user rate limits (M1-08: 10 uploads/min, 300 requests/min)
+        // must not decide a property about CSRF.
+        const owner = await sessionFor(
+          t.db,
+          (await addMember(t.db, ws.id, "csrf-run", "owner")).id,
+        );
         const other = await sessionFor(t.db, ws.reviewer.id);
         const bad = fc.sample(csrfHeader(owner.csrf, other.csrf), { numRuns: 1, seed })[0] ?? null;
         const r = await validRequest(key, ws);

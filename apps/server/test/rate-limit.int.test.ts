@@ -12,6 +12,7 @@ import fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestDatabase, hasDatabase, type TestDb } from "../../../packages/db/test/harness.js";
 import type { App } from "../src/app.js";
+import { type JobRuntime, startBoss } from "../src/jobs/boss.js";
 import {
   type AdmitRule,
   admit,
@@ -30,20 +31,29 @@ import {
   testApp,
 } from "./identity-support.js";
 import { csvForm, syntheticCsv } from "./slice-support.js";
+import { urlFor } from "./support.js";
 
 const RUNS = Number(process.env.FC_NUM_RUNS_DB ?? 100);
 
 describe.skipIf(!hasDatabase)("rate limits (M1-08, real Postgres)", () => {
   let t: TestDb;
+  let jobs: JobRuntime;
   let app: App;
   let w: SeededWorkspace;
 
   beforeAll(async () => {
     t = await createTestDatabase("rate-limit", { migrate: true });
+    jobs = await startBoss({
+      connectionString: urlFor(t.name),
+      mode: "all",
+      db: t.db,
+      pollingIntervalSeconds: 0.5,
+    });
     app = testApp(t.db, t.pool);
     w = await seedWorkspace(t.db, "rate");
   });
   afterAll(async () => {
+    await jobs?.stop();
     await t?.dropAndClose();
   });
 
@@ -158,7 +168,7 @@ describe.skipIf(!hasDatabase)("rate limits (M1-08, real Postgres)", () => {
       });
       statuses.push(res.status);
     }
-    expect(statuses.slice(0, 10).every((x) => x === 201)).toBe(true);
+    expect(statuses.slice(0, 10), JSON.stringify(statuses)).toEqual(Array(10).fill(201));
     expect(statuses[10]).toBe(429);
   });
 
