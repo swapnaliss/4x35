@@ -49,6 +49,14 @@ yes on the issue first.**
   Environment → Edit → Save. Saving triggers a deploy. Until they are set they are empty, and the
   server treats an empty value as unset: it boots without them, and the LLM stays off (opt-in).
   Never copy a value from a local `.env`.
+  **Edit only these `sync: false` keys, one at a time.** Never replace or bulk-edit the whole
+  environment list (dashboard "edit as file", or an API call that PUTs the full list): a save that
+  drops a Blueprint-managed key (`MODE`, `NODE_ENV`, `LOG_LEVEL`, `DATABASE_URL` `fromDatabase`,
+  the `generateValue` secrets) removes it from the service. Without `DATABASE_URL` the next
+  pre-deploy migration fails (the previous deploy keeps serving). Seen once in M0-07 (#9,
+  2026-11-29: an env edit removed `DATABASE_URL`). If it happens, run a
+  Blueprint manual sync (dashboard → Blueprint → **Manual Sync**, or `scripts/setup.sh`) to restore
+  the managed keys, then redeploy main.
 - **Create the first owner (once, after P-22 sets `BOOTSTRAP_ADMIN_EMAIL` and `APP_BASE_URL`):**
   open a shell on the running instance, either dashboard → service `4x35` → **Shell** or
   `render ssh srv-dc59d1s9v7es739n2qfg`, then run, from `/app`:
