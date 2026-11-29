@@ -187,9 +187,13 @@ function WorkspaceHome({ workspaceId }: { workspaceId: string }) {
       <p className="mt-1 max-w-3xl text-dense text-fg-muted">
         {t("appShell.home.scope", { pack: PACK_REF })}
       </p>
-      <Button variant="ghost" onClick={focusUpload} className="mt-3 px-0 underline">
+      <button
+        type="button"
+        onClick={focusUpload}
+        className="focus-ring mt-3 inline-flex min-h-target items-center rounded-control text-accent underline lg:min-h-7"
+      >
         {t("appShell.home.upload")}
-      </Button>
+      </button>
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-8">
           <BatchesTable workspaceId={workspaceId} onUpload={focusUpload} />

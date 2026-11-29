@@ -47,6 +47,8 @@ COPY --from=build /app/packages/core/package.json packages/core/
 COPY --from=build /app/packages/core/dist packages/core/dist
 COPY --from=build /app/packages/db/package.json packages/db/
 COPY --from=build /app/packages/db/dist packages/db/dist
+# The built web app, served by the API process on the same origin (M1-07, src/web/static.ts).
+COPY --from=build /app/apps/web/dist apps/web/dist
 # SQL migrations for the Render pre-deploy step `node packages/db/dist/migrate.js` (M0-07): it
 # resolves the repo-root `drizzle/` from `packages/db/dist/`.
 COPY drizzle/ drizzle/

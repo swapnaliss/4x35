@@ -2,7 +2,7 @@
 // `/invite#token=<token>`: the token rides in the fragment (never sent to a server), is read once,
 // kept in memory, and removed from the address bar at once so it stays out of history.
 import { useNavigate } from "@tanstack/react-router";
-import { type FormEvent, useRef, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { ErrorState } from "../components/ErrorState";
 import { Button } from "../components/ui/Button";
 import { useT } from "../i18n";
@@ -27,7 +27,18 @@ export function AcceptInvitePage() {
   const navigate = useNavigate();
   // Read before the first render; kept for this page's lifetime only (module memory, not storage).
   captured ??= { token: takeToken() };
-  const [token] = useState(() => captured?.token);
+  const [token, setToken] = useState(() => captured?.token);
+  // A link opened in a tab that already shows this page arrives as a fragment change only.
+  useEffect(() => {
+    const onHash = () => {
+      if (!window.location.hash.includes("token=")) return;
+      captured = { token: takeToken() };
+      setToken(captured.token);
+      setGone(false);
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [gone, setGone] = useState(false);
