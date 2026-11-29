@@ -17,7 +17,7 @@ every invariant it states.
 | `identity` | M1-03 | 0013 | `P-cross-workspace-denied`, `P-csrf-required` |
 | `jobs` | M1-04 | 0005, 0006 | `P-chunking-covers-once`, `P-handler-idempotent`, `P-idempotency-key-replay` |
 | `observability` | M1-05 | 0015 | `P-logs-carry-no-content` |
-| `ingest` | M1-07 (thin slice) | 0003, 0006, 0008, 0013 | `P-upload-dedup`, `P-country-span-only` |
+| `ingest` | M1-07 (thin slice); parent of the four `ingest-*` format specs (M2-01) | 0003, 0006, 0008, 0013 | `P-upload-dedup`, `P-country-span-only` |
 | `health-report` | M1-07 (thin slice), M2-16 | 0003, 0006, 0008, 0013 | H1 (M2-16) |
 | `export` | M1-07 (thin slice), M2-22 | 0003, 0004, 0006, 0008, 0010, 0011, 0013 | `P-original-bytes-unchanged` (M1-07); E1–E4 (M2-22) |
 | `security-baseline` | M1-08 | none cited | `P-escape-cell-safe`, `P-audit-hash-stable`, `P-rate-limit-bound` |
@@ -56,8 +56,9 @@ every invariant it states.
 Notes:
 - M1-07 names three properties for its three thin-slice specs without assigning them; this index puts
   `P-upload-dedup` and `P-country-span-only` under `ingest` and `P-original-bytes-unchanged` under `export`.
-- `ingest` (M1-07, "extended by M2") and the M2 format slugs `ingest-csv`, `ingest-xlsx`, `ingest-pain001`,
-  `ingest-mt101` overlap. Kept as written and reported to BL-01; not renamed here.
+- `ingest` is the parent spec (decided in M2-01, BL-01 7139130264): it owns upload, dedup, the `BatchUploaded`
+  event and the parse job. `ingest-csv`, `ingest-xlsx`, `ingest-pain001` and `ingest-mt101` are its children, one
+  per format codec; each says so in its header. No slug was renamed.
 - ADRs are those each ticket cites. Check with:
   `comm -23 <(grep -ohE '\.kiro/specs/[a-z0-9-]+' .github/plan/*.md | sed 's#.kiro/specs/##' | sort -u) <(grep -oE '`[a-z0-9-]+`' .kiro/specs/README.md | tr -d '`' | sort -u)`
   prints nothing when the index is complete.
