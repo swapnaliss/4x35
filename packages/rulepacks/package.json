@@ -18,6 +18,9 @@
     "packs:check": "tsc -b && node dist/src/check.js",
     "validate": "npm run packs:check"
   },
+  "devDependencies": {
+    "fast-check": "4.10.2"
+  },
   "dependencies": {
     "@4x35/core": "0.1.0",
     "zod": "4.6.7"
