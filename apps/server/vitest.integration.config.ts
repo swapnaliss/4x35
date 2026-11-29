@@ -6,7 +6,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     name: "server-integration",
-    include: ["test/**/*.int.test.ts"],
+    include: ["test/**/*.int.test.ts", "test/integration/**/*.test.ts"],
     globalSetup: ["../../vitest.integration-setup.ts"],
     fileParallelism: false,
     testTimeout: 120_000,

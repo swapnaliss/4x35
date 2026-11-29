@@ -1,72 +1,80 @@
-// CSV reading for the thin slice (M1-07): UTF-8 only, header detection by column name. The same
-// reader serves the parse job and the findings export, so a record's `location.row` always points
-// at the same row of the original bytes. M2-01 replaces the UTF-8-only decode with the encoding
-// round-trip; M2-05 replaces header detection with the mapping UI.
-import Papa from "papaparse";
+// CSV ingest glue (M1-07, M2-01): the server side of the `@4x35/formats` codec. The same reader
+// serves the upload check, the parse job and the findings export, so a record's `location.row`
+// always points at the same record of the original bytes. M2-05 replaces the M1-07 header
+// detection (`defaultColumnMap`) with the mapping UI.
+import {
+  type CsvFinding,
+  type CsvFormat,
+  EOL_KIND,
+  inspectCsv,
+  type ParsedTable,
+} from "@4x35/formats";
 
 /** Upload size limit (ticket M1-07; M1-08 hardens the upload path). */
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
-/** The header names the thin slice detects (case-insensitive, trimmed). */
-export const ADDRESS_COLUMNS = ["address1", "address2", "address3", "address4"] as const;
-export const NAME_COLUMN = "name";
-export const COUNTRY_COLUMN = "country";
-
 /** Stored as the batch's `failure_reason`; the web app maps each code to its own copy. */
 export const FAILURE_REASONS = {
   noAddressColumns: "csv.no_address_columns",
+  /** M1-07 batches only: since M2-01 a non-UTF-8 file is decoded in its own encoding. */
   notUtf8: "csv.not_utf8",
 } as const;
 
-/** Decodes strict UTF-8 (a BOM is dropped); undefined when the bytes are not valid UTF-8. */
-export function decodeUtf8(bytes: Uint8Array): string | undefined {
-  try {
-    return new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(bytes);
-  } catch {
-    return undefined;
-  }
+/** `ingest.csv.too_many_rows` → `csv.too_many_rows`: the batch failure reason of a finding. */
+export const failureReasonOf = (f: CsvFinding): string => f.code.replace(/^ingest\./, "");
+
+/** Fixed problem `detail` per reason: never request content. */
+const DETAILS: Readonly<Record<string, string>> = {
+  "csv.too_many_rows": "The file has more than 20,000 data rows. Split it and upload each part.",
+  "csv.decode_error":
+    "The file is not text in a supported encoding (UTF-8, UTF-16 with BOM, Windows-1252, ISO-8859-1, Shift_JIS).",
+  "csv.encoding_ambiguous":
+    "The file's encoding could not be told apart from another one. Save it as CSV UTF-8 and upload it again.",
+  "csv.delimiter_ambiguous":
+    "More than one delimiter splits every row. Save the file with one delimiter and upload it again.",
+  "csv.quote_ambiguous":
+    "The file quotes fields with both ' and \". Save it with one quote character and upload it again.",
+  "csv.eol_mixed":
+    "The file mixes line endings. Save it with one kind of line ending and upload it again.",
+  "csv.nul_character":
+    "A cell holds a NUL character, which cannot be stored. Remove it and upload again.",
+  "csv.unpaired_surrogate":
+    "A cell holds a broken UTF-16 character, which cannot be stored. Fix it and upload again.",
+  "csv.malformed_quotes":
+    "A quoted field is not closed properly. Fix the quoting and upload again.",
+  "csv.empty": "The file is empty.",
+};
+
+export const detailOf = (reason: string): string =>
+  DETAILS[reason] ?? "The file could not be read as CSV.";
+
+/** The batch's `encoding`, `delimiter` and `eol` columns for a detected format. */
+export function formatColumns(format: CsvFormat): {
+  encoding: string;
+  delimiter: string;
+  eol: string;
+} {
+  return { encoding: format.encoding, delimiter: format.delimiter, eol: EOL_KIND[format.eol] };
 }
 
-export interface DetectedColumns {
-  /** Index of each detected column in the header row. */
-  readonly name: number | undefined;
-  readonly address: readonly { readonly header: string; readonly index: number }[];
-  readonly country: { readonly header: string; readonly index: number } | undefined;
-}
+export type CsvCheck =
+  | { readonly ok: true; readonly format: CsvFormat; readonly table: ParsedTable }
+  | {
+      readonly ok: false;
+      readonly format?: CsvFormat;
+      readonly reason: string;
+      readonly findings: readonly CsvFinding[];
+    };
 
-export interface CsvTable {
-  readonly header: readonly string[];
-  /** Data rows; `rows[i]` is spreadsheet row `i + 2` (row 1 is the header). */
-  readonly rows: readonly (readonly string[])[];
-}
-
-/** Parses the whole file into rows of strings (papaparse 5.7.1, delimiter auto-detected). */
-export function readCsv(text: string): CsvTable {
-  const parsed = Papa.parse<string[]>(text, { header: false, skipEmptyLines: "greedy" });
-  const [header = [], ...rows] = parsed.data;
-  return { header, rows };
-}
-
-export function detectColumns(header: readonly string[]): DetectedColumns {
-  const norm = header.map((h) => h.trim().toLowerCase());
-  const at = (name: string) => {
-    const i = norm.indexOf(name);
-    return i >= 0 ? i : undefined;
-  };
-  const address = ADDRESS_COLUMNS.flatMap((name) => {
-    const index = at(name);
-    return index === undefined ? [] : [{ header: header[index] ?? name, index }];
-  });
-  const countryIndex = at(COUNTRY_COLUMN);
+/** Detect, parse and check the limits (≤ 20,000 data rows, no decode or parse finding). */
+export function checkCsv(bytes: Uint8Array): CsvCheck {
+  const r = inspectCsv(bytes);
+  if (r.ok) return r;
+  const first = r.findings[0];
   return {
-    name: at(NAME_COLUMN),
-    address,
-    country:
-      countryIndex === undefined
-        ? undefined
-        : { header: header[countryIndex] ?? COUNTRY_COLUMN, index: countryIndex },
+    ok: false,
+    ...(r.format ? { format: r.format } : {}),
+    reason: first ? failureReasonOf(first) : "csv.decode_error",
+    findings: r.findings,
   };
 }
-
-/** Spreadsheet row number of data row `i` (0-based). */
-export const rowNumber = (i: number): number => i + 2;

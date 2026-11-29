@@ -16,7 +16,11 @@ export default defineConfig({
       {
         test: {
           name: "integration",
-          include: ["{packages,apps,integrations}/*/test/**/*.int.test.ts"],
+          // `test/integration/**/*.test.ts`: ticket-named integration files (M2-01 onwards).
+          include: [
+            "{packages,apps,integrations}/*/test/**/*.int.test.ts",
+            "{packages,apps,integrations}/*/test/integration/**/*.test.ts",
+          ],
           globalSetup: ["./vitest.integration-setup.ts"],
           // One shared database: files run one after another.
           fileParallelism: false,

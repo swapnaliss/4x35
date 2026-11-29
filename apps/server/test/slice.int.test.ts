@@ -15,7 +15,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestDatabase, hasDatabase, type TestDb } from "../../../packages/db/test/harness.js";
 import type { App } from "../src/app.js";
 import { FINDINGS_HEADER, LOCATION_HEADER, PROPOSED_HEADER } from "../src/export/build.js";
-import { readCsv } from "../src/ingest/csv.js";
+import { checkCsv } from "../src/ingest/csv.js";
 import { PARSE_CSV_JOB } from "../src/ingest/parse-csv.job.js";
 import { ingestUpload } from "../src/ingest/upload.js";
 import { type JobRuntime, startBoss } from "../src/jobs/boss.js";
@@ -199,7 +199,12 @@ describe.skipIf(!hasDatabase)("thin slice (M1-07, real Postgres + pg-boss)", () 
     });
     const text = await dl.text();
     const out = Papa.parse<string[]>(text, { header: false, skipEmptyLines: "greedy" }).data;
-    const original = readCsv(new TextDecoder().decode(fixtureBytes()));
+    const checked = checkCsv(fixtureBytes());
+    if (!checked.ok) throw new Error("fixture does not parse");
+    const original = {
+      header: checked.table.headers,
+      rows: checked.table.rows.map((r) => r.cells),
+    };
     const [header = [], ...rows] = out;
     expect(header).toEqual([LOCATION_HEADER, ...original.header, FINDINGS_HEADER, PROPOSED_HEADER]);
     expect(rows).toHaveLength(50);
@@ -248,7 +253,7 @@ describe.skipIf(!hasDatabase)("thin slice (M1-07, real Postgres + pg-boss)", () 
     expect((await upload(a, owner, bytes)).status).toBe(201);
   });
 
-  it("a CSV without address columns fails the batch with a readable reason; not UTF-8 is refused", async () => {
+  it("a CSV without address columns fails the batch with a readable reason; an undecodable file is 422 and failed", async () => {
     const noAddress = new TextEncoder().encode("name,city,country\nExample Ltd,Sampleton,DE\n");
     const res = await upload(a, owner, noAddress);
     expect(res.status).toBe(201);
@@ -257,10 +262,15 @@ describe.skipIf(!hasDatabase)("thin slice (M1-07, real Postgres + pg-boss)", () 
     expect(st.batch.status).toBe("failed");
     expect(st.batch.failureReason).toBe("csv.no_address_columns");
 
-    const latin1 = new Uint8Array([0x6e, 0x61, 0x6d, 0x65, 0x0a, 0xe9, 0x0a]);
-    const bad = await upload(a, owner, latin1);
-    expect(bad.status).toBe(415);
+    // M2-01: no supported encoding decodes 0x8D before a comma (Shift_JIS lead byte, undefined in
+    // Windows-1252, a C1 control in ISO-8859-1), so the upload is rejected and the batch is failed.
+    const undecodable = new Uint8Array([0x61, 0x2c, 0x62, 0x0a, 0x8d, 0x2c, 0x63, 0x0a]);
+    const bad = await upload(a, owner, undecodable);
+    expect(bad.status).toBe(422);
     expect(bad.headers.get("content-type")).toBe("application/problem+json");
+    const body = (await bad.json()) as { batchId: string; reason: string };
+    expect(body.reason).toBe("csv.decode_error");
+    expect((await statusOf(a, owner, body.batchId)).batch.status).toBe("failed");
   });
 
   it("P-cross-workspace-denied: another workspace's batch id under this workspace answers 404 (status, report, export)", async () => {
