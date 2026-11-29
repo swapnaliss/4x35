@@ -6,7 +6,10 @@ import { describe, expect, it } from "vitest";
 // Every user-visible string in components/ comes from an i18n key (ADR 0018, M1-06 AC 2). This
 // parses each .tsx file and fails on JSX text, string-literal children and string-literal values
 // of user-visible attributes. Class names, ids, data-* and ARIA state values are not copy.
-const ROOT = join(import.meta.dirname, "..", "src", "components");
+const SRC = join(import.meta.dirname, "..", "src");
+// M1-07: the screens (routes/), the app frame (app/) and the router are checked too.
+const ROOT = SRC;
+const DIRS = ["components", "routes", "app"].map((d) => join(SRC, d));
 const VISIBLE_ATTRS = new Set([
   "aria-label",
   "aria-description",
@@ -64,11 +67,11 @@ function findLiterals(fileName: string, source: string): string[] {
   return hits;
 }
 
-describe("no user-visible literal strings in components/", () => {
-  const list = files(ROOT);
+describe("no user-visible literal strings in components/, routes/ and app/", () => {
+  const list = [...DIRS.flatMap((d) => files(d)), join(SRC, "router.tsx")];
 
   it("finds the component files", () => {
-    expect(list.length).toBeGreaterThanOrEqual(13);
+    expect(list.length).toBeGreaterThanOrEqual(21);
   });
 
   it("detects a literal when one is present (the check itself works)", () => {

@@ -10,6 +10,9 @@ designer or the builder, approves the UI built from it.
 
 **Skill note.** The `frontend-design` skill was not installed in the session that wrote this
 system. The rules below come from the `ux-designer` agent brief, PROJECT.md and the ADRs alone.
+It was not installed for the M1-07 thin-slice additions either (the `## Thin slice (M1-07)`
+sections, [`screens/workspace-admin.md`](screens/workspace-admin.md) and
+[`screens/batch-status.md`](screens/batch-status.md)); they apply the same rules on their own.
 
 **Sources.** [`PROJECT.md`](../../PROJECT.md) (pain, users, journey, storyboard, claims),
 [ADR 0008](../adr/0008-provenance.md) (provenance), [ADR 0009](../adr/0009-rule-packs.md) (packs),
@@ -422,18 +425,20 @@ Keys used by the shared components. Screen-specific copy lives in each screen sp
 | `provenance.external.label` | External |
 | `provenance.external.description` | Sent by {{tokenName}} through the API on {{date}}. |
 
-Placeholder for the production entry until M1-07 ships the app shell (then these keys are removed):
+Product name and the document title pattern (M1-07; the placeholder keys were removed when the app shell shipped):
 
 | Key | en |
 |---|---|
-| `app.placeholder.title` | 4x35 is being built |
-| `app.placeholder.body` | This page will become the 4x35 workspace once the first screens are released. |
+| `app.name` | 4x35 |
+| `app.documentTitle` | {{page}} · 4x35 |
 
 ## Screen specs
 
 | Screen | Spec | Built in |
 |---|---|---|
 | App shell and batches home | [`screens/app-shell.md`](screens/app-shell.md) | M1-07 |
+| Workspace admin (create a workspace, invite someone) | [`screens/workspace-admin.md`](screens/workspace-admin.md) | M1-07 |
+| Batch status | [`screens/batch-status.md`](screens/batch-status.md) | M1-07 |
 | Sign in and accept invite | [`screens/sign-in-and-invite.md`](screens/sign-in-and-invite.md) | M1-07 |
 | Upload and mapping | [`screens/upload-and-mapping.md`](screens/upload-and-mapping.md) | M1-07, M2 |
 | Health report | [`screens/health-report.md`](screens/health-report.md) | M1-07, M2 |
@@ -441,6 +446,10 @@ Placeholder for the production entry until M1-07 ships the app shell (then these
 | Record detail | [`screens/record-detail.md`](screens/record-detail.md) | M2 |
 | Pre-flight | [`screens/preflight.md`](screens/preflight.md) | M2 |
 | Export | [`screens/export.md`](screens/export.md) | M1-07, M2 |
+
+Specs built in part by M1-07 end with a `## Thin slice (M1-07)` section: what is built now,
+what is deferred and to which ticket, the thin states, keyboard path and widths. That section wins
+over the rest of its spec until the deferred work lands.
 
 Later screens (accuracy, attributions, privacy) get specs in their own tickets. Every spec has the
 same sections: Purpose, Layout (375 / 768 / 1440), Components, States (Empty, Loading, Error,

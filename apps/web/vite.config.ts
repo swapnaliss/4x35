@@ -11,6 +11,13 @@ export default defineConfig({
   build: {
     // Production input is index.html only. The component gallery (dev/gallery.html) is served by the
     // dev server and never bundled; the M1-06 gate searches dist/ for the gallery's marker string.
-    rollupOptions: { input: "index.html" },
+    rollupOptions: {
+      input: "index.html",
+      // React Query and Radix ship "use client" directives, which an SPA bundle ignores safely.
+      onwarn(warning, warn) {
+        if (warning.code === "MODULE_LEVEL_DIRECTIVE") return;
+        warn(warning);
+      },
+    },
   },
 });

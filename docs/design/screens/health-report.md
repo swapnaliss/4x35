@@ -166,6 +166,35 @@ already meets the pack's rules, the headline says "All {{total}} records meet th
 | `healthReport.partial.viewUnreadable` | View unreadable rows |
 | `healthReport.success.done` | Done in {{duration}} |
 
+### Added for the thin slice (M1-07)
+
+| Key | en |
+|---|---|
+| `healthReport.header.scopeThin` | Checked against {{pack}} · {{form}} form |
+| `healthReport.header.batch` | Batch {{hash}} · uploaded {{time}} |
+| `healthReport.pack.coreMinimalNote` | Structural checks only; no bank rules. |
+| `healthReport.totals.label` | Totals |
+| `healthReport.totals.records` | Records |
+| `healthReport.thin.townNote` | Every record fails "Town missing" in this version, because 4x35 does not propose towns yet. The finding says the address still needs a town; it does not say the address is wrong. |
+| `healthReport.thin.countryNote` | A country is proposed only where your file's own text holds its two-letter ISO code (for example DE or fr). A country written as a name or a three-letter code is not converted yet, and where the text names none or two countries, none is proposed. Nothing is guessed. |
+| `healthReport.thin.noReview` | Review is not available in this version yet, so these counts are not links and nothing can be approved. |
+| `healthReport.thin.notReadyTitle` | This batch is still being checked. |
+| `healthReport.thin.notReadyBody` | The report appears when checking finishes. |
+| `healthReport.thin.viewProgress` | View progress |
+| `healthReport.thin.failedTitle` | This batch stopped before its report was made. |
+| `healthReport.thin.viewStatus` | Open the batch status |
+| `healthReport.loading.report` | Loading the health report |
+| `healthReport.empty.bodyCsv` | This file has a header row but no data rows. Nothing was changed. |
+| `healthReport.country.captionThin` | Records by the country 4x35 proposed, sorted by most failures |
+| `healthReport.country.proposedCountry` | Proposed country |
+| `healthReport.country.nameWithCode` | {{name}} ({{code}}) |
+| `healthReport.country.none` | No country proposed |
+| `healthReport.rule.recordsFailing` | Records failing |
+| `healthReport.rule.ctryMissing` | Country missing |
+| `healthReport.rule.ctryMissingHint` | No line of the address holds exactly one country as a two-letter ISO code, so no Ctry was proposed and nothing was guessed. |
+| `healthReport.rule.twnnmMissing` | Town missing |
+| `healthReport.rule.twnnmMissingHint` | The {{form}} form needs a town (TwnNm). This version does not propose towns yet, so every record has this finding. |
+
 ## Accessibility
 
 - The headline is a paragraph directly after the `h1`, so a screen reader reaches the main finding
@@ -181,3 +210,85 @@ already meets the pack's rules, the headline says "All {{total}} records meet th
 - ProgressPanel announcements are polite and throttled; the final headline is announced once.
 - Single-key shortcuts (`r`, `p`) are inactive in inputs and can be turned off in the shortcuts
   dialog.
+
+## Thin slice (M1-07)
+
+What ticket M1-07 (issue #20) builds of this spec. Where this section and the sections above
+differ, this section wins until M2-16 builds the full screen.
+
+Route: **`/w/:workspaceId/batches/:batchId/report`** (replaces `/batches/:id/health`). The
+progress while a batch is working lives on its own route and spec,
+[`batch-status.md`](batch-status.md); this page shows a finished report only.
+
+### Built now
+
+Top to bottom:
+
+1. **Header**: `h1` "Health report" (`healthReport.header.title`); the line
+   `healthReport.header.batch` (hash = first 12 characters of the SHA-256 in mono, local upload
+   time); the scope line `healthReport.header.scopeThin` (`pack` = `core-minimal@0.1.0` in mono,
+   `form` = `healthReport.header.formHybrid` or `formStructured`) with the pack note
+   `healthReport.pack.coreMinimalNote` right after it, always visible (no popover in M1).
+2. **Headline**: `healthReport.headline.failing` (or `healthReport.headline.allPass` when no record
+   fails), the fail count in `--text-2xl` inside the sentence.
+3. **Totals** (`healthReport.totals.label`, a definition list): Records (plain number), then a
+   StatusBadge `pass` with count and a StatusBadge `fail` with count. A record passes when it has
+   no finding; it fails when it has at least one. Not links.
+4. **Notes**, directly under the totals, muted text with the `empty` and `review` icons where they
+   help: `healthReport.thin.townNote`, `healthReport.thin.countryNote` and
+   `healthReport.thin.noReview`. These three sentences are the honest frame for a report in which
+   every record fails.
+5. **By country** (`h2` `healthReport.country.title`): Table with caption
+   `healthReport.country.captionThin`, columns `healthReport.country.proposedCountry`,
+   `healthReport.country.records`, `healthReport.country.pass`, `healthReport.country.fail`. The
+   country cell is `healthReport.country.nameWithCode` (name from `Intl.DisplayNames` in the UI
+   language, code in mono); records with no proposal group under `healthReport.country.none`, which
+   is always the last row. Other rows: Fail descending, then name. No flags.
+6. **By rule** (`h2` `healthReport.rule.title`): Table with caption `healthReport.rule.caption`
+   (`pack` = `core-minimal@0.1.0`), columns `healthReport.rule.rule`,
+   `healthReport.rule.severity`, `healthReport.rule.recordsFailing`. Two rows, always both, even at
+   0: "Country missing" over `ctry.missing` in mono with `healthReport.rule.ctryMissingHint` under
+   it; "Town missing" over `twnnm.missing` with `healthReport.rule.twnnmMissingHint`. Severity is a
+   StatusBadge `fail` for both (each is a reject in `core-minimal@0.1.0`).
+7. **Export** (`h2`, `id="export"`): see [`export.md`](export.md#thin-slice-m1-07).
+
+### Deferred to M2-16 (unless named)
+
+The status strip with five statuses and links, the distribution bar, Warning / Needs review / Top
+finding columns, rule examples with underlined spans, sortable headers, the pack popover (source,
+retrieved date, `effective_from`), the shortcuts `r` and `p`, the "Start review" next-step panel
+(M2-18), every count as a link to the filtered review queue (M2-18), unreadable-row partials
+(M2-01), and the partial "So far" headline (the thin report is shown only once the batch is ready).
+
+### States (thin)
+
+- **Empty**: a ready batch with zero records: EmptyState `healthReport.empty.title`, body
+  `healthReport.empty.bodyCsv`, action `healthReport.empty.action` (to `/w/:workspaceId#upload`).
+  The header and scope line stay; the export section stays (the original file can still be
+  exported).
+- **Loading**: the header renders from the batch as soon as it is known; Skeleton blocks for the
+  headline and both tables with the caption `healthReport.loading.report`.
+- **Not ready** (batch `uploaded` to `structuring`): an EmptyState with the `running` StatusBadge,
+  title `healthReport.thin.notReadyTitle`, body `healthReport.thin.notReadyBody`, action
+  `healthReport.thin.viewProgress` (to batch status). No tables, no export.
+- **Error**: batch `failed`: ErrorState titled `healthReport.thin.failedTitle` with the stored reason
+  (the `batchStatus.reason.*` copy) and the link `healthReport.thin.viewStatus`. Batch not in this
+  workspace: `batchStatus.notFound.title` and `batchStatus.notFound.back`. Report request fails:
+  ErrorState with trace id and "Try again" in place of headline and tables; the header stays.
+- **Success**: as Built now. A polite announcement reads the headline once on arrival.
+
+### Keyboard path
+
+Skip link, top bar, breadcrumb ("Batches", "Batch {{hash}}"), `h1` (focused on arrival), then the
+export section's controls (the tables and notes hold no focusable element in M1; the tables are
+plain captioned `table`s a screen reader can walk). No single-key shortcuts.
+
+### Mobile and widths
+
+- **375**: header lines wrap, the scope line and pack note each on their own line; the headline
+  number stays inside its sentence; the totals stack as three rows. Both tables stay tables (they
+  have three or four short columns) and fit at 320px: the country cell wraps, numbers right
+  aligned; the rule hint wraps under the rule name. The export section follows.
+- **768**: single 720px column; totals on one line.
+- **1440**: header, headline, totals and notes across the content width (max 1280px); then two
+  columns: By country (7/12) and By rule (5/12); the export section full width under them.
