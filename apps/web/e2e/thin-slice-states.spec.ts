@@ -6,7 +6,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { FIXTURE, signIn } from "./helpers";
 
 test.skip(!!process.env.E2E_BASE_URL, "states and design review run against the local stack only");
@@ -56,8 +56,13 @@ async function settled(page: Page, ws: string, batch: string): Promise<void> {
     .toMatch(/ready_for_review|failed/);
 }
 
-async function check(page: Page, name: string, fullPage = true): Promise<void> {
-  await page.screenshot({ path: join(OUT, `${name}.png`), fullPage });
+async function check(
+  page: Page,
+  name: string,
+  fullPage = true,
+  mask: Locator[] = [],
+): Promise<void> {
+  await page.screenshot({ path: join(OUT, `${name}.png`), fullPage, mask });
   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   writeFileSync(join(OUT, `${name}.axe.json`), JSON.stringify(results, null, 2));
   const blocking = results.violations
@@ -169,13 +174,39 @@ for (const theme of THEMES) {
         .fill(`invitee-${width}-${theme}@example.test`);
       await page.getByRole("button", { name: "Create invite link" }).click();
       await expect(page.getByRole("heading", { level: 3, name: /Invite link for/ })).toBeFocused();
-      // The one-time link is on screen only; mask it in the review screenshot.
-      await page.screenshot({
-        path: join(OUT, `${at("home-invite-link")}.png`),
-        fullPage: true,
-        mask: [page.getByLabel("Invite link")],
-      });
+      // The one-time link is on screen only; mask it in the review screenshot (axe still runs).
+      await check(page, at("home-invite-link"), true, [page.getByLabel("Invite link")]);
       await page.getByRole("button", { name: "Done" }).click();
+
+      // A running batch (batch-status.md: `structuring`, determinate, Jobs line; app-shell.md: a
+      // `running` row with "View progress"). The worker finishes the 50-row fixture in well under
+      // a second, so the test rewrites the real responses' state to `structuring` (test-only).
+      await page.route(`**/api/v1/workspaces/${f.full}/batches`, async (route) => {
+        if (route.request().method() !== "GET") return route.continue();
+        const res = await route.fetch();
+        const body = (await res.json()) as { batches: { id: string; status: string }[] };
+        for (const b of body.batches) if (b.id === f.ready) b.status = "structuring";
+        await route.fulfill({ response: res, json: body });
+      });
+      await page.goto(`/w/${f.full}`);
+      await expect(page.getByRole("link", { name: "View progress" }).first()).toBeVisible();
+      await check(page, at("home-running"));
+      await page.unroute(`**/api/v1/workspaces/${f.full}/batches`);
+      await page.route(`**/batches/${f.ready}/status`, async (route) => {
+        const res = await route.fetch();
+        const body = (await res.json()) as {
+          batch: { status: string };
+          progress: { records: Record<string, number>; jobs: Record<string, number> };
+        };
+        body.batch.status = "structuring";
+        body.progress.records = { ...body.progress.records, pending: 20, needs_review: 30 };
+        body.progress.jobs = { queued: 0, active: 1, failed: 0, dead: 0 };
+        await route.fulfill({ response: res, json: body });
+      });
+      await page.goto(`/w/${f.full}/batches/${f.ready}`);
+      await expect(page.getByText(/Jobs: 0 waiting, 1 running/)).toBeVisible();
+      await check(page, at("status-running"));
+      await page.unroute(`**/batches/${f.ready}/status`);
 
       // Batch status: failed (no address columns) with its readable reason; ready.
       await page.goto(`/w/${f.full}/batches/${f.failed}`);

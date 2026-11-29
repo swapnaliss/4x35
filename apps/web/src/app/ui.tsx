@@ -214,3 +214,22 @@ export function lastWorkspace(): string | undefined {
     return undefined;
   }
 }
+
+/** Codes in running text (pack ids, ISO element names) set in mono and never broken across lines. */
+const CODE_TOKENS = /(core-minimal@\d+\.\d+\.\d+|\bTwnNm\b|\bCtry\b)/;
+export function WithCode({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(CODE_TOKENS).map((part, i) =>
+        i % 2 === 1 ? (
+          // biome-ignore lint/suspicious/noArrayIndexKey: parts are positional
+          <code key={i} className="font-code whitespace-nowrap">
+            {part}
+          </code>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}

@@ -1,6 +1,6 @@
 import { i18n, useT } from "../i18n";
 import { cn } from "../lib/cn";
-import { StatusBadge } from "./StatusBadge";
+import { type Status, StatusBadge } from "./StatusBadge";
 
 export type ProgressState = "running" | "stalled" | "failed" | "completed";
 
@@ -29,6 +29,8 @@ export interface ProgressPanelProps {
   /** For `completed`: how long it took, already formatted (e.g. "42 s"). */
   duration?: string;
   headingLevel?: 2 | 3 | 4;
+  /** The badge to show instead of the one the state implies (e.g. `review` for a finished batch whose records need review; M1-07). */
+  badge?: Status;
   className?: string;
 }
 
@@ -48,6 +50,7 @@ export function ProgressPanel({
   failureReason,
   duration,
   headingLevel = 3,
+  badge: badgeOverride,
   className,
 }: ProgressPanelProps) {
   const t = useT();
@@ -55,14 +58,17 @@ export function ProgressPanel({
   const nf = new Intl.NumberFormat(i18n.language);
   const known = total !== undefined && total > 0 && done !== undefined;
   // A stalled job is still running; the stalled note is the signal, not a pack `warning`.
-  const badge = state === "completed" ? "pass" : state === "failed" ? "fail" : "running";
-  const stepText = known
-    ? t("components.progressPanel.step", {
-        current: step.current,
-        steps: step.steps,
-        stepName: step.name,
-      })
-    : t("components.progressPanel.indeterminate", { stepName: step.name });
+  const badge: Status =
+    badgeOverride ?? (state === "completed" ? "pass" : state === "failed" ? "fail" : "running");
+  // "Counting rows" only while work runs; a finished or stopped step is named with its number.
+  const stepText =
+    known || state === "failed" || state === "completed"
+      ? t("components.progressPanel.step", {
+          current: step.current,
+          steps: step.steps,
+          stepName: step.name,
+        })
+      : t("components.progressPanel.indeterminate", { stepName: step.name });
   let note: string | undefined;
   if (state === "stalled")
     note = t("components.progressPanel.stalled", { seconds: stalledSeconds ?? 30 });

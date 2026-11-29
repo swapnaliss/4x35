@@ -14,6 +14,7 @@ import {
   PageHeading,
   shortHash,
   useVisible,
+  WithCode,
 } from "../app/ui";
 import { ErrorState } from "../components/ErrorState";
 import { IconFail, IconWarning } from "../components/icons";
@@ -223,7 +224,7 @@ function BatchStatus({
 function Meta({ batch }: { batch: Batch }) {
   const t = useT();
   return (
-    <ul className="mt-2 flex flex-col gap-1 text-dense text-fg-muted md:flex-row md:flex-wrap md:gap-x-4">
+    <ul className="mt-2 flex flex-col gap-1 text-dense text-fg-muted md:flex-row md:flex-wrap md:items-center md:gap-x-4">
       <li>
         <time dateTime={batch.createdAt} title={batch.createdAt}>
           {t("batchStatus.meta.uploaded", { time: formatTime(batch.createdAt) })}
@@ -243,7 +244,9 @@ function Meta({ batch }: { batch: Batch }) {
           ? t("batchStatus.meta.formHybrid")
           : t("batchStatus.meta.formStructured")}
       </li>
-      <li>{t("batchStatus.meta.pack", { pack: PACK_REF })}</li>
+      <li>
+        <WithCode text={t("batchStatus.meta.pack", { pack: PACK_REF })} />
+      </li>
     </ul>
   );
 }
@@ -263,19 +266,24 @@ function Progress({
   const total = Object.values(progress.records).reduce((n, v) => n + v, 0);
   const done = total - (progress.records.pending ?? 0);
   const s = batch.status;
+  const reason = reasonKey(batch.failureReason);
+  // The batch-status.md state table: step, badge and done / total per batch state.
   const stepTwo = s === "parsed" || s === "structuring" || s === "ready_for_review";
+  const failedAt = s === "failed" ? (reason.step ?? 1) : undefined;
   const step = {
-    current: stepTwo ? 2 : 1,
+    current: failedAt ?? (stepTwo ? 2 : 1),
     steps: 2,
     name:
-      s === "uploaded"
-        ? t("batchStatus.step.queued")
-        : s === "parsing"
-          ? t("batchStatus.step.parsing")
-          : t("batchStatus.step.structuring"),
+      s === "ready_for_review"
+        ? t("batchStatus.step.done")
+        : s === "uploaded"
+          ? t("batchStatus.step.queued")
+          : s === "parsing" || failedAt === 1
+            ? t("batchStatus.step.parsing")
+            : t("batchStatus.step.structuring"),
   };
-  const reason = reasonKey(batch.failureReason);
-  if (s === "failed" && reason.step) step.current = reason.step;
+  // Counts once the parse step has counted rows (never for a batch that stopped while reading).
+  const counted = stepTwo && total > 0;
   const stalled = ACTIVE_STATES.includes(s) && stalledFor >= 30_000;
   const state: ProgressState =
     s === "failed"
@@ -286,20 +294,17 @@ function Progress({
           ? "stalled"
           : "running";
   return (
-    <>
-      <ProgressPanel
-        label={t("batchStatus.progress.label")}
-        step={step}
-        state={state}
-        updated={updated ? formatClock(updated) : ""}
-        {...(stepTwo || s === "failed" ? { done, total } : {})}
-        {...(stalled ? { stalledSeconds: Math.round(stalledFor / 1000) } : {})}
-        {...(s === "failed" ? { failureReason: t(reason.key, { batchId: batch.id }) } : {})}
-      />
-      <div className="mt-2">
-        <StatusBadge status={badgeOf(s)} />
-      </div>
-    </>
+    <ProgressPanel
+      headingLevel={2}
+      label={t("batchStatus.progress.label")}
+      step={step}
+      state={state}
+      badge={badgeOf(s)}
+      updated={updated ? formatClock(updated) : ""}
+      {...(counted ? { done, total } : {})}
+      {...(stalled ? { stalledSeconds: Math.round(stalledFor / 1000) } : {})}
+      {...(s === "failed" ? { failureReason: t(reason.key, { batchId: batch.id }) } : {})}
+    />
   );
 }
 

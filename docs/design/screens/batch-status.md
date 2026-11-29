@@ -163,6 +163,7 @@ then the next-step link once it exists. The ProgressPanel and the tables have no
 | `batchStatus.step.queued` | Waiting to start reading |
 | `batchStatus.step.parsing` | Reading rows |
 | `batchStatus.step.structuring` | Proposing countries and checking records |
+| `batchStatus.step.done` | Done |
 | `batchStatus.loading.status` | Loading batch status |
 | `batchStatus.loading.slow` | Still loading. The server is slow to answer. |
 | `batchStatus.records.title` | Records |

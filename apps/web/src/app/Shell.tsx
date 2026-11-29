@@ -151,7 +151,7 @@ function Footer() {
   return (
     <footer className="mx-auto w-full max-w-7xl px-4 py-6 text-cap text-fg-muted md:px-6">
       <p>{t("appShell.footer.retention")}</p>
-      {health.data ? (
+      {health.data && health.data.commit !== "unknown" ? (
         <p className="mt-1">
           {t("appShell.footer.version", {
             version: health.data.version,
@@ -244,7 +244,7 @@ export function Shell({
             {t("app.name")}
           </Link>
           {membership ? (
-            <div className="hidden md:block">
+            <div className="hidden md:block [&_label]:sr-only">
               <WorkspacePicker me={session} current={membership} />
             </div>
           ) : null}

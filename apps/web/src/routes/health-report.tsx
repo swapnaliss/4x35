@@ -14,10 +14,11 @@ import {
   PageHeading,
   shortHash,
   useToast,
+  WithCode,
 } from "../app/ui";
 import { EmptyState } from "../components/EmptyState";
 import { ErrorState } from "../components/ErrorState";
-import { IconFail, IconPass } from "../components/icons";
+import { IconEmpty, IconFail, IconPass, IconReview } from "../components/icons";
 import { StatusBadge } from "../components/StatusBadge";
 import { Button } from "../components/ui/Button";
 import { Skeleton } from "../components/ui/Skeleton";
@@ -372,9 +373,20 @@ function ReportBody({ report }: { report: HealthReport }) {
         </div>
       </dl>
       <ul className="mt-4 flex max-w-3xl flex-col gap-2 text-dense text-fg-muted">
-        <li>{t("healthReport.thin.townNote")}</li>
-        <li>{t("healthReport.thin.countryNote")}</li>
-        <li>{t("healthReport.thin.noReview")}</li>
+        <li className="flex items-start gap-2">
+          <IconEmpty aria-hidden="true" className="mt-0.5 shrink-0" />
+          <span>
+            <WithCode text={t("healthReport.thin.townNote")} />
+          </span>
+        </li>
+        <li className="flex items-start gap-2">
+          <IconEmpty aria-hidden="true" className="mt-0.5 shrink-0" />
+          <span>{t("healthReport.thin.countryNote")}</span>
+        </li>
+        <li className="flex items-start gap-2">
+          <IconReview aria-hidden="true" className="mt-0.5 shrink-0" />
+          <span>{t("healthReport.thin.noReview")}</span>
+        </li>
       </ul>
       <div className="mt-8 grid gap-8 lg:grid-cols-12">
         <section className="lg:col-span-7" aria-labelledby="by-country">
@@ -434,7 +446,9 @@ function ReportBody({ report }: { report: HealthReport }) {
                   <TableCell>
                     <span className="block font-medium">{rules[r.ruleId]?.name ?? r.ruleId}</span>
                     <code className="block font-code text-cap">{r.ruleId}</code>
-                    <span className="block text-cap text-fg-muted">{rules[r.ruleId]?.hint}</span>
+                    <span className="block text-cap text-fg-muted">
+                      <WithCode text={rules[r.ruleId]?.hint ?? ""} />
+                    </span>
                   </TableCell>
                   <TableCell>
                     <StatusBadge status="fail" size="sm" />
@@ -615,15 +629,21 @@ function ArtefactCard({
       >
         {original ? t("export.artefact.original") : t("export.artefact.findings")}
       </h3>
-      <StatusBadge status="pass" size="sm" />
-      <span className="sr-only">{t("export.artefact.ready")}</span>
+      <StatusBadge
+        status="pass"
+        size="sm"
+        label={t("export.artefact.ready")}
+        className="self-start"
+      />
       <p className="text-dense text-fg-muted">
         {original ? t("export.artefact.originalFormat") : t("export.artefact.findingsFormat")}
       </p>
       <p className="text-dense">
-        {original
-          ? t("export.artefact.originalContents")
-          : t("export.artefact.findingsContents", { pack: PACK_REF })}
+        {original ? (
+          t("export.artefact.originalContents")
+        ) : (
+          <WithCode text={t("export.artefact.findingsContents", { pack: PACK_REF })} />
+        )}
       </p>
       {original ? (
         <p className="flex items-start gap-2 text-dense">

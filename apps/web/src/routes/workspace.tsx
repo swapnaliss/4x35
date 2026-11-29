@@ -15,6 +15,7 @@ import {
   shortHash,
   useToast,
   useVisible,
+  WithCode,
 } from "../app/ui";
 import { EmptyState } from "../components/EmptyState";
 import { ErrorState } from "../components/ErrorState";
@@ -157,7 +158,7 @@ export function WorkspacePage() {
   const { workspaceId } = useParams({ strict: false }) as { workspaceId: string };
   const t = useT();
   return (
-    <Shell workspaceId={workspaceId} crumbs={[{ label: t("appShell.breadcrumb.batches") }]}>
+    <Shell workspaceId={workspaceId}>
       <WorkspaceHome workspaceId={workspaceId} />
     </Shell>
   );
@@ -185,7 +186,7 @@ function WorkspaceHome({ workspaceId }: { workspaceId: string }) {
       </PageHeading>
       <p className="mt-2 max-w-3xl text-body">{t("appShell.home.statement")}</p>
       <p className="mt-1 max-w-3xl text-dense text-fg-muted">
-        {t("appShell.home.scope", { pack: PACK_REF })}
+        <WithCode text={t("appShell.home.scope", { pack: PACK_REF })} />
       </p>
       <button
         type="button"
@@ -458,7 +459,9 @@ function UploadPanel({
         {t("upload.dropZone.limit", { limit: formatBytes(MAX_BYTES) })}
       </p>
       <p className="mt-1 text-dense text-fg-muted">{t("upload.columns.hint")}</p>
-      <p className="mt-1 text-dense text-fg-muted">{t("upload.pack.fixed", { pack: PACK_REF })}</p>
+      <p className="mt-1 text-dense text-fg-muted">
+        <WithCode text={t("upload.pack.fixed", { pack: PACK_REF })} />
+      </p>
       <form noValidate onSubmit={submit} className="mt-4 flex flex-col gap-4">
         <fieldset disabled={busy} className="flex flex-col gap-2">
           <legend className="text-dense font-medium">{t("upload.form.label")}</legend>
@@ -520,7 +523,12 @@ function UploadPanel({
           ) : null}
         </div>
         <p className="text-dense text-fg-muted">{t("upload.dropZone.keptUnchanged")}</p>
-        <Button type="submit" loading={busy} className="w-full md:w-auto lg:w-full">
+        <Button
+          type="submit"
+          variant={duplicate ? "secondary" : "primary"}
+          loading={busy}
+          className="w-full md:w-auto lg:w-full"
+        >
           {busy ? t("upload.actions.uploading") : t("upload.actions.uploadAndCheck")}
         </Button>
         <p role="status" className="text-dense text-fg-muted">

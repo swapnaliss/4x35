@@ -116,8 +116,10 @@ export function SignInPage() {
       await navigate({ to: safeNext(search.next) });
     } catch (err) {
       setPassword("");
-      if (err instanceof ApiError && err.status === 401) setMismatch(true);
-      else setProblem(err instanceof ApiError ? err.problem : {});
+      if (err instanceof ApiError && err.status === 401) {
+        setSubmitted(false); // the cleared password is ours, not a field error
+        setMismatch(true);
+      } else setProblem(err instanceof ApiError ? err.problem : {});
     } finally {
       setBusy(false);
     }

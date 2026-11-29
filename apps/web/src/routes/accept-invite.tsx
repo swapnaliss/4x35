@@ -113,10 +113,6 @@ export function AcceptInvitePage() {
         className="mt-4 flex flex-col gap-4"
       >
         {problem !== undefined ? <ErrorState problem={problem} assertive headingLevel={2} /> : null}
-        <ul className="text-dense text-fg-muted">
-          <li>{t("signIn.invite.passwordRule", { min: MIN_PASSWORD })}</li>
-          <li>{t("signIn.invite.passwordRuleEmail")}</li>
-        </ul>
         <PasswordInput
           id="invite-password"
           inputRef={field}
@@ -124,6 +120,7 @@ export function AcceptInvitePage() {
           value={password}
           onChange={setPassword}
           autoComplete="new-password"
+          hint={`${t("signIn.invite.passwordRule", { min: MIN_PASSWORD })} ${t("signIn.invite.passwordRuleEmail")}`}
           readOnly={busy}
           {...(fieldError ? { error: fieldError } : {})}
         />

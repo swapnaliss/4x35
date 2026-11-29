@@ -970,7 +970,8 @@
     "step": {
       "queued": "Waiting to start reading",
       "parsing": "Reading rows",
-      "structuring": "Proposing countries and checking records"
+      "structuring": "Proposing countries and checking records",
+      "done": "Done"
     },
     "loading": {
       "status": "Loading batch status",

@@ -54,6 +54,11 @@ export interface StatusBadgeProps {
   description?: string;
   /** As a link, the badge navigates to the reason (the finding, the field). */
   href?: string;
+  /**
+   * A label for a non-verdict status (already translated), e.g. an export artefact that is
+   * `pass`-styled but reads "Ready" (M1-07, export.md). The status vocabulary stays the default.
+   */
+  label?: string;
   className?: string;
 }
 
@@ -64,11 +69,12 @@ export function StatusBadge({
   count,
   description,
   href,
+  label: labelOverride,
   className,
 }: StatusBadgeProps) {
   const t = useT();
   const Icon = STATUS_ICON[status];
-  const label = t(`status.${status}.label`);
+  const label = labelOverride ?? t(`status.${status}.label`);
   const text =
     count === undefined
       ? label
