@@ -163,3 +163,16 @@ planted bugs in `design.md` rather than in this log; `tasks.md` paths aligned wi
 beside the codec in `src/csv/`, one `csv.property.test.ts`, arbitraries in `src/csv/test-support.ts`) and the planted
 bugs as built (seeds 2011–2013, table in `design.md`). The P3 planted bug was changed once: a stateful delimiter tie-break stopped being caught after the generator gained limit-length cells, so it became a shared `/g` regex state leak. **M2-01 total: 10.62 credits** (124.24 → 134.86; the pool is
 shared with the concurrent M2-06, BL-01 7183592046).
+
+### M1-08 · security-baseline spec
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-11-29 | M1-08 | Spec (failed) | Three `--mode spec` (v3) attempts failed before starting (`ModelRegistryUnavailableError`, a server error; `--list-models` answered `dispatch failure`), so no credits were used | CLI 3.7.1 | 0 | 134.86 |
+| 2026-11-29 | M1-08 | Spec | One headless session on the V2 engine (`kiro-cli chat --v2 --no-interactive --trust-all-tools --trust-workspace`; spec mode is v3-only and v3 was down) created `.kiro/specs/security-baseline/` from the ticket, architecture §5/§8, the steering and the ingest/export/identity/observability specs, with the implementation decisions supplied in the prompt (pure byte guard and its codes, `rows.limit`, worker limits from M0-09, Postgres fixed-window buckets with one atomic upsert and fail-closed 503, daily row quota, `recordAudit` with nullable audit scope in migration 0004, owner dead-letters route, writer lint test, headers): EARS `requirements.md` (R1–R14), `design.md` with P1 `P-escape-cell-safe`, P2 `P-audit-hash-stable`, P3 `P-rate-limit-bound` (one planted bug each), `tasks.md` (17 tasks, 6 waves), `.config.kiro` | CLI 3.7.1 | 5.34 | 140.20 |
+
+Claude Code implemented the code and tests from the spec's tasks; Kiro wrote the spec. Review edits to Kiro's spec
+(Claude Code): R1–R14 diffed against the ticket's scope and AC (nothing invented). Kiro's choice of 100 runs for
+`P-rate-limit-bound` (a database property; the ticket gives no number) was kept. The migration became `0005` after
+M2-01's `0004_batch_file_name` landed first, and its `csv.too_many_rows` reason became `rows.limit` (M1-08 AC 3). **M1-08 total: 5.34 credits** (134.86 → 140.20; the pool is
+shared with concurrent workers, BL-01 7183592046).
