@@ -40,9 +40,9 @@ Notes that apply to every task:
   - Each file exports a pure `CheckFn`, its message key and its params schema, as in task 3.
   - _Requirements: R2.1, R2.2, R2.3, R2.5, R2.7, R2.8_
 
-- [ ] 5. Wire the vocabulary registry and the English messages (M2-06)
+- [x] 5. Wire the vocabulary registry and the English messages (M2-06)
   - Create `packages/core/src/rules/vocabulary/index.ts` exporting `VOCABULARY` (a record over all 14 `CheckId`) and `paramsSchemaFor(check)`.
-  - Create `apps/web/src/i18n/en/rules.json` with an English message for every Check key and for `rules.checked_against`. Write no wording that promises a bank outcome.
+  - Add to `apps/web/src/i18n/en.json` (under `rules.*`) an English message for every Check key and for `rules.checked_against`. Write no wording that promises a bank outcome.
   - Re-export `VOCABULARY` and `paramsSchemaFor` from `packages/core/src/rules/index.ts`.
   - _Requirements: R2.1, R2.3, R2.4, R5.7_
 
@@ -51,9 +51,9 @@ Notes that apply to every task:
   - Add a `when`-condition test over service level, cross-border, party role and currency, using `address-required-when`.
   - _Requirements: R2.6, R2.7, R2.8, R8.2_
 
-- [ ] 7. Write per-Check pass/fail unit tests for the content Checks and the message keys (M2-06)
+- [x] 7. Write per-Check pass/fail unit tests for the content Checks and the message keys (M2-06)
   - In `packages/core/src/rules/vocabulary/`, add one test file per Check from task 4, each with a passing and a failing case.
-  - Add one test that iterates `CHECK_IDS` and asserts each Check's message key exists in `apps/web/src/i18n/en/rules.json`.
+  - Add one test that iterates `CHECK_IDS` and asserts each Check's message key exists in `apps/web/src/i18n/en.json`.
   - _Requirements: R2.4, R2.7, R2.8, R8.2_
 
 - [x] 8. Implement the Element_Map (M2-06)
@@ -187,7 +187,7 @@ Notes that apply to every task:
   - **Validates: P5**
   - _Requirements: R4.7, R4.8, R4.12, R8.1_
 
-- [ ] 28. Final checkpoint - full validation gate
+- [x] 28. Final checkpoint - full validation gate
   - Ensure all tests pass, ask the user if questions arise.
   - Run `npx vitest run packages/core/src/rules`, `npx vitest run packages/rulepacks`, `npm run packs:check -w packages/rulepacks`, `npx tsc -b`, `npx biome check packages/core/src/rules packages/rulepacks` and `./scripts/landing-checks.sh --fast`.
   - Confirm each of the five property tasks has its counterexample and seed recorded, and that the real code was restored.
@@ -234,6 +234,5 @@ Notes that apply to every task:
 ```
 
 ## Status (2026-11-29, Claude Code)
-Tasks 5 and 7 stay open: `apps/web/src/i18n/en/rules.json` is not created yet, because M1-07 holds
-`apps/web` (#28 blocked note). Task 28 stays open: the gate's `messages.test.ts` fails until that file
-exists. All other tests pass.
+All tasks are done. After M1-07 merged (544ed85), the 21 `rules.*` messages went into the single
+catalogue `apps/web/src/i18n/en.json`, M1-07's layout. `packages/rulepacks/test/messages.test.ts` reads that file.

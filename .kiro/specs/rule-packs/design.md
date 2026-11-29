@@ -642,8 +642,8 @@ The real code passed all five at 500 runs, and in six repeat runs at 2,000 runs 
   it. The child overrides `hybrid-two-lines` in place and appends `street-required-in-eur`.
 - Placement findings carry `code`. Their message key is `rules.placement.<code, with the dot as an
   underscore>`. Check messages are `rules.check.<id, with dashes as underscores>`.
-- The message catalogue is `apps/web/src/i18n/en/rules.json`. It is not created yet, because M1-07
-  holds `apps/web` (see #28).
+- The messages live in the single web catalogue `apps/web/src/i18n/en.json`, under `rules.*`. M1-07
+  keeps one catalogue (BL-01 7184280744), so there is no per-namespace `en/rules.json`.
 - Charsets: `sepa-latin` is verified against `boi-pain001-09-structure`. `swift-x` and `cbpr-plus`
   are `verified: false`: no public copy is captured (BL-01).
 
@@ -667,7 +667,7 @@ The real code passed all five at 500 runs, and in six repeat runs at 2,000 runs 
 **Unit tests** (Requirement 8.2–8.5), one file per concern, example-based:
 
 - `vocabulary/*.test.ts` — one passing and one failing case per Check (14 files/Checks ×2 cases),
-  verifying each Check's `messageKey` and that its i18n key exists in `apps/web/src/i18n/en/rules.json`
+  verifying each Check's `messageKey` and that its i18n key exists in `apps/web/src/i18n/en.json`
   (a small test iterates `CHECK_IDS` and asserts a key exists per id, rather than one assertion per
   file, to catch a missing translation even if a Check's own unit test forgets to check for it).
 - `element-map.test.ts` — the two placement examples named in Requirement 8.3/8.4 (`.03` hybrid with

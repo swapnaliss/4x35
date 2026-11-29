@@ -133,6 +133,7 @@ The tasks were implemented by Claude Code from the specs' task lists; Kiro autho
 specs (Claude Code): ingest R1.3 answers 400 (not 422) for an invalid `form`, as the API's schema errors do; the
 `ingest` header line names the extending tickets (M2-01, M2-05, M2-10) as the prompt asked. **M1-07 total: 10.75
 credits** (101.20 → 111.95; the pool is shared with concurrent workers, BL-01 7183592046).
+
 ### M2-06 · rule-packs spec
 
 | Date | Ticket | Surface | What ran | Kiro | Credits | Balance |

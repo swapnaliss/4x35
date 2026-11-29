@@ -50,7 +50,7 @@ This spec covers ticket M2-06 (pillar P3, versioned rule packs, ADR 0009). It de
 1. THE Vocabulary SHALL implement the Checks `required-elements`, `forbidden-elements`, `max-adrline`, `min-adrline`, `adrline-length`, `no-duplication`, `max-length`, `charset`, `placeholder-value`, `country-in-town`, `town-is-postcode`, `address-in-name`, `country-code-valid` and `address-required-when`.
 2. THE Vocabulary SHALL implement each Check as a pure function in its own file under `packages/core/src/rules/vocabulary/`.
 3. THE Vocabulary SHALL give each Check a message i18n key and params.
-4. THE Vocabulary SHALL provide an English message for each Check key in `apps/web/src/i18n/en/rules.json`.
+4. THE Vocabulary SHALL provide an English message for each Check key in `apps/web/src/i18n/en.json` (the single catalogue M1-07 keeps; keys under `rules.*`).
 5. THE Vocabulary SHALL define the charsets `cbpr-plus`, `sepa-latin` and `swift-x` as data, each with a source.
 6. THE Vocabulary SHALL support `when` conditions on service level, cross-border (debtor country differs from creditor country), party role and currency.
 7. WHEN a Check is given an address that satisfies it, THE Vocabulary SHALL return no Finding for that Check.
