@@ -150,3 +150,16 @@ Claude Code implemented the code and tests from the spec's tasks. Kiro wrote the
   - The planted-bug seeds 6101–6105 are recorded.
 
 **M2-06 total: 12.29 credits** (111.95 → 124.24; the pool is shared with concurrent workers, BL-01 7183592046).
+
+### M2-01 · ingest-csv spec
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-11-29 | M2-01 | Spec | `--mode spec` created `.kiro/specs/ingest-csv/` from the ticket, ADRs 0001/0011 and the thin-slice `ingest` spec, with the implementation decisions supplied in the prompt (lossless-only encoding candidates, UTF-8 first, ISO-8859-1 vs Windows-1252 by bytes 0x80–0x9F, chardet ranking with a 10-point margin for Shift_JIS vs Latin, quote/EOL/delimiter rules and their ambiguity findings, papaparse step mode with `meta.cursor` byte ranges, byte-splice writer with `escapeCell`, 422 + `failed` batch on rejection): EARS `requirements.md` (R1–R15), `design.md` with P1 `P-CSV-1`, P2 `P-CSV-2`, P3 `P-CSV-3`, `tasks.md` (13 tasks, dependency graph), `.config.kiro`; each file says `ingest-csv` extends the parent `ingest` spec | CLI 3.7.1 | 10.62 | 134.86 |
+
+The tasks were implemented by Claude Code from the spec's task list; Kiro authored the spec. Review edits to Kiro's
+spec (Claude Code): R14.2 ("usable by `apps/mcp`") removed, the ticket does not ask for it; R15.2 now records the
+planted bugs in `design.md` rather than in this log; `tasks.md` paths aligned with the ticket's deliverables (tests
+beside the codec in `src/csv/`, one `csv.property.test.ts`, arbitraries in `src/csv/test-support.ts`) and the planted
+bugs as built (seeds 2011–2013, table in `design.md`). **M2-01 total: 10.62 credits** (124.24 → 134.86; the pool is
+shared with the concurrent M2-06, BL-01 7183592046).

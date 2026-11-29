@@ -60,8 +60,17 @@ export function cell(
     { weight: 1, arbitrary: fc.constantFrom(delimiter, quote, `${quote}${quote}`, ",", ";") },
     { weight: 1, arbitrary: fc.constantFrom("\n", "\r\n", "\r") },
   );
+  // Lengths around the PostalAddress24 limits (15–17, 34–36, 69–71 characters).
+  const aroundLimit = fc
+    .tuple(
+      fc.constantFrom(15, 16, 17, 34, 35, 36, 69, 70, 71),
+      fc.array(fc.oneof(ascii, repertoire(encoding)), { minLength: 71, maxLength: 71 }),
+    )
+    .map(([n, a]) => [...a.join("")].slice(0, n).join(""))
+    .filter((c) => !c.startsWith(quote === '"' ? "'" : '"'));
   return fc.oneof(
     { weight: 1, arbitrary: fc.constant("") },
+    { weight: 1, arbitrary: aroundLimit },
     {
       weight: 6,
       arbitrary: fc
