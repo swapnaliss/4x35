@@ -10,6 +10,8 @@ export const BatchSchema = z
     form: z.enum(TARGET_FORMS),
     pack: z.object({ id: z.string(), version: z.string() }),
     sha256: z.string(),
+    /** The uploaded file's name as sent, or null (batches before M2-01, or none sent). */
+    fileName: z.string().nullable(),
     size: z.number().int(),
     recordCount: z.number().int(),
     /** A reason code such as `csv.no_address_columns` when the batch failed. */
@@ -28,6 +30,7 @@ export function batchJson(
     form: row.form as BatchJson["form"],
     pack: { id: row.packId, version: row.packVersion },
     sha256: row.sha256,
+    fileName: row.fileName,
     size: row.size,
     recordCount: row.recordCount,
     failureReason: row.failureReason,

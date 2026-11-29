@@ -1,4 +1,4 @@
-Thin slice (M1-07). Extended by M2: M2-01 (encodings; decides whether `ingest` becomes the parent of `ingest-csv`, `ingest-xlsx`, `ingest-pain001`, `ingest-mt101`), M2-05 (column mapping), M2-10 (structuring pipeline).
+Thin slice (M1-07). Extended by M2: M2-05 (column mapping), M2-10 (structuring pipeline). **Parent spec** (decided in M2-01, BL-01 7139130264): `ingest` owns upload, dedup, the `BatchUploaded` event and the parse job; each format's codec has its own child spec: [`ingest-csv`](../ingest-csv/requirements.md) (M2-01), `ingest-xlsx` (M2-02), `ingest-pain001` (M2-03), `ingest-mt101` (M2-04).
 
 # Requirements Document
 

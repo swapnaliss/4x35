@@ -7,17 +7,28 @@ import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import type { AppEnv } from "../app.js";
 import { BatchSchema, batchJson, batchRowJson } from "../batches/schema.js";
 import { API_PREFIX, problems } from "../identity/routes.js";
-import { problem } from "../middleware/problem.js";
+import { problem, problemBody } from "../middleware/problem.js";
 import { callerOf } from "../workspaces/caller.js";
-import { decodeUtf8, MAX_UPLOAD_BYTES } from "./csv.js";
+import { detailOf, MAX_UPLOAD_BYTES } from "./csv.js";
 import { ingestUpload } from "./upload.js";
 
 const Params = z.object({ id: z.uuid() });
 
+/** RFC 9457 problem with the failed batch's id and reason code (M2-01). */
+const RejectedProblem = z.object({
+  type: z.literal("about:blank"),
+  title: z.string(),
+  status: z.literal(422),
+  detail: z.string(),
+  batchId: z.uuid(),
+  reason: z.string(),
+});
+
 const upload = createRoute({
   method: "post",
   path: `${API_PREFIX}/workspaces/{id}/batches`,
-  summary: "Upload a CSV (UTF-8, ≤ 10 MB) as a new batch, checked against core-minimal@0.1.0",
+  summary:
+    "Upload a CSV (≤ 10 MB, ≤ 20,000 data rows; UTF-8, UTF-16 with BOM, Windows-1252, ISO-8859-1 or Shift_JIS) as a new batch, checked against core-minimal@0.1.0",
   request: {
     params: Params,
     body: {
@@ -46,6 +57,11 @@ const upload = createRoute({
       },
     },
     ...problems(400, 401, 403, 404, 413, 415),
+    422: {
+      description:
+        "The CSV check rejected the file (decode error, ambiguous format, NUL, more than 20,000 data rows): the batch was written and is `failed`",
+      content: { "application/problem+json": { schema: RejectedProblem } },
+    },
   },
 });
 
@@ -62,8 +78,6 @@ const list = createRoute({
     ...problems(401, 403, 404),
   },
 });
-
-export const NOT_UTF8 = "Save the file as UTF-8 text and upload it again.";
 
 export function registerIngestRoutes(app: OpenAPIHono<AppEnv>, deps: { db: Database }): void {
   const { db } = deps;
@@ -90,9 +104,32 @@ export function registerIngestRoutes(app: OpenAPIHono<AppEnv>, deps: { db: Datab
       }
       const bytes = new Uint8Array(await file.arrayBuffer());
       if (bytes.byteLength === 0) return problem(c, 400, "The file is empty.");
-      if (decodeUtf8(bytes) === undefined) return problem(c, 415, NOT_UTF8);
       const form = (formField as TargetForm | undefined) ?? "hybrid";
-      const r = await ingestUpload(db, { workspaceId, userId, bytes, form });
+      // The name is stored as sent (never shortened); one Postgres text cannot hold, or a name
+      // longer than any file system allows, is refused rather than altered.
+      const fileName = file.name === "" ? null : file.name;
+      if (
+        fileName !== null &&
+        (fileName.length > 1024 || !fileName.isWellFormed() || fileName.includes("\u0000"))
+      ) {
+        return problem(
+          c,
+          400,
+          "The file name cannot be stored. Rename the file and upload it again.",
+        );
+      }
+      const r = await ingestUpload(db, { workspaceId, userId, bytes, form, fileName });
+      if (r.rejected !== undefined) {
+        const body = {
+          type: "about:blank" as const,
+          title: problemBody(422).title,
+          status: 422 as const,
+          detail: detailOf(r.rejected),
+          batchId: r.batch.id,
+          reason: r.rejected,
+        };
+        return c.json(body, 422, { "content-type": "application/problem+json" });
+      }
       const count = r.created
         ? 0
         : (await forWorkspace({ workspaceId }, db).records.countByStatus(r.batch.id)).reduce(

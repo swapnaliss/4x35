@@ -1,0 +1,947 @@
+[
+  {
+    "file": "utf8-comma-lf.csv",
+    "format": {
+      "encoding": "utf-8",
+      "bom": false,
+      "delimiter": ",",
+      "quote": "\"",
+      "eol": "\n",
+      "quoteAll": false
+    },
+    "dataRows": 9,
+    "table": [
+      [
+        "name",
+        "address1",
+        "address2",
+        "address3",
+        "country"
+      ],
+      [
+        "Fjordvik Handel AS",
+        "Sjøgata 14",
+        "4005 Stavanger",
+        "",
+        "NO"
+      ],
+      [
+        "Brødrene Ølstad ANS",
+        "Kirkevegen 3, 2. etasje",
+        "7010 Trondheim",
+        "",
+        "NO"
+      ],
+      [
+        "Müller & Weiß GmbH",
+        "Hauptstraße 27",
+        "Hinterhof",
+        "80331 München",
+        "DE"
+      ],
+      [
+        "Café Hélène SARL",
+        "12 rue de l'Église",
+        "75004 Paris",
+        "",
+        "FR"
+      ],
+      [
+        "Atelier \"Le Prés\"",
+        "3 place des Prés; bât. B",
+        "69002 Lyon",
+        "",
+        "FR"
+      ],
+      [
+        "Søndergaard ApS",
+        "Østergade 9\nbaghuset",
+        "1100 København K",
+        "",
+        "DK"
+      ],
+      [
+        "Größer Logistik KG",
+        "Am Fluß 5",
+        "",
+        "20095 Hamburg",
+        "DE"
+      ],
+      [
+        "Peña y Núñez SL",
+        "Calle Mayor 8, 3º",
+        "28013 Madrid",
+        "",
+        "ES"
+      ],
+      [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "Åkerlund Trä AB",
+        "Storgatan 41",
+        "411 38 Göteborg",
+        "",
+        "SE"
+      ]
+    ]
+  },
+  {
+    "file": "utf8-bom-semicolon-crlf.csv",
+    "format": {
+      "encoding": "utf-8",
+      "bom": true,
+      "delimiter": ";",
+      "quote": "\"",
+      "eol": "\r\n",
+      "quoteAll": false
+    },
+    "dataRows": 9,
+    "table": [
+      [
+        "name",
+        "address1",
+        "address2",
+        "address3",
+        "country"
+      ],
+      [
+        "Fjordvik Handel AS",
+        "Sjøgata 14",
+        "4005 Stavanger",
+        "",
+        "NO"
+      ],
+      [
+        "Brødrene Ølstad ANS",
+        "Kirkevegen 3, 2. etasje",
+        "7010 Trondheim",
+        "",
+        "NO"
+      ],
+      [
+        "Müller & Weiß GmbH",
+        "Hauptstraße 27",
+        "Hinterhof",
+        "80331 München",
+        "DE"
+      ],
+      [
+        "Café Hélène SARL",
+        "12 rue de l'Église",
+        "75004 Paris",
+        "",
+        "FR"
+      ],
+      [
+        "Atelier \"Le Prés\"",
+        "3 place des Prés; bât. B",
+        "69002 Lyon",
+        "",
+        "FR"
+      ],
+      [
+        "Søndergaard ApS",
+        "Østergade 9\nbaghuset",
+        "1100 København K",
+        "",
+        "DK"
+      ],
+      [
+        "Größer Logistik KG",
+        "Am Fluß 5",
+        "",
+        "20095 Hamburg",
+        "DE"
+      ],
+      [
+        "Peña y Núñez SL",
+        "Calle Mayor 8, 3º",
+        "28013 Madrid",
+        "",
+        "ES"
+      ],
+      [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "Åkerlund Trä AB",
+        "Storgatan 41",
+        "411 38 Göteborg",
+        "",
+        "SE"
+      ]
+    ]
+  },
+  {
+    "file": "utf8-singlequote-pipe-crlf.csv",
+    "format": {
+      "encoding": "utf-8",
+      "bom": false,
+      "delimiter": "|",
+      "quote": "'",
+      "eol": "\r\n",
+      "quoteAll": false
+    },
+    "dataRows": 9,
+    "table": [
+      [
+        "name",
+        "address1",
+        "address2",
+        "address3",
+        "country"
+      ],
+      [
+        "Fjordvik Handel AS",
+        "Sjøgata 14",
+        "4005 Stavanger",
+        "",
+        "NO"
+      ],
+      [
+        "Brødrene Ølstad ANS",
+        "Kirkevegen 3, 2. etasje",
+        "7010 Trondheim",
+        "",
+        "NO"
+      ],
+      [
+        "Müller & Weiß GmbH",
+        "Hauptstraße 27",
+        "Hinterhof",
+        "80331 München",
+        "DE"
+      ],
+      [
+        "Café Hélène SARL",
+        "12 rue de l'Église",
+        "75004 Paris",
+        "",
+        "FR"
+      ],
+      [
+        "Atelier \"Le Prés\"",
+        "3 place des Prés; bât. B",
+        "69002 Lyon",
+        "",
+        "FR"
+      ],
+      [
+        "Søndergaard ApS",
+        "Østergade 9\nbaghuset",
+        "1100 København K",
+        "",
+        "DK"
+      ],
+      [
+        "Größer Logistik KG",
+        "Am Fluß 5",
+        "",
+        "20095 Hamburg",
+        "DE"
+      ],
+      [
+        "Peña y Núñez SL",
+        "Calle Mayor 8, 3º",
+        "28013 Madrid",
+        "",
+        "ES"
+      ],
+      [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "Åkerlund Trä AB",
+        "Storgatan 41",
+        "411 38 Göteborg",
+        "",
+        "SE"
+      ]
+    ]
+  },
+  {
+    "file": "utf8-quoteall-tab-lf.csv",
+    "format": {
+      "encoding": "utf-8",
+      "bom": false,
+      "delimiter": "\t",
+      "quote": "\"",
+      "eol": "\n",
+      "quoteAll": true
+    },
+    "dataRows": 9,
+    "table": [
+      [
+        "name",
+        "address1",
+        "address2",
+        "address3",
+        "country"
+      ],
+      [
+        "Fjordvik Handel AS",
+        "Sjøgata 14",
+        "4005 Stavanger",
+        "",
+        "NO"
+      ],
+      [
+        "Brødrene Ølstad ANS",
+        "Kirkevegen 3, 2. etasje",
+        "7010 Trondheim",
+        "",
+        "NO"
+      ],
+      [
+        "Müller & Weiß GmbH",
+        "Hauptstraße 27",
+        "Hinterhof",
+        "80331 München",
+        "DE"
+      ],
+      [
+        "Café Hélène SARL",
+        "12 rue de l'Église",
+        "75004 Paris",
+        "",
+        "FR"
+      ],
+      [
+        "Atelier \"Le Prés\"",
+        "3 place des Prés; bât. B",
+        "69002 Lyon",
+        "",
+        "FR"
+      ],
+      [
+        "Søndergaard ApS",
+        "Østergade 9\nbaghuset",
+        "1100 København K",
+        "",
+        "DK"
+      ],
+      [
+        "Größer Logistik KG",
+        "Am Fluß 5",
+        "",
+        "20095 Hamburg",
+        "DE"
+      ],
+      [
+        "Peña y Núñez SL",
+        "Calle Mayor 8, 3º",
+        "28013 Madrid",
+        "",
+        "ES"
+      ],
+      [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "Åkerlund Trä AB",
+        "Storgatan 41",
+        "411 38 Göteborg",
+        "",
+        "SE"
+      ]
+    ]
+  },
+  {
+    "file": "utf16le-bom-tab-crlf.csv",
+    "format": {
+      "encoding": "utf-16le",
+      "bom": true,
+      "delimiter": "\t",
+      "quote": "\"",
+      "eol": "\r\n",
+      "quoteAll": false
+    },
+    "dataRows": 9,
+    "table": [
+      [
+        "name",
+        "address1",
+        "address2",
+        "address3",
+        "country"
+      ],
+      [
+        "Fjordvik Handel AS",
+        "Sjøgata 14",
+        "4005 Stavanger",
+        "",
+        "NO"
+      ],
+      [
+        "Brødrene Ølstad ANS",
+        "Kirkevegen 3, 2. etasje",
+        "7010 Trondheim",
+        "",
+        "NO"
+      ],
+      [
+        "Müller & Weiß GmbH",
+        "Hauptstraße 27",
+        "Hinterhof",
+        "80331 München",
+        "DE"
+      ],
+      [
+        "Café Hélène SARL",
+        "12 rue de l'Église",
+        "75004 Paris",
+        "",
+        "FR"
+      ],
+      [
+        "Atelier \"Le Prés\"",
+        "3 place des Prés; bât. B",
+        "69002 Lyon",
+        "",
+        "FR"
+      ],
+      [
+        "Søndergaard ApS",
+        "Østergade 9\nbaghuset",
+        "1100 København K",
+        "",
+        "DK"
+      ],
+      [
+        "Größer Logistik KG",
+        "Am Fluß 5",
+        "",
+        "20095 Hamburg",
+        "DE"
+      ],
+      [
+        "Peña y Núñez SL",
+        "Calle Mayor 8, 3º",
+        "28013 Madrid",
+        "",
+        "ES"
+      ],
+      [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "Åkerlund Trä AB",
+        "Storgatan 41",
+        "411 38 Göteborg",
+        "",
+        "SE"
+      ]
+    ]
+  },
+  {
+    "file": "utf16be-bom-comma-lf.csv",
+    "format": {
+      "encoding": "utf-16be",
+      "bom": true,
+      "delimiter": ",",
+      "quote": "\"",
+      "eol": "\n",
+      "quoteAll": false
+    },
+    "dataRows": 6,
+    "table": [
+      [
+        "name",
+        "address1",
+        "address2",
+        "address3",
+        "country"
+      ],
+      [
+        "架空商事株式会社",
+        "東京都千代田区丸の内一丁目９番２号",
+        "グラントウキョウビル１２階",
+        "",
+        "JP"
+      ],
+      [
+        "山田精機合同会社",
+        "大阪府大阪市北区梅田三丁目４番５号",
+        "",
+        "",
+        "JP"
+      ],
+      [
+        "鈴木物産株式会社",
+        "愛知県名古屋市中村区名駅二丁目３番",
+        "第一ビル",
+        "〒450-0002",
+        "JP"
+      ],
+      [
+        "株式会社さくら運輸",
+        "北海道札幌市中央区北一条西四丁目",
+        "",
+        "",
+        "JP"
+      ],
+      [
+        "有限会社みどり農園",
+        "福岡県福岡市博多区博多駅前二丁目１番",
+        "博多ビル３階",
+        "",
+        "JP"
+      ],
+      [
+        "Tanaka Trading K.K.",
+        "2-1 Marunouchi, Chiyoda-ku",
+        "東京都",
+        "",
+        "JP"
+      ]
+    ]
+  },
+  {
+    "file": "windows-1252-semicolon-crlf.csv",
+    "format": {
+      "encoding": "windows-1252",
+      "bom": false,
+      "delimiter": ";",
+      "quote": "\"",
+      "eol": "\r\n",
+      "quoteAll": false
+    },
+    "dataRows": 11,
+    "table": [
+      [
+        "name",
+        "address1",
+        "address2",
+        "address3",
+        "country"
+      ],
+      [
+        "Fjordvik Handel AS",
+        "Sjøgata 14",
+        "4005 Stavanger",
+        "",
+        "NO"
+      ],
+      [
+        "Brødrene Ølstad ANS",
+        "Kirkevegen 3, 2. etasje",
+        "7010 Trondheim",
+        "",
+        "NO"
+      ],
+      [
+        "Müller & Weiß GmbH",
+        "Hauptstraße 27",
+        "Hinterhof",
+        "80331 München",
+        "DE"
+      ],
+      [
+        "O’Connell Trading Ltd",
+        "Dock Road 2 – Unit 5",
+        "Cork T12 X0Y1",
+        "",
+        "IE"
+      ],
+      [
+        "Prix €uro Brasserie",
+        "8 quai d’Orsay",
+        "75007 Paris",
+        "",
+        "FR"
+      ],
+      [
+        "Café Hélène SARL",
+        "12 rue de l'Église",
+        "75004 Paris",
+        "",
+        "FR"
+      ],
+      [
+        "Atelier \"Le Prés\"",
+        "3 place des Prés; bât. B",
+        "69002 Lyon",
+        "",
+        "FR"
+      ],
+      [
+        "Søndergaard ApS",
+        "Østergade 9\nbaghuset",
+        "1100 København K",
+        "",
+        "DK"
+      ],
+      [
+        "Größer Logistik KG",
+        "Am Fluß 5",
+        "",
+        "20095 Hamburg",
+        "DE"
+      ],
+      [
+        "Peña y Núñez SL",
+        "Calle Mayor 8, 3º",
+        "28013 Madrid",
+        "",
+        "ES"
+      ],
+      [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "Åkerlund Trä AB",
+        "Storgatan 41",
+        "411 38 Göteborg",
+        "",
+        "SE"
+      ]
+    ]
+  },
+  {
+    "file": "windows-1252-comma-lf.csv",
+    "format": {
+      "encoding": "windows-1252",
+      "bom": false,
+      "delimiter": ",",
+      "quote": "\"",
+      "eol": "\n",
+      "quoteAll": false
+    },
+    "dataRows": 11,
+    "table": [
+      [
+        "name",
+        "address1",
+        "address2",
+        "address3",
+        "country"
+      ],
+      [
+        "Fjordvik Handel AS",
+        "Sjøgata 14",
+        "4005 Stavanger",
+        "",
+        "NO"
+      ],
+      [
+        "Brødrene Ølstad ANS",
+        "Kirkevegen 3, 2. etasje",
+        "7010 Trondheim",
+        "",
+        "NO"
+      ],
+      [
+        "Müller & Weiß GmbH",
+        "Hauptstraße 27",
+        "Hinterhof",
+        "80331 München",
+        "DE"
+      ],
+      [
+        "O’Connell Trading Ltd",
+        "Dock Road 2 – Unit 5",
+        "Cork T12 X0Y1",
+        "",
+        "IE"
+      ],
+      [
+        "Prix €uro Brasserie",
+        "8 quai d’Orsay",
+        "75007 Paris",
+        "",
+        "FR"
+      ],
+      [
+        "Café Hélène SARL",
+        "12 rue de l'Église",
+        "75004 Paris",
+        "",
+        "FR"
+      ],
+      [
+        "Atelier \"Le Prés\"",
+        "3 place des Prés; bât. B",
+        "69002 Lyon",
+        "",
+        "FR"
+      ],
+      [
+        "Søndergaard ApS",
+        "Østergade 9\nbaghuset",
+        "1100 København K",
+        "",
+        "DK"
+      ],
+      [
+        "Größer Logistik KG",
+        "Am Fluß 5",
+        "",
+        "20095 Hamburg",
+        "DE"
+      ],
+      [
+        "Peña y Núñez SL",
+        "Calle Mayor 8, 3º",
+        "28013 Madrid",
+        "",
+        "ES"
+      ],
+      [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "Åkerlund Trä AB",
+        "Storgatan 41",
+        "411 38 Göteborg",
+        "",
+        "SE"
+      ]
+    ]
+  },
+  {
+    "file": "iso-8859-1-pipe-cr.csv",
+    "format": {
+      "encoding": "iso-8859-1",
+      "bom": false,
+      "delimiter": "|",
+      "quote": "\"",
+      "eol": "\r",
+      "quoteAll": false
+    },
+    "dataRows": 9,
+    "table": [
+      [
+        "name",
+        "address1",
+        "address2",
+        "address3",
+        "country"
+      ],
+      [
+        "Fjordvik Handel AS",
+        "Sjøgata 14",
+        "4005 Stavanger",
+        "",
+        "NO"
+      ],
+      [
+        "Brødrene Ølstad ANS",
+        "Kirkevegen 3, 2. etasje",
+        "7010 Trondheim",
+        "",
+        "NO"
+      ],
+      [
+        "Müller & Weiß GmbH",
+        "Hauptstraße 27",
+        "Hinterhof",
+        "80331 München",
+        "DE"
+      ],
+      [
+        "Café Hélène SARL",
+        "12 rue de l'Église",
+        "75004 Paris",
+        "",
+        "FR"
+      ],
+      [
+        "Atelier \"Le Prés\"",
+        "3 place des Prés; bât. B",
+        "69002 Lyon",
+        "",
+        "FR"
+      ],
+      [
+        "Søndergaard ApS",
+        "Østergade 9\nbaghuset",
+        "1100 København K",
+        "",
+        "DK"
+      ],
+      [
+        "Größer Logistik KG",
+        "Am Fluß 5",
+        "",
+        "20095 Hamburg",
+        "DE"
+      ],
+      [
+        "Peña y Núñez SL",
+        "Calle Mayor 8, 3º",
+        "28013 Madrid",
+        "",
+        "ES"
+      ],
+      [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "Åkerlund Trä AB",
+        "Storgatan 41",
+        "411 38 Göteborg",
+        "",
+        "SE"
+      ]
+    ]
+  },
+  {
+    "file": "shift_jis-comma-crlf.csv",
+    "format": {
+      "encoding": "shift_jis",
+      "bom": false,
+      "delimiter": ",",
+      "quote": "\"",
+      "eol": "\r\n",
+      "quoteAll": false
+    },
+    "dataRows": 6,
+    "table": [
+      [
+        "name",
+        "address1",
+        "address2",
+        "address3",
+        "country"
+      ],
+      [
+        "架空商事株式会社",
+        "東京都千代田区丸の内一丁目９番２号",
+        "グラントウキョウビル１２階",
+        "",
+        "JP"
+      ],
+      [
+        "山田精機合同会社",
+        "大阪府大阪市北区梅田三丁目４番５号",
+        "",
+        "",
+        "JP"
+      ],
+      [
+        "鈴木物産株式会社",
+        "愛知県名古屋市中村区名駅二丁目３番",
+        "第一ビル",
+        "〒450-0002",
+        "JP"
+      ],
+      [
+        "株式会社さくら運輸",
+        "北海道札幌市中央区北一条西四丁目",
+        "",
+        "",
+        "JP"
+      ],
+      [
+        "有限会社みどり農園",
+        "福岡県福岡市博多区博多駅前二丁目１番",
+        "博多ビル３階",
+        "",
+        "JP"
+      ],
+      [
+        "Tanaka Trading K.K.",
+        "2-1 Marunouchi, Chiyoda-ku",
+        "東京都",
+        "",
+        "JP"
+      ]
+    ]
+  },
+  {
+    "file": "shift_jis-tab-lf.csv",
+    "format": {
+      "encoding": "shift_jis",
+      "bom": false,
+      "delimiter": "\t",
+      "quote": "\"",
+      "eol": "\n",
+      "quoteAll": false
+    },
+    "dataRows": 6,
+    "table": [
+      [
+        "name",
+        "address1",
+        "address2",
+        "address3",
+        "country"
+      ],
+      [
+        "架空商事株式会社",
+        "東京都千代田区丸の内一丁目９番２号",
+        "グラントウキョウビル１２階",
+        "",
+        "JP"
+      ],
+      [
+        "山田精機合同会社",
+        "大阪府大阪市北区梅田三丁目４番５号",
+        "",
+        "",
+        "JP"
+      ],
+      [
+        "鈴木物産株式会社",
+        "愛知県名古屋市中村区名駅二丁目３番",
+        "第一ビル",
+        "〒450-0002",
+        "JP"
+      ],
+      [
+        "株式会社さくら運輸",
+        "北海道札幌市中央区北一条西四丁目",
+        "",
+        "",
+        "JP"
+      ],
+      [
+        "有限会社みどり農園",
+        "福岡県福岡市博多区博多駅前二丁目１番",
+        "博多ビル３階",
+        "",
+        "JP"
+      ],
+      [
+        "Tanaka Trading K.K.",
+        "2-1 Marunouchi, Chiyoda-ku",
+        "東京都",
+        "",
+        "JP"
+      ]
+    ]
+  }
+]

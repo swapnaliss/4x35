@@ -38,6 +38,8 @@ export const batches = pgTable(
     /** The uploaded bytes, never modified (R5). */
     original: bytea("original").notNull(),
     sha256: text("sha256").notNull(),
+    /** The uploaded file's name as the client sent it, or null (M2-01, BL-01 7254082472). */
+    fileName: text("file_name"),
     encoding: text("encoding").notNull(),
     delimiter: text("delimiter"),
     eol: text("eol"),

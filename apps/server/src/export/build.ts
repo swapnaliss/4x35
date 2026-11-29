@@ -9,7 +9,7 @@
 // M2-22 replaces this with the corrected artefacts.
 import { csvLine } from "@4x35/core";
 import { type BatchRow, type Executor, type ExportRow, forWorkspace } from "@4x35/db";
-import { decodeUtf8, readCsv } from "../ingest/csv.js";
+import { checkCsv } from "../ingest/csv.js";
 import { sha256Hex } from "../ingest/upload.js";
 import { checkRecords } from "../report/build.js";
 
@@ -29,15 +29,17 @@ export async function buildFindingsCsv(
   workspaceId: string,
   batch: BatchRow,
 ): Promise<Uint8Array> {
-  const text = decodeUtf8(batch.original);
-  if (text === undefined) throw new Error("findings export: batch bytes are not UTF-8");
-  const table = readCsv(text);
-  const width = table.header.length;
-  const lines = [csvLine([LOCATION_HEADER, ...table.header, FINDINGS_HEADER, PROPOSED_HEADER])];
+  // The original is read in its own encoding (M2-01); the findings CSV itself is UTF-8.
+  const check = checkCsv(batch.original);
+  if (!check.ok) throw new Error(`findings export: batch bytes do not parse (${check.reason})`);
+  const { table } = check;
+  const byRow = new Map(table.rows.map((r) => [r.index, r.cells]));
+  const width = table.headers.length;
+  const lines = [csvLine([LOCATION_HEADER, ...table.headers, FINDINGS_HEADER, PROPOSED_HEADER])];
   for (const r of await checkRecords(db, workspaceId, batch)) {
     if (r.record.location.kind !== "cell") continue;
     const row = r.record.location.row;
-    const cells = table.rows[row - 2] ?? [];
+    const cells = byRow.get(row) ?? [];
     const original = Array.from({ length: width }, (_, i) => cells[i] ?? "");
     lines.push(
       csvLine([

@@ -1,0 +1,28 @@
+{
+  "name": "@4x35/formats",
+  "version": "0.1.0",
+  "private": true,
+  "description": "File formats: pure codecs (CSV now; XLSX, pain.001, MT101 later). No DB access.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b test",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@4x35/core": "0.1.0",
+    "chardet": "2.2.0",
+    "iconv-lite": "0.7.3",
+    "papaparse": "5.7.1"
+  },
+  "devDependencies": {
+    "@types/papaparse": "5.5.2"
+  }
+}

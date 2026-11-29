@@ -2,20 +2,23 @@
 // One transaction per attempt: the batch row is locked, so a replay (or a second attempt after a
 // failed one) finds the batch no longer `uploaded` and changes nothing.
 //   uploaded → parsing → parsed → structuring   (records inserted, structuring jobs enqueued)
-//   uploaded → parsing → failed(reason)         (no address columns, or not UTF-8)
-import { CORE_MINIMAL_REF, countryByAlpha2, transitionBatch } from "@4x35/core";
+//   uploaded → parsing → failed(reason)         (no address columns, or the CSV check fails)
+// M2-01: the file is read in its own encoding by `@4x35/formats` (detection is deterministic, so
+// this is the format the upload stored). M1-08 moves the pure `checkCsv` call into its worker thread.
+import { CORE_MINIMAL_REF, transitionBatch } from "@4x35/core";
 import { forWorkspace, type RecordInsert, type Tx } from "@4x35/db";
+import { defaultColumnMap, extractRecords, LIST_PARTY_ROLE } from "@4x35/formats";
 import { z } from "zod";
 import { fanOut } from "../jobs/enqueue.js";
 import { defineJob } from "../jobs/registry.js";
 import { currentContext } from "../obs/request-id.js";
 import { STRUCTURE_COUNTRY_JOB, STRUCTURE_STEP } from "../structuring/country.job.js";
-import { decodeUtf8, detectColumns, FAILURE_REASONS, readCsv, rowNumber } from "./csv.js";
+import { checkCsv, FAILURE_REASONS } from "./csv.js";
 
 export const PARSE_CSV_JOB = "ingest.parse-csv";
 export const PARSE_STEP = "parse";
-/** Party role of a master-list record (the CSV names no role). */
-export const LIST_PARTY_ROLE = "party";
+export { LIST_PARTY_ROLE };
+
 const INSERT_SLICE = 500;
 
 /** The `BatchUploaded` event: the payload of the parse job, enqueued in the upload transaction. */
@@ -40,43 +43,30 @@ export async function parseCsvBatch(tx: Tx, event: BatchUploaded): Promise<void>
   if (batch?.status !== "uploaded") return; // replay or gone: nothing to do
   await repos.batches.transition(batchId, ["uploaded"], transitionBatch("uploaded", "parsing"));
 
-  const text = decodeUtf8(batch.original);
-  if (text === undefined) return fail(tx, workspaceId, batchId, FAILURE_REASONS.notUtf8);
-  const table = readCsv(text);
-  const cols = detectColumns(table.header);
+  const check = checkCsv(batch.original);
+  if (!check.ok) return fail(tx, workspaceId, batchId, check.reason);
+  const cols = defaultColumnMap(check.table.headers);
   if (cols.address.length === 0) {
     return fail(tx, workspaceId, batchId, FAILURE_REASONS.noAddressColumns);
   }
-
-  const lineColumns = [...cols.address, ...(cols.country ? [cols.country] : [])];
-  const values: Omit<RecordInsert, "batchId">[] = table.rows.map((row, i) => {
-    const used = lineColumns.filter((c) => (row[c.index] ?? "").trim() !== "");
-    const countryCell = cols.country ? (row[cols.country.index] ?? "").trim() : "";
-    const hint = /^[A-Za-z]{2}$/.test(countryCell) ? countryByAlpha2(countryCell) : undefined;
-    return {
-      location: {
-        kind: "cell",
-        sheet: null,
-        row: rowNumber(i),
-        columns: used.map((c) => c.header),
-      },
-      partyRole: LIST_PARTY_ROLE,
-      name: cols.name === undefined ? null : (row[cols.name] ?? null),
-      // Original cells exactly as read: never trimmed or rewritten (R5).
-      originalLines: used.map((c) => row[c.index] ?? ""),
-      countryHint: hint?.alpha2 ?? null,
-      status: "pending",
-    };
-  });
+  const values: Omit<RecordInsert, "batchId">[] = extractRecords(check.table, cols).map((r) => ({
+    location: { ...r.location, columns: [...r.location.columns] },
+    partyRole: r.partyRole,
+    name: r.name,
+    // Original cells exactly as read, decoded from the file's encoding: never trimmed (R5).
+    originalLines: [...r.originalLines],
+    countryHint: r.countryHint,
+    status: "pending",
+  }));
   const ids: string[] = [];
   for (let i = 0; i < values.length; i += INSERT_SLICE) {
     ids.push(...(await repos.records.insertMany(batchId, values.slice(i, i + INSERT_SLICE))));
   }
 
   const columnMap: Record<string, string> = {};
-  if (cols.name !== undefined) columnMap.name = table.header[cols.name] ?? "name";
-  for (const [n, c] of cols.address.entries()) columnMap[`address${n + 1}`] = c.header;
-  if (cols.country) columnMap.country = cols.country.header;
+  if (cols.name !== undefined) columnMap.name = cols.name;
+  for (const [n, header] of cols.address.entries()) columnMap[`address${n + 1}`] = header;
+  if (cols.country !== undefined) columnMap.country = cols.country;
 
   await repos.batches.transition(batchId, ["parsing"], transitionBatch("parsing", "parsed"), {
     columnMap,
