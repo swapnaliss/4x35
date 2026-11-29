@@ -1,6 +1,8 @@
 // Audit module (architecture §5): append-only events. UPDATE and DELETE raise by trigger
 // (drizzle/0002_immutability.sql). No foreign keys: the log outlives purged batches and only holds
-// hashes (ADR 0023). Feature writes arrive with M1-08.
+// hashes (ADR 0023). Written by `recordAudit` (M1-08), in the action's own transaction.
+// `workspace_id` is null for identity events outside any workspace (sign-in, sign-out), and
+// `actor_id` is null for a failed sign-in with an unknown email (migration 0004).
 import { ActorKindSchema } from "@4x35/core";
 import { sql } from "drizzle-orm";
 import { check, index, pgTable, text, uuid } from "drizzle-orm/pg-core";
@@ -10,8 +12,8 @@ export const auditEvents = pgTable(
   "audit_events",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    workspaceId: uuid("workspace_id").notNull(),
-    actorId: uuid("actor_id").notNull(),
+    workspaceId: uuid("workspace_id"),
+    actorId: uuid("actor_id"),
     actorKind: text("actor_kind").notNull(),
     action: text("action").notNull(),
     subject: text("subject").notNull(),

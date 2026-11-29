@@ -26,6 +26,25 @@ export const idempotencyKeys = pgTable(
   ],
 );
 
+/**
+ * Fixed-window rate-limit counters (M1-08), shared by every web instance. `key` names the limit and
+ * its subject (`login:ip:<ip>`, `upload:user:<uuid>`, …; never an email in clear text), and
+ * `window_start` the window. One atomic upsert per request increments `count`.
+ */
+export const rateLimitBuckets = pgTable(
+  "rate_limit_buckets",
+  {
+    key: text("key").notNull(),
+    windowStart: timestamptz("window_start").notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (t) => [
+    primaryKey({ name: "rate_limit_buckets_pkey", columns: [t.key, t.windowStart] }),
+    index("rate_limit_buckets_window_idx").on(t.windowStart),
+    check("rate_limit_buckets_count_check", sql`${t.count} >= 0`),
+  ],
+);
+
 /** One row per job attempt (M1-05). No foreign key: timings hold no content and outlive a purge. */
 export const jobTimings = pgTable(
   "job_timings",

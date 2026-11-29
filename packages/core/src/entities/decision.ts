@@ -36,8 +36,10 @@ export type Decision = z.infer<typeof DecisionSchema>;
 export const AuditEventSchema = z
   .object({
     id: IdSchema,
-    workspaceId: IdSchema,
-    actorId: IdSchema,
+    /** Null for identity events outside any workspace (sign-in, sign-out; M1-08). */
+    workspaceId: IdSchema.nullable(),
+    /** Null for a failed sign-in with an unknown email (M1-08). */
+    actorId: IdSchema.nullable(),
     actorKind: ActorKindSchema,
     action: NonEmptyString,
     subject: NonEmptyString,
