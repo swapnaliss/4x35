@@ -11,6 +11,9 @@
       "path": "packages/db/test"
     },
     {
+      "path": "packages/formats/test"
+    },
+    {
       "path": "packages/llm/test"
     },
     {

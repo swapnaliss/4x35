@@ -1,0 +1,78 @@
+// Records from a parsed table (M2-01). Until M2-05's mapping UI, the column map is M1-07's header
+// detection: `name`, `address1`..`address4`, `country` (case-insensitive, trimmed). Original cells
+// are copied exactly as read: never trimmed or rewritten (R5).
+import { countryByAlpha2 } from "@4x35/core";
+import type { ParsedTable } from "./types.js";
+
+export const ADDRESS_COLUMNS = ["address1", "address2", "address3", "address4"] as const;
+export const NAME_COLUMN = "name";
+export const COUNTRY_COLUMN = "country";
+/** Party role of a master-list record (the CSV names no role). */
+export const LIST_PARTY_ROLE = "party";
+
+/** Column map by header text (the shape stored in `batches.column_map` lists the same headers). */
+export interface CsvColumnMap {
+  readonly name?: string;
+  /** Address line columns in order. */
+  readonly address: readonly string[];
+  readonly country?: string;
+}
+
+export interface ExtractedRecord {
+  readonly location: {
+    readonly kind: "cell";
+    readonly sheet: null;
+    /** Record number in the file (header = 1). */
+    readonly row: number;
+    /** Headers of the non-empty address and country cells, in `originalLines` order. */
+    readonly columns: readonly string[];
+  };
+  readonly partyRole: string;
+  readonly name: string | null;
+  readonly originalLines: readonly string[];
+  /** ISO alpha-2 of a two-letter country cell the bundled list knows, else null. */
+  readonly countryHint: string | null;
+}
+
+/** M1-07's header detection: the first header matching each name. */
+export function defaultColumnMap(headers: readonly string[]): CsvColumnMap {
+  const norm = headers.map((h) => h.trim().toLowerCase());
+  const header = (name: string): string | undefined => {
+    const i = norm.indexOf(name);
+    return i >= 0 ? headers[i] : undefined;
+  };
+  const name = header(NAME_COLUMN);
+  const country = header(COUNTRY_COLUMN);
+  return {
+    ...(name === undefined ? {} : { name }),
+    address: ADDRESS_COLUMNS.flatMap((a) => {
+      const h = header(a);
+      return h === undefined ? [] : [h];
+    }),
+    ...(country === undefined ? {} : { country }),
+  };
+}
+
+/** One record per data row that has any non-blank cell. */
+export function extractRecords(table: ParsedTable, columnMap: CsvColumnMap): ExtractedRecord[] {
+  const at = (h: string) => table.headers.indexOf(h);
+  const lineCols = [...columnMap.address, ...(columnMap.country ? [columnMap.country] : [])]
+    .map((header) => ({ header, index: at(header) }))
+    .filter((c) => c.index >= 0);
+  const nameIndex = columnMap.name === undefined ? -1 : at(columnMap.name);
+  const countryIndex = columnMap.country === undefined ? -1 : at(columnMap.country);
+  return table.rows
+    .filter((row) => row.cells.some((c) => c.trim() !== ""))
+    .map((row) => {
+      const used = lineCols.filter((c) => (row.cells[c.index] ?? "").trim() !== "");
+      const countryCell = countryIndex >= 0 ? (row.cells[countryIndex] ?? "").trim() : "";
+      const hint = /^[A-Za-z]{2}$/.test(countryCell) ? countryByAlpha2(countryCell) : undefined;
+      return {
+        location: { kind: "cell", sheet: null, row: row.index, columns: used.map((c) => c.header) },
+        partyRole: LIST_PARTY_ROLE,
+        name: nameIndex >= 0 ? (row.cells[nameIndex] ?? null) : null,
+        originalLines: used.map((c) => row.cells[c.index] ?? ""),
+        countryHint: hint?.alpha2 ?? null,
+      };
+    });
+}

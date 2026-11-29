@@ -8,6 +8,7 @@ COPY package.json package-lock.json .npmrc ./
 COPY packages/core/package.json packages/core/
 COPY packages/rulepacks/package.json packages/rulepacks/
 COPY packages/db/package.json packages/db/
+COPY packages/formats/package.json packages/formats/
 COPY packages/llm/package.json packages/llm/
 COPY apps/server/package.json apps/server/
 COPY apps/web/package.json apps/web/
@@ -47,6 +48,8 @@ COPY --from=build /app/packages/core/package.json packages/core/
 COPY --from=build /app/packages/core/dist packages/core/dist
 COPY --from=build /app/packages/db/package.json packages/db/
 COPY --from=build /app/packages/db/dist packages/db/dist
+COPY --from=build /app/packages/formats/package.json packages/formats/
+COPY --from=build /app/packages/formats/dist packages/formats/dist
 # The built web app, served by the API process on the same origin (M1-07, src/web/static.ts).
 COPY --from=build /app/apps/web/dist apps/web/dist
 # SQL migrations for the Render pre-deploy step `node packages/db/dist/migrate.js` (M0-07): it
