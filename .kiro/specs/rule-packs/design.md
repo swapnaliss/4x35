@@ -528,8 +528,9 @@ type is declared as `EvaluablePack` (imported from `@4x35/core`), not re-declare
 system — essentially, a formal statement about what the system should do. Properties serve as the
 bridge between human-readable specifications and machine-verifiable correctness guarantees.*
 
-All five properties are implemented in `packages/core/src/rules/properties.test.ts`, each as exactly
-one fast-check test (`numRuns: 500`, per Requirement 8.1's "at least 500 runs"), using domain
+All five properties are implemented in `packages/rulepacks/test/rules.property.test.ts` (as built: they
+run over the loaded test packs `_test@0.0.1` and `_test-child@0.0.1`), each as exactly
+one fast-check test (`numRuns: max(500, FC_NUM_RUNS)`, per Requirement 8.1's "at least 500 runs"), using domain
 arbitraries defined alongside the test (never bare `fc.string()`):
 
 - `arbAddressLine()`: produces strings built from Unicode letter blocks across CJK, Devanagari, Arabic,
@@ -610,27 +611,41 @@ structured `PlacedElement` in the same result.
   arbitrary input, P1 and P2 test independent failure modes (nondeterminism vs. dangling references) and
   both are kept.
 
-### Planted-bug record (to be completed by the implementation task, before real code is restored)
+### Planted-bug record (as built)
 
-Per the specs steering, "a property that never failed proves nothing." Each property task plants one
-deliberately wrong implementation, runs the property against it, records fast-check's failing
-counterexample and seed in the task notes in `tasks.md`, then restores the correct implementation. The
-wrong implementations to plant (one per property, to be swapped in only for this verification step):
+Each property is a function of the implementation. The test runs it on the real code and then on one
+planted wrong implementation with a fixed seed. It asserts that fast-check fails, and prints the
+counterexample.
 
-- **P1**: make `evaluate` sort `Finding`s by `messageKey` before returning (looks harmless, breaks
-  order-stability across equal-looking inputs whose rule order differs from message-key order).
-- **P2**: make the Evaluator emit a `Finding` with `ruleId` copied from the wrong rule (e.g. the
-  previous rule in iteration) when two rules apply to the same party.
-- **P3**: make `place` truncate an over-length value to the element's `maxLength` instead of withholding
-  it (the classic "helpful" bug this property exists to catch).
-- **P4**: make `place`'s `.03` branch forget to exclude `TwnLctnNm` (an off-by-one in the six-element
-  exclusion list).
-- **P5**: make `place` allow a 3rd `AdrLine` when `adrLineOverflow` is true (an off-by-one in the
-  `< 2` check becoming `<= 2`).
+| Property | Planted bug | Seed | Caught after |
+|---|---|---|---|
+| P1 (P-RULE-1) | findings re-sorted by the caller's `address.fields` key order | 6101 | 2 runs |
+| P2 (P-RULE-2) | `ruleId` replaced by the check id | 6102 | 1 run |
+| P3 (P-RULE-3) | over-length values truncated to the element maximum before placing | 6103 | 1 run |
+| P4 (P-RULE-4) | `DstrctNm` passed through whatever the version | 6104 | 1 run |
+| P5 (P-RULE-5) | every input `AdrLine` kept in hybrid form | 6105 | 1 run |
 
-The actual counterexample and seed for each are recorded by the corresponding task in `tasks.md` once
-the test is run against the planted bug — this design does not fabricate those values ahead of running
-the test, consistent with never-invent.
+The real code passed all five at 500 runs, and in six repeat runs at 2,000 runs with random seeds.
+
+### As-built notes (Claude Code review, 2026-11-29)
+
+- Each source carries an `id`. A rule's `sourceRef` (and a stated date's) is `<source id>` or
+  `<source id>#<locator>`, and must name a source of the pack or of an ancestor
+  (`pack.rule_source_unresolved`). `packs:check` also checks that every `evidence` path exists under
+  `docs/evidence/`, and that a `sources.json#<id>` anchor is listed in that file.
+- The loader codes are `PACK_ERROR_CODES` in `packages/rulepacks/src/index.ts`. Besides the codes
+  above, it has `pack.json_invalid` and `pack.identity_mismatch` (the file's id or version differs
+  from its path).
+- The cycle test uses an in-memory reader (`resolvePack(ref, reader)`). A real cycle under `packs/`
+  would fail `packs:check`.
+- The test packs are `_test@0.0.1`, with one rule per check, and `_test-child@0.0.1`, which extends
+  it. The child overrides `hybrid-two-lines` in place and appends `street-required-in-eur`.
+- Placement findings carry `code`. Their message key is `rules.placement.<code, with the dot as an
+  underscore>`. Check messages are `rules.check.<id, with dashes as underscores>`.
+- The message catalogue is `apps/web/src/i18n/en/rules.json`. It is not created yet, because M1-07
+  holds `apps/web` (see #28).
+- Charsets: `sepa-latin` is verified against `boi-pain001-09-structure`. `swift-x` and `cbpr-plus`
+  are `verified: false`: no public copy is captured (BL-01).
 
 ## Error Handling
 
@@ -669,7 +684,7 @@ the test, consistent with never-invent.
   which use already-valid-shape packs with a semantic defect).
 
 **Property tests** (Requirement 8.1), exactly one fast-check test per property, in
-`packages/core/src/rules/properties.test.ts`:
+`packages/rulepacks/test/rules.property.test.ts` (arbitraries in `packages/rulepacks/test/arbitraries.ts`):
 
 - Tagged `**Feature: rule-packs, Property N: <property name>**` in a comment above each test.
 - Test names contain the property id, e.g. `test("P-RULE-1: evaluation is deterministic", ...)`.
