@@ -203,6 +203,21 @@ ProgressPanel ("Structuring addresses: 120 of 500, step 2 of 4: splitting lines"
 | `upload.partial.openExisting` | Open that batch |
 | `upload.success.toast` | Upload saved. Checking against {{pack}}. |
 
+### Added for the thin slice (M1-07)
+
+| Key | en |
+|---|---|
+| `upload.dropZone.formatsCsv` | CSV in UTF-8, with a header row |
+| `upload.columns.hint` | 4x35 reads the columns named name, address1 to address4 and country. At least one address column is needed. Other columns stay in your file and are not read. |
+| `upload.pack.fixed` | Checked against {{pack}}: structural checks only; no bank rules. |
+| `upload.selected.label` | Chosen file |
+| `upload.selected.summary` | {{file}} · {{size}} |
+| `upload.actions.uploadAndCheck` | Upload and check |
+| `upload.actions.uploading` | Uploading |
+| `upload.error.noFile` | Choose a CSV file first. |
+| `upload.error.notCsv` | This version reads CSV files only. Save the list as CSV UTF-8 and upload it again. |
+| `upload.error.notUtf8` | This file is not UTF-8 text. Save it as CSV UTF-8 and upload it again. |
+
 ## Accessibility
 
 - The drop zone is a real file `input` with a visible `label` button; drag and drop is an
@@ -217,3 +232,88 @@ ProgressPanel ("Structuring addresses: 120 of 500, step 2 of 4: splitting lines"
 - Progress uses ProgressPanel (`role="status"`, polite, throttled); detection results are announced
   once as a summary ("Found 500 rows, UTF-8, comma-separated").
 - Targets: 44px at 375 and 768; 24px minimum at 1440.
+
+## Thin slice (M1-07)
+
+What ticket M1-07 (issue #20) builds of this spec. Where this section and the sections above
+differ, this section wins until the deferred work lands.
+
+### Built now
+
+An **upload panel** on the workspace home `/w/:workspaceId` (`section` with `id="upload"`, `h2`
+"Upload a file" from `upload.dropZone.heading`), not a separate `/upload` route. Reviewers and
+owners both see it. In order:
+
+1. `upload.dropZone.formatsCsv` and `upload.dropZone.limit` (`limit` = "10 MB", formatted by the
+   locale), then the column rule `upload.columns.hint` with the header names in mono.
+2. The pack line `upload.pack.fixed` (`pack` = `core-minimal@0.1.0`, mono). There is no pack
+   Select: the pack is fixed in M1.
+3. **Target form**: `fieldset` with legend `upload.form.label`, radios Structured and Hybrid with
+   their hints (`upload.form.structured`, `upload.form.structuredHint`, `upload.form.hybrid`,
+   `upload.form.hybridHint`). **Hybrid is checked by default.**
+4. **File**: a visible "Choose a file" button (`upload.dropZone.choose`) that is the `label` of a
+   file `input` (`accept=".csv,text/csv"`). Once chosen, the line `upload.selected.label`:
+   `upload.selected.summary` (file name with `dir="auto"`, size from the locale) appears under
+   the button, and the button's text becomes `upload.actions.chooseAnother`.
+5. `upload.dropZone.keptUnchanged`.
+6. Primary Button **"Upload and check"** (`upload.actions.uploadAndCheck`). Choosing a file does
+   not upload by itself in M1: with no detection or mapping step to confirm, this button is the
+   moment the person commits the form choice and the file together.
+
+`POST /api/v1/workspaces/{id}/batches` (multipart: file, `form` = `hybrid` or `structured`; pack
+`core-minimal@0.1.0`). Columns are detected on the server from the header names; there is no
+mapping table. A file without address columns is accepted and then fails in the parse step; its
+reason shows on the batch status screen (`batchStatus.reason.noAddressColumns`), not here.
+
+### Deferred
+
+- Detection summary (format, encoding, delimiter, line ending, rows) and other encodings: M2-01.
+- XLSX: M2-02. pain.001: M2-03. MT101: M2-04.
+- Column mapping table, confidence bands and swaps, `Ctrl+Enter`: M2-05.
+- Pack Select, source and effective-from tooltip: M2-06 and the pack tickets (M2-07 to M2-09).
+- Span labeller status line: M2-14.
+- Drag and drop onto the panel, and the judge-sandbox sample files: M2-24 (the file button is the
+  only path in M1, which also satisfies WCAG 2.5.7).
+- Upload size and rate limits enforced with their own messages, content sniffing: M1-08 (until
+  then the client checks 10 MB and the server's 413 maps to `upload.error.tooLarge`).
+
+### States (thin)
+
+- **Empty**: Hybrid checked, no file chosen, primary button enabled.
+- **Loading**: the primary button shows "Uploading" (`upload.actions.uploading`) in its loading
+  state; the radios and file button are disabled; a polite status line under the button reads
+  `upload.progress.uploading` with the file name. If the builder uses `XMLHttpRequest` upload
+  progress, a determinate ProgressPanel may replace the line; the named line is the minimum.
+- **Error** (inline under the panel title, `role="alert"`, the file stays chosen unless it is the
+  cause):
+  - No file: `upload.error.noFile`, focus to the file button.
+  - Not `.csv` (checked on choose, before upload): `upload.error.notCsv`.
+  - Over 10 MB (checked on choose; also the server's 413): `upload.error.tooLarge` with both sizes.
+  - Not UTF-8: in M1-07 the server accepts the upload and the parse step fails the batch with
+    `csv.not_utf8` (shown on batch status). If the upload itself is refused for that reason (M1-08
+    sniffing), show `upload.error.notUtf8`.
+  - 403: `components.errorState.forbidden`. Other problem+json: ErrorState with trace id and
+    "Try again".
+- **Partial: duplicate** (the server answers 200 with an existing batch instead of 201): no
+  navigation. A `review`-icon note in the panel: `upload.partial.duplicate` (`date` = that batch's
+  upload time), the primary link `upload.partial.openExisting` (to that batch's next step: status
+  if still running, the report if ready) and `upload.actions.chooseAnother`. Focus moves to the
+  note.
+- **Success** (201): navigate to `/w/:workspaceId/batches/:batchId` (batch status) with the Toast
+  `upload.success.toast` (`pack` = `core-minimal@0.1.0`); focus on that page's `h1`. The batches
+  list on the home shows the new row on return.
+
+### Keyboard path
+
+From "Upload a file" (top of the home) or the empty-state action, focus lands on the checked radio
+(Hybrid). `Arrow Up` / `Arrow Down` (or Left / Right) change the form; `Tab` to "Choose a file";
+`Enter` or `Space` opens the system file chooser; `Tab` to "Upload and check"; `Enter` submits.
+
+### Mobile and widths
+
+- **375**: the panel is full width after the batches list; "Choose a file" and "Upload and check"
+  are full-width 48px buttons; each radio option is a 44px-high row with its hint below; the chosen
+  file name wraps.
+- **768**: the panel in the 720px column; buttons at natural width, left aligned.
+- **1440**: the panel heads the right column (4/12) of the workspace home, above the invite panel;
+  the radios stack; buttons full width of the column.

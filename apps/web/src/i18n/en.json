@@ -128,10 +128,8 @@
     }
   },
   "app": {
-    "placeholder": {
-      "title": "4x35 is being built",
-      "body": "This page will become the 4x35 workspace once the first screens are released."
-    }
+    "name": "4x35",
+    "documentTitle": "{{page}} · 4x35"
   },
   "appShell": {
     "skipLink": {
@@ -151,7 +149,9 @@
       "themeSystem": "System",
       "themeLight": "Light",
       "themeDark": "Dark",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "signedInAs": "Signed in as {{email}}",
+      "createWorkspace": "Create a workspace"
     },
     "sandbox": {
       "banner": "Sandbox: synthetic data, reset nightly."
@@ -178,7 +178,8 @@
       "stepTwoBody": "Each proposed field shows where it came from. Anything without a source is left empty, never guessed.",
       "stepThreeTitle": "Pre-flight and export",
       "stepThreeBody": "Check the payment file against the pack, then download it with an audit report.",
-      "upload": "Upload a file"
+      "upload": "Upload a file",
+      "scope": "This version proposes only the country of each address, taken from your file's own text, and checks every record against {{pack}}: structural checks only; no bank rules."
     },
     "table": {
       "caption": "Batches in {{workspace}}",
@@ -198,16 +199,23 @@
       "nextHealth": "Open the health report",
       "nextPreflight": "Pre-flight the payment file",
       "nextExport": "Export",
-      "loadMore": "Load more"
+      "loadMore": "Load more",
+      "sha256": "SHA-256",
+      "recordsCounting": "Counting",
+      "recordsCount": "Records: {{count}}",
+      "nextProgress": "View progress",
+      "nextFailed": "See why it stopped"
     },
     "empty": {
       "title": "No batches yet",
       "body": "Upload a supplier or employee list, or a pain.001 or MT101 payment file. 4x35 checks every address against the bank pack you choose and proposes structured fields with a reason for each.",
-      "sandboxResetting": "The sandbox is being reset. Sample batches return in a few minutes."
+      "sandboxResetting": "The sandbox is being reset. Sample batches return in a few minutes.",
+      "bodyCsv": "Upload a supplier or employee list as a CSV file. 4x35 proposes the country of each address from the file's own text and checks every record against {{pack}}."
     },
     "loading": {
       "batches": "Loading batches",
-      "slow": "Still loading batches. The server is slow to answer."
+      "slow": "Still loading batches. The server is slow to answer.",
+      "session": "Loading your workspace"
     },
     "session": {
       "ended": "Your session ended. Sign in again."
@@ -229,6 +237,21 @@
       "goHome": "Go to batches",
       "goUpload": "Go to upload",
       "openHelp": "Show this list"
+    },
+    "breadcrumb": {
+      "label": "Breadcrumb",
+      "batches": "Batches",
+      "batch": "Batch {{hash}}",
+      "report": "Health report"
+    },
+    "error": {
+      "workspaceNotFound": "This workspace does not exist, or you are not a member of it.",
+      "goToWorkspaces": "Go to your workspaces"
+    },
+    "notFound": {
+      "title": "Page not found",
+      "body": "There is no page at this address.",
+      "home": "Go to batches"
     }
   },
   "export": {
@@ -262,7 +285,19 @@
       "size": "{{size}}",
       "sha256": "SHA-256",
       "copyHash": "Copy full SHA-256",
-      "hashCopied": "SHA-256 copied"
+      "hashCopied": "SHA-256 copied",
+      "original": "Original file",
+      "originalFormat": "CSV, exactly as uploaded",
+      "originalContents": "The bytes you uploaded, unchanged, because no change has been approved yet.",
+      "hashMatches": "Same SHA-256 as the upload",
+      "hashDiffers": "The SHA-256 differs from the upload. Do not use this file. Ask your workspace owner to look at batch {{batchId}}.",
+      "findings": "Findings CSV",
+      "findingsFormat": "CSV, UTF-8",
+      "findingsContents": "One row per record: where it is in your file, its findings against {{pack}}, and the proposed country in the column headed \"proposed (not approved)\". Nothing else is added.",
+      "downloadOriginal": "Download original file",
+      "downloadFindings": "Download findings CSV",
+      "downloading": "Downloading",
+      "hashLabel": "SHA-256 starting {{hash}}"
     },
     "history": {
       "title": "Previous exports",
@@ -299,6 +334,16 @@
     },
     "success": {
       "saved": "Saved {{file}}. SHA-256 {{hash}}."
+    },
+    "thin": {
+      "intro": "Nothing in this batch has been approved, because review is not available in this version yet. The export gives you the file exactly as you uploaded it, and a findings CSV to work from.",
+      "create": "Create export files",
+      "creating": "Creating export files",
+      "created": "Export files created. Download each one below.",
+      "createAgain": "Create new export files",
+      "newEachTime": "Each export makes new files. Earlier exports are kept, never overwritten.",
+      "retention": "Downloads are deleted with the batch after 30 days.",
+      "gone": "This export file is no longer available. Create the export files again."
     }
   },
   "healthReport": {
@@ -306,7 +351,9 @@
       "title": "Health report",
       "scope": "Checked against {{pack}} · {{form}} form · {{date}}",
       "formStructured": "structured",
-      "formHybrid": "hybrid"
+      "formHybrid": "hybrid",
+      "scopeThin": "Checked against {{pack}} · {{form}} form",
+      "batch": "Batch {{hash}} · uploaded {{time}}"
     },
     "headline": {
       "failing": "{{failCount}} of {{total}} records fail at least one rule in {{pack}}.",
@@ -331,7 +378,11 @@
       "fail": "Fail",
       "review": "Needs review",
       "topFinding": "Top finding",
-      "more": "Show pass and warning counts"
+      "more": "Show pass and warning counts",
+      "captionThin": "Records by the country 4x35 proposed, sorted by most failures",
+      "proposedCountry": "Proposed country",
+      "nameWithCode": "{{name}} ({{code}})",
+      "none": "No country proposed"
     },
     "rule": {
       "title": "By rule",
@@ -340,7 +391,12 @@
       "severity": "Severity",
       "records": "Records",
       "example": "Example",
-      "viewRecords": "View records"
+      "viewRecords": "View records",
+      "recordsFailing": "Records failing",
+      "ctryMissing": "Country missing",
+      "ctryMissingHint": "No line of the address holds exactly one country as a two-letter ISO code, so no Ctry was proposed and nothing was guessed.",
+      "twnnmMissing": "Town missing",
+      "twnnmMissingHint": "The {{form}} form needs a town (TwnNm). This version does not propose towns yet, so every record has this finding."
     },
     "next": {
       "body": "Proposals are ready for {{count}} records. Nothing changes until a person approves it.",
@@ -354,7 +410,8 @@
       "effectiveFrom": "Effective from: {{date}}",
       "effectiveNotSet": "Effective from: not set",
       "versions": "Message versions: {{versions}}",
-      "ruleCount": "Rules: {{count}}"
+      "ruleCount": "Rules: {{count}}",
+      "coreMinimalNote": "Structural checks only; no bank rules."
     },
     "progress": {
       "title": "Structuring addresses",
@@ -363,7 +420,8 @@
     "empty": {
       "title": "No addresses to check",
       "body": "This file has no party with an address. Nothing was changed.",
-      "action": "Upload another file"
+      "action": "Upload another file",
+      "bodyCsv": "This file has a header row but no data rows. Nothing was changed."
     },
     "error": {
       "batchFailed": "Structuring stopped at step {{step}}: {{reason}}",
@@ -375,6 +433,23 @@
     },
     "success": {
       "done": "Done in {{duration}}"
+    },
+    "totals": {
+      "label": "Totals",
+      "records": "Records"
+    },
+    "thin": {
+      "townNote": "Every record fails \"Town missing\" in this version, because 4x35 does not propose towns yet. The finding says the address still needs a town; it does not say the address is wrong.",
+      "countryNote": "A country is proposed only where your file's own text holds its two-letter ISO code (for example DE or fr). A country written as a name or a three-letter code is not converted yet, and where the text names none or two countries, none is proposed. Nothing is guessed.",
+      "noReview": "Review is not available in this version yet, so these counts are not links and nothing can be approved.",
+      "notReadyTitle": "This batch is still being checked.",
+      "notReadyBody": "The report appears when checking finishes.",
+      "viewProgress": "View progress",
+      "failedTitle": "This batch stopped before its report was made.",
+      "viewStatus": "Open the batch status"
+    },
+    "loading": {
+      "report": "Loading the health report"
     }
   },
   "preflight": {
@@ -714,7 +789,8 @@
       "submit": "Sign in",
       "submitting": "Signing in",
       "forgot": "Forgot your password? Ask a workspace owner for a reset link.",
-      "errorSummary": "Check these fields:"
+      "errorSummary": "Check these fields:",
+      "forgotThin": "Forgot your password? Contact your workspace owner. Resetting it from this page is not available yet."
     },
     "error": {
       "mismatch": "That email and password do not match an account.",
@@ -725,7 +801,8 @@
       "sessionEnded": "Your session ended. Sign in again.",
       "passwordShort": "Use at least {{min}} characters.",
       "passwordMismatch": "The passwords do not match.",
-      "nameRequired": "Enter your name."
+      "nameRequired": "Enter your name.",
+      "passwordWeak": "Use at least {{min}} characters, and not your email address."
     },
     "invite": {
       "title": "Join {{workspace}}",
@@ -741,7 +818,15 @@
       "expired": "This invite has expired or was already used. Ask {{inviter}} for a new one.",
       "incomplete": "This invite link is incomplete. Open the full link from your invite, or ask the workspace owner for a new one.",
       "roleOwner": "owner",
-      "roleReviewer": "reviewer"
+      "roleReviewer": "reviewer",
+      "titleThin": "Accept your invite",
+      "bodyThin": "Choose a password for your new 4x35 account. If you already have an account with the email this invite was sent to, enter your current password instead.",
+      "passwordRuleEmail": "It cannot be your email address.",
+      "submitThin": "Accept invite",
+      "accepting": "Accepting invite",
+      "expiredThin": "This invite link was already used or has expired. Invite links work once and last 72 hours. Ask the workspace owner for a new one.",
+      "wrongPassword": "An account already exists for the email this invite was sent to, and that password does not match it. Enter your current 4x35 password.",
+      "acceptedSignIn": "Invite accepted. Sign in with your email and the password you just entered."
     },
     "reset": {
       "title": "Set a new password",
@@ -767,7 +852,8 @@
       "keptUnchanged": "The original file is kept unchanged. Uploads are deleted after 30 days.",
       "sample": "Or use a sample file",
       "sampleList": "Synthetic supplier list (CSV)",
-      "samplePayment": "Synthetic payment file (pain.001.001.09)"
+      "samplePayment": "Synthetic payment file (pain.001.001.09)",
+      "formatsCsv": "CSV in UTF-8, with a header row"
     },
     "detect": {
       "title": "What we found",
@@ -813,7 +899,8 @@
       "option": "{{pack}} · {{source}} · retrieved {{date}}",
       "effectiveFrom": "Effective from: {{date}}",
       "effectiveNotSet": "Effective from: not set",
-      "sourceLink": "Open the source (opens in a new tab)"
+      "sourceLink": "Open the source (opens in a new tab)",
+      "fixed": "Checked against {{pack}}: structural checks only; no bank rules."
     },
     "form": {
       "label": "Target form",
@@ -833,13 +920,18 @@
     "actions": {
       "check": "Check {{count}} records against {{pack}}",
       "chooseAnother": "Choose another file",
-      "mapRequired": "Map at least the address lines or the country to continue."
+      "mapRequired": "Map at least the address lines or the country to continue.",
+      "uploadAndCheck": "Upload and check",
+      "uploading": "Uploading"
     },
     "error": {
       "unsupported": "This file type is not supported. Upload CSV, XLSX, pain.001 (.001.03, .001.09, .001.12) or MT101.",
       "tooLarge": "This file is {{size}}. The limit is {{limit}}.",
       "doctype": "This XML file declares a DOCTYPE, which 4x35 does not read for safety. Export the file again without it.",
-      "encoding": "4x35 could not tell how this file's text is encoded. Save it as UTF-8 and upload again."
+      "encoding": "4x35 could not tell how this file's text is encoded. Save it as UTF-8 and upload again.",
+      "noFile": "Choose a CSV file first.",
+      "notCsv": "This version reads CSV files only. Save the list as CSV UTF-8 and upload it again.",
+      "notUtf8": "This file is not UTF-8 text. Save it as CSV UTF-8 and upload it again."
     },
     "partial": {
       "unreadableRows": "{{count}} rows could not be read and are listed in the health report. The other rows can be checked.",
@@ -849,6 +941,121 @@
     },
     "success": {
       "toast": "Upload saved. Checking against {{pack}}."
+    },
+    "columns": {
+      "hint": "4x35 reads the columns named name, address1 to address4 and country. At least one address column is needed. Other columns stay in your file and are not read."
+    },
+    "selected": {
+      "label": "Chosen file",
+      "summary": "{{file}} · {{size}}"
+    }
+  },
+  "batchStatus": {
+    "page": {
+      "title": "Batch status"
+    },
+    "meta": {
+      "uploaded": "Uploaded {{time}}",
+      "sha256": "SHA-256 {{hash}}",
+      "copyHash": "Copy full SHA-256",
+      "hashCopied": "SHA-256 copied",
+      "hashLabel": "SHA-256 starting {{hash}}",
+      "formHybrid": "Hybrid form",
+      "formStructured": "Structured form",
+      "pack": "Checked against {{pack}}: structural checks only; no bank rules."
+    },
+    "progress": {
+      "label": "Reading and checking the file"
+    },
+    "step": {
+      "queued": "Waiting to start reading",
+      "parsing": "Reading rows",
+      "structuring": "Proposing countries and checking records",
+      "done": "Done"
+    },
+    "loading": {
+      "status": "Loading batch status",
+      "slow": "Still loading. The server is slow to answer."
+    },
+    "records": {
+      "title": "Records",
+      "caption": "Records in this batch by status",
+      "status": "Status",
+      "count": "Records",
+      "notCounted": "Rows are counted when reading finishes.",
+      "pending": "Waiting to be checked",
+      "proposed": "Proposal made",
+      "autoApprovable": "Proposal taken only from your file's text",
+      "needsReview": "Needs review",
+      "alreadyValid": "Already structured",
+      "approved": "Approved",
+      "edited": "Edited and approved",
+      "unknown": "Marked unknown"
+    },
+    "jobs": {
+      "summary": "Jobs: {{queued}} waiting, {{active}} running, {{failed}} retrying, {{dead}} stopped",
+      "retrying": "{{count}} jobs failed once and will be retried automatically.",
+      "dead": "{{count}} jobs stopped after their last retry, so this batch cannot finish on its own. Ask your workspace owner to look at batch {{batchId}}."
+    },
+    "poll": {
+      "offline": "Could not reach the server. Trying again in {{seconds}} seconds."
+    },
+    "done": {
+      "announce": "Checking finished. The health report is ready.",
+      "openReport": "Open the health report"
+    },
+    "failed": {
+      "unchanged": "Nothing was changed. The uploaded file is kept as it was.",
+      "uploadAnother": "Upload another file"
+    },
+    "reason": {
+      "noAddressColumns": "The file has no address columns. 4x35 looks for columns named address1 to address4 in the header row, and found none. Rename the columns and upload the file again.",
+      "notUtf8": "The file is not UTF-8 text. Save it as CSV UTF-8 and upload it again.",
+      "unknown": "The server did not record why. Upload the file again; if it stops again, ask your workspace owner to look at batch {{batchId}}."
+    },
+    "notFound": {
+      "title": "This batch does not exist in this workspace.",
+      "back": "Back to batches"
+    }
+  },
+  "workspaceAdmin": {
+    "create": {
+      "title": "Create a workspace",
+      "noMembership": "You are signed in as {{email}} and are not a member of any workspace yet. Create one to upload and check files.",
+      "orInvite": "Or ask a workspace owner for an invite link.",
+      "intro": "A workspace holds its own batches and members. You become its owner.",
+      "name": "Workspace name",
+      "nameHint": "For example the company or client whose payments you check.",
+      "submit": "Create workspace",
+      "submitting": "Creating workspace",
+      "nameRequired": "Enter a name for the workspace.",
+      "nameTooLong": "Use at most {{max}} characters.",
+      "success": "Workspace created. You are its owner."
+    },
+    "invite": {
+      "title": "Invite someone",
+      "noEmail": "4x35 does not send email. You send the link yourself.",
+      "email": "Email",
+      "role": "Role",
+      "roleReviewer": "Reviewer",
+      "roleReviewerHint": "Can upload files, read health reports and export. Cannot invite people.",
+      "roleOwner": "Owner",
+      "roleOwnerHint": "Can do everything a reviewer can, and invite people.",
+      "submit": "Create invite link",
+      "submitting": "Creating invite link",
+      "alreadyMember": "{{email}} is already a member of this workspace."
+    },
+    "link": {
+      "title": "Invite link for {{email}}",
+      "role": "Role: {{role}}",
+      "label": "Invite link",
+      "validity": "Valid for 72 hours, until {{time}}. It works once.",
+      "onceNote": "This link is shown only once. Copy it now and send it to {{email}} yourself, through a channel you trust. Anyone with the link can join as {{role}}.",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "copiedAnnounce": "Invite link copied",
+      "copyFailed": "Could not copy. Select the link and copy it with Ctrl+C (Cmd+C on macOS).",
+      "done": "Done"
     }
   }
 }

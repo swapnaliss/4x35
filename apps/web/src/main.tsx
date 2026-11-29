@@ -1,21 +1,28 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { EmptyState } from "./components/EmptyState";
-import { t } from "./i18n";
+import { AppToasts } from "./app/ui";
+import { TooltipProvider } from "./components/ui/Tooltip";
+import { router } from "./router";
 import "./styles/app.css";
 
-// Production entry. M1-07 replaces this placeholder with the router and the first screens.
+// Production entry (M1-07): TanStack Query for server state, TanStack Router for the screens.
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1 } },
+});
+
 const root = document.getElementById("root");
 if (root) {
   createRoot(root).render(
     <StrictMode>
-      <main className="mx-auto max-w-3xl p-6">
-        <EmptyState
-          headingLevel={1}
-          title={t("app.placeholder.title")}
-          body={t("app.placeholder.body")}
-        />
-      </main>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <AppToasts>
+            <RouterProvider router={router} />
+          </AppToasts>
+        </TooltipProvider>
+      </QueryClientProvider>
     </StrictMode>,
   );
 }

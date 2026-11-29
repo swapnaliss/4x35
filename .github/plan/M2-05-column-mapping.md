@@ -39,7 +39,7 @@ Impact), and the screen is part of the storyboard scene 0:35–0:55 (Design). Th
 4. UI route `apps/web/src/routes/batches/$batchId/mapping.tsx` built to the M1-06 design spec: a
    table of source columns with sample values and a role select per column, suggestion reasons shown,
    pack and form pickers, a sheet picker for XLSX, a Confirm action. Empty, loading and error states;
-   full keyboard use; all text via i18next keys in `apps/web/src/i18n/en/mapping.json`.
+   full keyboard use; all text via i18next keys in `apps/web/src/i18n/en.json` (the screen spec's Copy table, synced by `apps/web/scripts/sync-copy.mjs`; BL-01 7184280744).
 5. Pack picker text uses "checked against `<pack>@<version>`" wording and never says a bank will
    accept a file.
 
@@ -75,7 +75,7 @@ Impact), and the screen is part of the storyboard scene 0:35–0:55 (Design). Th
 - `apps/server/src/modules/ingest/mapping/{detect,aliases,routes,index}.ts` and tests
 - `apps/server/test/integration/mapping.test.ts`; authZ matrix entries
 - `apps/web/src/routes/batches/$batchId/mapping.tsx` and components under `apps/web/src/features/mapping/`
-- `apps/web/src/i18n/en/mapping.json`
+- `apps/web/src/i18n/en.json` (the screen spec's Copy table, synced by `apps/web/scripts/sync-copy.mjs`; BL-01 7184280744)
 - `e2e/column-mapping.spec.ts`
 
 ## Validation Gate

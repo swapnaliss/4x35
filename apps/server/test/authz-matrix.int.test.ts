@@ -20,6 +20,7 @@ import {
   routeKey,
 } from "../src/authz/matrix.js";
 import { issueInvite, issueReset } from "../src/identity/invites.js";
+import { type JobRuntime, startBoss } from "../src/jobs/boss.js";
 import {
   addMember,
   call,
@@ -31,6 +32,8 @@ import {
   type TestSession,
   testApp,
 } from "./identity-support.js";
+import { csvForm, syntheticCsv, uploadAndProcess } from "./slice-support.js";
+import { urlFor } from "./support.js";
 
 type Caller = "anonymous" | "other workspace owner" | "reviewer" | "owner";
 const CALLERS: readonly Caller[] = ["anonymous", "other workspace owner", "reviewer", "owner"];
@@ -52,6 +55,21 @@ function servedRoutes(app: App): string[] {
   return [...keys].sort();
 }
 
+/** The request body plus B's ids as extra fields (JSON keys, or multipart fields for an upload). */
+function withForeignIds(
+  body: Record<string, unknown> | FormData | undefined,
+  ids: readonly string[],
+  b: SeededWorkspace,
+): Record<string, unknown> | FormData {
+  if (body instanceof FormData) {
+    for (const id of ids) body.append("ids", id);
+    body.append("workspaceId", b.id);
+    body.append("userIds", b.owner.id);
+    return body;
+  }
+  return { ...(body ?? {}), ids, workspaceId: b.id, userIds: [b.owner.id] };
+}
+
 function permitted(cls: RouteClass, caller: Caller): boolean {
   switch (cls.access) {
     case "public":
@@ -70,14 +88,18 @@ describe.skipIf(!hasDatabase)("authz matrix (M1-03, real Postgres)", () => {
   let app: App;
   let a: SeededWorkspace;
   let b: SeededWorkspace;
+  let jobs: JobRuntime | undefined;
 
   beforeAll(async () => {
     t = await createTestDatabase("authz-matrix", { migrate: true });
     app = testApp(t.db, t.pool);
     a = await seedWorkspace(t.db, "a");
     b = await seedWorkspace(t.db, "b");
+    // The upload route enqueues in its transaction (M1-07): a send-only pg-boss, no workers.
+    jobs = await startBoss({ connectionString: urlFor(t.name), mode: "web", db: t.db });
   });
   afterAll(async () => {
+    await jobs?.stop();
     await t?.dropAndClose();
   });
 
@@ -85,10 +107,15 @@ describe.skipIf(!hasDatabase)("authz matrix (M1-03, real Postgres)", () => {
   async function requestFor(key: string, w: SeededWorkspace) {
     const [method = "", template = ""] = key.split(" ");
     let path = template.replace("{id}", w.id);
-    let body: Record<string, unknown> | undefined;
+    let body: Record<string, unknown> | FormData | undefined;
     if (template.includes("{userId}")) {
       const target = await addMember(t.db, w.id, "matrix-target", "reviewer");
       path = path.replace("{userId}", target.id);
+    }
+    if (template.includes("{batchId}")) {
+      // A processed batch of `w` with both export artefacts (M1-07).
+      const s = await uploadAndProcess(t.db, w.id, w.owner.id);
+      path = path.replace("{batchId}", s.batchId).replace("{exportId}", s.exportIds[0] ?? "");
     }
     switch (key) {
       case "POST /api/v1/auth/login":
@@ -109,6 +136,12 @@ describe.skipIf(!hasDatabase)("authz matrix (M1-03, real Postgres)", () => {
       }
       case "POST /api/v1/workspaces/{id}/invites":
         body = { email: email("matrix-new"), role: "reviewer" };
+        break;
+      case "POST /api/v1/workspaces":
+        body = { name: "Synthetic matrix workspace" };
+        break;
+      case "POST /api/v1/workspaces/{id}/batches":
+        body = csvForm(syntheticCsv());
         break;
       case "PATCH /api/v1/workspaces/{id}/members/{userId}":
         body = { role: "reviewer" };
@@ -144,6 +177,17 @@ describe.skipIf(!hasDatabase)("authz matrix (M1-03, real Postgres)", () => {
       ),
       users: await q(
         "select u.id, u.password_hash from users u join memberships m on m.user_id = u.id where m.workspace_id = $1 order by u.id",
+      ),
+      // Thin slice (M1-07): B's batches, records, proposals and exports.
+      batches: await q("select id, status from batches where workspace_id = $1 order by id"),
+      records: await q(
+        "select r.id, r.status from records r join batches b on b.id = r.batch_id where b.workspace_id = $1 order by r.id",
+      ),
+      proposals: await q(
+        "select count(*)::int as n from proposals p join records r on r.id = p.record_id join batches b on b.id = r.batch_id where b.workspace_id = $1",
+      ),
+      exports: await q(
+        "select count(*)::int as n from exports e join batches b on b.id = e.batch_id where b.workspace_id = $1",
       ),
       sessions: await q(
         "select count(*)::int as n from sessions s join memberships m on m.user_id = s.user_id where m.workspace_id = $1",
@@ -203,6 +247,7 @@ describe.skipIf(!hasDatabase)("authz matrix (M1-03, real Postgres)", () => {
     for (const [key] of workspaceRoutes) {
       const before = await snapshotB();
       const r = await requestFor(key, b); // a valid request, but in workspace B
+      const mid = JSON.parse(await snapshotB()); // B's batch data once requestFor seeded its target
       const owner = await sessionFor(t.db, a.owner.id);
       const res = await call(app, r.path, {
         method: r.method,
@@ -210,11 +255,15 @@ describe.skipIf(!hasDatabase)("authz matrix (M1-03, real Postgres)", () => {
         ...(r.body === undefined ? {} : { body: r.body }),
       });
       expect(res.status, key).toBe(404);
-      // requestFor added a target member to B; nothing else may change.
+      expect(await res.text(), key).not.toMatch(/sha256|recordCount|byCountry/);
+      // requestFor added a target member (and batch) to B; nothing else may change.
       const after = await snapshotB();
       expect(JSON.parse(after).invites, key).toEqual(JSON.parse(before).invites);
       expect(JSON.parse(after).resets, key).toEqual(JSON.parse(before).resets);
       expect(JSON.parse(after).ws, key).toEqual(JSON.parse(before).ws);
+      for (const part of ["batches", "records", "proposals", "exports"]) {
+        expect(JSON.parse(after)[part], `${key} ${part}`).toEqual(mid[part]);
+      }
     }
   });
 
@@ -244,7 +293,7 @@ describe.skipIf(!hasDatabase)("authz matrix (M1-03, real Postgres)", () => {
       const res = await call(app, `${r.path}${query}`, {
         method: r.method,
         session: owner,
-        body: { ...(r.body ?? {}), ids: bIds, workspaceId: b.id, userIds: [b.owner.id] },
+        ...(r.method === "GET" ? {} : { body: withForeignIds(r.body, bIds, b) }),
       });
       const text = await res.text();
       expect([200, 201, 204, 400, 401, 403, 404], key).toContain(res.status);

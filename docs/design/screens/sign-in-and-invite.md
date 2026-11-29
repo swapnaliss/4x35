@@ -155,6 +155,21 @@ There are no single-key shortcuts on these routes, so typing is never intercepte
 | `signIn.error.nameRequired` | Enter your name. |
 | `signIn.success.passwordSet` | Password set. You are signed in. |
 
+### Added for the thin slice (M1-07)
+
+| Key | en |
+|---|---|
+| `signIn.form.forgotThin` | Forgot your password? Contact your workspace owner. Resetting it from this page is not available yet. |
+| `signIn.invite.titleThin` | Accept your invite |
+| `signIn.invite.bodyThin` | Choose a password for your new 4x35 account. If you already have an account with the email this invite was sent to, enter your current password instead. |
+| `signIn.invite.passwordRuleEmail` | It cannot be your email address. |
+| `signIn.invite.submitThin` | Accept invite |
+| `signIn.invite.accepting` | Accepting invite |
+| `signIn.invite.expiredThin` | This invite link was already used or has expired. Invite links work once and last 72 hours. Ask the workspace owner for a new one. |
+| `signIn.invite.wrongPassword` | An account already exists for the email this invite was sent to, and that password does not match it. Enter your current 4x35 password. |
+| `signIn.invite.acceptedSignIn` | Invite accepted. Sign in with your email and the password you just entered. |
+| `signIn.error.passwordWeak` | Use at least {{min}} characters, and not your email address. |
+
 ## Accessibility
 
 - One `h1` per route ("Sign in to 4x35", "Join {{workspace}}", "Set a new password").
@@ -167,3 +182,64 @@ There are no single-key shortcuts on these routes, so typing is never intercepte
 - Contrast: labels `--color-text`, hints `--color-text-muted` (both ≥ 4.5:1 on `--color-surface`);
   invalid border `--status-fail-border` (≥ 3:1) plus the octagon icon and text.
 - Works at 320px and 400% zoom with no horizontal scroll.
+
+## Thin slice (M1-07)
+
+What ticket M1-07 (issue #20) builds of this spec, against the identity API M1-03 shipped. Where
+this section and the sections above differ, this section wins until the deferred work lands.
+
+### Built now
+
+- **`/sign-in`**: Email, Password with the show/hide toggle, "Sign in"
+  (`POST /api/v1/auth/login`). The page carries the title, statement, "Accounts are by invite only."
+  and the retention line exactly as above. The forgot line uses `signIn.form.forgotThin`, because no
+  screen issues a reset link yet.
+- **`/invite#token=<token>`** (replaces `/invite/:token`): the token is read from
+  `location.hash` on load, kept in memory, and the fragment is removed at once with
+  `history.replaceState` so it stays out of history, screenshots and bookmarks. There is no invite
+  preview endpoint and invites carry no inviter, and users have no name field, so the page cannot
+  say who invited whom or to which workspace, and it does not ask for a name. It shows:
+  `h1` "Accept your invite" (`signIn.invite.titleThin`), the body `signIn.invite.bodyThin`, one
+  Password field (`signIn.invite.password`, `autocomplete="new-password"`, show/hide toggle) with
+  the rule lines `signIn.invite.passwordRule` (`min` = 12) and `signIn.invite.passwordRuleEmail`
+  shown before typing, and the primary "Accept invite". There is no Confirm password field: an
+  existing user types their current password here, and the show/hide toggle covers typos for a new
+  one.
+- After `POST /api/v1/invites/accept` returns 200 (`{workspaceId, role}`; it does not start a
+  session), the page goes to `/sign-in?next=/w/{workspaceId}` with the notice
+  `signIn.invite.acceptedSignIn` above the form (`role="status"`), focus on the `h1`.
+- After sign-in: a same-origin `next` path if present; otherwise `/`, which opens the last-used
+  workspace (stored per browser), else the first membership by name, else the "Create a workspace"
+  page ([`workspace-admin.md`](workspace-admin.md)).
+
+### Deferred
+
+- Reset route `/reset/:token` and the owner's "issue reset link" control: not in M1-07 (the API
+  exists; no ticket yet names the screen).
+- Inviter and workspace name on the invite page, the "Checking your invite" step and the
+  "You already have an account" partial: need an invite preview endpoint (no ticket yet).
+- The rate-limit countdown: M1-08 adds the limits. If a 429 arrives before then, show
+  `signIn.error.rateLimited` with the `Retry-After` seconds, without the live countdown.
+
+### States (thin)
+
+| State | `/sign-in` | `/invite#token=...` |
+|---|---|---|
+| Empty | Empty form, button enabled | Empty password field, rule lines visible. No token in the fragment, or a token that is not the expected shape: `signIn.invite.incomplete`, no form |
+| Loading | Button "Signing in" (`signIn.form.submitting`), fields read-only, panel `aria-busy="true"` | Button "Accepting invite" (`signIn.invite.accepting`), same treatment |
+| Error | 401: `signIn.error.mismatch`, password cleared, focus to the message. Empty fields: `signIn.error.emailRequired`, `signIn.error.passwordRequired`, `signIn.error.emailInvalid` with the error summary. Other problem+json: inline ErrorState | 410: `signIn.invite.expiredThin`, form removed. 422: `signIn.error.passwordWeak` on the field (`min` = 12). 401: `signIn.invite.wrongPassword` on the field, password cleared. Client check before sending: `signIn.error.passwordRequired`, `signIn.error.passwordShort`. Other: inline ErrorState |
+| Success | Redirect as above, focus on the destination `h1` | Redirect to sign-in with `signIn.invite.acceptedSignIn` |
+
+A session that ended elsewhere shows `signIn.error.sessionEnded` above the sign-in form, as above.
+
+### Keyboard path
+
+Sign-in: skip link, Email, Password, Show password, Sign in. Invite: skip link, Password, Show
+password, Accept invite. `Enter` in any field submits. No single-key shortcuts. On an error, focus
+goes to the message (sign-in 401 and summary) or to the invalid field (invite).
+
+### Mobile and widths
+
+As in Layout: 375 full-width 48px inputs and buttons, 16px text, the toggle a 44 x 44 button inside
+the input; 768 a 400px column at 15vh; 1440 a 400px column at 20vh. The invite body text wraps; the
+notice on sign-in sits inside the panel above the fields at every width.

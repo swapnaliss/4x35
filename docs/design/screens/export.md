@@ -160,6 +160,31 @@ Artefacts are ready: each shows `pass` "Ready", size and SHA-256. After a downlo
 | `export.actions.backToPreflight` | Back to pre-flight |
 | `export.success.saved` | Saved {{file}}. SHA-256 {{hash}}. |
 
+### Added for the thin slice (M1-07)
+
+| Key | en |
+|---|---|
+| `export.thin.intro` | Nothing in this batch has been approved, because review is not available in this version yet. The export gives you the file exactly as you uploaded it, and a findings CSV to work from. |
+| `export.thin.create` | Create export files |
+| `export.thin.creating` | Creating export files |
+| `export.thin.created` | Export files created. Download each one below. |
+| `export.thin.createAgain` | Create new export files |
+| `export.thin.newEachTime` | Each export makes new files. Earlier exports are kept, never overwritten. |
+| `export.thin.retention` | Downloads are deleted with the batch after 30 days. |
+| `export.thin.gone` | This export file is no longer available. Create the export files again. |
+| `export.artefact.original` | Original file |
+| `export.artefact.originalFormat` | CSV, exactly as uploaded |
+| `export.artefact.originalContents` | The bytes you uploaded, unchanged, because no change has been approved yet. |
+| `export.artefact.hashMatches` | Same SHA-256 as the upload |
+| `export.artefact.hashDiffers` | The SHA-256 differs from the upload. Do not use this file. Ask your workspace owner to look at batch {{batchId}}. |
+| `export.artefact.findings` | Findings CSV |
+| `export.artefact.findingsFormat` | CSV, UTF-8 |
+| `export.artefact.findingsContents` | One row per record: where it is in your file, its findings against {{pack}}, and the proposed country in the column headed "proposed (not approved)". Nothing else is added. |
+| `export.artefact.downloadOriginal` | Download original file |
+| `export.artefact.downloadFindings` | Download findings CSV |
+| `export.artefact.downloading` | Downloading |
+| `export.artefact.hashLabel` | SHA-256 starting {{hash}} |
+
 ## Accessibility
 
 - Each artefact is a list item with a heading (`h2`) naming it; its readiness badge, description
@@ -172,3 +197,83 @@ Artefacts are ready: each shows `pass` "Ready", size and SHA-256. After a downlo
 - Number-key shortcuts are inactive in inputs and can be turned off (WCAG 2.1.4).
 - Targets: 48px download buttons at 375, 44px at 768, 24px minimum at 1440.
 - Reflows at 320px with no horizontal scroll; the hash wraps rather than overflowing.
+
+## Thin slice (M1-07)
+
+What ticket M1-07 (issue #20) builds of this spec. Where this section and the sections above
+differ, this section wins until M2-22 builds corrected artefacts.
+
+Place: a **section on the health report page**, `h2` "Export" (`export.header.title`),
+`id="export"`, at `/w/:workspaceId/batches/:batchId/report#export` (replaces
+`/batches/:id/export`). It renders only when the batch is `ready_for_review`. Reviewers and owners
+can export.
+
+### Built now
+
+1. The intro `export.thin.intro`, then the scope line `healthReport.header.scopeThin` repeated
+   (`pack` = `core-minimal@0.1.0`; the section must make sense when reached from `#export`).
+2. One primary Button **"Create export files"** (`export.thin.create`):
+   `POST /api/v1/workspaces/{id}/batches/{batchId}/exports` creates both artefacts at once.
+3. After it returns, an ordered list of two artefacts, each a list item with an `h3`:
+   - **Original file** (`export.artefact.original`): format `export.artefact.originalFormat`,
+     contents `export.artefact.originalContents`, then the hash check: when the artefact's SHA-256
+     equals the batch's upload SHA-256 (compared in full in the browser), a StatusBadge-style `pass`
+     icon with `export.artefact.hashMatches`; otherwise the `fail` icon with
+     `export.artefact.hashDiffers` and the Download button is not shown. This makes
+     `P-original-bytes-unchanged` visible as evidence, not a claim.
+   - **Findings CSV** (`export.artefact.findings`): format `export.artefact.findingsFormat`,
+     contents `export.artefact.findingsContents` (`pack` = `core-minimal@0.1.0`).
+   - Each shows: readiness StatusBadge `pass` with `export.artefact.ready`; size
+     (`export.artefact.size`, locale-formatted bytes); `export.artefact.sha256` with the first 12
+     characters in mono (`aria-label` `export.artefact.hashLabel`) and a copy button
+     (`export.artefact.copyHash`, copies all 64; polite `export.artefact.hashCopied`); and its
+     Download button with a unique name (`export.artefact.downloadOriginal`,
+     `export.artefact.downloadFindings`). Original is the primary button, Findings secondary.
+4. The primary action becomes the secondary Button `export.thin.createAgain` with the line
+   `export.thin.newEachTime`.
+5. The note `export.thin.retention`.
+
+Download: `GET .../exports/{exportId}` fetched as a blob (so an error can be shown in the page, not
+on a raw browser error page), then saved with the server's `Content-Disposition` file name. The
+button shows `export.artefact.downloading` in its loading state until the blob has arrived.
+
+### Deferred
+
+- Corrected list, corrected payment file and audit report artefacts, the "What is included"
+  summary, readiness `warning` / `running` per artefact, the "Before you download" panel and
+  four-eyes notes: M2-22.
+- Previous exports table: M2-22. In M1 the section shows only the artefacts created during this
+  visit; reloading the page shows the "Create export files" button again (earlier exports stay
+  stored on the server).
+- Number-key shortcuts `1` / `2` / `3` and `b`: M2-22.
+- Audit events on export: M1-08.
+
+### States (thin)
+
+- **Empty** (no export created in this visit): intro, scope line and "Create export files". There
+  is no "Nothing to export yet" state in M1: the original file can always be exported.
+- **Loading**: the button is in its loading state ("Creating export files"), `aria-busy="true"` on
+  the section, and a polite status line repeats `export.thin.creating`. No artefact rows until
+  both exist (they are created in one request).
+- **Error**: create fails: ErrorState inside the section (title, detail, trace id, "Try again");
+  the button stays. A download fails: inline under that artefact, 404 or 410 shows
+  `export.thin.gone`, others an ErrorState with trace id; the other artefact is unaffected. 403
+  shows `components.errorState.forbidden`.
+- **Success**: both artefacts listed with `pass` "Ready"; Toast `export.thin.created`; focus moves to
+  the first artefact's `h3` (`tabindex="-1"`).
+
+### Keyboard path
+
+`Tab` from the report's `h1` reaches "Create export files". After creation focus is on "Original
+file"; then `Tab`: Copy full SHA-256, Download original file, Copy full SHA-256 (findings), Download
+findings CSV, Create new export files. `Enter` or `Space` activates each button. No single-key
+shortcuts.
+
+### Mobile and widths
+
+- **375**: artefacts as stacked cards; the hash line wraps; Copy (44 x 44) beside the hash;
+  Download full width, 48px. "Create export files" full width.
+- **768**: artefacts as rows in the 720px column, Download at the right of each row, hash on a
+  second line under the description.
+- **1440**: the section spans the report's content width; the two artefacts sit side by side (6/12
+  each) with the Download button at the bottom of each card, aligned.

@@ -203,6 +203,30 @@ the right screen (for example "Review 41 records" or "Pre-flight the payment fil
 | `appShell.shortcuts.goUpload` | Go to upload |
 | `appShell.shortcuts.openHelp` | Show this list |
 
+### Added for the thin slice (M1-07)
+
+| Key | en |
+|---|---|
+| `appShell.home.scope` | This version proposes only the country of each address, taken from your file's own text, and checks every record against {{pack}}: structural checks only; no bank rules. |
+| `appShell.empty.bodyCsv` | Upload a supplier or employee list as a CSV file. 4x35 proposes the country of each address from the file's own text and checks every record against {{pack}}. |
+| `appShell.table.sha256` | SHA-256 |
+| `appShell.table.recordsCounting` | Counting |
+| `appShell.table.recordsCount` | Records: {{count}} |
+| `appShell.table.nextProgress` | View progress |
+| `appShell.table.nextFailed` | See why it stopped |
+| `appShell.breadcrumb.label` | Breadcrumb |
+| `appShell.breadcrumb.batches` | Batches |
+| `appShell.breadcrumb.batch` | Batch {{hash}} |
+| `appShell.breadcrumb.report` | Health report |
+| `appShell.userMenu.signedInAs` | Signed in as {{email}} |
+| `appShell.userMenu.createWorkspace` | Create a workspace |
+| `appShell.loading.session` | Loading your workspace |
+| `appShell.error.workspaceNotFound` | This workspace does not exist, or you are not a member of it. |
+| `appShell.error.goToWorkspaces` | Go to your workspaces |
+| `appShell.notFound.title` | Page not found |
+| `appShell.notFound.body` | There is no page at this address. |
+| `appShell.notFound.home` | Go to batches |
+
 ## Accessibility
 
 - Landmarks: `header` (top bar), `nav` (stepper, `aria-label` "Batch steps"), `main` (`id="main"`,
@@ -221,3 +245,106 @@ the right screen (for example "Review 41 records" or "Pre-flight the payment fil
   replaced by cards below 640px.
 - The running badge in the table updates silently; only the transition to done or failed is
   announced (polite), so the screen reader is not flooded by polling.
+
+## Thin slice (M1-07)
+
+What ticket M1-07 (issue #20) builds of this spec. Where this section and the sections above
+differ, this section wins until the deferred work lands.
+
+### Routes
+
+| Route | Screen | Spec |
+|---|---|---|
+| `/sign-in`, `/invite#token=...` | Sign in, accept invite (outside the shell frame) | [`sign-in-and-invite.md`](sign-in-and-invite.md#thin-slice-m1-07) |
+| `/` | Redirect to the last-used workspace, else the first by name; with no membership, the "Create a workspace" page | [`workspace-admin.md`](workspace-admin.md) |
+| `/workspaces/new` | Create a workspace (users who already have one) | [`workspace-admin.md`](workspace-admin.md) |
+| `/w/:workspaceId` | Workspace home: batches list, upload form, invite panel (owners) | this file, [`upload-and-mapping.md`](upload-and-mapping.md#thin-slice-m1-07), [`workspace-admin.md`](workspace-admin.md) |
+| `/w/:workspaceId/batches/:batchId` | Batch status | [`batch-status.md`](batch-status.md) |
+| `/w/:workspaceId/batches/:batchId/report` | Health report with the export section (`#export`) | [`health-report.md`](health-report.md#thin-slice-m1-07), [`export.md`](export.md#thin-slice-m1-07) |
+| anything else | Not found: `appShell.notFound.*` with a link to `/` | this file |
+
+Every signed-in route first reads `GET /api/v1/me` (email, memberships with workspace name, role,
+`isSandbox`, `csrfToken`). The CSRF token goes on every state-changing request.
+
+### Built now
+
+- **Frame**: skip link, sandbox banner (when the current membership has `isSandbox`), top bar,
+  breadcrumb (inside a batch), `main`, footer.
+- **Top bar**: "4x35" home link (to `/`); the workspace name as text, or the workspace switcher
+  (Select, `appShell.topBar.switchWorkspace`) only when the user has more than one membership;
+  switching goes to `/w/:id` and is remembered as the last-used workspace. On the right an
+  **Account** disclosure button (not an ARIA menu: a button with `aria-expanded` that opens a small
+  panel) whose visible text is the email and whose accessible name is `appShell.userMenu.label`
+  with `name` = email. The panel holds `appShell.userMenu.signedInAs`, `appShell.userMenu.role`
+  (role words from `signIn.invite.roleOwner` / `signIn.invite.roleReviewer`), the link
+  "Create a workspace" and "Sign out" (`POST /api/v1/auth/logout`, then `/sign-in`).
+- **Breadcrumb** instead of the five-step stepper: `nav` with `aria-label` "Breadcrumb",
+  "Batches / Batch {{hash}} / Health report" (hash = first 12 characters of the SHA-256, mono), the
+  current page with `aria-current="page"`.
+- **Workspace home `/w/:workspaceId`**: `h1` "Batches", the statement `appShell.home.statement`,
+  the scope line `appShell.home.scope` (`pack` = `core-minimal@0.1.0`, mono), a link "Upload a file"
+  (`appShell.home.upload`) that moves focus to the upload form, then the batches table, the upload
+  panel and, for owners, the invite panel.
+- **Batches table** (newest first): Uploaded (local time), SHA-256 (first 12, mono; batches have no
+  file name in M1), Status (StatusBadge), Records (tabular; "Counting" until parsed), Next step (the
+  row's one link). Caption `appShell.table.caption`. Batch state mapping: `uploaded`, `parsing`,
+  `parsed`, `structuring` = `running`, next step "View progress" (to batch status);
+  `ready_for_review` = `review`, next step "Open the health report"; `failed` = `fail`, next step
+  "See why it stopped" (to batch status). M1-07's export does not change the batch state, so
+  `reviewed` and `exported` do not appear in M1.
+- **Polling**: the list polls every 3 s while any row is `running` and the tab is visible; a row's
+  move to `review` or `fail` is announced once, politely.
+- **Footer**: `appShell.footer.retention` and `appShell.footer.version`.
+
+### Deferred
+
+- The five-step batch stepper and its blocked-step reasons: when review and pre-flight exist
+  (review M2-18, pre-flight M2-21).
+- The "How it works" three-column strip: its copy names bank packs, review and payment files, which
+  M1 does not have. It returns with M2-16.
+- Keyboard shortcuts dialog and `?`, `g h`, `g u`: with the review queue (M2-18).
+- Theme choice in the account panel (System / Light / Dark): a later ticket (none named yet). M1 follows
+  `prefers-color-scheme`; both themes must pass contrast.
+- Columns File, Kind, Pack and form, Uploaded by; "Load more" pagination: with the file
+  name and other formats (M2-01, M2-02, M2-05).
+- Attributions and Privacy footer links: with their pages (M3-12).
+- Offline banner: keep it if cheap (`navigator.onLine` events); otherwise a later ticket. Not
+  required for M1-07 acceptance (M3-10 at the latest).
+
+### States (thin)
+
+- **Empty** (no batches): EmptyState in the table area, title `appShell.empty.title`, body
+  `appShell.empty.bodyCsv` (`pack` = `core-minimal@0.1.0`), action "Upload a file"
+  (`appShell.home.upload`) moving focus to the upload form. A judge sandbox being reset shows
+  `appShell.empty.sandboxResetting` instead.
+- **Loading**: before `/me` answers, a full-page caption `appShell.loading.session` with two Skeleton
+  lines (no frame yet, no spinner). Batches: five Skeleton rows captioned `appShell.loading.batches`,
+  then `appShell.loading.slow` after 10 s.
+- **Error**: `/me` 401 goes to `/sign-in?next=<current path>` with `appShell.session.ended`;
+  `/me` other failures show a full-page ErrorState with "Try again". A `workspaceId` not in the
+  memberships, or a 403/404 from it: ErrorState `appShell.error.workspaceNotFound` with the link
+  `appShell.error.goToWorkspaces` (to `/`). Batches request fails: ErrorState in place of the table;
+  the top bar, upload and invite panels stay usable.
+- **Success**: the table as above, the upload panel ready.
+
+### Keyboard path
+
+Workspace home, in DOM and tab order: skip link, top bar (home link, workspace switcher if shown,
+Account button), `h1` (focus target on arrival, `tabindex="-1"`), "Upload a file" link, each row's
+next-step link, then the upload form (target form radios, Choose a file, Upload and check), then the
+invite form (owners), then the footer. `Esc` closes the Account panel and returns focus to its
+button. Route changes focus the new `h1` and set `document.title` ("Batches · {{workspace}} · 4x35").
+
+### Mobile and widths
+
+- **375**: top bar "4x35" left and the Account button (44 x 44, email in its accessible name) right;
+  the workspace name or switcher moves into the Account panel. Breadcrumb shows only the parent
+  link ("Batches") with a back chevron. The table becomes cards: line 1 uploaded time, line 2
+  SHA-256 in mono, line 3 StatusBadge and `appShell.table.recordsCount`, line 4 the next-step link;
+  the whole card is one 44px+ link. Sections stack: statement, scope, "Upload a file" link,
+  batches, upload panel, invite panel.
+- **768**: top bar shows the workspace name or switcher and the Account button. Table with all five
+  columns. Sections stack in a 720px column.
+- **1440**: content max width 1280px. Two columns under the statement: left (8/12) the batches table;
+  right (4/12) the upload panel, then the invite panel (owners). DOM order stays: table, upload,
+  invite.

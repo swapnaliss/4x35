@@ -37,7 +37,7 @@ whose API M2-14 built.
    the state only.
 6. States: loading (skeleton), empty (batch with zero records), error (problem+json rendered with a
    retry), in-progress (polling with counts), failed batch (reason shown).
-7. Strings as i18n keys in `apps/web/src/i18n/en/health.json`. No wording says "the bank will accept"
+7. Strings as i18n keys in `apps/web/src/i18n/en.json` (the screen spec's Copy table, synced by `apps/web/scripts/sync-copy.mjs`; BL-01 7184280744). No wording says "the bank will accept"
    or "reject"; no Swift date is shown.
 
 ## Out of scope
@@ -66,7 +66,7 @@ whose API M2-14 built.
 - `.kiro/specs/health-report/*`; entry in `docs/kiro-usage.md`; `docs/design/screens/health-report.md` (if extended)
 - `apps/server/src/modules/preflight/health-route.ts` (or the module that owns the report query), authZ matrix row
 - `apps/web/src/routes/batches/$batchId/health.tsx`, `apps/web/src/components/health/*`
-- `apps/web/src/i18n/en/health.json`
+- `apps/web/src/i18n/en.json` (the screen spec's Copy table, synced by `apps/web/scripts/sync-copy.mjs`; BL-01 7184280744)
 - `apps/web/e2e/health-report.spec.ts`, `apps/server/test/integration/health-report.test.ts`
 
 ## Validation Gate

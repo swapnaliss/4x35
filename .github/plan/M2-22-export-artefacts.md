@@ -45,7 +45,7 @@ export runs in one transaction (ADR 0004).
    `docs/design/screens/export.md`; ask `ux-designer` if missing): what will be exported, counts of
    undecided records (export allowed, with a warning), signature warning, previous exports with hash
    and actor, download buttons. Loading, empty, error states; keyboard; i18n keys in
-   `apps/web/src/i18n/en/export.json`.
+   `apps/web/src/i18n/en.json` (the screen spec's Copy table, synced by `apps/web/scripts/sync-copy.mjs`; BL-01 7184280744).
 
 ## Out of scope
 - Writing pain.001.001.12. PDF reports. Sending files to banks (PROJECT.md §9).
@@ -72,7 +72,7 @@ export runs in one transaction (ADR 0004).
 - `packages/core/src/export/{payment-file.ts,master-list.ts,audit-report.ts}`, `packages/core/test/export/*.property.test.ts`
 - `apps/server/src/modules/export/{routes.ts,service.ts,repository.ts}`
 - `apps/server/test/integration/export.test.ts`, `apps/server/test/fixtures/export/*` (synthetic)
-- `apps/web/src/routes/batches/$batchId/export.tsx`, `apps/web/src/i18n/en/export.json`, `apps/web/e2e/export.spec.ts`
+- `apps/web/src/routes/batches/$batchId/export.tsx`, `apps/web/src/i18n/en.json` (the screen spec's Copy table, synced by `apps/web/scripts/sync-copy.mjs`; BL-01 7184280744), `apps/web/e2e/export.spec.ts`
 
 ## Validation Gate
 ```bash

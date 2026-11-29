@@ -38,7 +38,7 @@ from and lets a reviewer fix flagged fields, mark unknowns and reopen, through t
    record in the current grid filter.
 6. States: loading, error with retry, record not found (404), conflict (409: show both versions and
    reload).
-7. Strings as i18n keys in `apps/web/src/i18n/en/record.json`.
+7. Strings as i18n keys in `apps/web/src/i18n/en.json` (the screen spec's Copy table, synced by `apps/web/scripts/sync-copy.mjs`; BL-01 7184280744).
 
 ## Out of scope
 - Changing how proposals are built. Editing original lines. Linking (M2-20).
@@ -62,7 +62,7 @@ from and lets a reviewer fix flagged fields, mark unknowns and reopen, through t
 - `.kiro/specs/review/*` (updated); entry in `docs/kiro-usage.md`; `docs/design/screens/record-detail.md` (if written)
 - `apps/web/src/routes/batches/$batchId/records/$recordId.tsx`, `apps/web/src/components/record/*`
 - `apps/web/src/lib/highlight.ts` + `apps/web/src/lib/highlight.property.test.ts`
-- `apps/web/src/i18n/en/record.json`, `apps/web/e2e/record-detail.spec.ts`
+- `apps/web/src/i18n/en.json` (the screen spec's Copy table, synced by `apps/web/scripts/sync-copy.mjs`; BL-01 7184280744), `apps/web/e2e/record-detail.spec.ts`
 
 ## Validation Gate
 ```bash

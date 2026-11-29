@@ -122,3 +122,14 @@ Tasks were implemented by Claude Code from the spec's task list; Kiro authored t
 added beyond the prompt were kept as design decisions, not requirements: 409 when demoting a workspace's last owner,
 an advisory lock in `bootstrap:admin`, and owners passing reviewer routes. Kiro's new sub-tasks (extra edge-case tests beyond the ticket's AC) stay open for a later pass. **M1-03 total: 22.83 credits**
 (78.37 → 101.20; the pool is shared with concurrent workers, BL-01 7183592046).
+
+### M1-07 · ingest, health-report and export specs (thin slice)
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-11-29 | M1-07 | Spec | One `--mode spec` session created `.kiro/specs/ingest/`, `.kiro/specs/health-report/` and `.kiro/specs/export/` (each `requirements.md` in EARS, `design.md`, `tasks.md`, `.config.kiro`, marked "Thin slice (M1-07). Extended by M2") from the ticket, architecture §2, ADRs 0003/0006/0008/0013 and the jobs/identity/domain-core specs, with the implementation decisions supplied in the prompt (upload transaction with `ON CONFLICT DO NOTHING` on `batches_dedup_key` and in-transaction enqueue of the `BatchUploaded` parse job, header detection, alpha-2-only `Ctry` because `Ctry` holds two characters, row-locked idempotent structuring, `core-minimal@0.1.0` checks, status 404 on another workspace's batch, two export artefacts and `escapeCell`): properties `P-upload-dedup`, `P-country-span-only`, `P-original-bytes-unchanged`, `P-escape-cell-safe` | CLI 3.7.1 | 10.75 | 111.95 |
+
+The tasks were implemented by Claude Code from the specs' task lists; Kiro authored the specs. Review edits to Kiro's
+specs (Claude Code): ingest R1.3 answers 400 (not 422) for an invalid `form`, as the API's schema errors do; the
+`ingest` header line names the extending tickets (M2-01, M2-05, M2-10) as the prompt asked. **M1-07 total: 10.75
+credits** (101.20 → 111.95; the pool is shared with concurrent workers, BL-01 7183592046).

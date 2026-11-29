@@ -10,6 +10,9 @@ import { authConfig, type Env, servesHttp } from "./env.js";
 import { type JobRuntime, runsWorkers, startBoss } from "./jobs/boss.js";
 import { createProbePool, selectOne } from "./obs/health.js";
 import { createLogger, type Logger } from "./obs/logger.js";
+// Registers the product job kinds before `startBoss` creates their queues (M1-07).
+import "./product.js";
+import { DEFAULT_WEB_DIST, hasWebDist } from "./web/static.js";
 
 export interface StartOptions {
   /** Worker poll interval in seconds (>= 0.5); default pg-boss's 2. Tests shorten it. */
@@ -67,8 +70,10 @@ export async function startProcess(
 
   let http: Server | null = null;
   if (servesHttp(env.MODE)) {
+    const webDist = (await hasWebDist(DEFAULT_WEB_DIST)) ? DEFAULT_WEB_DIST : undefined;
     const app = createApp(info, {
       db,
+      ...(webDist === undefined ? {} : { webDist }),
       ...(auth === undefined ? {} : { auth }),
       logger,
       readiness: {

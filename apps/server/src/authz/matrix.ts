@@ -32,7 +32,24 @@ export const AUTHZ_MATRIX: Readonly<Record<string, RouteClass>> = {
   "POST /api/v1/workspaces/{id}/invites": { access: "owner", workspace: true },
   "POST /api/v1/workspaces/{id}/members/{userId}/reset-link": { access: "owner", workspace: true },
   "PATCH /api/v1/workspaces/{id}/members/{userId}": { access: "owner", workspace: true },
+
+  // Thin slice (M1-07). A signed-in user may create a workspace (and owns it); batch data is for the
+  // workspace's reviewers and owners. Batch ids from another workspace answer 404.
+  "POST /api/v1/workspaces": { access: "session", workspace: false },
+  "GET /api/v1/workspaces/{id}/batches": { access: "reviewer", workspace: true },
+  "POST /api/v1/workspaces/{id}/batches": { access: "reviewer", workspace: true },
+  "GET /api/v1/workspaces/{id}/batches/{batchId}/status": { access: "reviewer", workspace: true },
+  "GET /api/v1/workspaces/{id}/batches/{batchId}/report": { access: "reviewer", workspace: true },
+  "POST /api/v1/workspaces/{id}/batches/{batchId}/exports": { access: "reviewer", workspace: true },
+  "GET /api/v1/workspaces/{id}/batches/{batchId}/exports/{exportId}": {
+    access: "reviewer",
+    workspace: true,
+  },
 };
+// Not in the matrix, by design: the web app's static files (`web/static.ts`, M1-07), served before
+// the session middleware for GET/HEAD outside `/api`, `/healthz` and `/readyz`. They are the same
+// public bundle for everyone and carry no workspace data; every byte of data comes from the routes
+// above.
 
 /** `/a/:id/b` (Hono) → `/a/{id}/b` (OpenAPI). */
 export function openApiPath(honoPath: string): string {
