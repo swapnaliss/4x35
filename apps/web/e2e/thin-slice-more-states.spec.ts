@@ -4,6 +4,7 @@
 // only to reach a state the real stack passes through too quickly; the product path is unchanged.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { createPool } from "@4x35/db";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, type Route, test } from "@playwright/test";
 import { FIXTURE, signIn } from "./helpers";
@@ -28,6 +29,21 @@ async function check(page: Page, name: string): Promise<void> {
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
   expect(overflow, `${name} scrolls sideways`).toBeLessThanOrEqual(0);
+}
+
+/** Marks a local workspace as a judge sandbox (test-only, local Postgres). */
+async function setSandbox(workspaceId: string, on: boolean): Promise<void> {
+  const offset = Number(process.env.PORT_OFFSET ?? 0);
+  const pool = createPool({
+    connectionString:
+      process.env.E2E_DATABASE_URL ??
+      `postgres://postgres:postgres@127.0.0.1:${5432 + offset}/postgres`,
+  });
+  try {
+    await pool.query("update workspaces set is_sandbox = $2 where id = $1", [workspaceId, on]);
+  } finally {
+    await pool.end();
+  }
 }
 
 /** Holds matching requests until the returned function is called. */
@@ -178,7 +194,7 @@ for (const theme of ["light", "dark"] as const) {
       // ---- shell -----------------------------------------------------------------------------
       release = await hold(page, "**/api/v1/me");
       await page.goto(`/w/${f.ws}`);
-      await expect(page.getByText("Loading your workspace")).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Loading your workspace" })).toBeAttached();
       await check(page, at("shell-session-loading"));
       await release();
       await answer(page, `**/api/v1/workspaces/${f.ws}/batches`, 500, PROBLEM, "GET");
@@ -193,6 +209,35 @@ for (const theme of ["light", "dark"] as const) {
       await page.keyboard.press("Escape");
       await expect(page.getByRole("button", { name: /Account menu for/ })).toBeFocused();
       await check(page, at("shell-focus-visible"));
+
+      // Sandbox banner: the review workspace marked `is_sandbox` in the local database (test-only).
+      await setSandbox(f.ws, true);
+      await page.goto(`/w/${f.ws}`);
+      await expect(page.getByRole("note").filter({ hasText: "Sandbox:" })).toBeVisible();
+      await check(page, at("shell-sandbox-banner"));
+      await setSandbox(f.ws, false);
+      // `/me` fails with something other than 401: a full-page ErrorState with "Try again".
+      await answer(page, "**/api/v1/me", 503, { ...PROBLEM, status: 503 });
+      await page.goto(`/w/${f.ws}`);
+      await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+      await check(page, at("shell-me-error"));
+      await page.unroute("**/api/v1/me");
+      // The catch-all route.
+      await page.goto("/no-such-page");
+      await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
+      await check(page, at("not-found"));
+      // `/` for a signed-in user with no membership: the create page naming the email.
+      await page.route("**/api/v1/me", async (route) => {
+        const res = await route.fetch();
+        const body = (await res.json()) as { memberships: unknown[] };
+        body.memberships = [];
+        await route.fulfill({ response: res, json: body });
+      });
+      await page.goto("/");
+      await expect(page.getByText(/are not a member of any workspace yet/)).toBeVisible();
+      await check(page, at("workspace-new-no-membership"));
+      await page.unroute("**/api/v1/me");
+      await page.goto(`/w/${f.ws}`);
 
       // ---- upload --------------------------------------------------------------------------
       await page.getByRole("button", { name: "Upload and check" }).click();

@@ -81,6 +81,23 @@ export function formatClock(d: Date): string {
   return new Intl.DateTimeFormat(i18n.language, { timeStyle: "medium" }).format(d);
 }
 
+/**
+ * A size and a limit that never read the same when they differ: rounded units first, exact bytes
+ * when rounding would make them equal ("10 MB. The limit is 10 MB" contradicts itself).
+ */
+export function formatSizeAgainst(size: number, limit: number): { size: string; limit: string } {
+  const s = formatBytes(size);
+  const l = formatBytes(limit);
+  if (s !== l || size === limit) return { size: s, limit: l };
+  const exact = (n: number) =>
+    new Intl.NumberFormat(i18n.language, {
+      style: "unit",
+      unit: "byte",
+      unitDisplay: "long",
+    }).format(n);
+  return { size: exact(size), limit: exact(limit) };
+}
+
 export function formatBytes(n: number): string {
   const units = ["byte", "kilobyte", "megabyte"] as const;
   let v = n;

@@ -83,7 +83,12 @@ function AccountMenu({ me, membership }: { me: Me; membership?: Membership }) {
             <>
               <p className="mt-1 text-dense text-fg-muted md:hidden">{membership.workspaceName}</p>
               <p className="mt-1 text-dense text-fg-muted">
-                {t("appShell.userMenu.role", { role: roleWord(membership.role) })}
+                {t("appShell.userMenu.role", {
+                  role:
+                    membership.role === "owner"
+                      ? t("workspaceAdmin.invite.roleOwner")
+                      : t("workspaceAdmin.invite.roleReviewer"),
+                })}
               </p>
             </>
           ) : null}
@@ -167,7 +172,10 @@ export function LoadingSession() {
   const t = useT();
   return (
     <main id="main" className="mx-auto max-w-md p-6" aria-busy="true">
-      <p className="text-dense text-fg-muted">{t("appShell.loading.session")}</p>
+      <h1 className="sr-only">{t("appShell.loading.session")}</h1>
+      <p aria-hidden="true" className="text-dense text-fg-muted">
+        {t("appShell.loading.session")}
+      </p>
       <Skeleton variant="text" className="mt-3" />
       <Skeleton variant="text" className="mt-2" />
     </main>

@@ -8,6 +8,7 @@ import { ME_KEY, useMe } from "../app/session";
 import {
   Announce,
   formatBytes,
+  formatSizeAgainst,
   formatTime,
   lastWorkspace,
   PageHeading,
@@ -19,7 +20,7 @@ import {
 } from "../app/ui";
 import { EmptyState } from "../components/EmptyState";
 import { ErrorState } from "../components/ErrorState";
-import { IconReview, IconWarning } from "../components/icons";
+import { IconFail, IconReview, IconWarning } from "../components/icons";
 import { type Status, StatusBadge } from "../components/StatusBadge";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
@@ -406,9 +407,7 @@ function UploadPanel({
     }
     if (f.size > MAX_BYTES) {
       setFile(undefined);
-      setError(
-        t("upload.error.tooLarge", { size: formatBytes(f.size), limit: formatBytes(MAX_BYTES) }),
-      );
+      setError(t("upload.error.tooLarge", formatSizeAgainst(f.size, MAX_BYTES)));
       return;
     }
     setError(undefined);
@@ -440,12 +439,7 @@ function UploadPanel({
     } catch (err) {
       const status = err instanceof ApiError ? err.status : 0;
       if (status === 413) {
-        setError(
-          t("upload.error.tooLarge", {
-            size: formatBytes(file.size),
-            limit: formatBytes(MAX_BYTES),
-          }),
-        );
+        setError(t("upload.error.tooLarge", formatSizeAgainst(file.size, MAX_BYTES)));
       } else if (status === 415) setError(t("upload.error.notUtf8"));
       else setProblem(err instanceof ApiError ? err.problem : {});
     } finally {
@@ -460,7 +454,7 @@ function UploadPanel({
       </h2>
       {error ? (
         <p role="alert" className="mt-2 flex items-start gap-2 text-dense text-st-fail">
-          <IconWarning aria-hidden="true" className="mt-0.5 shrink-0" />
+          <IconFail aria-hidden="true" className="mt-0.5 shrink-0" />
           <span>{error}</span>
         </p>
       ) : null}
@@ -671,7 +665,12 @@ function InvitePanel({ workspaceId }: { workspaceId: string }) {
             {t("workspaceAdmin.link.title", { email: issued.email })}
           </h3>
           <p className="text-dense">
-            {t("workspaceAdmin.link.role", { role: roleWord(issued.role) })}
+            {t("workspaceAdmin.link.role", {
+              role:
+                issued.role === "owner"
+                  ? t("workspaceAdmin.invite.roleOwner")
+                  : t("workspaceAdmin.invite.roleReviewer"),
+            })}
           </p>
           <div className="flex flex-col gap-2 md:flex-row md:items-end lg:flex-col lg:items-stretch">
             <div className="min-w-0 flex-1">

@@ -211,7 +211,7 @@ function BatchStatus({
       <Next batch={batch} workspaceId={workspaceId} />
       <div className="mt-6 grid gap-6 md:grid-cols-5">
         <div className="md:col-span-3">
-          <RecordsTable batch={batch} progress={progress} />
+          {batch.status === "failed" ? null : <RecordsTable batch={batch} progress={progress} />}
         </div>
         <div className="md:col-span-2">
           <Jobs batch={batch} progress={progress} />
