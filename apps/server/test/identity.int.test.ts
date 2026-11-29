@@ -662,16 +662,19 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
     expect(runs).toBe(1);
     expect(await forWorkspace({ workspaceId: ws.id }, t.db).idempotencyKeys.get(k)).toBeDefined();
 
-    // The identity routes that hand out tokens are opted out: no stored replay for them.
+    // The identity routes that hand out tokens are opted out: no stored replay for them. A fresh
+    // key: the derived `k.replace(/.$/, "0")` equalled `k` whenever the UUID already ended in "0"
+    // (1 run in 16 failed, e.g. key 2fa31d46-d3f2-4b5a-9d6b-29f410e034a0 on 2026-11-29).
+    const k2 = randomUUID();
     const inv = await call(app, `/api/v1/workspaces/${ws.id}/invites`, {
       method: "POST",
       session: owner,
       body: { email: email("opt-out"), role: "reviewer" },
-      headers: { "Idempotency-Key": k.replace(/.$/, "0") },
+      headers: { "Idempotency-Key": k2 },
     });
     expect(inv.status).toBe(201);
     expect(
-      await forWorkspace({ workspaceId: ws.id }, t.db).idempotencyKeys.get(k.replace(/.$/, "0")),
+      await forWorkspace({ workspaceId: ws.id }, t.db).idempotencyKeys.get(k2),
     ).toBeUndefined();
   });
 
