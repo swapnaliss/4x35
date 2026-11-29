@@ -28,7 +28,7 @@ export type StructureChunk = z.infer<typeof StructureChunk>;
 export async function structureChunk(tx: Tx, chunk: StructureChunk): Promise<void> {
   const repos = forWorkspace({ workspaceId: chunk.workspaceId }, tx);
   const batch = await repos.batches.lock(chunk.batchId);
-  if (!batch || batch.status !== "structuring") return;
+  if (batch?.status !== "structuring") return;
   const form = batch.form as TargetForm;
 
   for (const record of await repos.records.lockPending(chunk.batchId, chunk.recordIds)) {

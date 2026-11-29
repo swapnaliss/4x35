@@ -19,9 +19,9 @@ const cell = fc.oneof(
   { weight: 1, arbitrary: fc.constantFrom("=SUM(A1:A2)", "+1", "-1", "@cmd", "\t=1", "\r=1", "") },
 );
 
-function safe(escape: (v: string) => string) {
+function safe(escapeFn: (v: string) => string) {
   return fc.property(cell, (v) => {
-    const out = escape(v);
+    const out = escapeFn(v);
     expect(FORMULA_PREFIXES.some((p) => out.startsWith(p))).toBe(false);
     if (FORMULA_PREFIXES.some((p) => v.startsWith(p))) expect(out).toBe(`'${v}`);
     else expect(out).toBe(v);

@@ -6,6 +6,7 @@ export const WORKSPACE = "@4x35/core";
 
 export * from "./elements.js";
 export * from "./entities/index.js";
+export { csvLine, escapeCell, FORMULA_PREFIXES, quoteCsv } from "./export/escape-cell.js";
 export { CHUNK_SIZE, chunk } from "./jobs/chunk.js";
 export { type JsonValue, stableStringify } from "./json.js";
 export {
@@ -42,11 +43,6 @@ export {
   type SpanProvenance,
   type TransformProvenance,
 } from "./provenance.js";
-export * from "./state/batch.js";
-export { IllegalTransition, type Machine, type MachineName } from "./state/machine.js";
-export * from "./state/record.js";
-export * from "./transforms.js";
-export { csvLine, escapeCell, FORMULA_PREFIXES, quoteCsv } from "./export/escape-cell.js";
 export {
   type CheckFinding,
   CORE_MINIMAL,
@@ -57,6 +53,9 @@ export {
   type RuleCheck,
   type TargetForm,
 } from "./rules/core-minimal.js";
+export * from "./state/batch.js";
+export { IllegalTransition, type Machine, type MachineName } from "./state/machine.js";
+export * from "./state/record.js";
 export {
   COUNTRIES,
   type CountryEntry,
@@ -74,3 +73,4 @@ export {
   findCountrySpans,
   proposeCountry,
 } from "./structuring/country.js";
+export * from "./transforms.js";

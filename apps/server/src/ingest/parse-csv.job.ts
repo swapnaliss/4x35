@@ -37,7 +37,7 @@ export async function parseCsvBatch(tx: Tx, event: BatchUploaded): Promise<void>
   const { workspaceId, batchId } = event;
   const repos = forWorkspace({ workspaceId }, tx);
   const batch = await repos.batches.lock(batchId);
-  if (!batch || batch.status !== "uploaded") return; // replay or gone: nothing to do
+  if (batch?.status !== "uploaded") return; // replay or gone: nothing to do
   await repos.batches.transition(batchId, ["uploaded"], transitionBatch("uploaded", "parsing"));
 
   const text = decodeUtf8(batch.original);
