@@ -1,13 +1,28 @@
 // Ingest routes (M1-07): upload a CSV into a new batch, and list the workspace's batches.
 //   POST /api/v1/workspaces/{id}/batches   reviewer   multipart `file` (+ optional `form`)
 //   GET  /api/v1/workspaces/{id}/batches   reviewer
-import { TARGET_FORMS, type TargetForm } from "@4x35/core";
+// M1-08 hardening, in order: the per-user upload limit (10/min), a streaming body limit (413 before
+// the body is fully read), the byte guard (`@4x35/core` `guardUpload`: size, format sniffed from
+// content and matched to the declared kind, XML DTD/entity, ZIP directory checks), the daily row
+// quota, then the upload (CSV check in the parse worker; the transaction writes the audit event).
+import {
+  type GuardCode,
+  guardUpload,
+  kindFromFileName,
+  TARGET_FORMS,
+  type TargetForm,
+  UPLOAD_KINDS,
+  type UploadKind,
+} from "@4x35/core";
 import { type Database, forWorkspace } from "@4x35/db";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+import { bodyLimit } from "hono/body-limit";
 import type { AppEnv } from "../app.js";
 import { BatchSchema, batchJson, batchRowJson } from "../batches/schema.js";
-import { API_PREFIX, problems } from "../identity/routes.js";
+import { API_PREFIX, ProblemSchema, problems } from "../identity/routes.js";
 import { problem, problemBody } from "../middleware/problem.js";
+import { QUOTA_REACHED, rowQuota, secondsToUtcMidnight } from "../security/quota.js";
+import { uploadRateLimit } from "../security/rate-limit.js";
 import { callerOf } from "../workspaces/caller.js";
 import { detailOf, MAX_UPLOAD_BYTES } from "./csv.js";
 import { ingestUpload } from "./upload.js";
@@ -38,6 +53,7 @@ const upload = createRoute({
           schema: z.object({
             file: z.any().openapi({ type: "string", format: "binary" }),
             form: z.enum(TARGET_FORMS).optional(),
+            kind: z.enum(UPLOAD_KINDS).optional(),
           }),
         },
       },
@@ -56,11 +72,13 @@ const upload = createRoute({
         },
       },
     },
-    ...problems(400, 401, 403, 404, 413, 415),
+    ...problems(400, 401, 403, 404, 413, 415, 429, 503),
     422: {
       description:
-        "The CSV check rejected the file (decode error, ambiguous format, NUL, more than 20,000 data rows): the batch was written and is `failed`",
-      content: { "application/problem+json": { schema: RejectedProblem } },
+        "The CSV check rejected the file (decode error, ambiguous format, NUL, more than 20,000 data rows `rows.limit`, the daily row quota, a parse timeout or crash): the batch was written and is `failed`. Or the upload guard refused an XML or ZIP file before any batch was written (no `batchId`)",
+      content: {
+        "application/problem+json": { schema: z.union([RejectedProblem, ProblemSchema]) },
+      },
     },
   },
 });
@@ -79,17 +97,62 @@ const list = createRoute({
   },
 });
 
+export const TOO_LARGE = "The file is larger than 10 MB.";
+export const NOT_SUPPORTED_YET =
+  "This file type is not supported yet. Upload the list as a CSV file.";
+
+/** Multipart framing around the file: the body limit is the file limit plus this. */
+export const MULTIPART_OVERHEAD = 64 * 1024;
+
+/** Each guard refusal's status and fixed detail (never the file's content). */
+export const GUARD_ANSWERS: Readonly<
+  Record<GuardCode, { status: 400 | 413 | 415 | 422; detail: string }>
+> = {
+  "upload.empty": { status: 400, detail: "The file is empty." },
+  "upload.too_large": { status: 413, detail: TOO_LARGE },
+  "upload.unknown_format": {
+    status: 415,
+    detail: "The file is not a CSV, XLSX, pain.001 or MT101 file.",
+  },
+  "upload.kind_mismatch": {
+    status: 415,
+    detail: "The file's content does not match its type. Check the file and its name.",
+  },
+  "xml.doctype": { status: 422, detail: "XML files with a DOCTYPE are not accepted." },
+  "xml.entity": { status: 422, detail: "XML files that declare entities are not accepted." },
+  "zip.malformed": { status: 422, detail: "The workbook's ZIP container cannot be read." },
+  "zip.too_many_entries": { status: 422, detail: "The workbook has too many parts." },
+  "zip.too_large_uncompressed": { status: 422, detail: "The workbook expands to more than 100 MB." },
+  "zip.ratio": { status: 422, detail: "The workbook is compressed more than 100:1." },
+  "zip.unsafe_path": { status: 422, detail: "The workbook has a part outside its folder." },
+  "zip.not_xlsx": { status: 422, detail: "The ZIP file is not an XLSX workbook." },
+};
+
+/** The declared kind: the `kind` field, else the file name's extension, else CSV. */
+export function declaredKind(field: unknown, fileName: string): UploadKind | undefined {
+  if (field !== undefined) {
+    return UPLOAD_KINDS.includes(field as UploadKind) ? (field as UploadKind) : undefined;
+  }
+  return kindFromFileName(fileName) ?? "csv";
+}
+
 export function registerIngestRoutes(app: OpenAPIHono<AppEnv>, deps: { db: Database }): void {
   const { db } = deps;
 
   app.openapi(
-    upload,
+    {
+      ...upload,
+      // Before any byte of the body is read: the per-user limit, then the streaming size limit.
+      middleware: [
+        uploadRateLimit(db),
+        bodyLimit({
+          maxSize: MAX_UPLOAD_BYTES + MULTIPART_OVERHEAD,
+          onError: (c) => problem(c, 413, TOO_LARGE),
+        }),
+      ] as const,
+    },
     async (c) => {
       const { workspaceId, userId } = callerOf(c);
-      const declared = Number(c.req.header("content-length") ?? "0");
-      if (declared > MAX_UPLOAD_BYTES + 64 * 1024) {
-        return problem(c, 413, "The file is larger than 10 MB.");
-      }
       const contentType = c.req.header("content-type") ?? "";
       if (!contentType.startsWith("multipart/form-data")) {
         return problem(c, 415, "Send the file as multipart/form-data in the field `file`.");
@@ -97,13 +160,28 @@ export function registerIngestRoutes(app: OpenAPIHono<AppEnv>, deps: { db: Datab
       const body = await c.req.parseBody();
       const file = body.file;
       if (!(file instanceof File)) return problem(c, 400, "Attach the CSV in the field `file`.");
-      if (file.size > MAX_UPLOAD_BYTES) return problem(c, 413, "The file is larger than 10 MB.");
+      if (file.size > MAX_UPLOAD_BYTES) return problem(c, 413, TOO_LARGE);
       const formField = body.form;
       if (formField !== undefined && !TARGET_FORMS.includes(formField as TargetForm)) {
         return problem(c, 400, "`form` is structured or hybrid.");
       }
+      const kind = declaredKind(body.kind, file.name);
+      if (kind === undefined) return problem(c, 400, "`kind` is csv, xlsx, pain001 or mt101.");
       const bytes = new Uint8Array(await file.arrayBuffer());
-      if (bytes.byteLength === 0) return problem(c, 400, "The file is empty.");
+      const guard = guardUpload(bytes, kind);
+      if (!guard.ok) {
+        const answer = GUARD_ANSWERS[guard.code];
+        return problem(c, answer.status, answer.detail);
+      }
+      // XLSX, pain.001 and MT101 pass their guard checks but are parsed by M2-02..M2-04.
+      if (guard.kind !== "csv") return problem(c, 415, NOT_SUPPORTED_YET);
+      const now = new Date();
+      const quota = await rowQuota(db, workspaceId, now);
+      if (quota.used >= quota.limit) {
+        return problem(c, 429, QUOTA_REACHED, {
+          "retry-after": String(secondsToUtcMidnight(now)),
+        });
+      }
       const form = (formField as TargetForm | undefined) ?? "hybrid";
       // The name is stored as sent (never shortened); one Postgres text cannot hold, or a name
       // longer than any file system allows, is refused rather than altered.

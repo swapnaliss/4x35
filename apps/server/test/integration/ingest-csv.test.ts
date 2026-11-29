@@ -73,7 +73,7 @@ describe.skipIf(!hasDatabase)("CSV ingest (M2-01, real Postgres + pg-boss)", () 
     return rows[0];
   };
 
-  it("AC 7: 20,001 data rows → 422 problem+json, the batch is failed(csv.too_many_rows), no parse job", async () => {
+  it("AC 7: 20,001 data rows → 422 problem+json, the batch is failed(rows.limit, M1-08), no parse job", async () => {
     const lines = ["name,address1,country"];
     for (let i = 0; i < 20_001; i++) lines.push(`Example Supplier ${i},${i + 1} Sample Road,DE`);
     const bytes = new TextEncoder().encode(`${lines.join("\n")}\n`);
@@ -90,11 +90,11 @@ describe.skipIf(!hasDatabase)("CSV ingest (M2-01, real Postgres + pg-boss)", () 
       batchId: string;
       reason: string;
     };
-    expect(body).toMatchObject({ type: "about:blank", status: 422, reason: "csv.too_many_rows" });
+    expect(body).toMatchObject({ type: "about:blank", status: 422, reason: "rows.limit" });
     expect(body.detail).toContain("20,000");
 
     const row = await batchRow(body.batchId);
-    expect(row).toMatchObject({ status: "failed", failure_reason: "csv.too_many_rows" });
+    expect(row).toMatchObject({ status: "failed", failure_reason: "rows.limit" });
     // Detection succeeded, so the format is stored even on the failed batch.
     expect(row).toMatchObject({ encoding: "utf-8", delimiter: ",", eol: "lf" });
     const parse = await t.pool.query(

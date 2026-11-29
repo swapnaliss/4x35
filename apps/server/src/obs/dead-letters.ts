@@ -23,6 +23,8 @@ export interface DeadLetter {
 
 export const ListDeadLettersOptions = z.object({
   limit: z.number().int().min(1).max(1000).default(100),
+  /** Only the dead letters of these batches (M1-08: an owner sees their workspace's batches). */
+  batchIds: z.array(z.uuid()).optional(),
 });
 export type ListDeadLettersOptions = z.input<typeof ListDeadLettersOptions>;
 
@@ -40,7 +42,8 @@ export async function listDeadLetters(
   tx: Tx,
   options: ListDeadLettersOptions = {},
 ): Promise<DeadLetter[]> {
-  const { limit } = ListDeadLettersOptions.parse(options);
+  const { limit, batchIds } = ListDeadLettersOptions.parse(options);
+  if (batchIds !== undefined && batchIds.length === 0) return [];
   const installed = await tx.execute<{ t: string | null }>(
     sql`select to_regclass('pgboss.job')::text as t`,
   );
@@ -54,6 +57,7 @@ export async function listDeadLetters(
            created_on as dead_at
       from pgboss.job
      where name like ${`%${DLQ_SUFFIX}`} and source_id is not null
+       ${batchIds === undefined ? sql`` : sql`and data -> 'key' ->> 'batchId' = any(${`{${batchIds.join(",")}}`}::text[])`}
      order by created_on desc, id
      limit ${limit}`);
   return res.rows.map((r) => ({

@@ -21,6 +21,11 @@ const EnvSchema = z.object({
   CSRF_SECRET: z.string().min(32).optional(),
   /** Public origin of the web app, for invite and reset links (`bootstrap:admin`). */
   APP_BASE_URL: z.url().optional(),
+  /**
+   * Proxies in front of the app that append to `X-Forwarded-For` (M1-08 rate limits): the client IP
+   * is the entry this many places from the right. 0 ignores the header (the socket address).
+   */
+  TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
 });
 
 export type Env = z.infer<typeof EnvSchema>;

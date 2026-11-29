@@ -6,11 +6,17 @@
 // encoding, delimiter and EOL; a rejected one (decode error, ambiguous detection, NUL, more than
 // 20,000 data rows) is still written, then moved uploaded -> failed(reason) in the same
 // transaction, with no parse job.
+// M1-08: the check runs in the resource-limited parse worker (`parse-worker.ts`), never on the event
+// loop; a file that passes the workspace's daily row quota fails with `quota.rows_per_day`; and the
+// upload writes its audit event (`batch.uploaded`) in the same transaction.
 import { createHash } from "node:crypto";
 import { CORE_MINIMAL, type TargetForm, transitionBatch } from "@4x35/core";
 import { type BatchRow, type Database, forWorkspace, type Tx, withTx } from "@4x35/db";
+import { recordAudit } from "../audit/record.js";
 import { enqueueInTx } from "../jobs/enqueue.js";
-import { checkCsv, formatColumns } from "./csv.js";
+import { QUOTA_REASON, rowQuota } from "../security/quota.js";
+import { formatColumns } from "./csv.js";
+import { checkCsvInWorker } from "./parse-worker.js";
 import { type BatchUploaded, PARSE_CSV_JOB, PARSE_STEP } from "./parse-csv.job.js";
 
 export interface UploadInput {
@@ -47,10 +53,15 @@ export async function ingestUpload(
   input: UploadInput,
   hooks: UploadHooks = {},
 ): Promise<UploadResult> {
-  const check = checkCsv(input.bytes);
-  const format = check.format ? formatColumns(check.format) : undefined;
+  const verdict = await checkCsvInWorker(input.bytes);
+  const format = verdict.format ? formatColumns(verdict.format) : undefined;
   return withTx(db, async (tx) => {
     const repos = forWorkspace({ workspaceId: input.workspaceId }, tx);
+    let check: { ok: true } | { ok: false; reason: string } = verdict;
+    if (verdict.ok) {
+      const quota = await rowQuota(tx, input.workspaceId);
+      if (quota.used + verdict.rows > quota.limit) check = { ok: false, reason: QUOTA_REASON };
+    }
     const { row, created } = await repos.batches.insertOrGetExisting({
       kind: "master_list",
       format: "csv",
@@ -64,6 +75,22 @@ export async function ingestUpload(
       packVersion: CORE_MINIMAL.version,
       form: input.form,
       createdBy: input.userId,
+    });
+    // One audit event per upload, new, duplicate or rejected, in the upload's transaction: ids, the
+    // hash and the size only, never the file name or its content.
+    await recordAudit(tx, {
+      workspaceId: input.workspaceId,
+      actor: input.userId,
+      actorKind: "session",
+      action: "batch.uploaded",
+      subject: `batch:${row.id}`,
+      data: {
+        sha256: row.sha256,
+        size: input.bytes.byteLength,
+        form: input.form,
+        duplicate: !created,
+        rejected: check.ok ? null : check.reason,
+      },
     });
     if (!check.ok) {
       if (!created) return { batch: row, created, rejected: row.failureReason ?? check.reason };

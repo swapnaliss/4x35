@@ -21,7 +21,7 @@ describe("web assets (M1-07)", () => {
       expect(res.status, path).toBe(200);
       expect(res.headers.get("content-type")).toBe("text/html; charset=utf-8");
       expect(res.headers.get("cache-control")).toBe("no-cache");
-      expect(res.headers.get("referrer-policy")).toBe("no-referrer");
+      expect(res.headers.get("referrer-policy")).toBe("same-origin");
       expect(res.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
       expect(await res.text()).toContain("<title>4x35</title>");
     }

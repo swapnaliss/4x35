@@ -3,6 +3,7 @@
 // and workers; `createApp` registers the routes. Every route is classified in `authz/matrix.ts`.
 import type { Database } from "@4x35/db";
 import type { OpenAPIHono } from "@hono/zod-openapi";
+import { registerDeadLetterRoutes } from "./admin/dead-letters.routes.js";
 import type { AppEnv } from "./app.js";
 import { registerStatusRoute } from "./batches/status.js";
 import { registerExportRoutes } from "./export/routes.js";
@@ -21,4 +22,5 @@ export function registerProductRoutes(app: OpenAPIHono<AppEnv>, deps: { db: Data
   registerStatusRoute(app, deps);
   registerReportRoutes(app, deps);
   registerExportRoutes(app, deps);
+  registerDeadLetterRoutes(app, deps);
 }

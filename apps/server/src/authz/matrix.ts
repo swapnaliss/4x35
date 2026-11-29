@@ -45,6 +45,9 @@ export const AUTHZ_MATRIX: Readonly<Record<string, RouteClass>> = {
     access: "reviewer",
     workspace: true,
   },
+
+  // Security baseline (M1-08): the workspace's dead-lettered jobs, for its owners only.
+  "GET /api/v1/workspaces/{id}/admin/dead-letters": { access: "owner", workspace: true },
 };
 // Not in the matrix, by design: the web app's static files (`web/static.ts`, M1-07), served before
 // the session middleware for GET/HEAD outside `/api`, `/healthz` and `/readyz`. They are the same

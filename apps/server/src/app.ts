@@ -9,6 +9,8 @@ import { type BuildInfo, type ReadinessProbe, registerHealth } from "./obs/healt
 import { type Logger, silentLogger } from "./obs/logger.js";
 import { type ObsEnv, requestLogging } from "./obs/request-id.js";
 import { registerProductRoutes } from "./product.js";
+import { securityHeaders } from "./security/headers.js";
+import { apiRateLimit } from "./security/rate-limit.js";
 import { webAssets } from "./web/static.js";
 
 export type { BuildInfo, Health } from "./obs/health.js";
@@ -46,13 +48,18 @@ export interface AppDeps {
   readonly readiness?: ReadinessProbe;
   /** The built web app (`apps/web/dist`) to serve on the same origin (M1-07). */
   readonly webDist?: string;
+  /** Production: adds `Strict-Transport-Security` (M1-08). Default false. */
+  readonly production?: boolean;
+  /** Proxies that append to `X-Forwarded-For` (M1-08 login limits). Default 1. */
+  readonly trustedProxyHops?: number;
 }
 
 export type App = OpenAPIHono<AppEnv>;
 
 /**
- * The HTTP app. Middleware order: request id and log → session → authz matrix (session, CSRF,
- * workspace, role) → `Idempotency-Key` (keyed by the workspace authz resolved) → route.
+ * The HTTP app. Middleware order: request id and log → security headers (set on the way out) →
+ * session → authz matrix (session, CSRF, workspace, role) → per-user API rate limit (M1-08) →
+ * `Idempotency-Key` (keyed by the workspace authz resolved) → route.
  */
 export function createApp(info: BuildInfo, deps: AppDeps = {}): App {
   const app = new OpenAPIHono<AppEnv>({
@@ -63,6 +70,7 @@ export function createApp(info: BuildInfo, deps: AppDeps = {}): App {
     },
   });
   app.use("*", requestLogging(deps.logger ?? silentLogger()));
+  app.use("*", securityHeaders({ production: deps.production ?? false }));
   // Hono's default error handler prints the error (message and stack) to stderr, and a message can
   // carry request content: log the class only, answer a generic 500.
   app.onError((err, c) => {
@@ -79,6 +87,7 @@ export function createApp(info: BuildInfo, deps: AppDeps = {}): App {
   if (identity) {
     app.use("*", session(identity));
     app.use("*", authorize(identity));
+    app.use("*", apiRateLimit(identity.db));
   }
   if (deps.db) {
     app.use(
@@ -91,8 +100,9 @@ export function createApp(info: BuildInfo, deps: AppDeps = {}): App {
   }
   registerHealth(app, info, deps.readiness);
   if (identity) {
-    registerIdentityRoutes(app, identity);
-    registerProductRoutes(app, identity);
+    const routeDeps = { ...identity, trustedProxyHops: deps.trustedProxyHops ?? 1 };
+    registerIdentityRoutes(app, routeDeps);
+    registerProductRoutes(app, routeDeps);
   }
   return app;
 }

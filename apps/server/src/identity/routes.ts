@@ -6,8 +6,10 @@ import { MEMBERSHIP_ROLES } from "@4x35/core";
 import { type Database, forWorkspace, identityRepository, withTx } from "@4x35/db";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import type { AppEnv } from "../app.js";
+import { emailHash, recordAudit } from "../audit/record.js";
 import { type ProblemStatus, problem, problemBody } from "../middleware/problem.js";
 import type { AuthConfig } from "../middleware/session.js";
+import { clientIp, emailKey, enforce, LIMITS } from "../security/rate-limit.js";
 import { csrfToken } from "./csrf.js";
 import { acceptInvite, issueInvite, issueReset, redeemReset } from "./invites.js";
 import { burnVerify, MIN_PASSWORD_LENGTH, verifyPassword } from "./passwords.js";
@@ -24,6 +26,8 @@ export const API_PREFIX = "/api/v1";
 export interface IdentityDeps {
   readonly db: Database;
   readonly auth: AuthConfig;
+  /** Proxies appending to `X-Forwarded-For` (login limits, M1-08). Default 1. */
+  readonly trustedProxyHops?: number;
 }
 
 // ---- schemas ----------------------------------------------------------------------------------
@@ -95,7 +99,7 @@ const login = createRoute({
   request: { body: json(z.object({ email: Email, password: Password })) },
   responses: {
     200: { description: "Signed in", content: { "application/json": { schema: MeSchema } } },
-    ...problems(400, 401),
+    ...problems(400, 401, 429, 503),
   },
 });
 
@@ -213,6 +217,13 @@ export function registerIdentityRoutes(app: App, deps: IdentityDeps): void {
 
   app.openapi(login, async (c) => {
     const { email, password } = c.req.valid("json");
+    // Limits before any password work (M1-08): 5/min per (IP, email), 20/h per IP. Fail closed.
+    const ip = clientIp(c, deps.trustedProxyHops ?? 1);
+    const refused = await enforce(c, db, [
+      { limit: LIMITS.loginIpEmail, subject: `ip:${ip}:email:${emailKey(email)}` },
+      { limit: LIMITS.loginIp, subject: `ip:${ip}` },
+    ]);
+    if (refused) return refused as never;
     const user = await identityRepository(db).findUserByEmail(email);
     let ok = false;
     if (user?.passwordHash != null) {
@@ -221,7 +232,17 @@ export function registerIdentityRoutes(app: App, deps: IdentityDeps): void {
       // Unknown email (or no password yet): the same argon2id work, then the same answer.
       await burnVerify(password);
     }
-    if (!ok || !user) return problem(c, 401, LOGIN_FAILED);
+    if (!ok || !user) {
+      await recordAudit(db, {
+        workspaceId: null,
+        actor: user?.id ?? null,
+        actorKind: "session",
+        action: "auth.login.failed",
+        subject: "login",
+        data: { emailHash: emailHash(email), knownUser: user !== undefined },
+      });
+      return problem(c, 401, LOGIN_FAILED);
+    }
 
     // Rotation: a session presented with the sign-in is ended, and a new id is issued.
     const presented = readSessionCookie(c);
@@ -229,7 +250,16 @@ export function registerIdentityRoutes(app: App, deps: IdentityDeps): void {
       if (presented) {
         await identityRepository(tx).deleteSession(hashSessionId(presented, auth.sessionSecret));
       }
-      return createSession(tx, auth, user.id);
+      const session = await createSession(tx, auth, user.id);
+      await recordAudit(tx, {
+        workspaceId: null,
+        actor: user.id,
+        actorKind: "session",
+        action: "auth.login.succeeded",
+        subject: `user:${user.id}`,
+        data: { emailHash: emailHash(email), rotated: presented !== undefined },
+      });
+      return session;
     });
     setSessionCookie(c, auth, created.id);
     c.set("userId", user.id);
@@ -240,7 +270,19 @@ export function registerIdentityRoutes(app: App, deps: IdentityDeps): void {
 
   app.openapi(logout, async (c) => {
     const s = c.get("session");
-    if (s) await identityRepository(db).deleteSession(s.idHash);
+    if (s) {
+      await withTx(db, async (tx) => {
+        await identityRepository(tx).deleteSession(s.idHash);
+        await recordAudit(tx, {
+          workspaceId: null,
+          actor: s.userId,
+          actorKind: "session",
+          action: "auth.logout",
+          subject: `user:${s.userId}`,
+          data: {},
+        });
+      });
+    }
     clearSessionCookie(c, auth);
     return c.body(null, 204);
   });
@@ -255,7 +297,7 @@ export function registerIdentityRoutes(app: App, deps: IdentityDeps): void {
   app.openapi(createInvite, async (c) => {
     const workspaceId = callerWorkspace(c);
     const { email, role } = c.req.valid("json");
-    const r = await issueInvite(db, workspaceId, email, role);
+    const r = await issueInvite(db, workspaceId, email, role, { actorId: callerUser(c) });
     if (r.kind === "already_member") return problem(c, 409, "That person is already a member.");
     return c.json({ id: r.id, token: r.token, expiresAt: r.expiresAt.toISOString() }, 201);
   });
@@ -278,7 +320,7 @@ export function registerIdentityRoutes(app: App, deps: IdentityDeps): void {
   app.openapi(resetLink, async (c) => {
     const workspaceId = callerWorkspace(c);
     const { userId } = c.req.valid("param");
-    const r = await issueReset(db, workspaceId, userId);
+    const r = await issueReset(db, workspaceId, userId, { actorId: callerUser(c) });
     if (r.kind === "not_member") return problem(c, 404, "No such member.");
     return c.json({ id: r.id, token: r.token, expiresAt: r.expiresAt.toISOString() }, 201);
   });
@@ -308,12 +350,27 @@ export function registerIdentityRoutes(app: App, deps: IdentityDeps): void {
         return "last_owner" as const;
       }
       await members.setRole(userId, role);
+      await recordAudit(tx, {
+        workspaceId,
+        actor: callerUser(c),
+        actorKind: "session",
+        action: "member.role_changed",
+        subject: `user:${userId}`,
+        data: { from: current.role, to: role },
+      });
       return "ok" as const;
     });
     if (r === "not_member") return problem(c, 404, "No such member.");
     if (r === "last_owner") return problem(c, 409, "A workspace needs at least one owner.");
     return c.json({ userId, role }, 200);
   });
+}
+
+/** The session's user (`authorize` ran); never an id from the body. */
+function callerUser(c: { var: { userId?: string } }): string {
+  const id = c.var.userId;
+  if (id === undefined) throw new Error("owner route reached without a session");
+  return id;
 }
 
 /** The workspace `authorize` resolved from the path; never one from the body. */

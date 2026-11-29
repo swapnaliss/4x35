@@ -42,6 +42,7 @@ describe("hello server", () => {
       PORT: 8080,
       LOG_LEVEL: "info",
       COMMIT: "unknown",
+      TRUSTED_PROXY_HOPS: 1,
     });
     const env = readEnv({ MODE: "worker", PORT: "9000", NODE_ENV: "production", COMMIT: "f00" });
     expect(env.MODE).toBe("worker");
