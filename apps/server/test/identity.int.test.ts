@@ -34,6 +34,7 @@ import {
   idleDeadline,
   validateSession,
 } from "../src/identity/sessions.js";
+import { type JobRuntime, startBoss } from "../src/jobs/boss.js";
 import { idempotency, REPLAYED_HEADER } from "../src/middleware/idempotency.js";
 import { problem } from "../src/middleware/problem.js";
 import { requireRole } from "../src/middleware/role.js";
@@ -55,6 +56,8 @@ import {
   type TestSession,
   testApp,
 } from "./identity-support.js";
+import { csvForm, syntheticCsv, uploadAndProcess } from "./slice-support.js";
+import { urlFor } from "./support.js";
 
 const P2_RUNS = Math.max(100, Number(process.env.FC_NUM_RUNS ?? 0) || 0);
 
@@ -62,13 +65,17 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
   let t: TestDb;
   let app: App;
   let ws: SeededWorkspace;
+  let jobs: JobRuntime | undefined;
 
   beforeAll(async () => {
     t = await createTestDatabase("identity", { migrate: true });
     app = testApp(t.db, t.pool);
     ws = await seedWorkspace(t.db, "id");
+    // M1-07's upload route enqueues in its transaction: a send-only pg-boss, no workers.
+    jobs = await startBoss({ connectionString: urlFor(t.name), mode: "web", db: t.db });
   });
   afterAll(async () => {
+    await jobs?.stop();
     await t?.dropAndClose();
   });
 
@@ -496,12 +503,23 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
   const validRequest = async (key: string, w: SeededWorkspace) => {
     const [method = "", template = ""] = key.split(" ");
     const target = await addMember(t.db, w.id, "csrf-target", "reviewer");
-    const path = template.replace("{id}", w.id).replace("{userId}", target.id);
-    const bodies: Record<string, unknown> = {
-      "POST /api/v1/workspaces/{id}/invites": { email: email("csrf-invitee"), role: "reviewer" },
-      "PATCH /api/v1/workspaces/{id}/members/{userId}": { role: "reviewer" },
+    let path = template.replace("{id}", w.id).replace("{userId}", target.id);
+    if (template.includes("{batchId}")) {
+      // A processed batch of `w` (M1-07 routes).
+      const s = await uploadAndProcess(t.db, w.id, w.owner.id);
+      path = path.replace("{batchId}", s.batchId);
+    }
+    const bodies: Record<string, () => unknown> = {
+      "POST /api/v1/workspaces/{id}/invites": () => ({
+        email: email("csrf-invitee"),
+        role: "reviewer",
+      }),
+      "PATCH /api/v1/workspaces/{id}/members/{userId}": () => ({ role: "reviewer" }),
+      "POST /api/v1/workspaces": () => ({ name: "Synthetic CSRF workspace" }),
+      // A fresh multipart body per request: a FormData is consumed by one request.
+      "POST /api/v1/workspaces/{id}/batches": () => csvForm(syntheticCsv()),
     };
-    return { method, path, body: bodies[key] };
+    return { method, path, body: bodies[key]?.() };
   };
 
   const csrfHeader = (valid: string, otherValid: string) =>
@@ -537,10 +555,11 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
             `${key} with X-CSRF-Token ${JSON.stringify(bad)} answered ${without.status}`,
           );
         }
+        const body = r.body instanceof FormData ? (await validRequest(key, ws)).body : r.body;
         const withToken = await call(subject, r.path, {
           method: r.method,
           session: owner,
-          ...(r.body === undefined ? {} : { body: r.body }),
+          ...(body === undefined ? {} : { body }),
         });
         if (withToken.status < 200 || withToken.status > 299) {
           throw new Error(`${key} with a valid X-CSRF-Token answered ${withToken.status}`);
@@ -552,6 +571,10 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
     expect(csrfRoutes.map(([k]) => k).sort()).toEqual([
       "PATCH /api/v1/workspaces/{id}/members/{userId}",
       "POST /api/v1/auth/logout",
+      // Thin slice (M1-07).
+      "POST /api/v1/workspaces",
+      "POST /api/v1/workspaces/{id}/batches",
+      "POST /api/v1/workspaces/{id}/batches/{batchId}/exports",
       "POST /api/v1/workspaces/{id}/invites",
       "POST /api/v1/workspaces/{id}/members/{userId}/reset-link",
     ]);
