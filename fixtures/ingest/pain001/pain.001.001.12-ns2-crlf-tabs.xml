@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic test data (M2-03): every party, account and address below is invented. -->
+<ns2:Document xmlns:ns2="urn:iso:std:iso:20022:tech:xsd:pain.001.001.12">
+	<ns2:CstmrCdtTrfInitn>
+		<ns2:GrpHdr>
+			<ns2:MsgId>4X35-SMALL-0001</ns2:MsgId>
+			<ns2:CreDtTm>2026-11-29T09:00:00</ns2:CreDtTm>
+			<ns2:NbOfTxs>1</ns2:NbOfTxs>
+			<ns2:InitgPty>
+				<ns2:Nm>Exempel Handel AB</ns2:Nm>
+			</ns2:InitgPty>
+		</ns2:GrpHdr>
+		<ns2:PmtInf>
+			<ns2:PmtInfId>PMTINF-1</ns2:PmtInfId>
+			<ns2:PmtMtd>TRF</ns2:PmtMtd>
+			<ns2:ReqdExctnDt>
+				<ns2:Dt>2026-12-01</ns2:Dt>
+			</ns2:ReqdExctnDt>
+			<ns2:Dbtr>
+				<ns2:Nm>Exempel Handel AB</ns2:Nm>
+				<ns2:PstlAdr>
+					<ns2:StrtNm>Storgatan</ns2:StrtNm>
+					<ns2:BldgNb>4</ns2:BldgNb>
+					<ns2:PstCd>111 22</ns2:PstCd>
+					<ns2:TwnNm>Stockholm</ns2:TwnNm>
+					<ns2:Ctry>SE</ns2:Ctry>
+				</ns2:PstlAdr>
+			</ns2:Dbtr>
+			<ns2:DbtrAcct>
+				<ns2:Id>
+					<ns2:IBAN>SE4550000000058398257466</ns2:IBAN>
+				</ns2:Id>
+			</ns2:DbtrAcct>
+			<ns2:DbtrAgt>
+				<ns2:FinInstnId>
+					<ns2:BICFI>EXMPSESSXXX</ns2:BICFI>
+				</ns2:FinInstnId>
+			</ns2:DbtrAgt>
+			<ns2:CdtTrfTxInf>
+				<ns2:PmtId>
+					<ns2:EndToEndId>E2E-1-1</ns2:EndToEndId>
+				</ns2:PmtId>
+				<ns2:Amt>
+					<ns2:InstdAmt Ccy="SEK">4999.00</ns2:InstdAmt>
+				</ns2:Amt>
+				<ns2:Cdtr>
+					<ns2:Nm>ООО Пример</ns2:Nm>
+					<ns2:PstlAdr>
+						<ns2:AdrLine>ул. Примерная, д. 5</ns2:AdrLine>
+						<ns2:AdrLine>190000 Санкт-Петербург</ns2:AdrLine>
+					</ns2:PstlAdr>
+				</ns2:Cdtr>
+				<ns2:CdtrAcct>
+					<ns2:Id>
+						<ns2:IBAN>FI2112345600000785</ns2:IBAN>
+					</ns2:Id>
+				</ns2:CdtrAcct>
+			</ns2:CdtTrfTxInf>
+		</ns2:PmtInf>
+	</ns2:CstmrCdtTrfInitn>
+</ns2:Document>

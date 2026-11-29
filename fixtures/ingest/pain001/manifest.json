@@ -1,0 +1,1113 @@
+{
+  "accepted": [
+    {
+      "file": "pain.001.001.03-default-crlf-spaces.xml",
+      "version": "pain.001.001.03",
+      "prefix": "",
+      "signed": false,
+      "msgId": "4X35-03-A",
+      "parties": [
+        {
+          "role": "initiating_party",
+          "xpath": "/Document/CstmrCdtTrfInitn/GrpHdr/InitgPty/PstlAdr",
+          "name": "Fjordvik Handel AS",
+          "pmtInfIndex": null,
+          "txIndex": null,
+          "lines": [
+            "Sjøgata 14",
+            "4005 Stavanger"
+          ],
+          "elements": [
+            "AdrLine",
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "debtor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/Dbtr/PstlAdr",
+          "name": "Fjordvik Handel AS",
+          "pmtInfIndex": 0,
+          "txIndex": null,
+          "lines": [
+            "Stavanger",
+            "NO",
+            "Sjøgata 14"
+          ],
+          "elements": [
+            "TwnNm",
+            "Ctry",
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "debtor_agent",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/DbtrAgt/FinInstnId/PstlAdr",
+          "name": "Eksempelbanken ASA",
+          "pmtInfIndex": 0,
+          "txIndex": null,
+          "lines": [
+            "Bankgata",
+            "1",
+            "0150",
+            "Oslo",
+            "NO"
+          ],
+          "elements": [
+            "StrtNm",
+            "BldgNb",
+            "PstCd",
+            "TwnNm",
+            "Ctry"
+          ]
+        },
+        {
+          "role": "ultimate_debtor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/UltmtDbtr/PstlAdr",
+          "name": "Fjordvik Holding AS",
+          "pmtInfIndex": 0,
+          "txIndex": null,
+          "lines": [
+            "Postboks 77, 4001 Stavanger"
+          ],
+          "elements": [
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "creditor_agent",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[1]/CdtrAgt/FinInstnId/PstlAdr",
+          "name": "Musterbank AG",
+          "pmtInfIndex": 0,
+          "txIndex": 0,
+          "lines": [
+            "Bankplatz 5",
+            "80331 München"
+          ],
+          "elements": [
+            "AdrLine",
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[1]/Cdtr/PstlAdr",
+          "name": "Müller & Weiß GmbH",
+          "pmtInfIndex": 0,
+          "txIndex": 0,
+          "lines": [
+            "Hauptstraße 27, Hinterhof",
+            "80331  München\tDE"
+          ],
+          "elements": [
+            "AdrLine",
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "ultimate_creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[1]/UltmtCdtr/PstlAdr",
+          "name": "Weiß Logistik KG",
+          "pmtInfIndex": 0,
+          "txIndex": 0,
+          "lines": [
+            "München",
+            "DE"
+          ],
+          "elements": [
+            "TwnNm",
+            "Ctry"
+          ]
+        },
+        {
+          "role": "ultimate_debtor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[2]/UltmtDbtr/PstlAdr",
+          "name": "Fjordvik Shipping AS",
+          "pmtInfIndex": 0,
+          "txIndex": 1,
+          "lines": [
+            "Strandkaien 2, Stavanger"
+          ],
+          "elements": [
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[2]/Cdtr/PstlAdr",
+          "name": "Société Exemple SARL",
+          "pmtInfIndex": 0,
+          "txIndex": 1,
+          "lines": [
+            "Rue de l'Exemple",
+            "9",
+            "75002",
+            "Paris",
+            "FR"
+          ],
+          "elements": [
+            "StrtNm",
+            "BldgNb",
+            "PstCd",
+            "TwnNm",
+            "Ctry"
+          ]
+        },
+        {
+          "role": "debtor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[2]/Dbtr/PstlAdr",
+          "name": "Fjordvik Handel AS",
+          "pmtInfIndex": 1,
+          "txIndex": null,
+          "lines": [
+            "Stavanger",
+            "NO"
+          ],
+          "elements": [
+            "TwnNm",
+            "Ctry"
+          ]
+        },
+        {
+          "role": "creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[2]/CdtTrfTxInf[1]/Cdtr/PstlAdr",
+          "name": "東京サンプル商事株式会社",
+          "pmtInfIndex": 1,
+          "txIndex": 0,
+          "lines": [
+            "千代田区丸の内1-1-1",
+            "100-0005 東京都"
+          ],
+          "elements": [
+            "AdrLine",
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[2]/CdtTrfTxInf[2]/Cdtr/PstlAdr",
+          "name": "नमूना ट्रेडर्स प्राइवेट लिमिटेड",
+          "pmtInfIndex": 1,
+          "txIndex": 1,
+          "lines": [
+            "IN",
+            "12, एमजी रोड",
+            "बेंगलुरु 560001"
+          ],
+          "elements": [
+            "Ctry",
+            "AdrLine",
+            "AdrLine"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "pain.001.001.03-ns2-lf-tabs.xml",
+      "version": "pain.001.001.03",
+      "prefix": "ns2",
+      "signed": false,
+      "msgId": "4X35-03-B",
+      "parties": [
+        {
+          "role": "initiating_party",
+          "xpath": "/Document/CstmrCdtTrfInitn/GrpHdr/InitgPty/PstlAdr",
+          "name": "Fjordvik Handel AS",
+          "pmtInfIndex": null,
+          "txIndex": null,
+          "lines": [
+            "Sjøgata 14",
+            "4005 Stavanger"
+          ],
+          "elements": [
+            "AdrLine",
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "debtor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/Dbtr/PstlAdr",
+          "name": "Fjordvik Handel AS",
+          "pmtInfIndex": 0,
+          "txIndex": null,
+          "lines": [
+            "Stavanger",
+            "NO",
+            "Sjøgata 14"
+          ],
+          "elements": [
+            "TwnNm",
+            "Ctry",
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "debtor_agent",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/DbtrAgt/FinInstnId/PstlAdr",
+          "name": "Eksempelbanken ASA",
+          "pmtInfIndex": 0,
+          "txIndex": null,
+          "lines": [
+            "Bankgata",
+            "1",
+            "0150",
+            "Oslo",
+            "NO"
+          ],
+          "elements": [
+            "StrtNm",
+            "BldgNb",
+            "PstCd",
+            "TwnNm",
+            "Ctry"
+          ]
+        },
+        {
+          "role": "ultimate_debtor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/UltmtDbtr/PstlAdr",
+          "name": "Fjordvik Holding AS",
+          "pmtInfIndex": 0,
+          "txIndex": null,
+          "lines": [
+            "Postboks 77, 4001 Stavanger"
+          ],
+          "elements": [
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "creditor_agent",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[1]/CdtrAgt/FinInstnId/PstlAdr",
+          "name": "Musterbank AG",
+          "pmtInfIndex": 0,
+          "txIndex": 0,
+          "lines": [
+            "Bankplatz 5",
+            "80331 München"
+          ],
+          "elements": [
+            "AdrLine",
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[1]/Cdtr/PstlAdr",
+          "name": "Müller & Weiß GmbH",
+          "pmtInfIndex": 0,
+          "txIndex": 0,
+          "lines": [
+            "Hauptstraße 27, Hinterhof",
+            "80331  München\tDE"
+          ],
+          "elements": [
+            "AdrLine",
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "ultimate_creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[1]/UltmtCdtr/PstlAdr",
+          "name": "Weiß Logistik KG",
+          "pmtInfIndex": 0,
+          "txIndex": 0,
+          "lines": [
+            "München",
+            "DE"
+          ],
+          "elements": [
+            "TwnNm",
+            "Ctry"
+          ]
+        },
+        {
+          "role": "ultimate_debtor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[2]/UltmtDbtr/PstlAdr",
+          "name": "Fjordvik Shipping AS",
+          "pmtInfIndex": 0,
+          "txIndex": 1,
+          "lines": [
+            "Strandkaien 2, Stavanger"
+          ],
+          "elements": [
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[2]/Cdtr/PstlAdr",
+          "name": "Société Exemple SARL",
+          "pmtInfIndex": 0,
+          "txIndex": 1,
+          "lines": [
+            "Rue de l'Exemple",
+            "9",
+            "75002",
+            "Paris",
+            "FR"
+          ],
+          "elements": [
+            "StrtNm",
+            "BldgNb",
+            "PstCd",
+            "TwnNm",
+            "Ctry"
+          ]
+        },
+        {
+          "role": "debtor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[2]/Dbtr/PstlAdr",
+          "name": "Fjordvik Handel AS",
+          "pmtInfIndex": 1,
+          "txIndex": null,
+          "lines": [
+            "Stavanger",
+            "NO"
+          ],
+          "elements": [
+            "TwnNm",
+            "Ctry"
+          ]
+        },
+        {
+          "role": "creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[2]/CdtTrfTxInf[1]/Cdtr/PstlAdr",
+          "name": "東京サンプル商事株式会社",
+          "pmtInfIndex": 1,
+          "txIndex": 0,
+          "lines": [
+            "千代田区丸の内1-1-1",
+            "100-0005 東京都"
+          ],
+          "elements": [
+            "AdrLine",
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[2]/CdtTrfTxInf[2]/Cdtr/PstlAdr",
+          "name": "नमूना ट्रेडर्स प्राइवेट लिमिटेड",
+          "pmtInfIndex": 1,
+          "txIndex": 1,
+          "lines": [
+            "IN",
+            "12, एमजी रोड",
+            "बेंगलुरु 560001"
+          ],
+          "elements": [
+            "Ctry",
+            "AdrLine",
+            "AdrLine"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "pain.001.001.09-default-lf-spaces.xml",
+      "version": "pain.001.001.09",
+      "prefix": "",
+      "signed": false,
+      "msgId": "4X35-09-A",
+      "parties": [
+        {
+          "role": "initiating_party",
+          "xpath": "/Document/CstmrCdtTrfInitn/GrpHdr/InitgPty/PstlAdr",
+          "name": "Fjordvik Handel AS",
+          "pmtInfIndex": null,
+          "txIndex": null,
+          "lines": [
+            "Sjøgata 14",
+            "4005 Stavanger"
+          ],
+          "elements": [
+            "AdrLine",
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "debtor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/Dbtr/PstlAdr",
+          "name": "Fjordvik Handel AS",
+          "pmtInfIndex": 0,
+          "txIndex": null,
+          "lines": [
+            "Stavanger",
+            "NO",
+            "Sjøgata 14"
+          ],
+          "elements": [
+            "TwnNm",
+            "Ctry",
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "debtor_agent",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/DbtrAgt/FinInstnId/PstlAdr",
+          "name": "Eksempelbanken ASA",
+          "pmtInfIndex": 0,
+          "txIndex": null,
+          "lines": [
+            "Bankgata",
+            "1",
+            "0150",
+            "Oslo",
+            "NO"
+          ],
+          "elements": [
+            "StrtNm",
+            "BldgNb",
+            "PstCd",
+            "TwnNm",
+            "Ctry"
+          ]
+        },
+        {
+          "role": "ultimate_debtor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/UltmtDbtr/PstlAdr",
+          "name": "Fjordvik Holding AS",
+          "pmtInfIndex": 0,
+          "txIndex": null,
+          "lines": [
+            "Postboks 77, 4001 Stavanger"
+          ],
+          "elements": [
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "creditor_agent",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[1]/CdtrAgt/FinInstnId/PstlAdr",
+          "name": "Musterbank AG",
+          "pmtInfIndex": 0,
+          "txIndex": 0,
+          "lines": [
+            "Bankplatz 5",
+            "80331 München"
+          ],
+          "elements": [
+            "AdrLine",
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[1]/Cdtr/PstlAdr",
+          "name": "Müller & Weiß GmbH",
+          "pmtInfIndex": 0,
+          "txIndex": 0,
+          "lines": [
+            "Hauptstraße 27, Hinterhof",
+            "80331  München\tDE"
+          ],
+          "elements": [
+            "AdrLine",
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "ultimate_creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[1]/UltmtCdtr/PstlAdr",
+          "name": "Weiß Logistik KG",
+          "pmtInfIndex": 0,
+          "txIndex": 0,
+          "lines": [
+            "München",
+            "DE"
+          ],
+          "elements": [
+            "TwnNm",
+            "Ctry"
+          ]
+        },
+        {
+          "role": "ultimate_debtor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[2]/UltmtDbtr/PstlAdr",
+          "name": "Fjordvik Shipping AS",
+          "pmtInfIndex": 0,
+          "txIndex": 1,
+          "lines": [
+            "Strandkaien 2, Stavanger"
+          ],
+          "elements": [
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[2]/Cdtr/PstlAdr",
+          "name": "Société Exemple SARL",
+          "pmtInfIndex": 0,
+          "txIndex": 1,
+          "lines": [
+            "Rue de l'Exemple",
+            "9",
+            "75002",
+            "Paris",
+            "FR"
+          ],
+          "elements": [
+            "StrtNm",
+            "BldgNb",
+            "PstCd",
+            "TwnNm",
+            "Ctry"
+          ]
+        },
+        {
+          "role": "debtor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[2]/Dbtr/PstlAdr",
+          "name": "Fjordvik Handel AS",
+          "pmtInfIndex": 1,
+          "txIndex": null,
+          "lines": [
+            "Stavanger",
+            "NO"
+          ],
+          "elements": [
+            "TwnNm",
+            "Ctry"
+          ]
+        },
+        {
+          "role": "creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[2]/CdtTrfTxInf[1]/Cdtr/PstlAdr",
+          "name": "東京サンプル商事株式会社",
+          "pmtInfIndex": 1,
+          "txIndex": 0,
+          "lines": [
+            "千代田区丸の内1-1-1",
+            "100-0005 東京都 千代田区"
+          ],
+          "elements": [
+            "AdrLine",
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[2]/CdtTrfTxInf[2]/Cdtr/PstlAdr",
+          "name": "नमूना ट्रेडर्स प्राइवेट लिमिटेड",
+          "pmtInfIndex": 1,
+          "txIndex": 1,
+          "lines": [
+            "IN",
+            "12, एमजी रोड",
+            "बेंगलुरु 560001"
+          ],
+          "elements": [
+            "Ctry",
+            "AdrLine",
+            "AdrLine"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "pain.001.001.09-ns2-crlf-tabs.xml",
+      "version": "pain.001.001.09",
+      "prefix": "ns2",
+      "signed": false,
+      "msgId": "4X35-09-B",
+      "parties": [
+        {
+          "role": "initiating_party",
+          "xpath": "/Document/CstmrCdtTrfInitn/GrpHdr/InitgPty/PstlAdr",
+          "name": "Fjordvik Handel AS",
+          "pmtInfIndex": null,
+          "txIndex": null,
+          "lines": [
+            "Sjøgata 14",
+            "4005 Stavanger"
+          ],
+          "elements": [
+            "AdrLine",
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "debtor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/Dbtr/PstlAdr",
+          "name": "Fjordvik Handel AS",
+          "pmtInfIndex": 0,
+          "txIndex": null,
+          "lines": [
+            "Stavanger",
+            "NO",
+            "Sjøgata 14"
+          ],
+          "elements": [
+            "TwnNm",
+            "Ctry",
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "debtor_agent",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/DbtrAgt/FinInstnId/PstlAdr",
+          "name": "Eksempelbanken ASA",
+          "pmtInfIndex": 0,
+          "txIndex": null,
+          "lines": [
+            "Bankgata",
+            "1",
+            "0150",
+            "Oslo",
+            "NO"
+          ],
+          "elements": [
+            "StrtNm",
+            "BldgNb",
+            "PstCd",
+            "TwnNm",
+            "Ctry"
+          ]
+        },
+        {
+          "role": "ultimate_debtor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/UltmtDbtr/PstlAdr",
+          "name": "Fjordvik Holding AS",
+          "pmtInfIndex": 0,
+          "txIndex": null,
+          "lines": [
+            "Postboks 77, 4001 Stavanger"
+          ],
+          "elements": [
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "creditor_agent",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[1]/CdtrAgt/FinInstnId/PstlAdr",
+          "name": "Musterbank AG",
+          "pmtInfIndex": 0,
+          "txIndex": 0,
+          "lines": [
+            "Bankplatz 5",
+            "80331 München"
+          ],
+          "elements": [
+            "AdrLine",
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[1]/Cdtr/PstlAdr",
+          "name": "Müller & Weiß GmbH",
+          "pmtInfIndex": 0,
+          "txIndex": 0,
+          "lines": [
+            "Hauptstraße 27, Hinterhof",
+            "80331  München\tDE"
+          ],
+          "elements": [
+            "AdrLine",
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "ultimate_creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[1]/UltmtCdtr/PstlAdr",
+          "name": "Weiß Logistik KG",
+          "pmtInfIndex": 0,
+          "txIndex": 0,
+          "lines": [
+            "München",
+            "DE"
+          ],
+          "elements": [
+            "TwnNm",
+            "Ctry"
+          ]
+        },
+        {
+          "role": "ultimate_debtor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[2]/UltmtDbtr/PstlAdr",
+          "name": "Fjordvik Shipping AS",
+          "pmtInfIndex": 0,
+          "txIndex": 1,
+          "lines": [
+            "Strandkaien 2, Stavanger"
+          ],
+          "elements": [
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[2]/Cdtr/PstlAdr",
+          "name": "Société Exemple SARL",
+          "pmtInfIndex": 0,
+          "txIndex": 1,
+          "lines": [
+            "Rue de l'Exemple",
+            "9",
+            "75002",
+            "Paris",
+            "FR"
+          ],
+          "elements": [
+            "StrtNm",
+            "BldgNb",
+            "PstCd",
+            "TwnNm",
+            "Ctry"
+          ]
+        },
+        {
+          "role": "debtor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[2]/Dbtr/PstlAdr",
+          "name": "Fjordvik Handel AS",
+          "pmtInfIndex": 1,
+          "txIndex": null,
+          "lines": [
+            "Stavanger",
+            "NO"
+          ],
+          "elements": [
+            "TwnNm",
+            "Ctry"
+          ]
+        },
+        {
+          "role": "creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[2]/CdtTrfTxInf[1]/Cdtr/PstlAdr",
+          "name": "東京サンプル商事株式会社",
+          "pmtInfIndex": 1,
+          "txIndex": 0,
+          "lines": [
+            "千代田区丸の内1-1-1",
+            "100-0005 東京都 千代田区"
+          ],
+          "elements": [
+            "AdrLine",
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[2]/CdtTrfTxInf[2]/Cdtr/PstlAdr",
+          "name": "नमूना ट्रेडर्स प्राइवेट लिमिटेड",
+          "pmtInfIndex": 1,
+          "txIndex": 1,
+          "lines": [
+            "IN",
+            "12, एमजी रोड",
+            "बेंगलुरु 560001"
+          ],
+          "elements": [
+            "Ctry",
+            "AdrLine",
+            "AdrLine"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "pain.001.001.12-default-lf-spaces.xml",
+      "version": "pain.001.001.12",
+      "prefix": "",
+      "signed": false,
+      "msgId": "4X35-12-A",
+      "parties": [
+        {
+          "role": "initiating_party",
+          "xpath": "/Document/CstmrCdtTrfInitn/GrpHdr/InitgPty/PstlAdr",
+          "name": "Fjordvik Handel AS",
+          "pmtInfIndex": null,
+          "txIndex": null,
+          "lines": [
+            "Sjøgata 14",
+            "4005 Stavanger"
+          ],
+          "elements": [
+            "AdrLine",
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "debtor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/Dbtr/PstlAdr",
+          "name": "Fjordvik Handel AS",
+          "pmtInfIndex": 0,
+          "txIndex": null,
+          "lines": [
+            "Stavanger",
+            "NO",
+            "Sjøgata 14"
+          ],
+          "elements": [
+            "TwnNm",
+            "Ctry",
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "debtor_agent",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/DbtrAgt/FinInstnId/PstlAdr",
+          "name": "Eksempelbanken ASA",
+          "pmtInfIndex": 0,
+          "txIndex": null,
+          "lines": [
+            "Bankgata",
+            "1",
+            "0150",
+            "Oslo",
+            "NO"
+          ],
+          "elements": [
+            "StrtNm",
+            "BldgNb",
+            "PstCd",
+            "TwnNm",
+            "Ctry"
+          ]
+        },
+        {
+          "role": "ultimate_debtor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/UltmtDbtr/PstlAdr",
+          "name": "Fjordvik Holding AS",
+          "pmtInfIndex": 0,
+          "txIndex": null,
+          "lines": [
+            "Postboks 77, 4001 Stavanger"
+          ],
+          "elements": [
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "creditor_agent",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[1]/CdtrAgt/FinInstnId/PstlAdr",
+          "name": "Musterbank AG",
+          "pmtInfIndex": 0,
+          "txIndex": 0,
+          "lines": [
+            "Bankplatz 5",
+            "80331 München"
+          ],
+          "elements": [
+            "AdrLine",
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[1]/Cdtr/PstlAdr",
+          "name": "Müller & Weiß GmbH",
+          "pmtInfIndex": 0,
+          "txIndex": 0,
+          "lines": [
+            "Hauptstraße 27, Hinterhof",
+            "80331  München\tDE"
+          ],
+          "elements": [
+            "AdrLine",
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "ultimate_creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[1]/UltmtCdtr/PstlAdr",
+          "name": "Weiß Logistik KG",
+          "pmtInfIndex": 0,
+          "txIndex": 0,
+          "lines": [
+            "München",
+            "DE"
+          ],
+          "elements": [
+            "TwnNm",
+            "Ctry"
+          ]
+        },
+        {
+          "role": "ultimate_debtor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[2]/UltmtDbtr/PstlAdr",
+          "name": "Fjordvik Shipping AS",
+          "pmtInfIndex": 0,
+          "txIndex": 1,
+          "lines": [
+            "Strandkaien 2, Stavanger"
+          ],
+          "elements": [
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[2]/Cdtr/PstlAdr",
+          "name": "Société Exemple SARL",
+          "pmtInfIndex": 0,
+          "txIndex": 1,
+          "lines": [
+            "Rue de l'Exemple",
+            "9",
+            "75002",
+            "Paris",
+            "FR"
+          ],
+          "elements": [
+            "StrtNm",
+            "BldgNb",
+            "PstCd",
+            "TwnNm",
+            "Ctry"
+          ]
+        },
+        {
+          "role": "debtor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[2]/Dbtr/PstlAdr",
+          "name": "Fjordvik Handel AS",
+          "pmtInfIndex": 1,
+          "txIndex": null,
+          "lines": [
+            "Stavanger",
+            "NO"
+          ],
+          "elements": [
+            "TwnNm",
+            "Ctry"
+          ]
+        },
+        {
+          "role": "creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[2]/CdtTrfTxInf[1]/Cdtr/PstlAdr",
+          "name": "東京サンプル商事株式会社",
+          "pmtInfIndex": 1,
+          "txIndex": 0,
+          "lines": [
+            "千代田区丸の内1-1-1",
+            "100-0005 東京都 千代田区"
+          ],
+          "elements": [
+            "AdrLine",
+            "AdrLine"
+          ]
+        },
+        {
+          "role": "creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[2]/CdtTrfTxInf[2]/Cdtr/PstlAdr",
+          "name": "नमूना ट्रेडर्स प्राइवेट लिमिटेड",
+          "pmtInfIndex": 1,
+          "txIndex": 1,
+          "lines": [
+            "IN",
+            "12, एमजी रोड",
+            "बेंगलुरु 560001"
+          ],
+          "elements": [
+            "Ctry",
+            "AdrLine",
+            "AdrLine"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "pain.001.001.12-ns2-crlf-tabs.xml",
+      "version": "pain.001.001.12",
+      "prefix": "ns2",
+      "signed": false,
+      "msgId": "4X35-SMALL-0001",
+      "parties": [
+        {
+          "role": "debtor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/Dbtr/PstlAdr",
+          "name": "Exempel Handel AB",
+          "pmtInfIndex": 0,
+          "txIndex": null,
+          "lines": [
+            "Storgatan",
+            "4",
+            "111 22",
+            "Stockholm",
+            "SE"
+          ],
+          "elements": [
+            "StrtNm",
+            "BldgNb",
+            "PstCd",
+            "TwnNm",
+            "Ctry"
+          ]
+        },
+        {
+          "role": "creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[1]/Cdtr/PstlAdr",
+          "name": "ООО Пример",
+          "pmtInfIndex": 0,
+          "txIndex": 0,
+          "lines": [
+            "ул. Примерная, д. 5",
+            "190000 Санкт-Петербург"
+          ],
+          "elements": [
+            "AdrLine",
+            "AdrLine"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "pain.001.001.09-signed.xml",
+      "version": "pain.001.001.09",
+      "prefix": "",
+      "signed": true,
+      "msgId": "4X35-SIGNED-0001",
+      "parties": [
+        {
+          "role": "debtor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/Dbtr/PstlAdr",
+          "name": "Exempel Handel AB",
+          "pmtInfIndex": 0,
+          "txIndex": null,
+          "lines": [
+            "Storgatan",
+            "4",
+            "111 22",
+            "Stockholm",
+            "SE"
+          ],
+          "elements": [
+            "StrtNm",
+            "BldgNb",
+            "PstCd",
+            "TwnNm",
+            "Ctry"
+          ]
+        },
+        {
+          "role": "creditor",
+          "xpath": "/Document/CstmrCdtTrfInitn/PmtInf[1]/CdtTrfTxInf[1]/Cdtr/PstlAdr",
+          "name": "ООО Пример",
+          "pmtInfIndex": 0,
+          "txIndex": 0,
+          "lines": [
+            "ул. Примерная, д. 5",
+            "190000 Санкт-Петербург"
+          ],
+          "elements": [
+            "AdrLine",
+            "AdrLine"
+          ]
+        }
+      ]
+    }
+  ],
+  "rejected": [
+    {
+      "file": "pain.001.001.09-doctype.xml",
+      "finding": "ingest.pain001.doctype_forbidden"
+    },
+    {
+      "file": "pain.001.001.09-xxe.xml",
+      "finding": "ingest.pain001.doctype_forbidden"
+    },
+    {
+      "file": "pain.001.001.09-iso-8859-1.xml",
+      "finding": "ingest.pain001.encoding_unsupported"
+    }
+  ]
+}

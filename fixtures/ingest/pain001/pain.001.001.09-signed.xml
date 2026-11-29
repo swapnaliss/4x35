@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic test data (M2-03): every party, account and address below is invented. -->
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09">
+  <CstmrCdtTrfInitn>
+    <GrpHdr>
+      <MsgId>4X35-SIGNED-0001</MsgId>
+      <CreDtTm>2026-11-29T09:00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <InitgPty>
+        <Nm>Exempel Handel AB</Nm>
+      </InitgPty>
+    </GrpHdr>
+    <PmtInf>
+      <PmtInfId>PMTINF-1</PmtInfId>
+      <PmtMtd>TRF</PmtMtd>
+      <ReqdExctnDt>
+        <Dt>2026-12-01</Dt>
+      </ReqdExctnDt>
+      <Dbtr>
+        <Nm>Exempel Handel AB</Nm>
+        <PstlAdr>
+          <StrtNm>Storgatan</StrtNm>
+          <BldgNb>4</BldgNb>
+          <PstCd>111 22</PstCd>
+          <TwnNm>Stockholm</TwnNm>
+          <Ctry>SE</Ctry>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <IBAN>SE4550000000058398257466</IBAN>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>EXMPSESSXXX</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtTrfTxInf>
+        <PmtId>
+          <EndToEndId>E2E-1-1</EndToEndId>
+        </PmtId>
+        <Amt>
+          <InstdAmt Ccy="SEK">4999.00</InstdAmt>
+        </Amt>
+        <Cdtr>
+          <Nm>ООО Пример</Nm>
+          <PstlAdr>
+            <AdrLine>ул. Примерная, д. 5</AdrLine>
+            <AdrLine>190000 Санкт-Петербург</AdrLine>
+          </PstlAdr>
+        </Cdtr>
+        <CdtrAcct>
+          <Id>
+            <IBAN>FI2112345600000785</IBAN>
+          </Id>
+        </CdtrAcct>
+      </CdtTrfTxInf>
+    </PmtInf>
+    <SplmtryData>
+      <Envlp>
+        <ds:Signature xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+          <ds:SignedInfo>
+            <ds:CanonicalizationMethod Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#"/>
+            <ds:SignatureMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#rsa-sha256"/>
+            <ds:Reference URI="">
+              <ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"/>
+              <ds:DigestValue>U3ludGhldGljRGlnZXN0Rm9yVGVzdHNPbmx5MDAwMDA=</ds:DigestValue>
+            </ds:Reference>
+          </ds:SignedInfo>
+          <ds:SignatureValue>U3ludGhldGljU2lnbmF0dXJlTm90UmVhbA==</ds:SignatureValue>
+        </ds:Signature>
+      </Envlp>
+    </SplmtryData>
+  </CstmrCdtTrfInitn>
+</Document>
