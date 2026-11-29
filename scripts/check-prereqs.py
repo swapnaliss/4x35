@@ -20,6 +20,7 @@ Usage:
     python3 scripts/check-prereqs.py                    # table, exit 1 if a required item is missing
     python3 scripts/check-prereqs.py --only P-01,P-07   # just these (used by /start Phase 1)
     python3 scripts/check-prereqs.py --ticket M1-02     # the ticket's `needs:` from its plan file
+    python3 scripts/check-prereqs.py --upto M1          # needed by a ticket of M0..M1 (a gate's scope)
     python3 scripts/check-prereqs.py --json             # machine-readable (used by waves.py)
     python3 scripts/check-prereqs.py --render           # rewrite docs/PREREQS.md from the JSON
 """
@@ -60,6 +61,21 @@ def ticket_needs(tid: str) -> list[str]:
     sys.exit(2)
 
 
+def milestone_number(value: str) -> int:
+    m = re.fullmatch(r"M?(\d+)", value.strip(), re.I)
+    if not m:
+        print(f"--upto wants a milestone like M1 or 1, got {value!r}", file=sys.stderr)
+        sys.exit(2)
+    return int(m.group(1))
+
+
+def needed_upto(entry: dict, ms: int) -> bool:
+    """True when a ticket of milestone `ms` or earlier needs the entry. An entry whose `needed_by`
+    names no milestone ticket (empty, or a non-ticket value) stays in scope: when in doubt, check."""
+    nums = [int(m.group(1)) for t in entry.get("needed_by", []) if (m := re.match(r"^M(\d+)-", t))]
+    return not nums or min(nums) <= ms
+
+
 def check(entry: dict) -> bool:
     cmd = entry.get("verify")
     if not cmd:
@@ -95,6 +111,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only")
     ap.add_argument("--ticket")
+    ap.add_argument("--upto", help="only prerequisites needed by a ticket of this milestone or earlier")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--render", action="store_true")
     a = ap.parse_args()
@@ -111,6 +128,10 @@ def main() -> None:
             print(f"unknown prerequisite ids: {sorted(unknown)}", file=sys.stderr)
             sys.exit(2)
         entries = [e for e in entries if e["id"] in wanted]
+    if a.upto:
+        ms = milestone_number(a.upto)
+        entries = [e for e in entries if needed_upto(e, ms)]
+        wanted = {e["id"] for e in entries}  # --render still rewrites the full inventory
 
     results = {e["id"]: check(e) for e in entries}
     missing = [e for e in entries if not results[e["id"]] and e.get("required", True)]
