@@ -5,7 +5,6 @@
 export const WORKSPACE = "@4x35/core";
 
 export * from "./elements.js";
-export * from "./rules/index.js";
 export * from "./entities/index.js";
 export { csvLine, escapeCell, FORMULA_PREFIXES, quoteCsv } from "./export/escape-cell.js";
 export { CHUNK_SIZE, chunk } from "./jobs/chunk.js";
@@ -54,6 +53,7 @@ export {
   type RuleCheck,
   type TargetForm,
 } from "./rules/core-minimal.js";
+export * from "./rules/index.js";
 export * from "./state/batch.js";
 export { IllegalTransition, type Machine, type MachineName } from "./state/machine.js";
 export * from "./state/record.js";
