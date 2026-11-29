@@ -109,7 +109,9 @@ function leadingText(bytes: Uint8Array, max = 64): string {
       out += String.fromCharCode(bytes[i] ?? 0);
     }
   }
-  return out.replace(/^[\s\u0000]+/, "");
+  let i = 0;
+  while (i < out.length && (out[i] === "\u0000" || /\s/.test(out[i] ?? ""))) i++;
+  return out.slice(i);
 }
 
 /** The format the bytes are, by content alone. */
