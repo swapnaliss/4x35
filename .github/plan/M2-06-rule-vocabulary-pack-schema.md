@@ -64,7 +64,7 @@ cutover date is not set and must never look imminent (PROJECT.md §1). R6: never
 2. P-RULE-1..5 pass as fast-check property tests (at least 500 runs each) over generated addresses,
    contexts and the test pack.
 3. Each vocabulary check has unit tests with a passing and a failing case, and its message key exists
-   in `apps/web/src/i18n/en/rules.json`.
+   in `apps/web/src/i18n/en.json` (the screen spec's Copy table, synced by `apps/web/scripts/sync-copy.mjs`; BL-01 7184280744).
 4. The loader rejects, with a distinct error each: an unknown check, a rule without `sourceRef`, an
    `effective_from` that is neither a date nor `not_set`, a `stated_dates` entry without `status`, and
    an `extends` cycle.
@@ -77,7 +77,7 @@ cutover date is not set and must never look imminent (PROJECT.md §1). R6: never
 - `.kiro/specs/rule-packs/requirements.md`, `design.md`, `tasks.md`; entry in `docs/kiro-usage.md`
 - `packages/rulepacks/schema.ts`, `packages/rulepacks/src/index.ts`, `packages/rulepacks/packs/_test/0.0.1.json`
 - `packages/core/src/rules/vocabulary/*.ts`, `packages/core/src/rules/{element-map,evaluate,charsets,index}.ts` and tests
-- `apps/web/src/i18n/en/rules.json`
+- `apps/web/src/i18n/en.json` (the screen spec's Copy table, synced by `apps/web/scripts/sync-copy.mjs`; BL-01 7184280744)
 - `packages/rulepacks/test/wording-guard.test.ts`
 
 ## Validation Gate

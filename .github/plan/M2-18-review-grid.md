@@ -37,7 +37,7 @@ on the M2-17 API.
 6. Optimistic update only for single approve, rolled back on 409 or error (engineering standards §5).
 7. States: loading, empty (nothing to review: link back to the health report), error with retry,
    all-decided (batch reviewed: link to linking/pre-flight).
-8. Strings as i18n keys in `apps/web/src/i18n/en/review.json`.
+8. Strings as i18n keys in `apps/web/src/i18n/en.json` (the screen spec's Copy table, synced by `apps/web/scripts/sync-copy.mjs`; BL-01 7184280744).
 
 LOCK (exclusive): this ticket adds a dependency to `apps/web` and changes `package-lock.json`.
 
@@ -64,7 +64,7 @@ LOCK (exclusive): this ticket adds a dependency to `apps/web` and changes `packa
 ## Deliverables
 - `.kiro/specs/review/*` (updated); entry in `docs/kiro-usage.md`; `docs/design/screens/review-queue.md` (if extended)
 - `apps/web/src/routes/batches/$batchId/review.tsx`, `apps/web/src/components/review/*`
-- `apps/web/src/i18n/en/review.json`
+- `apps/web/src/i18n/en.json` (the screen spec's Copy table, synced by `apps/web/scripts/sync-copy.mjs`; BL-01 7184280744)
 - `apps/web/e2e/review-grid.spec.ts`
 - `apps/web/package.json`, `package-lock.json`
 

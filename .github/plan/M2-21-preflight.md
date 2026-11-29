@@ -40,7 +40,7 @@ acceptance: "checked against `<pack>@<version>`" (CLAUDE.md).
    per-transaction list with red/amber/green conveyed by icon and text as well as colour, expandable
    findings, filter by status, a link to unresolved links (M2-20) and unapproved records (M2-18).
    Loading, empty, in-progress (polling), error states; keyboard navigation; i18n keys in
-   `apps/web/src/i18n/en/preflight.json`.
+   `apps/web/src/i18n/en.json` (the screen spec's Copy table, synced by `apps/web/scripts/sync-copy.mjs`; BL-01 7184280744).
 6. If the file carries `ds:Signature` (detected by M2-03), the screen shows that applying changes
    invalidates the signature.
 
@@ -68,7 +68,7 @@ acceptance: "checked against `<pack>@<version>`" (CLAUDE.md).
 - `packages/core/src/preflight/{apply.ts,run.ts}`, `packages/core/test/preflight/*.property.test.ts`
 - `apps/server/src/modules/preflight/{routes.ts,job.ts,repository.ts}`
 - `apps/server/test/integration/preflight.test.ts`, authZ matrix rows
-- `apps/web/src/routes/batches/$batchId/preflight.tsx`, `apps/web/src/i18n/en/preflight.json`, `apps/web/e2e/preflight.spec.ts`
+- `apps/web/src/routes/batches/$batchId/preflight.tsx`, `apps/web/src/i18n/en.json` (the screen spec's Copy table, synced by `apps/web/scripts/sync-copy.mjs`; BL-01 7184280744), `apps/web/e2e/preflight.spec.ts`
 
 ## Validation Gate
 ```bash

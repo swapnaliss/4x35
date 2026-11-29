@@ -38,7 +38,7 @@ M2-03 SAX reader.
    `docs/design/screens/link-review.md`; ask `ux-designer` if missing): counts by status; the
    ambiguous list with each candidate (masked account, name, proposed address, decision state) and
    keyboard selection (`j`/`k`, `1`–`9` pick candidate, `n` none); loading, empty, error states;
-   i18n keys in `apps/web/src/i18n/en/links.json`.
+   i18n keys in `apps/web/src/i18n/en.json` (the screen spec's Copy table, synced by `apps/web/scripts/sync-copy.mjs`; BL-01 7184280744).
 
 ## Out of scope
 - Applying addresses to the file and pre-flight (M2-21). Writing the corrected file (M2-22).
@@ -63,7 +63,7 @@ M2-03 SAX reader.
 - `packages/core/src/linking/{normalise-name.ts,legal-forms.ts,match.ts}`, `packages/core/test/linking/*.property.test.ts`
 - `apps/server/src/modules/linking/{routes.ts,job.ts,repository.ts}`
 - `apps/server/test/integration/linking.test.ts`, authZ matrix rows
-- `apps/web/src/routes/batches/$batchId/links.tsx`, `apps/web/src/i18n/en/links.json`, `apps/web/e2e/links.spec.ts`
+- `apps/web/src/routes/batches/$batchId/links.tsx`, `apps/web/src/i18n/en.json` (the screen spec's Copy table, synced by `apps/web/scripts/sync-copy.mjs`; BL-01 7184280744), `apps/web/e2e/links.spec.ts`
 
 ## Validation Gate
 ```bash
