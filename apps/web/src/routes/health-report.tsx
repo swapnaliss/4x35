@@ -340,12 +340,12 @@ function ReportBody({ report }: { report: HealthReport }) {
       <Announce message={headline.replace("\u0000", String(totals.fail))} />
       <p className="mt-6 text-lead" data-testid="headline">
         {totals.fail === 0 ? (
-          headline
+          <WithCode text={headline} />
         ) : (
           <>
-            {before}
+            <WithCode text={before ?? ""} />
             <strong className="tabular text-headline">{totals.fail}</strong>
-            {after}
+            <WithCode text={after ?? ""} />
           </>
         )}
       </p>

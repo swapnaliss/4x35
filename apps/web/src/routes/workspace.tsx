@@ -271,7 +271,11 @@ function BatchesTable({ workspaceId, onUpload }: { workspaceId: string; onUpload
         headingLevel={2}
         title={t("appShell.empty.title")}
         body={t("appShell.empty.bodyCsv", { pack: PACK_REF })}
-        action={<Button onClick={onUpload}>{t("appShell.home.upload")}</Button>}
+        action={
+          <Button variant="secondary" onClick={onUpload}>
+            {t("appShell.home.upload")}
+          </Button>
+        }
       />
     );
   }

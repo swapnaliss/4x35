@@ -319,7 +319,7 @@ function Next({ batch, workspaceId }: { batch: Batch; workspaceId: string }) {
     wasActive.current = ACTIVE_STATES.includes(batch.status);
   }, [batch.status, t]);
   const button =
-    "focus-ring inline-flex min-h-target w-full items-center justify-center rounded-control px-4 font-medium md:w-auto lg:min-h-9";
+    "focus-ring inline-flex min-h-target items-center justify-center rounded-control px-4 font-medium lg:min-h-9";
   return (
     <div className="mt-4">
       <Announce message={announce} />

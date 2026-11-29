@@ -1,3 +1,4 @@
+import { execSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { defineConfig } from "@playwright/test";
 
@@ -20,6 +21,13 @@ const localDb =
   `postgres://postgres:postgres@127.0.0.1:${5432 + offset}/postgres`;
 // Fresh synthetic keys per local run (not credentials: a local, throwaway server).
 const localKey = () => randomBytes(24).toString("base64url");
+const localCommit = () => {
+  try {
+    return execSync("git rev-parse HEAD", { encoding: "utf8" }).trim();
+  } catch {
+    return "unknown";
+  }
+};
 
 export default defineConfig({
   testDir: "e2e",
@@ -70,6 +78,8 @@ export default defineConfig({
               CSRF_SECRET: localKey(),
               APP_BASE_URL: appURL,
               LOG_LEVEL: "warn",
+              // The commit being tested, so the footer shows a real version line.
+              COMMIT: localCommit(),
             },
           },
         ]),

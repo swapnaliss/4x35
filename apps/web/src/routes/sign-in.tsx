@@ -5,6 +5,7 @@ import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "rea
 import { ME_KEY, safeNext } from "../app/session";
 import { PageHeading } from "../app/ui";
 import { ErrorState } from "../components/ErrorState";
+import { IconFail } from "../components/icons";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 import { useT } from "../i18n";
@@ -159,14 +160,17 @@ export function SignInPage() {
             className="rounded-control border border-st-fail-line bg-st-fail-bg p-3 text-dense outline-none"
           >
             {mismatch ? (
-              <p>{t("signIn.error.mismatch")}</p>
+              <p className="flex items-start gap-2">
+                <IconFail aria-hidden="true" className="mt-0.5 shrink-0 text-st-fail" />
+                <span>{t("signIn.error.mismatch")}</span>
+              </p>
             ) : (
               <>
                 <p>{t("signIn.form.errorSummary")}</p>
                 <ul className="mt-1 list-disc pl-5">
                   {fieldErrors.map((f) => (
                     <li key={f.id}>
-                      <a className="underline" href={`#signin-${f.id}`}>
+                      <a className="focus-ring inline-flex min-h-6 items-center underline" href={`#signin-${f.id}`}>
                         {f.text}
                       </a>
                     </li>
