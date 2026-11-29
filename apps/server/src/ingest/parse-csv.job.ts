@@ -14,8 +14,8 @@ import { z } from "zod";
 import { fanOut } from "../jobs/enqueue.js";
 import { defineJob } from "../jobs/registry.js";
 import { currentContext } from "../obs/request-id.js";
-import { STRUCTURE_COUNTRY_JOB, STRUCTURE_STEP } from "../structuring/country.job.js";
 import { QUOTA_REASON, rowQuota } from "../security/quota.js";
+import { STRUCTURE_COUNTRY_JOB, STRUCTURE_STEP } from "../structuring/country.job.js";
 import { FAILURE_REASONS } from "./csv.js";
 import { parseCsvInWorker } from "./parse-worker.js";
 

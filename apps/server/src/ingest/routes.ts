@@ -122,7 +122,10 @@ export const GUARD_ANSWERS: Readonly<
   "xml.entity": { status: 422, detail: "XML files that declare entities are not accepted." },
   "zip.malformed": { status: 422, detail: "The workbook's ZIP container cannot be read." },
   "zip.too_many_entries": { status: 422, detail: "The workbook has too many parts." },
-  "zip.too_large_uncompressed": { status: 422, detail: "The workbook expands to more than 100 MB." },
+  "zip.too_large_uncompressed": {
+    status: 422,
+    detail: "The workbook expands to more than 100 MB.",
+  },
   "zip.ratio": { status: 422, detail: "The workbook is compressed more than 100:1." },
   "zip.unsafe_path": { status: 422, detail: "The workbook has a part outside its folder." },
   "zip.not_xlsx": { status: 422, detail: "The ZIP file is not an XLSX workbook." },

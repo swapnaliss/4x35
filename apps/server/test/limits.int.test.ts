@@ -155,20 +155,28 @@ describe.skipIf(!hasDatabase)("upload hardening and parse limits (M1-08)", () =>
     );
   }
 
+  /** A rejected upload: 422 problem+json naming the failed batch and its reason. */
+  async function rejected(res: Response) {
+    expect(res.status).toBe(422);
+    const body = (await res.json()) as { batchId: string; reason: string };
+    return body;
+  }
+
   it(`AC 3: a ${MAX_DATA_ROWS + 1}-row CSV fails the batch with reason rows.limit; ${MAX_DATA_ROWS} rows pass the limit`, async () => {
     const s = await uploader(a);
-    const over = await upload(a, s, csvForm(listCsv(MAX_DATA_ROWS + 1)));
-    expect(over.status).toBe(201);
-    const overId = ((await over.json()) as { batch: { id: string } }).batch.id;
-    const failed = await settled(a, overId);
-    expect(failed.status).toBe("failed");
-    expect(failed.failureReason).toBe(ROWS_LIMIT_REASON);
-    const records = await forWorkspace({ workspaceId: a.id }, t.db).records.countByStatus(overId);
+    const over = await rejected(await upload(a, s, csvForm(listCsv(MAX_DATA_ROWS + 1))));
+    expect(over.reason).toBe(ROWS_LIMIT_REASON);
+    const failed = await forWorkspace({ workspaceId: a.id }, t.db).batches.get(over.batchId);
+    expect(failed).toMatchObject({ status: "failed", failureReason: ROWS_LIMIT_REASON });
+    const records = await forWorkspace({ workspaceId: a.id }, t.db).records.countByStatus(
+      over.batchId,
+    );
     expect(records).toEqual([]);
 
     const at = await upload(a, s, csvForm(listCsv(MAX_DATA_ROWS)));
+    expect(at.status).toBe(201);
     const atId = ((await at.json()) as { batch: { id: string } }).batch.id;
-    // Past the parse: all 20,000 records written (structuring them is not this test's subject).
+    // Past the parse job (in the worker too): all 20,000 records written.
     const ok = await waitFor(
       "the 20,000-row batch to pass parsing",
       async () => {
@@ -181,19 +189,15 @@ describe.skipIf(!hasDatabase)("upload hardening and parse limits (M1-08)", () =>
     const written = await forWorkspace({ workspaceId: a.id }, t.db).records.countByStatus(atId);
     expect(written.reduce((n, r) => n + r.n, 0)).toBe(MAX_DATA_ROWS);
     console.log(
-      `AC 3: rows.limit at ${MAX_DATA_ROWS + 1} rows; ${MAX_DATA_ROWS} rows → ${ok.status}`,
+      `AC 3: rows.limit at ${MAX_DATA_ROWS + 1} rows (422, batch failed); ${MAX_DATA_ROWS} rows → ${ok.status}`,
     );
-  });
+  }, 180_000);
 
   it("AC 3: a parse that exceeds the worker timeout fails the batch, and /healthz keeps answering", async () => {
     const restore = configureParseWorker({ timeoutMs: 400 });
     try {
       const s = await uploader(a);
-      // About 9 MB: the worker cannot decode and parse it in 400 ms.
-      const res = await upload(a, s, csvForm(listCsv(19_000, 420)));
-      expect(res.status).toBe(201);
-      const id = ((await res.json()) as { batch: { id: string } }).batch.id;
-      // While the worker parses, the main thread answers /healthz (each answer timed).
+      // While the worker reads the file, the main thread answers /healthz (each answer timed).
       const health: { status: number; ms: number }[] = [];
       let done = false;
       const probe = (async () => {
@@ -206,17 +210,14 @@ describe.skipIf(!hasDatabase)("upload hardening and parse limits (M1-08)", () =>
           await new Promise((r) => setTimeout(r, 5));
         }
       })();
-      const failed = await waitFor(
-        "the timed-out batch",
-        async () => {
-          const row = await forWorkspace({ workspaceId: a.id }, t.db).batches.get(id);
-          return row?.status === "failed" ? row : undefined;
-        },
-        60_000,
-      );
+      // About 9 MB: the worker cannot detect, decode and parse it in 400 ms.
+      const res = await upload(a, s, csvForm(listCsv(19_000, 420)));
       done = true;
       await probe;
-      expect(failed.failureReason).toBe(PARSE_FAILURES.timeout);
+      const r = await rejected(res);
+      expect(r.reason).toBe(PARSE_FAILURES.timeout);
+      const failed = await forWorkspace({ workspaceId: a.id }, t.db).batches.get(r.batchId);
+      expect(failed).toMatchObject({ status: "failed", failureReason: PARSE_FAILURES.timeout });
       expect(health.length).toBeGreaterThan(0);
       expect(health.every((h) => h.status === 200)).toBe(true);
       expect(Math.max(...health.map((h) => h.ms))).toBeLessThan(250);
@@ -227,7 +228,7 @@ describe.skipIf(!hasDatabase)("upload hardening and parse limits (M1-08)", () =>
     } finally {
       restore();
     }
-  });
+  }, 120_000);
 
   it("a parse that runs out of worker heap fails the batch with parse.crashed; the process lives on", async () => {
     const restore = configureParseWorker({
@@ -236,16 +237,15 @@ describe.skipIf(!hasDatabase)("upload hardening and parse limits (M1-08)", () =>
     });
     try {
       const s = await uploader(a);
-      const res = await upload(a, s, csvForm(listCsv(19_000, 420)));
-      const id = ((await res.json()) as { batch: { id: string } }).batch.id;
-      const failed = await settled(a, id);
-      expect(failed.status).toBe("failed");
-      expect(failed.failureReason).toBe(PARSE_FAILURES.crashed);
+      const r = await rejected(await upload(a, s, csvForm(listCsv(19_000, 420))));
+      expect(r.reason).toBe(PARSE_FAILURES.crashed);
+      const failed = await forWorkspace({ workspaceId: a.id }, t.db).batches.get(r.batchId);
+      expect(failed?.status).toBe("failed");
       expect((await app.request("/healthz")).status).toBe(200);
     } finally {
       restore();
     }
-  });
+  }, 120_000);
 
   it("413 before the body is fully read: a streamed 50 MB body is cut off after the limit", async () => {
     const s = await uploader(a);
@@ -268,9 +268,9 @@ describe.skipIf(!hasDatabase)("upload hardening and parse limits (M1-08)", () =>
         "transfer-encoding": "chunked",
       },
       body: stream,
-      // @ts-expect-error Node's fetch needs duplex for a stream body
+      // Node's fetch needs `duplex` for a stream body.
       duplex: "half",
-    });
+    } as RequestInit);
     expect(res.status).toBe(413);
     // The limit is 10 MB + 64 KiB; the stream reads ahead by at most a chunk or two.
     expect(pulled).toBeLessThanOrEqual(13 * 1024 * 1024);
@@ -308,14 +308,16 @@ describe.skipIf(!hasDatabase)("upload hardening and parse limits (M1-08)", () =>
     const first = await upload(q, s, csvForm(listCsv(2)));
     const firstId = ((await first.json()) as { batch: { id: string } }).batch.id;
     expect((await settled(q, firstId)).status).toBe("ready_for_review");
-    const second = await upload(q, s, csvForm(listCsv(2)));
-    const secondId = ((await second.json()) as { batch: { id: string } }).batch.id;
-    const failed = await settled(q, secondId);
-    expect(failed.failureReason).toBe(QUOTA_REASON);
-    await upload(q, s, csvForm(listCsv(1))).then(async (r) => {
-      const id = ((await r.json()) as { batch: { id: string } }).batch.id;
-      await settled(q, id);
-    });
+    // 2 used + 2 > 3: the upload is written as a failed batch (422).
+    const second = await rejected(await upload(q, s, csvForm(listCsv(2))));
+    expect(second.reason).toBe(QUOTA_REASON);
+    const failed = await forWorkspace({ workspaceId: q.id }, t.db).batches.get(second.batchId);
+    expect(failed?.failureReason).toBe(QUOTA_REASON);
+    // 2 + 1 = 3 fits exactly; then the day's rows are used up.
+    const third = await upload(q, s, csvForm(listCsv(1)));
+    expect(third.status).toBe(201);
+    const thirdId = ((await third.json()) as { batch: { id: string } }).batch.id;
+    expect((await settled(q, thirdId)).status).toBe("ready_for_review");
     const refused = await upload(q, s, csvForm(listCsv(1)));
     expect(refused.status).toBe(429);
     expect(Number(refused.headers.get("retry-after"))).toBeGreaterThan(0);

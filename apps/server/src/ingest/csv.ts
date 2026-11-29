@@ -33,7 +33,8 @@ export const failureReasonOf = (f: CsvFinding): string =>
 const DETAILS: Readonly<Record<string, string>> = {
   [ROWS_LIMIT_REASON]: "The file has more than 20,000 data rows. Split it and upload each part.",
   "parse.timeout": "The file took too long to read. Split it into smaller files and upload each.",
-  "parse.crashed": "The file could not be read within the memory limit. Split it and upload each part.",
+  "parse.crashed":
+    "The file could not be read within the memory limit. Split it and upload each part.",
   "quota.rows_per_day":
     "This upload would pass the workspace's rows for today. Upload it after 00:00 UTC.",
   "csv.decode_error":

@@ -16,8 +16,8 @@ import { recordAudit } from "../audit/record.js";
 import { enqueueInTx } from "../jobs/enqueue.js";
 import { QUOTA_REASON, rowQuota } from "../security/quota.js";
 import { formatColumns } from "./csv.js";
-import { checkCsvInWorker } from "./parse-worker.js";
 import { type BatchUploaded, PARSE_CSV_JOB, PARSE_STEP } from "./parse-csv.job.js";
+import { checkCsvInWorker } from "./parse-worker.js";
 
 export interface UploadInput {
   readonly workspaceId: string;
