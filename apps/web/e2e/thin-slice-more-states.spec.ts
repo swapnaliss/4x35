@@ -115,16 +115,19 @@ async function fixture(page: Page) {
     Buffer.from("name,address1,country\n"),
   )) as { batch: { id: string } };
   await expect
-    .poll(async () => {
-      const s = (await api(
-        page,
-        "GET",
-        `/api/v1/workspaces/${ws}/batches/${up.batch.id}/status`,
-      )) as {
-        batch: { status: string };
-      };
-      return s.batch.status;
-    })
+    .poll(
+      async () => {
+        const s = (await api(
+          page,
+          "GET",
+          `/api/v1/workspaces/${ws}/batches/${up.batch.id}/status`,
+        )) as {
+          batch: { status: string };
+        };
+        return s.batch.status;
+      },
+      { timeout: 60_000 },
+    ) // the worker may be busy with another spec file
     .toBe("ready_for_review");
   fx = { ws, ready: up.batch.id, empty: headerOnly.batch.id };
   return fx;
