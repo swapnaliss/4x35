@@ -1,0 +1,51 @@
+supplier_id,name,address1,address2,address3,country
+SUP-0001,Fictional Supplier 1 Ltd,1 Sample Street,Unit 1,10115 Musterstadt,de
+SUP-0002,Fictional Supplier 2 Ltd,2 Sample Street,Unit 2,75001 Exempleville,FR
+SUP-0003,Fictional Supplier 3 Ltd,3 Sample Street,Unit 3,00100 Esempiopoli,IT
+SUP-0004,=Fictional Formula Holdings,4 Sample Street,Unit 4,28001 Ejemplar,es
+SUP-0005,Fictional Supplier 5 Ltd,5 Sample Street,Unit 5,1011 AB Voorbeelddorp,NL
+SUP-0006,Fictional Supplier 6 Ltd,6 Sample Street,Unit 6,1000 Exemplebourg,BE
+SUP-0007,Fictional Supplier 7 Ltd,7 Sample Street,Unit 7,1010 Beispielsdorf,at
+SUP-0008,@Fictional Mention Trading,8 Sample Street,Unit 8,8001 Musterlingen,CH
+SUP-0009,Fictional Supplier 9 Ltd,9 Sample Street,Unit 9,Sampleton AB1 2CD,GB
+SUP-0010,Fictional Supplier 10 Ltd,10 Sample Street,Unit 1,Exampletown D01 X2Y3,ie
+SUP-0011,Fictional Supplier 11 Ltd,11 Sample Street,Unit 2,00-001 Przykladowo,PL
+SUP-0012,Fictional Supplier 12 Ltd,12 Sample Street,Unit 3,111 22 Exempelby,SE
+SUP-0013,Fictional Supplier 13 Ltd,13 Sample Street,Unit 4,10115 Musterstadt,de
+SUP-0014,Fictional Supplier 14 Ltd,14 Sample Street,Unit 5,75001 Exempleville,FR
+SUP-0015,Fictional Supplier 15 Ltd,15 Sample Street,Unit 6,00100 Esempiopoli,IT
+SUP-0016,Fictional Supplier 16 Ltd,16 Sample Street,Unit 7,28001 Ejemplar,es
+SUP-0017,Fictional Supplier 17 Ltd,17 Sample Street,Unit 8,1011 AB Voorbeelddorp,NL
+SUP-0018,Fictional Supplier 18 Ltd,18 Sample Street,Unit 9,1000 Exemplebourg,BE
+SUP-0019,Fictional Supplier 19 Ltd,19 Sample Street,Unit 1,1010 Beispielsdorf,at
+SUP-0020,Fictional Supplier 20 Ltd,20 Sample Street,Unit 2,8001 Musterlingen,CH
+SUP-0021,Fictional Supplier 21 Ltd,21 Sample Street,Unit 3,Sampleton AB1 2CD,GB
+SUP-0022,Fictional Supplier 22 Ltd,22 Sample Street,Unit 4,Exampletown D01 X2Y3,ie
+SUP-0023,Fictional Supplier 23 Ltd,23 Sample Street,Unit 5,00-001 Przykladowo,PL
+SUP-0024,Fictional Supplier 24 Ltd,24 Sample Street,Unit 6,111 22 Exempelby,SE
+SUP-0025,Fictional Supplier 25 Ltd,25 Sample Street,Unit 7,10115 Musterstadt,de
+SUP-0026,Fictional Supplier 26 Ltd,26 Sample Street,Unit 8,75001 Exempleville,FR
+SUP-0027,Fictional Supplier 27 Ltd,27 Sample Street,Unit 9,00100 Esempiopoli,IT
+SUP-0028,Fictional Supplier 28 Ltd,28 Sample Street,Unit 1,28001 Ejemplar,es
+SUP-0029,Fictional Supplier 29 Ltd,29 Sample Street,Unit 2,1011 AB Voorbeelddorp,NL
+SUP-0030,Fictional Supplier 30 Ltd,30 Sample Street,Unit 3,1000 Exemplebourg,BE
+SUP-0031,Fictional Supplier 31 Ltd,31 Sample Street,Unit 4,1010 Beispielsdorf AT,
+SUP-0032,Fictional Supplier 32 Ltd,32 Sample Street,Unit 5,8001 Musterlingen CH,
+SUP-0033,Fictional Supplier 33 Ltd,33 Sample Street,Unit 6,Sampleton AB1 2CD GB,
+SUP-0034,Fictional Supplier 34 Ltd,34 Sample Street,Unit 7,Exampletown D01 X2Y3 IE,
+SUP-0035,Fictional Supplier 35 Ltd,35 Sample Street,Unit 8,00-001 Przykladowo PL,
+SUP-0036,Fictional Supplier 36 Ltd,36 Sample Street,Unit 9,111 22 Exempelby SE,
+SUP-0037,Fictional Supplier 37 Ltd,37 Sample Street,Unit 1,10115 Musterstadt,Germany
+SUP-0038,Fictional Supplier 38 Ltd,38 Sample Street,Unit 2,75001 Exempleville,France
+SUP-0039,Fictional Supplier 39 Ltd,39 Sample Street,Unit 3,00100 Esempiopoli,Italy
+SUP-0040,Fictional Supplier 40 Ltd,40 Sample Street,Unit 4,28001 Ejemplar,Spain
+SUP-0041,Fictional Supplier 41 Ltd,41 Sample Street,Unit 5,1011 AB Voorbeelddorp,Netherlands
+SUP-0042,Fictional Supplier 42 Ltd,42 Sample Street,Unit 6,1000 Exemplebourg,Belgium
+SUP-0043,Fictional Supplier 43 Ltd,43 Sample Street,Unit 7,1010 Beispielsdorf,AUT
+SUP-0044,Fictional Supplier 44 Ltd,44 Sample Street,Unit 8,8001 Musterlingen,CHE
+SUP-0045,Fictional Supplier 45 Ltd,45 Sample Street,Unit 9,Sampleton AB1 2CD,XYZ
+SUP-0046,Fictional Supplier 46 Ltd,46 Sample Street,Unit 1,Exampletown D01 X2Y3,
+SUP-0047,Fictional Supplier 47 Ltd,47 Sample Street,-2 Basement Level,00-001 Przykladowo,
+SUP-0048,Fictional Supplier 48 Ltd,48 Sample Street,Unit 3,111 22 Exempelby,
+SUP-0049,Fictional Supplier 49 Ltd,49 Sample Street,Unit 4,10115 Musterstadt,
+SUP-0050,Fictional Supplier 50 Ltd,50 Sample Street,Unit 5,75001 Exempleville,

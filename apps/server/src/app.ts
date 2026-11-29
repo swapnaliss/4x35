@@ -8,6 +8,8 @@ import { type AuthConfig, type AuthEnv, session } from "./middleware/session.js"
 import { type BuildInfo, type ReadinessProbe, registerHealth } from "./obs/health.js";
 import { type Logger, silentLogger } from "./obs/logger.js";
 import { type ObsEnv, requestLogging } from "./obs/request-id.js";
+import { registerProductRoutes } from "./product.js";
+import { webAssets } from "./web/static.js";
 
 export type { BuildInfo, Health } from "./obs/health.js";
 
@@ -42,6 +44,8 @@ export interface AppDeps {
   readonly logger?: Logger;
   /** What `/readyz` checks. Without it, `/readyz` answers 503 (database not configured). */
   readonly readiness?: ReadinessProbe;
+  /** The built web app (`apps/web/dist`) to serve on the same origin (M1-07). */
+  readonly webDist?: string;
 }
 
 export type App = OpenAPIHono<AppEnv>;
@@ -69,6 +73,8 @@ export function createApp(info: BuildInfo, deps: AppDeps = {}): App {
       { "content-type": "application/problem+json" },
     );
   });
+  // The web app's files: before the session middleware, so a page or asset never touches the database.
+  if (deps.webDist !== undefined) app.use("*", webAssets(deps.webDist));
   const identity = deps.db && deps.auth ? { db: deps.db, auth: deps.auth } : undefined;
   if (identity) {
     app.use("*", session(identity));
@@ -84,6 +90,9 @@ export function createApp(info: BuildInfo, deps: AppDeps = {}): App {
     );
   }
   registerHealth(app, info, deps.readiness);
-  if (identity) registerIdentityRoutes(app, identity);
+  if (identity) {
+    registerIdentityRoutes(app, identity);
+    registerProductRoutes(app, identity);
+  }
   return app;
 }

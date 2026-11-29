@@ -2,7 +2,7 @@
 // no echo of request content: a body never varies with what the caller sent.
 import type { Context } from "hono";
 
-export type ProblemStatus = 400 | 401 | 403 | 404 | 409 | 410 | 422;
+export type ProblemStatus = 400 | 401 | 403 | 404 | 409 | 410 | 413 | 415 | 422;
 
 export const PROBLEM_TITLES: Readonly<Record<ProblemStatus, string>> = {
   400: "Bad Request",
@@ -11,6 +11,8 @@ export const PROBLEM_TITLES: Readonly<Record<ProblemStatus, string>> = {
   404: "Not Found",
   409: "Conflict",
   410: "Gone",
+  413: "Content Too Large",
+  415: "Unsupported Media Type",
   422: "Unprocessable Content",
 };
 

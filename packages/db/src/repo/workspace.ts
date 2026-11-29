@@ -3,7 +3,20 @@
 // directly (`workspace_id` column) or through a join to the owning batch. A row of another
 // workspace is never returned, and a write that would attach to another workspace's row throws
 // `OutOfScopeError` before touching the database. Property `P-cross-workspace-denied` tests this.
-import { and, asc, count, desc, eq, getTableColumns, gt, isNull, lt, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  getTableColumns,
+  gt,
+  inArray,
+  isNull,
+  lt,
+  type SQL,
+  sql,
+} from "drizzle-orm";
 import {
   apiTokens,
   auditEvents,
@@ -78,6 +91,12 @@ export interface MemberRow extends MembershipRow {
   readonly email: string;
 }
 
+/** A batch without its bytes (`listSummaries`). */
+export interface BatchSummaryRow extends Omit<BatchRow, "original"> {
+  readonly size: number;
+  readonly recordCount: number;
+}
+
 /** Repositories bound to one workspace. Build with `forWorkspace`. */
 export interface WorkspaceRepositories {
   readonly workspaceId: string;
@@ -122,11 +141,38 @@ export interface WorkspaceRepositories {
   };
   readonly batches: {
     insert(v: ScopedBatchInsert): Promise<BatchRow>;
+    /**
+     * Inserts unless a batch with the same dedup key (`batches_dedup_key`: workspace, sha256, pack
+     * id, pack version, form) exists; then returns the existing one (`created: false`).
+     */
+    insertOrGetExisting(v: ScopedBatchInsert): Promise<{ row: BatchRow; created: boolean }>;
     get(id: string): Promise<BatchRow | undefined>;
+    /** The batch, row-locked (`FOR UPDATE`) until the transaction ends. */
+    lock(id: string): Promise<BatchRow | undefined>;
     list(): Promise<BatchRow[]>;
+    /** Every batch, newest first, without its bytes: the size and record count instead. */
+    listSummaries(): Promise<BatchSummaryRow[]>;
+    /** One batch without its bytes, or undefined. */
+    getSummary(id: string): Promise<BatchSummaryRow | undefined>;
+    /**
+     * Compare-and-set of the status: moves the batch to `to` only when its status is one of `from`.
+     * Returns the updated row, or undefined (no such batch here, or another status).
+     */
+    transition(
+      id: string,
+      from: readonly string[],
+      to: string,
+      patch?: { failureReason?: string | null; columnMap?: Record<string, string> | null },
+    ): Promise<BatchRow | undefined>;
   };
   readonly records: {
     insert(v: RecordInsert): Promise<RecordRow>;
+    /** Inserts records of one batch of this workspace; returns their ids in input order. */
+    insertMany(batchId: string, v: readonly Omit<RecordInsert, "batchId">[]): Promise<string[]>;
+    /** The given records of the batch that are still `pending`, row-locked until the tx ends. */
+    lockPending(batchId: string, ids: readonly string[]): Promise<RecordRow[]>;
+    /** Sets the status of one record of this workspace; false when it is not here. */
+    setStatus(id: string, status: string): Promise<boolean>;
     get(id: string): Promise<RecordRow | undefined>;
     listByBatch(batchId: string): Promise<RecordRow[]>;
     /** Record count per status for one batch of this workspace (empty for any other batch). */
@@ -134,6 +180,8 @@ export interface WorkspaceRepositories {
   };
   readonly proposals: {
     insert(v: ProposalInsert): Promise<ProposalRow>;
+    /** The proposals of a batch's records for one pack version, oldest first. */
+    listByBatch(batchId: string, pack: { id: string; version: string }): Promise<ProposalRow[]>;
     get(id: string): Promise<ProposalRow | undefined>;
     listByRecord(recordId: string): Promise<ProposalRow[]>;
   };
@@ -221,6 +269,23 @@ export function forWorkspace(ctx: WorkspaceContext, db: Executor): WorkspaceRepo
         .from(memberships)
         .where(and(eq(memberships.workspaceId, ws), eq(memberships.userId, userId)))
     ).length === 1;
+
+  /** Batches of this workspace without their bytes: size and record count instead. */
+  const summaries = (extra?: SQL) => {
+    const { original: _bytes, ...cols } = getTableColumns(batches);
+    return db
+      .select({
+        ...cols,
+        size: sql<number>`octet_length(${batches.original})`.mapWith(Number),
+        recordCount:
+          sql<number>`(select count(*) from "records" r where r."batch_id" = "batches"."id")`.mapWith(
+            Number,
+          ),
+      })
+      .from(batches)
+      .where(and(eq(batches.workspaceId, ws), extra))
+      .$dynamic();
+  };
 
   const idemWhere = (key: string) =>
     and(eq(idempotencyKeys.workspaceId, ws), eq(idempotencyKeys.key, key));
@@ -385,6 +450,68 @@ export function forWorkspace(ctx: WorkspaceContext, db: Executor): WorkspaceRepo
           .from(batches)
           .where(eq(batches.workspaceId, ws))
           .orderBy(desc(batches.createdAt)),
+      listSummaries: async () => summaries().orderBy(desc(batches.createdAt)),
+      getSummary: async (id) =>
+        isUuid(id) ? first(await summaries(eq(batches.id, id))) : undefined,
+      insertOrGetExisting: async (v) => {
+        const inserted = first(
+          await db
+            .insert(batches)
+            .values({ ...v, workspaceId: ws })
+            .onConflictDoNothing({
+              target: [
+                batches.workspaceId,
+                batches.sha256,
+                batches.packId,
+                batches.packVersion,
+                batches.form,
+              ],
+            })
+            .returning(),
+        );
+        if (inserted) return { row: inserted, created: true };
+        const existing = one(
+          await db
+            .select()
+            .from(batches)
+            .where(
+              and(
+                eq(batches.workspaceId, ws),
+                eq(batches.sha256, v.sha256),
+                eq(batches.packId, v.packId),
+                eq(batches.packVersion, v.packVersion),
+                eq(batches.form, v.form),
+              ),
+            ),
+        );
+        return { row: existing, created: false };
+      },
+      lock: async (id) =>
+        isUuid(id)
+          ? first(
+              await db
+                .select()
+                .from(batches)
+                .where(and(eq(batches.id, id), eq(batches.workspaceId, ws)))
+                .for("update"),
+            )
+          : undefined,
+      transition: async (id, from, to, patch = {}) =>
+        isUuid(id) && from.length > 0
+          ? first(
+              await db
+                .update(batches)
+                .set({ status: to, ...patch })
+                .where(
+                  and(
+                    eq(batches.id, id),
+                    eq(batches.workspaceId, ws),
+                    inArray(batches.status, [...from]),
+                  ),
+                )
+                .returning(),
+            )
+          : undefined,
     },
 
     records: {
@@ -392,6 +519,50 @@ export function forWorkspace(ctx: WorkspaceContext, db: Executor): WorkspaceRepo
         if (!(await batchInScope(v.batchId))) throw new OutOfScopeError("batch");
         return one(await db.insert(records).values(v).returning());
       },
+      insertMany: async (batchId, v) => {
+        if (!(await batchInScope(batchId))) throw new OutOfScopeError("batch");
+        if (v.length === 0) return [];
+        const rows = await db
+          .insert(records)
+          .values(v.map((r) => ({ ...r, batchId })))
+          .returning({ id: records.id });
+        return rows.map((r) => r.id);
+      },
+      lockPending: async (batchId, ids) => {
+        const valid = ids.filter(isUuid);
+        if (!isUuid(batchId) || valid.length === 0) return [];
+        return db
+          .select(recordCols)
+          .from(records)
+          .innerJoin(batches, eq(batches.id, records.batchId))
+          .where(
+            and(
+              eq(records.batchId, batchId),
+              eq(batches.workspaceId, ws),
+              eq(records.status, "pending"),
+              inArray(records.id, valid),
+            ),
+          )
+          .orderBy(asc(records.id))
+          .for("update", { of: records });
+      },
+      setStatus: async (id, status) =>
+        isUuid(id) &&
+        (
+          await db
+            .update(records)
+            .set({ status })
+            .where(
+              and(
+                eq(records.id, id),
+                inArray(
+                  records.batchId,
+                  db.select({ id: batches.id }).from(batches).where(eq(batches.workspaceId, ws)),
+                ),
+              ),
+            )
+            .returning({ id: records.id })
+        ).length === 1,
       get: async (id) =>
         isUuid(id)
           ? first(
@@ -426,6 +597,23 @@ export function forWorkspace(ctx: WorkspaceContext, db: Executor): WorkspaceRepo
         if (!(await recordInScope(v.recordId))) throw new OutOfScopeError("record");
         return one(await db.insert(proposals).values(v).returning());
       },
+      listByBatch: async (batchId, pack) =>
+        isUuid(batchId)
+          ? db
+              .select(proposalCols)
+              .from(proposals)
+              .innerJoin(records, eq(records.id, proposals.recordId))
+              .innerJoin(batches, eq(batches.id, records.batchId))
+              .where(
+                and(
+                  eq(records.batchId, batchId),
+                  eq(batches.workspaceId, ws),
+                  eq(proposals.packId, pack.id),
+                  eq(proposals.packVersion, pack.version),
+                ),
+              )
+              .orderBy(asc(proposals.createdAt))
+          : [],
       get: async (id) =>
         isUuid(id)
           ? first(

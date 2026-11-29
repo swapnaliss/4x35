@@ -105,7 +105,8 @@ export interface Req {
 
 export async function call(app: App, path: string, req: Req = {}): Promise<Response> {
   const headers: Record<string, string> = { ...req.headers };
-  if (req.body !== undefined) headers["content-type"] = "application/json";
+  const form = req.body instanceof FormData ? req.body : undefined;
+  if (req.body !== undefined && !form) headers["content-type"] = "application/json";
   if (req.session) {
     headers.cookie = req.session.cookie;
     const csrf = req.csrf === undefined ? req.session.csrf : req.csrf;
@@ -116,7 +117,8 @@ export async function call(app: App, path: string, req: Req = {}): Promise<Respo
   return app.request(path, {
     method: req.method ?? "GET",
     headers,
-    ...(req.body === undefined ? {} : { body: JSON.stringify(req.body) }),
+    // A FormData body (multipart upload, M1-07) sets its own content-type with the boundary.
+    ...(form ? { body: form } : req.body === undefined ? {} : { body: JSON.stringify(req.body) }),
   });
 }
 

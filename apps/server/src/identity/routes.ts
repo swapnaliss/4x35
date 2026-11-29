@@ -34,7 +34,7 @@ const Token = z.string().min(1).max(256);
 const Role = z.enum(MEMBERSHIP_ROLES);
 const Uuid = z.uuid();
 
-const ProblemSchema = z
+export const ProblemSchema = z
   .object({
     type: z.literal("about:blank"),
     title: z.string(),
@@ -69,7 +69,7 @@ type ProblemResponses<S extends ProblemStatus> = {
   };
 };
 
-function problems<S extends ProblemStatus>(...statuses: S[]): ProblemResponses<S> {
+export function problems<S extends ProblemStatus>(...statuses: S[]): ProblemResponses<S> {
   return Object.fromEntries(
     statuses.map((s) => [
       s,
@@ -81,7 +81,7 @@ function problems<S extends ProblemStatus>(...statuses: S[]): ProblemResponses<S
   ) as ProblemResponses<S>;
 }
 
-const json = <T extends z.ZodType>(schema: T) => ({
+export const json = <T extends z.ZodType>(schema: T) => ({
   content: { "application/json": { schema } },
   required: true as const,
 });

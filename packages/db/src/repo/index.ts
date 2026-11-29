@@ -24,6 +24,7 @@ export type {
   WorkspaceContext,
 } from "./types.js";
 export {
+  type BatchSummaryRow,
   forWorkspace,
   type MemberRow,
   OutOfScopeError,

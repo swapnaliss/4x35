@@ -1,0 +1,24 @@
+// The thin slice's product routes and jobs (M1-07). Importing this module registers the job kinds
+// (`ingest.parse-csv`, `structuring.country`) with `defineJob`, so `startBoss` creates their queues
+// and workers; `createApp` registers the routes. Every route is classified in `authz/matrix.ts`.
+import type { Database } from "@4x35/db";
+import type { OpenAPIHono } from "@hono/zod-openapi";
+import type { AppEnv } from "./app.js";
+import { registerStatusRoute } from "./batches/status.js";
+import { registerExportRoutes } from "./export/routes.js";
+import { parseCsvJob } from "./ingest/parse-csv.job.js";
+import { registerIngestRoutes } from "./ingest/routes.js";
+import { registerReportRoutes } from "./report/routes.js";
+import { structureCountryJob } from "./structuring/country.job.js";
+import { registerWorkspaceRoutes } from "./workspaces/routes.js";
+
+/** The product job kinds, registered at module load. */
+export const PRODUCT_JOBS = [parseCsvJob.kind, structureCountryJob.kind] as const;
+
+export function registerProductRoutes(app: OpenAPIHono<AppEnv>, deps: { db: Database }): void {
+  registerWorkspaceRoutes(app, deps);
+  registerIngestRoutes(app, deps);
+  registerStatusRoute(app, deps);
+  registerReportRoutes(app, deps);
+  registerExportRoutes(app, deps);
+}
