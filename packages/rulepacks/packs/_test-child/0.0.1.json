@@ -1,0 +1,44 @@
+{
+  "id": "_test-child",
+  "version": "0.0.1",
+  "title": "Test child pack (tests only): extends the test pack",
+  "extends": "_test@0.0.1",
+  "sources": [
+    {
+      "id": "boi-pain001-09-structure",
+      "url": "https://businessbanking.bankofireland.com/app/uploads/7086276-Credit-Transfer-PAIN-001-001-09-XML-File-Structure-Update-April-2026-V03-FA_8881358.pdf",
+      "title": "Credit Transfer PAIN.001.001.09 XML File Structure, V3.0 (April 2026)",
+      "docVersion": "V3.0",
+      "retrieved": "2026-11-24",
+      "evidence": "docs/evidence/sources.json#boi-pain001-09-structure"
+    }
+  ],
+  "effective_from": "2027-02-01",
+  "stated_dates": [],
+  "messageVersions": {
+    "pain.001.001.03": { "forms": ["hybrid"], "adrLineOverflow": false },
+    "pain.001.001.09": { "forms": ["structured", "hybrid"], "adrLineOverflow": true }
+  },
+  "charset": "sepa-latin",
+  "rules": [
+    {
+      "id": "hybrid-two-lines",
+      "check": "max-adrline",
+      "params": { "max": 1 },
+      "parties": ["debtor", "creditor"],
+      "severity": "warn",
+      "sourceRef": "boi-pain001-09-structure",
+      "note": "Test rule: the child narrows lines to one."
+    },
+    {
+      "id": "street-required-in-eur",
+      "check": "required-elements",
+      "params": { "elements": ["StrtNm"] },
+      "parties": ["creditor"],
+      "when": { "currency": ["EUR"], "party": ["creditor"] },
+      "severity": "warn",
+      "sourceRef": "boi-pain001-09-structure",
+      "note": "Test rule: euro creditors carry a street."
+    }
+  ]
+}

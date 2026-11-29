@@ -7,13 +7,19 @@
   "type": "module",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
     }
   },
   "scripts": {
     "build": "tsc -b",
     "typecheck": "tsc -b test",
-    "test": "vitest run"
+    "test": "vitest run",
+    "packs:check": "tsc -b && node dist/src/check.js",
+    "validate": "npm run packs:check"
+  },
+  "dependencies": {
+    "@4x35/core": "0.1.0",
+    "zod": "4.6.7"
   }
 }

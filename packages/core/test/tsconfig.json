@@ -2,9 +2,14 @@
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
-  "include": ["."],
+  "include": [
+    ".",
+    "../src/**/*.test.ts"
+  ],
   "references": [
     {
       "path": ".."
