@@ -18,6 +18,8 @@ export interface UploadInput {
   readonly userId: string;
   readonly bytes: Uint8Array;
   readonly form: TargetForm;
+  /** The client's file name (multipart `filename`), stored as sent; purged with the batch. */
+  readonly fileName?: string | null;
 }
 
 export interface UploadResult {
@@ -54,6 +56,7 @@ export async function ingestUpload(
       format: "csv",
       original: input.bytes,
       sha256: sha256Hex(input.bytes),
+      fileName: input.fileName ?? null,
       encoding: format?.encoding ?? UNKNOWN_ENCODING,
       delimiter: format?.delimiter ?? null,
       eol: format?.eol ?? null,

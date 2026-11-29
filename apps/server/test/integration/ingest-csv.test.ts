@@ -121,7 +121,9 @@ describe.skipIf(!hasDatabase)("CSV ingest (M2-01, real Postgres + pg-boss)", () 
 
     const res = await upload(bytes);
     expect(res.status).toBe(201);
-    const { batch } = (await res.json()) as { batch: { id: string } };
+    const { batch } = (await res.json()) as { batch: { id: string; fileName: string | null } };
+    // The file name is kept as sent (BL-01 7254082472); `csvForm` names every upload this way.
+    expect(batch.fileName).toBe("synthetic.csv");
     expect(await batchRow(batch.id)).toMatchObject({
       encoding: "windows-1252",
       delimiter: ";",

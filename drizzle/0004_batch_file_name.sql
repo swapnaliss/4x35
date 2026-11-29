@@ -1,0 +1,1 @@
+ALTER TABLE "batches" ADD COLUMN "file_name" text;

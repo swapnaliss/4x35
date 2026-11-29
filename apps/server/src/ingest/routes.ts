@@ -105,7 +105,20 @@ export function registerIngestRoutes(app: OpenAPIHono<AppEnv>, deps: { db: Datab
       const bytes = new Uint8Array(await file.arrayBuffer());
       if (bytes.byteLength === 0) return problem(c, 400, "The file is empty.");
       const form = (formField as TargetForm | undefined) ?? "hybrid";
-      const r = await ingestUpload(db, { workspaceId, userId, bytes, form });
+      // The name is stored as sent (never shortened); one Postgres text cannot hold, or a name
+      // longer than any file system allows, is refused rather than altered.
+      const fileName = file.name === "" ? null : file.name;
+      if (
+        fileName !== null &&
+        (fileName.length > 1024 || !fileName.isWellFormed() || fileName.includes("\u0000"))
+      ) {
+        return problem(
+          c,
+          400,
+          "The file name cannot be stored. Rename the file and upload it again.",
+        );
+      }
+      const r = await ingestUpload(db, { workspaceId, userId, bytes, form, fileName });
       if (r.rejected !== undefined) {
         const body = {
           type: "about:blank" as const,
