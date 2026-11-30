@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { createPool } from "@4x35/db";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, type Route, test } from "@playwright/test";
-import { FIXTURE, signIn } from "./helpers";
+import { FIXTURE, signIn, unknownEmail } from "./helpers";
 
 test.skip(!!process.env.E2E_BASE_URL, "states and design review run against the local stack only");
 test.describe.configure({ mode: "serial" });
@@ -161,7 +161,7 @@ for (const theme of ["light", "dark"] as const) {
       await expect(anon.getByText(/Invite accepted/)).toBeVisible();
       await check(anon, at("sign-in-invite-accepted"));
       let release = await hold(anon, "**/api/v1/auth/login");
-      await anon.getByLabel("Email").fill("nobody@example.test");
+      await anon.getByLabel("Email").fill(unknownEmail(at("more-states")));
       await anon.getByLabel("Password", { exact: true }).fill("not the password at all");
       await anon.getByRole("button", { name: "Sign in" }).click();
       await expect(anon.getByRole("button", { name: "Signing in" })).toBeVisible();

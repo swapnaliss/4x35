@@ -10,8 +10,10 @@ export { canEncode, decodeCsvText, encodeCsvText } from "./text.js";
 export * from "./types.js";
 export { quoteCell, type WriteResult, writeCsv } from "./write.js";
 
-/** Requirement R1: a batch holds at most this many data rows. */
-export const MAX_DATA_ROWS = 20_000;
+/** Requirement R1: a batch holds at most this many data rows (one value, from core: M1-08). */
+import { MAX_DATA_ROWS } from "@4x35/core";
+
+export { MAX_DATA_ROWS };
 
 /** The batch's `eol` column value for a terminator. */
 export const EOL_KIND = { "\r\n": "crlf", "\n": "lf", "\r": "cr" } as const;

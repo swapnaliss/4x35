@@ -2,7 +2,7 @@
 // no echo of request content: a body never varies with what the caller sent.
 import type { Context } from "hono";
 
-export type ProblemStatus = 400 | 401 | 403 | 404 | 409 | 410 | 413 | 415 | 422;
+export type ProblemStatus = 400 | 401 | 403 | 404 | 409 | 410 | 413 | 415 | 422 | 429 | 503;
 
 export const PROBLEM_TITLES: Readonly<Record<ProblemStatus, string>> = {
   400: "Bad Request",
@@ -14,6 +14,8 @@ export const PROBLEM_TITLES: Readonly<Record<ProblemStatus, string>> = {
   413: "Content Too Large",
   415: "Unsupported Media Type",
   422: "Unprocessable Content",
+  429: "Too Many Requests",
+  503: "Service Unavailable",
 };
 
 export interface Problem {
@@ -33,8 +35,14 @@ export function problemBody(status: ProblemStatus, detail?: string): Problem {
 }
 
 /** An `application/problem+json` response. `detail` is a constant string, never request content. */
-export function problem<S extends ProblemStatus>(c: Context, status: S, detail?: string) {
+export function problem<S extends ProblemStatus>(
+  c: Context,
+  status: S,
+  detail?: string,
+  headers: Record<string, string> = {},
+) {
   return c.json(problemBody(status, detail), status, {
+    ...headers,
     "content-type": "application/problem+json",
   });
 }

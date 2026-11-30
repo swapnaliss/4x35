@@ -4,7 +4,9 @@
 //   uploaded → parsing → parsed → structuring   (records inserted, structuring jobs enqueued)
 //   uploaded → parsing → failed(reason)         (no address columns, or the CSV check fails)
 // M2-01: the file is read in its own encoding by `@4x35/formats` (detection is deterministic, so
-// this is the format the upload stored). M1-08 moves the pure `checkCsv` call into its worker thread.
+// this is the format the upload stored). M1-08: `checkCsv` runs in the resource-limited parse worker
+// (`parse-worker.ts`: `parse.timeout`, `parse.crashed`), and the daily row quota is checked again
+// here (`quota.rows_per_day`), for uploads that raced each other past the upload-time check.
 import { CORE_MINIMAL_REF, transitionBatch } from "@4x35/core";
 import { forWorkspace, type RecordInsert, type Tx } from "@4x35/db";
 import { defaultColumnMap, extractRecords, LIST_PARTY_ROLE } from "@4x35/formats";
@@ -12,8 +14,10 @@ import { z } from "zod";
 import { fanOut } from "../jobs/enqueue.js";
 import { defineJob } from "../jobs/registry.js";
 import { currentContext } from "../obs/request-id.js";
+import { QUOTA_REASON, rowQuota } from "../security/quota.js";
 import { STRUCTURE_COUNTRY_JOB, STRUCTURE_STEP } from "../structuring/country.job.js";
-import { checkCsv, FAILURE_REASONS } from "./csv.js";
+import { FAILURE_REASONS } from "./csv.js";
+import { parseCsvInWorker } from "./parse-worker.js";
 
 export const PARSE_CSV_JOB = "ingest.parse-csv";
 export const PARSE_STEP = "parse";
@@ -43,8 +47,12 @@ export async function parseCsvBatch(tx: Tx, event: BatchUploaded): Promise<void>
   if (batch?.status !== "uploaded") return; // replay or gone: nothing to do
   await repos.batches.transition(batchId, ["uploaded"], transitionBatch("uploaded", "parsing"));
 
-  const check = checkCsv(batch.original);
+  const check = await parseCsvInWorker(batch.original);
   if (!check.ok) return fail(tx, workspaceId, batchId, check.reason);
+  const quota = await rowQuota(tx, workspaceId);
+  if (quota.used + check.table.rows.length > quota.limit) {
+    return fail(tx, workspaceId, batchId, QUOTA_REASON);
+  }
   const cols = defaultColumnMap(check.table.headers);
   if (cols.address.length === 0) {
     return fail(tx, workspaceId, batchId, FAILURE_REASONS.noAddressColumns);

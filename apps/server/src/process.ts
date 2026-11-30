@@ -76,6 +76,8 @@ export async function startProcess(
       ...(webDist === undefined ? {} : { webDist }),
       ...(auth === undefined ? {} : { auth }),
       logger,
+      production: env.NODE_ENV === "production",
+      trustedProxyHops: env.TRUSTED_PROXY_HOPS,
       readiness: {
         database: selectOne(probe),
         ...(runsWorkers(env.MODE) ? { jobsStarted: () => jobs.isStarted() } : {}),

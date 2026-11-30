@@ -2,7 +2,14 @@
 // local Postgres: a user with a password and an owner membership in a workspace named "e2e". Against
 // production (E2E_BASE_URL set) it seeds nothing: the owner created that account by invite (P-27),
 // and E2E_USER_EMAIL / E2E_USER_PASSWORD come from the environment. No value is ever printed.
-import { createDb, createPool, forWorkspace, identityRepository, withTx } from "@4x35/db";
+import {
+  createDb,
+  createPool,
+  forWorkspace,
+  identityRepository,
+  systemRepository,
+  withTx,
+} from "@4x35/db";
 import { hash } from "@node-rs/argon2";
 
 /** Synthetic local defaults; production always supplies its own. */
@@ -44,6 +51,9 @@ export default async function globalSetup(): Promise<void> {
         const ws = await identity.createWorkspace(E2E_WORKSPACE);
         await forWorkspace({ workspaceId: ws.id }, tx).memberships.add(user.id, "owner");
       }
+      // Local only: start each run with empty rate-limit buckets (M1-08), so back-to-back runs
+      // against the same local Postgres do not add up against the per-IP hourly login limit.
+      await systemRepository(tx).rateLimits.prune(new Date(Date.now() + 24 * 60 * 60 * 1000));
     });
   } finally {
     await pool.end();

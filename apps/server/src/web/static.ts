@@ -8,6 +8,7 @@ import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { MiddlewareHandler } from "hono";
+import { securityHeaderValues } from "../security/headers.js";
 
 /** `apps/web/dist`, resolved from `apps/server/dist/web/static.js` (and from `src/` in tests). */
 export const DEFAULT_WEB_DIST = fileURLToPath(new URL("../../../web/dist/", import.meta.url));
@@ -26,14 +27,8 @@ const TYPES: Readonly<Record<string, string>> = {
 
 const RESERVED = /^\/(api|healthz|readyz)(\/|$)/;
 
-/** Security headers on every page and asset. */
-const HEADERS: Readonly<Record<string, string>> = {
-  "x-content-type-options": "nosniff",
-  "referrer-policy": "no-referrer",
-  "x-frame-options": "DENY",
-  "content-security-policy":
-    "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
-};
+/** Security headers on every page and asset (the global middleware sets them again, M1-08). */
+const HEADERS = securityHeaderValues(false);
 
 async function isFile(path: string): Promise<boolean> {
   try {

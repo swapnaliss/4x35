@@ -30,6 +30,7 @@ describe("schema modules", () => {
       "payment_file_links",
       "preflight_runs",
       "proposals",
+      "rate_limit_buckets", // M1-08
       "records",
       "sessions",
       "users",

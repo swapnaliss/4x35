@@ -10,6 +10,7 @@ export type {
   ExportInsert,
   ExportRow,
   IdempotencyKeyRow,
+  IdentityAuditEventInsert,
   InviteRow,
   JobTimingInsert,
   JobTimingRow,

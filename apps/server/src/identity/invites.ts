@@ -2,9 +2,12 @@
 // random bytes (base64url) handed to the owner once; only SHA-256(token) is stored. A token is used
 // inside one transaction that locks its row (`FOR UPDATE`), so two concurrent uses cannot both win,
 // and a failure after the lock rolls the use back. Used, expired and unknown tokens all answer 410.
+// Every issue and use writes its audit event in the same transaction (M1-08): never the token, never
+// the email.
 import { createHash, randomBytes } from "node:crypto";
 import type { MembershipRole } from "@4x35/core";
 import { type Database, forWorkspace, identityRepository, withTx } from "@4x35/db";
+import { recordAudit } from "../audit/record.js";
 import { checkPassword, hashPassword, type PasswordCheck, verifyPassword } from "./passwords.js";
 
 export const INVITE_TTL_MS = 72 * 3_600_000;
@@ -26,14 +29,21 @@ export interface IssuedToken {
 
 export type IssueInviteResult = ({ kind: "issued" } & IssuedToken) | { kind: "already_member" };
 
+export interface IssueOptions {
+  /** The owner issuing it: audited as `invite.created` / `reset_link.issued` in the same transaction. */
+  readonly actorId?: string;
+  readonly now?: Date;
+}
+
 /** An invite to `workspaceId` for `email` with `role`, valid 72 h. */
 export async function issueInvite(
   db: Database,
   workspaceId: string,
   email: string,
   role: MembershipRole,
-  now = new Date(),
+  opts: IssueOptions = {},
 ): Promise<IssueInviteResult> {
+  const now = opts.now ?? new Date();
   return withTx(db, async (tx) => {
     const user = await identityRepository(tx).findUserByEmail(email);
     const repos = forWorkspace({ workspaceId }, tx);
@@ -45,6 +55,16 @@ export async function issueInvite(
       tokenHash: hashToken(token),
       expiresAt: new Date(now.getTime() + INVITE_TTL_MS),
     });
+    if (opts.actorId !== undefined) {
+      await recordAudit(tx, {
+        workspaceId,
+        actor: opts.actorId,
+        actorKind: "session",
+        action: "invite.created",
+        subject: `invite:${row.id}`,
+        data: { role },
+      });
+    }
     return { kind: "issued", id: row.id, token, expiresAt: row.expiresAt };
   });
 }
@@ -84,6 +104,14 @@ export async function acceptInvite(
     }
     await forWorkspace({ workspaceId: invite.workspaceId }, tx).memberships.add(userId, role);
     await identity.markInviteUsed(invite.id);
+    await recordAudit(tx, {
+      workspaceId: invite.workspaceId,
+      actor: userId,
+      actorKind: "session",
+      action: "invite.accepted",
+      subject: `invite:${invite.id}`,
+      data: { role, newAccount: !existing?.passwordHash },
+    });
     return { kind: "accepted", userId, workspaceId: invite.workspaceId, role };
   });
 }
@@ -95,8 +123,9 @@ export async function issueReset(
   db: Database,
   workspaceId: string,
   userId: string,
-  now = new Date(),
+  opts: IssueOptions = {},
 ): Promise<IssueResetResult> {
+  const now = opts.now ?? new Date();
   return withTx(db, async (tx) => {
     const repos = forWorkspace({ workspaceId }, tx);
     if (!(await repos.memberships.get(userId))) return { kind: "not_member" };
@@ -106,6 +135,16 @@ export async function issueReset(
       tokenHash: hashToken(token),
       expiresAt: new Date(now.getTime() + RESET_TTL_MS),
     });
+    if (opts.actorId !== undefined) {
+      await recordAudit(tx, {
+        workspaceId,
+        actor: opts.actorId,
+        actorKind: "session",
+        action: "reset_link.issued",
+        subject: `user:${userId}`,
+        data: { resetId: row.id },
+      });
+    }
     return { kind: "issued", id: row.id, token, expiresAt: row.expiresAt };
   });
 }
@@ -132,6 +171,14 @@ export async function redeemReset(
     await identity.setPasswordHash(user.id, await hashPassword(password));
     const sessionsEnded = await identity.deleteUserSessions(user.id);
     await identity.markResetUsed(reset.id);
+    await recordAudit(tx, {
+      workspaceId: reset.workspaceId,
+      actor: user.id,
+      actorKind: "session",
+      action: "reset_link.used",
+      subject: `user:${user.id}`,
+      data: { resetId: reset.id, sessionsEnded },
+    });
     return { kind: "reset", userId: user.id, sessionsEnded };
   });
 }

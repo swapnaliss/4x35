@@ -154,6 +154,13 @@ export interface WorkspaceRepositories {
     listSummaries(): Promise<BatchSummaryRow[]>;
     /** One batch without its bytes, or undefined. */
     getSummary(id: string): Promise<BatchSummaryRow | undefined>;
+    /** The ids of every batch of the workspace (M1-08: dead letters are filtered by them). */
+    listIds(): Promise<string[]>;
+    /**
+     * Records of the workspace's batches created at or after `since`, failed batches excluded
+     * (M1-08: the daily row quota).
+     */
+    recordsSince(since: Date): Promise<number>;
     /**
      * Compare-and-set of the status: moves the batch to `to` only when its status is one of `from`.
      * Returns the updated row, or undefined (no such batch here, or another status).
@@ -451,6 +458,24 @@ export function forWorkspace(ctx: WorkspaceContext, db: Executor): WorkspaceRepo
           .where(eq(batches.workspaceId, ws))
           .orderBy(desc(batches.createdAt)),
       listSummaries: async () => summaries().orderBy(desc(batches.createdAt)),
+      listIds: async () =>
+        (await db.select({ id: batches.id }).from(batches).where(eq(batches.workspaceId, ws))).map(
+          (r) => r.id,
+        ),
+      recordsSince: async (since) => {
+        const rows = await db
+          .select({ n: count() })
+          .from(records)
+          .innerJoin(batches, eq(batches.id, records.batchId))
+          .where(
+            and(
+              eq(batches.workspaceId, ws),
+              sql`${batches.createdAt} >= ${since.toISOString()}`,
+              sql`${batches.status} <> 'failed'`,
+            ),
+          );
+        return Number(rows[0]?.n ?? 0);
+      },
       getSummary: async (id) =>
         isUuid(id) ? first(await summaries(eq(batches.id, id))) : undefined,
       insertOrGetExisting: async (v) => {

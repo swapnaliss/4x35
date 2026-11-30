@@ -2,7 +2,9 @@
 // serves the upload check, the parse job and the findings export, so a record's `location.row`
 // always points at the same record of the original bytes. M2-05 replaces the M1-07 header
 // detection (`defaultColumnMap`) with the mapping UI.
+import { ROWS_LIMIT_REASON } from "@4x35/core";
 import {
+  CSV_FINDINGS,
   type CsvFinding,
   type CsvFormat,
   EOL_KIND,
@@ -20,12 +22,21 @@ export const FAILURE_REASONS = {
   notUtf8: "csv.not_utf8",
 } as const;
 
-/** `ingest.csv.too_many_rows` → `csv.too_many_rows`: the batch failure reason of a finding. */
-export const failureReasonOf = (f: CsvFinding): string => f.code.replace(/^ingest\./, "");
+/**
+ * The batch failure reason of a finding: `ingest.csv.decode_error` → `csv.decode_error`. More than
+ * 20,000 data rows is the security baseline's `rows.limit` (M1-08 AC 3), whatever the format.
+ */
+export const failureReasonOf = (f: CsvFinding): string =>
+  f.code === CSV_FINDINGS.tooManyRows ? ROWS_LIMIT_REASON : f.code.replace(/^ingest\./, "");
 
 /** Fixed problem `detail` per reason: never request content. */
 const DETAILS: Readonly<Record<string, string>> = {
-  "csv.too_many_rows": "The file has more than 20,000 data rows. Split it and upload each part.",
+  [ROWS_LIMIT_REASON]: "The file has more than 20,000 data rows. Split it and upload each part.",
+  "parse.timeout": "The file took too long to read. Split it into smaller files and upload each.",
+  "parse.crashed":
+    "The file could not be read within the memory limit. Split it and upload each part.",
+  "quota.rows_per_day":
+    "This upload would pass the workspace's rows for today. Upload it after 00:00 UTC.",
   "csv.decode_error":
     "The file is not text in a supported encoding (UTF-8, UTF-16 with BOM, Windows-1252, ISO-8859-1, Shift_JIS).",
   "csv.encoding_ambiguous":

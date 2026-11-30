@@ -28,6 +28,8 @@ export type DecisionRow = typeof schema.decisions.$inferSelect;
 export type DecisionInsert = typeof schema.decisions.$inferInsert;
 export type AuditEventRow = typeof schema.auditEvents.$inferSelect;
 export type ScopedAuditEventInsert = Omit<typeof schema.auditEvents.$inferInsert, "workspaceId">;
+/** An audit event outside any workspace (sign-in, sign-out; M1-08): `workspaceId` is null. */
+export type IdentityAuditEventInsert = Omit<ScopedAuditEventInsert, "id" | "at">;
 export type ExportRow = typeof schema.exportsTable.$inferSelect;
 export type ExportInsert = typeof schema.exportsTable.$inferInsert;
 export type PreflightRunRow = typeof schema.preflightRuns.$inferSelect;

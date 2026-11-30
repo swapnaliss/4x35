@@ -36,6 +36,13 @@
       "when": 1795970273130,
       "tag": "0004_batch_file_name",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795974165007,
+      "tag": "0005_security_baseline",
+      "breakpoints": true
     }
   ]
 }
