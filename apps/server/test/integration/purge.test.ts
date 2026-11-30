@@ -34,7 +34,8 @@ import {
 } from "../../../../packages/db/test/harness.js";
 import { auditHash, recordAudit } from "../../src/audit/record.js";
 import { enqueueInTx, type ProcessHandle, readEnv, startProcess } from "../../src/index.js";
-import { APP_ROLE } from "../../src/jobs/boss.js";
+import { APP_ROLE, JOB_DATA_MAX_DAYS, JOB_RETENTION } from "../../src/jobs/boss.js";
+import { listJobs } from "../../src/jobs/registry.js";
 import {
   PURGE_STEP,
   purgeBatch,
@@ -535,6 +536,17 @@ describe.skipIf(!hasDatabase)("30-day purge (M2-23, real Postgres + pg-boss, app
     ]);
     const dlq = await t.pool.query("select 1 from pgboss.job where name like 'retention.%.dlq'");
     expect(dlq.rowCount).toBe(0);
+  });
+
+  it("BL-01 7191122789: every pg-boss queue drops job data and errors within the 30-day window", async () => {
+    expect(JOB_DATA_MAX_DAYS).toBeLessThan(30);
+    const names = listJobs().flatMap((d) => [d.kind, d.deadLetter]);
+    expect(names).toContain(RETENTION_PURGE_JOB);
+    for (const name of names) {
+      const q = await handle.jobs.boss.getQueue(name);
+      expect(q, name).toMatchObject(JOB_RETENTION);
+    }
+    console.log(`pg-boss retention: ${names.length} queues, worst case ${JOB_DATA_MAX_DAYS} days`);
   });
 
   it("llm_cache rows older than 30 days are deleted (stand-in table until M2-14 creates it)", async () => {

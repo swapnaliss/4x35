@@ -101,14 +101,28 @@ export function runsWorkers(mode: Mode): boolean {
   return mode !== "web";
 }
 
-/** Creates `<kind>.dlq`, then `<kind>` (policy `exclusive`, 3 retries with backoff, dead letter). */
+/** Creates `<kind>.dlq`, then `<kind>` (policy `exclusive`, 3 retries with backoff, dead letter, `JOB_RETENTION`). */
+/**
+ * How long pg-boss keeps a job (BL-01 7191122789, M2-23). A job's data and a failed attempt's
+ * error (which can quote input) must be gone within the 30-day upload retention (ADR 0023):
+ * a job waits at most `retentionSeconds` before it expires, and a job in a terminal state
+ * (completed, failed, cancelled) is deleted `deleteAfterSeconds` later. The worst case, a job that
+ * waits, fails, and whose dead-letter copy waits and expires, is 2 x retention + deletion plus the
+ * attempts (about an hour): `JOB_DATA_MAX_DAYS`, below 30.
+ */
+export const JOB_RETENTION = { retentionSeconds: 7 * 86_400, deleteAfterSeconds: 7 * 86_400 };
+export const JOB_DATA_MAX_DAYS =
+  (2 * JOB_RETENTION.retentionSeconds + JOB_RETENTION.deleteAfterSeconds) / 86_400 + 1;
+
 async function ensureQueues(boss: PgBoss, def: JobDefinition): Promise<void> {
-  await boss.createQueue(def.deadLetter);
+  await boss.createQueue(def.deadLetter, JOB_RETENTION);
+  await boss.updateQueue(def.deadLetter, JOB_RETENTION);
   const options = {
     retryLimit: def.retryLimit,
     retryDelay: def.retryDelaySeconds,
     retryBackoff: true,
     deadLetter: def.deadLetter,
+    ...JOB_RETENTION,
   };
   await boss.createQueue(def.kind, { ...options, policy: "exclusive" });
   // createQueue leaves an existing queue as it is; bring its retry settings up to date.
