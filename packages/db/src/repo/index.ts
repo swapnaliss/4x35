@@ -3,6 +3,13 @@
 // and resets by token hash go through `identityRepository`; content-free system rows through
 // `systemRepository`.
 export { type IdentityRepository, identityRepository, type UserMembership } from "./identity.js";
+export {
+  type PurgeCandidate,
+  type RetentionPurge,
+  type RetentionScan,
+  retentionPurge,
+  retentionScan,
+} from "./retention.js";
 export { type SystemRepository, systemRepository } from "./system.js";
 export type {
   ApiTokenRow,

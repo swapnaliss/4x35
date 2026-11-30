@@ -8,6 +8,13 @@ import { sql } from "drizzle-orm";
 import { check, index, pgTable, text, uuid } from "drizzle-orm/pg-core";
 import { enumCheck, timestamptz } from "./columns.js";
 
+/**
+ * Who an audit event names: a user (`session`), an API token (`token`), or the server itself
+ * (`system`, M2-23: the retention purge, with a null `actor_id`). Decisions and exports keep
+ * `session | token`.
+ */
+export const AUDIT_ACTOR_KINDS = [...ActorKindSchema.options, "system"] as const;
+
 export const auditEvents = pgTable(
   "audit_events",
   {
@@ -22,7 +29,7 @@ export const auditEvents = pgTable(
   },
   (t) => [
     index("audit_events_workspace_at_idx").on(t.workspaceId, t.at),
-    enumCheck("audit_events", t.actorKind, "actor_kind", ActorKindSchema.options),
+    enumCheck("audit_events", t.actorKind, "actor_kind", AUDIT_ACTOR_KINDS),
     check("audit_events_data_hash_check", sql`${t.dataHash} ~ '^[0-9a-f]{64}$'`),
   ],
 );

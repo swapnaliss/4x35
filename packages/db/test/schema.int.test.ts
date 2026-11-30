@@ -426,7 +426,8 @@ describe.skipIf(!hasDatabase)("M1-02 schema on Postgres 17", () => {
         t.db.insert(auditEvents).values({
           workspaceId: b.workspaceId,
           actorId: d.actorId,
-          actorKind: "system",
+          // `system` is valid on audit_events since 0006 (M2-23); `robot` is not.
+          actorKind: "robot",
           action: "x",
           subject: "y",
           dataHash: sha("d"),

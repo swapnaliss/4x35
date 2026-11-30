@@ -43,6 +43,13 @@
       "when": 1795974165007,
       "tag": "0005_security_baseline",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796031400456,
+      "tag": "0006_purge_tombstone_app_role",
+      "breakpoints": true
     }
   ]
 }
