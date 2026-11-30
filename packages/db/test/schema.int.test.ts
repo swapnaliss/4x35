@@ -240,6 +240,22 @@ describe.skipIf(!hasDatabase)("M1-02 schema on Postgres 17", () => {
     expect(await t.db.select().from(auditEvents).where(eq(auditEvents.id, e.id))).toEqual([e]);
   });
 
+  it("TRUNCATE on decisions and audit_events raises, also as a CASCADE from batches (BL-01 7189226901)", async () => {
+    const { d } = await populated();
+    const e = await auditEvent();
+    for (const stmt of [
+      "TRUNCATE decisions",
+      "TRUNCATE audit_events",
+      "TRUNCATE batches CASCADE",
+    ]) {
+      const err = await rejection(t.pool.query(stmt));
+      expect(sqlState(err)).toBe(RAISED);
+      expect(pgMessage(err)).toMatch(/^immutable: TRUNCATE on (decisions|audit_events)/);
+    }
+    expect(await t.db.select().from(decisions).where(eq(decisions.id, d.id))).toEqual([d]);
+    expect(await t.db.select().from(auditEvents).where(eq(auditEvents.id, e.id))).toEqual([e]);
+  });
+
   it("AC 2b: UPDATE of batches.original, batches.sha256 and records.original_lines raises", async () => {
     const { b, r } = await populated();
     const cases: Array<[Promise<unknown>, string]> = [
@@ -462,6 +478,7 @@ describe.skipIf(!hasDatabase)("M1-02 schema on Postgres 17", () => {
       "payment_file_links",
       "preflight_runs",
       "proposals",
+      "rate_limit_buckets", // M1-08
       "records",
       "sessions",
       "users",

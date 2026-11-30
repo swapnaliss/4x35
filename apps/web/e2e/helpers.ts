@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, type Page } from "@playwright/test";
+import { type Cookie, expect, type Page } from "@playwright/test";
 
 export const FIXTURE = join(
   import.meta.dirname,
@@ -16,8 +16,21 @@ export const FIXTURE = join(
 );
 export const fixtureSha = createHash("sha256").update(readFileSync(FIXTURE)).digest("hex");
 
-/** Signs in through the form; credentials come from the environment (never printed). */
+/** The session cookies of this worker's first sign-in (kept in memory, never written to disk). */
+let session: Cookie[] | undefined;
+
+/**
+ * Signs in through the form once per Playwright worker; later tests in the same worker reuse that
+ * session. The login rate limits (M1-08: 5/min per IP and email, 20/h per IP) would otherwise
+ * refuse a suite that signs in for every test. Credentials come from the environment (never printed).
+ */
 export async function signIn(page: Page): Promise<void> {
+  if (session) {
+    await page.context().addCookies(session);
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/w\/[0-9a-f-]{36}/);
+    return;
+  }
   const email = process.env.E2E_USER_EMAIL ?? "";
   const password = process.env.E2E_USER_PASSWORD ?? "";
   expect(email, "E2E_USER_EMAIL is set").not.toBe("");
@@ -26,6 +39,13 @@ export async function signIn(page: Page): Promise<void> {
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/w\/[0-9a-f-]{36}/);
+  session = await page.context().cookies();
+}
+
+/** A synthetic address that matches no account, distinct per test so failed sign-ins do not share
+ *  one (IP, email) login bucket. */
+export function unknownEmail(tag: string): string {
+  return `nobody-${tag}@example.test`;
 }
 
 /** The workspace named "e2e" (the dedicated one), else the first owner membership. */

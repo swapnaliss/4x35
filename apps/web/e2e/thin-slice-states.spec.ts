@@ -7,7 +7,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { FIXTURE, signIn } from "./helpers";
+import { FIXTURE, signIn, unknownEmail } from "./helpers";
 
 test.skip(!!process.env.E2E_BASE_URL, "states and design review run against the local stack only");
 
@@ -121,7 +121,7 @@ for (const theme of THEMES) {
       await anon.goto("/sign-in");
       await expect(anon.getByRole("heading", { level: 1 })).toBeFocused();
       await check(anon, at("sign-in-empty"));
-      await anon.getByLabel("Email").fill("nobody@example.test");
+      await anon.getByLabel("Email").fill(unknownEmail(at("states")));
       await anon.getByLabel("Password", { exact: true }).fill("not the password at all");
       await anon.getByRole("button", { name: "Sign in" }).click();
       await expect(
