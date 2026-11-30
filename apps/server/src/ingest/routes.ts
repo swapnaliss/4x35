@@ -6,10 +6,14 @@
 // content and matched to the declared kind, XML DTD/entity, ZIP directory checks), the daily row
 // quota, then the upload (CSV check in the parse worker; the transaction writes the audit event).
 // M2-03: a pain.001 file (sniffed by the guard) becomes a `payment_file` batch read by `readPain001`.
+// M2-04: an MT101 file becomes a `payment_file` batch read by `readMt101`; a `.txt` file with no
+// `kind` whose content is MT101 is read as MT101.
 import {
   type GuardCode,
   guardUpload,
   kindFromFileName,
+  ROWS_LIMIT_REASON,
+  sniffKind,
   TARGET_FORMS,
   type TargetForm,
   UPLOAD_KINDS,
@@ -29,6 +33,24 @@ import { detailOf, MAX_UPLOAD_BYTES } from "./csv.js";
 import { PAIN001_DETAILS } from "./pain001.js";
 import { ingestUpload } from "./upload.js";
 
+/** Fixed problem `detail` per MT101 reason (M2-04): never request content. */
+const MT101_DETAILS: Readonly<Record<string, string>> = {
+  "mt101.decode_error":
+    "The file is not valid text. An MT101 file holds SWIFT X characters only; check the export.",
+  "mt101.malformed":
+    "The file is not a complete MT101 message: each message needs a text block {4: ... -}.",
+  [ROWS_LIMIT_REASON]:
+    "The file has more than 20,000 parties with an address. Split it and upload each part.",
+};
+
+/** The fixed `detail` of a rejected upload: the format's own sentence, else the shared one. */
+const detailFor = (format: "csv" | "pain001" | "mt101", reason: string): string =>
+  (format === "pain001"
+    ? PAIN001_DETAILS[reason]
+    : format === "mt101"
+      ? MT101_DETAILS[reason]
+      : undefined) ?? detailOf(reason);
+
 const Params = z.object({ id: z.uuid() });
 
 /** RFC 9457 problem with the failed batch's id and reason code (M2-01). */
@@ -45,7 +67,7 @@ const upload = createRoute({
   method: "post",
   path: `${API_PREFIX}/workspaces/{id}/batches`,
   summary:
-    "Upload a CSV (≤ 10 MB, ≤ 20,000 data rows; UTF-8, UTF-16 with BOM, Windows-1252, ISO-8859-1 or Shift_JIS) as a master-list batch, or a UTF-8 pain.001.001.03/.09/.12 file as a payment-file batch, checked against core-minimal@0.1.0",
+    "Upload a CSV (≤ 10 MB, ≤ 20,000 data rows; UTF-8, UTF-16 with BOM, Windows-1252, ISO-8859-1 or Shift_JIS) as a master-list batch, or a UTF-8 pain.001.001.03/.09/.12 file or an MT101 file (fields 50a/59a, ≤ 20,000 parties) as a payment-file batch, checked against core-minimal@0.1.0",
   request: {
     params: Params,
     body: {
@@ -77,7 +99,7 @@ const upload = createRoute({
     ...problems(400, 401, 403, 404, 413, 415, 429, 503),
     422: {
       description:
-        "The CSV or pain.001 check rejected the file (decode error, ambiguous format, NUL, a non-UTF-8 XML declaration, XML not well-formed, another pain.001 version, no party with a PstlAdr, more than 20,000 data rows `rows.limit`, the daily row quota, a parse timeout or crash): the batch was written and is `failed`. Or the upload guard refused an XML or ZIP file before any batch was written (no `batchId`)",
+        "The CSV, pain.001 or MT101 check rejected the file (decode error, ambiguous format, NUL, a non-UTF-8 XML declaration, XML not well-formed, another pain.001 version, no party with a PstlAdr, an MT101 file without a complete text block `mt101.malformed`, more than 20,000 data rows or parties `rows.limit`, the daily row quota, a parse timeout or crash): the batch was written and is `failed`. Or the upload guard refused an XML or ZIP file before any batch was written (no `batchId`)",
       content: {
         "application/problem+json": { schema: z.union([RejectedProblem, ProblemSchema]) },
       },
@@ -133,10 +155,21 @@ export const GUARD_ANSWERS: Readonly<
   "zip.not_xlsx": { status: 422, detail: "The ZIP file is not an XLSX workbook." },
 };
 
-/** The declared kind: the `kind` field, else the file name's extension, else CSV. */
-export function declaredKind(field: unknown, fileName: string): UploadKind | undefined {
+/**
+ * The declared kind: the `kind` field, else the file name's extension, else CSV. A `.txt` name says
+ * only "text": with no `kind` field, a `.txt` file whose content is MT101 is declared MT101 (M2-04;
+ * MT101 exports are commonly `.txt`). Every other mismatch is still the guard's `kind_mismatch`.
+ */
+export function declaredKind(
+  field: unknown,
+  fileName: string,
+  bytes?: Uint8Array,
+): UploadKind | undefined {
   if (field !== undefined) {
     return UPLOAD_KINDS.includes(field as UploadKind) ? (field as UploadKind) : undefined;
+  }
+  if (bytes !== undefined && /\.txt$/i.test(fileName) && sniffKind(bytes) === "mt101") {
+    return "mt101";
   }
   return kindFromFileName(fileName) ?? "csv";
 }
@@ -170,16 +203,16 @@ export function registerIngestRoutes(app: OpenAPIHono<AppEnv>, deps: { db: Datab
       if (formField !== undefined && !TARGET_FORMS.includes(formField as TargetForm)) {
         return problem(c, 400, "`form` is structured or hybrid.");
       }
-      const kind = declaredKind(body.kind, file.name);
-      if (kind === undefined) return problem(c, 400, "`kind` is csv, xlsx, pain001 or mt101.");
       const bytes = new Uint8Array(await file.arrayBuffer());
+      const kind = declaredKind(body.kind, file.name, bytes);
+      if (kind === undefined) return problem(c, 400, "`kind` is csv, xlsx, pain001 or mt101.");
       const guard = guardUpload(bytes, kind);
       if (!guard.ok) {
         const answer = GUARD_ANSWERS[guard.code];
         return problem(c, answer.status, answer.detail);
       }
-      // XLSX and MT101 pass their guard checks but are parsed by M2-02 and M2-04.
-      if (guard.kind !== "csv" && guard.kind !== "pain001") {
+      // XLSX passes its guard checks but is parsed by M2-02.
+      if (guard.kind !== "csv" && guard.kind !== "pain001" && guard.kind !== "mt101") {
         return problem(c, 415, NOT_SUPPORTED_YET);
       }
       const now = new Date();
@@ -216,10 +249,7 @@ export function registerIngestRoutes(app: OpenAPIHono<AppEnv>, deps: { db: Datab
           type: "about:blank" as const,
           title: problemBody(422).title,
           status: 422 as const,
-          detail:
-            guard.kind === "pain001"
-              ? (PAIN001_DETAILS[r.rejected] ?? detailOf(r.rejected))
-              : detailOf(r.rejected),
+          detail: detailFor(guard.kind, r.rejected),
           batchId: r.batch.id,
           reason: r.rejected,
         };

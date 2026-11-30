@@ -1,2 +1,4 @@
 # Encoding and EOL fixtures are compared byte for byte (M2-01): never convert their line endings.
 fixtures/ingest/csv/*.csv -text
+# MT101 fixtures are CRLF and their byte ranges are asserted (M2-04).
+fixtures/ingest/mt101/*.txt -text

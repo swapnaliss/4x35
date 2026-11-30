@@ -13,6 +13,9 @@
 // becomes a `payment_file` batch (encoding `utf-8`, the file's EOL, no delimiter) whose parse job is
 // `ingest.parse-pain001`; a rejected file (non-UTF-8 declaration, not well-formed, other version,
 // no party with a `PstlAdr`) is written and failed exactly like a rejected CSV.
+// M2-04: an MT101 upload (`format: "mt101"`) runs the MT101 check in the same worker and becomes a
+// `payment_file` batch (encoding `utf-8`, or `unknown` on a decode error; its EOL, kept on a
+// `rows.limit` failure) whose parse job is `ingest.parse-mt101`; the same reject path applies.
 import { createHash } from "node:crypto";
 import { CORE_MINIMAL, type TargetForm, transitionBatch } from "@4x35/core";
 import { type BatchRow, type Database, forWorkspace, type Tx, withTx } from "@4x35/db";
@@ -20,9 +23,14 @@ import { recordAudit } from "../audit/record.js";
 import { enqueueInTx } from "../jobs/enqueue.js";
 import { QUOTA_REASON, rowQuota } from "../security/quota.js";
 import { formatColumns } from "./csv.js";
+import { eolColumn, MT101_ENCODING } from "./mt101.js";
 import { type BatchUploaded, PARSE_CSV_JOB, PARSE_STEP } from "./parse-csv.job.js";
+import { PARSE_MT101_JOB } from "./parse-mt101.job.js";
 import { PARSE_PAIN001_JOB } from "./parse-pain001.job.js";
-import { checkCsvInWorker, checkPain001InWorker } from "./parse-worker.js";
+import { checkCsvInWorker, checkMt101InWorker, checkPain001InWorker } from "./parse-worker.js";
+
+/** The upload formats parsed so far: CSV (M1-07, M2-01), pain.001 (M2-03), MT101 (M2-04). */
+export type IngestFormat = "csv" | "pain001" | "mt101";
 
 export interface UploadInput {
   readonly workspaceId: string;
@@ -31,8 +39,8 @@ export interface UploadInput {
   readonly form: TargetForm;
   /** The client's file name (multipart `filename`), stored as sent; purged with the batch. */
   readonly fileName?: string | null;
-  /** The guard's sniffed kind (M2-03); CSV when absent. */
-  readonly format?: "csv" | "pain001";
+  /** The guard's sniffed kind (M2-03, M2-04); CSV when absent. */
+  readonly format?: IngestFormat;
 }
 
 export interface UploadResult {
@@ -81,15 +89,43 @@ async function checkPain001(bytes: Uint8Array): Promise<Checked> {
   };
 }
 
+async function checkMt101(bytes: Uint8Array): Promise<Checked> {
+  const v = await checkMt101InWorker(bytes);
+  const undecoded = !v.ok && v.reason === "mt101.decode_error";
+  return {
+    verdict: v.ok ? { ok: true, rows: v.rows } : { ok: false, reason: v.reason },
+    columns: {
+      encoding: undecoded ? UNKNOWN_ENCODING : MT101_ENCODING,
+      delimiter: null,
+      eol: v.eol ? eolColumn(v.eol) : null,
+    },
+  };
+}
+
+/** Each format's check, batch kind and parse job. */
+const FORMATS: Readonly<
+  Record<
+    IngestFormat,
+    {
+      readonly check: (bytes: Uint8Array) => Promise<Checked>;
+      readonly kind: "master_list" | "payment_file";
+      readonly job: string;
+    }
+  >
+> = {
+  csv: { check: checkCsv, kind: "master_list", job: PARSE_CSV_JOB },
+  pain001: { check: checkPain001, kind: "payment_file", job: PARSE_PAIN001_JOB },
+  mt101: { check: checkMt101, kind: "payment_file", job: PARSE_MT101_JOB },
+};
+
 export async function ingestUpload(
   db: Database,
   input: UploadInput,
   hooks: UploadHooks = {},
 ): Promise<UploadResult> {
-  const pain001 = input.format === "pain001";
-  const { verdict, columns } = pain001
-    ? await checkPain001(input.bytes)
-    : await checkCsv(input.bytes);
+  const format = input.format ?? "csv";
+  const spec = FORMATS[format];
+  const { verdict, columns } = await spec.check(input.bytes);
   return withTx(db, async (tx) => {
     const repos = forWorkspace({ workspaceId: input.workspaceId }, tx);
     let check: { ok: true } | { ok: false; reason: string } = verdict.ok ? { ok: true } : verdict;
@@ -98,8 +134,8 @@ export async function ingestUpload(
       if (quota.used + verdict.rows > quota.limit) check = { ok: false, reason: QUOTA_REASON };
     }
     const { row, created } = await repos.batches.insertOrGetExisting({
-      kind: pain001 ? "payment_file" : "master_list",
-      format: pain001 ? "pain001" : "csv",
+      kind: spec.kind,
+      format,
       original: input.bytes,
       sha256: sha256Hex(input.bytes),
       fileName: input.fileName ?? null,
@@ -143,7 +179,7 @@ export async function ingestUpload(
         workspaceId: input.workspaceId,
         batchId: row.id,
       };
-      await enqueueInTx(tx, pain001 ? PARSE_PAIN001_JOB : PARSE_CSV_JOB, event, {
+      await enqueueInTx(tx, spec.job, event, {
         batchId: row.id,
         packRef: `${CORE_MINIMAL.id}@${CORE_MINIMAL.version}`,
         step: PARSE_STEP,
