@@ -1025,5 +1025,7 @@ Kiro wrote the section above. Claude Code built it, and these are the difference
 - **`town-is-postcode`.** When the town has no letter, the reason is `no_letter`, and the `compareWith`
   list is not consulted. The first equal element in `compareWith` gives the single finding, so it
   returns one finding, not two. The message `rules.check.town_is_postcode` now says "a postcode or a street".
-- **Known limitation.** `NA` in the placeholder list also matches `Ctry` `NA` (Namibia). The check has
-  no element filter. This is logged to BL-01.
+- **`NA` and Namibia (BL-01 7270979391, fixed in the backlog pass).** `NA` in the placeholder list
+  also matched `Ctry` `NA`. `placeholder-value` now takes an optional `exclude` (elements not scanned), and
+  the pack sets `exclude: ["Ctry"]`, because `country-code-valid` checks `Ctry`. Fixtures
+  `placeholder-value.*.namibia*` cover it: 54 cases, 162 evaluations.

@@ -170,6 +170,54 @@
       ]
     },
     {
+      "id": "placeholder-value.pass.structured.namibia",
+      "rule": "placeholder-value",
+      "party": "creditor",
+      "address": {
+        "fields": {
+          "StrtNm": "Independence Avenue",
+          "BldgNb": "9",
+          "TwnNm": "Windhoek",
+          "Ctry": "NA"
+        },
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "placeholder-value.pass.hybrid.namibia",
+      "rule": "placeholder-value",
+      "party": "debtor",
+      "address": {
+        "fields": {
+          "TwnNm": "Windhoek",
+          "Ctry": "NA"
+        },
+        "adrLine": [
+          "Independence Avenue 9"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "placeholder-value.fail.hybrid.namibia-street-na",
+      "rule": "placeholder-value",
+      "party": "creditor",
+      "address": {
+        "fields": {
+          "StrtNm": "NA",
+          "TwnNm": "Windhoek",
+          "Ctry": "NA"
+        },
+        "adrLine": [
+          "Unit 2"
+        ]
+      },
+      "expect": [
+        "placeholder-value"
+      ]
+    },
+    {
       "id": "country-in-town.pass.structured",
       "rule": "country-in-town",
       "party": "creditor",

@@ -152,7 +152,10 @@
     {
       "id": "placeholder-value",
       "check": "placeholder-value",
-      "params": { "values": ["N/A", "NA", "NOTPROVIDED", "UNKNOWN", "-", ".", "999077"] },
+      "params": {
+        "values": ["N/A", "NA", "NOTPROVIDED", "UNKNOWN", "-", ".", "999077"],
+        "exclude": ["Ctry"]
+      },
       "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
       "severity": "warn",
       "sourceRef": "pmpg-hybrid-grace-period-guide#2",
