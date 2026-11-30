@@ -78,7 +78,7 @@ Tasks 1–10 were implemented by Claude Code from the spec's task list; Kiro aut
 task 11 (this entry) is Claude Code's. Review edits to Kiro's spec (Claude Code): none to `requirements.md`; the design's
 "purge_after only when null" and "`fc.oneof` over eight entities" were replaced by what was built (always overwritten;
 one connected entity graph per run), through the checkpoint prompt. **M1-02 total: 17.17 credits** (34.95 → 52.12; the
-pool is shared with concurrent workers and this window overlaps the M2-02 and M2-23 specs above, so the M2-10 share is lower and unknown; BL-01 7183592046).
+pool is shared with concurrent workers, BL-01 7183592046).
 
 ### M1-04 · jobs spec
 
@@ -92,7 +92,7 @@ task 11 (this entry) is Claude Code's. Review edits to Kiro's spec (Claude Code)
 ticket — R2.5 (job data shape) removed, R1.2/R2.3/R5.2/R5.4/R6.2 reworded to what the ticket states, R7.4–R7.7 (409 in
 flight, 5xx not stored, no-workspace pass-through, 24 h-stale replace) moved to design decisions, R7.5 "every POST by
 default" added from the ticket's scope; the design's open question on P2's `numRuns` closed (the ticket names none).
-**M1-04 total: 13.58 credits** (52.12 → 65.70; the pool is shared with concurrent workers and this window overlaps the M2-02 and M2-23 specs above, so the M2-10 share is lower and unknown; BL-01 7183592046).
+**M1-04 total: 13.58 credits** (52.12 → 65.70; the pool is shared with concurrent workers, BL-01 7183592046).
 
 ### M1-05 · observability spec
 
@@ -121,7 +121,7 @@ Tasks were implemented by Claude Code from the spec's task list; Kiro authored t
 `requirements.md` (R1–R11 diffed against the ticket's scope and AC: nothing invented). Three design choices Kiro
 added beyond the prompt were kept as design decisions, not requirements: 409 when demoting a workspace's last owner,
 an advisory lock in `bootstrap:admin`, and owners passing reviewer routes. Kiro's new sub-tasks (extra edge-case tests beyond the ticket's AC) stay open for a later pass. **M1-03 total: 22.83 credits**
-(78.37 → 101.20; the pool is shared with concurrent workers and this window overlaps the M2-02 and M2-23 specs above, so the M2-10 share is lower and unknown; BL-01 7183592046).
+(78.37 → 101.20; the pool is shared with concurrent workers, BL-01 7183592046).
 
 ### M1-07 · ingest, health-report and export specs (thin slice)
 
@@ -132,7 +132,7 @@ an advisory lock in `bootstrap:admin`, and owners passing reviewer routes. Kiro'
 The tasks were implemented by Claude Code from the specs' task lists; Kiro authored the specs. Review edits to Kiro's
 specs (Claude Code): ingest R1.3 answers 400 (not 422) for an invalid `form`, as the API's schema errors do; the
 `ingest` header line names the extending tickets (M2-01, M2-05, M2-10) as the prompt asked. **M1-07 total: 10.75
-credits** (101.20 → 111.95; the pool is shared with concurrent workers and this window overlaps the M2-02 and M2-23 specs above, so the M2-10 share is lower and unknown; BL-01 7183592046).
+credits** (101.20 → 111.95; the pool is shared with concurrent workers, BL-01 7183592046).
 
 ### M2-06 · rule-packs spec
 
@@ -149,7 +149,7 @@ Claude Code implemented the code and tests from the spec's tasks. Kiro wrote the
   - The cycle test uses an in-memory reader.
   - The planted-bug seeds 6101–6105 are recorded.
 
-**M2-06 total: 12.29 credits** (111.95 → 124.24; the pool is shared with concurrent workers and this window overlaps the M2-02 and M2-23 specs above, so the M2-10 share is lower and unknown; BL-01 7183592046).
+**M2-06 total: 12.29 credits** (111.95 → 124.24; the pool is shared with concurrent workers, BL-01 7183592046).
 
 ### M2-01 · ingest-csv spec
 
@@ -193,7 +193,7 @@ Claude Code implemented the tasks and reviewed Kiro's spec against the ticket. T
 - The planted-bug results are recorded there.
 - Kiro's change to the first sentence of `tasks.md` Status was kept and dated.
 
-**M2-07 total: 9.13 credits** (151.09 → 160.22; the pool is shared with concurrent workers and this window overlaps the M2-02 and M2-23 specs above, so the M2-10 share is lower and unknown; BL-01 7183592046).
+**M2-07 total: 9.13 credits** (151.09 → 160.22; the pool is shared with concurrent workers, BL-01 7183592046).
 
 ### M2-04 · ingest-mt101 spec
 
@@ -209,7 +209,7 @@ line, `renderField`/`spliceFields` for re-emitting, `partyIdentifier`, `mt101.to
 helpers on core's `CHARSETS`); the P1 planted bug became "the splice swallows the EOL after the field", and P3 gained
 "every given value stands whole on some line" so that its planted bug (values cut to 33 characters) is caught (seeds
 2041–2043, table in `design.md`); tasks marked `[x]` after the gate passed. **M2-04 total: 5.87 credits** (149.23 →
-155.10; the pool is shared with concurrent workers and this window overlaps the M2-02 and M2-23 specs above, so the M2-10 share is lower and unknown; BL-01 7183592046).
+155.10; the pool is shared with concurrent workers, BL-01 7183592046).
 
 ### M2-23 · retention spec
 
@@ -256,4 +256,5 @@ Claude Code implemented the code and tests from the spec's tasks; Kiro wrote the
 dataset and LLM ports are), the `charset.no_deterministic_transform` finding has severity `warn` like the country
 findings (the field is empty; review decides), the postcode-shape rules as built, the P-STR-3 and P-STR-5 planted
 bugs as built, and the recorded planted-bug runs and seeds. **M2-10 total: 34.55 credits** (162.73 → 197.28; the pool
-is shared with concurrent workers and this window overlaps the M2-02 and M2-23 specs above, so the M2-10 share is lower and unknown; BL-01 7183592046).
+is shared with concurrent workers, and this window overlaps the M2-02 and M2-23 specs above, so the M2-10
+share is lower and unknown; BL-01 7183592046).
