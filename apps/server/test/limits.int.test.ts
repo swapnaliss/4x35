@@ -321,7 +321,9 @@ describe.skipIf(!hasDatabase)("upload hardening and parse limits (M1-08)", () =>
     const refused = await upload(q, s, csvForm(listCsv(1)));
     expect(refused.status).toBe(429);
     expect(Number(refused.headers.get("retry-after"))).toBeGreaterThan(0);
-  });
+    // Two settles of up to 90 s each: its batches queue behind AC 3's 20,000-row batch (one parse
+    // per instance), so it takes about a minute and needs more than the workspace's 30 s default.
+  }, 180_000);
 
   it("AC 6: GET …/admin/dead-letters is 200 for an owner (only this workspace's batches), 403 for a reviewer, 404 for another workspace", async () => {
     const batchOf = async (w: SeededWorkspace) =>
