@@ -566,3 +566,59 @@ trusted.
 vitest. The validation gate additionally runs `node scripts/fetch-chromium-i18n.ts --check` and
 greps the verbose test log for each of the six property ids, matching this design's test-name
 convention.
+
+## As-built notes (M2-10)
+
+Review edits by Claude Code after implementing the tasks; where this section and the text above differ, this
+section describes the code.
+
+- **Entry point.** The pipeline is `runPipeline(record, ctx)` in `structuring/pipeline.ts`, not `structureRecord`. It
+  is `async` because the dataset and LLM ports are (`DatasetPort.lookup`, `LlmPort.label` return promises; M2-11 and
+  M2-14 implement them over I/O). It stays pure: the ports are injected, and the defaults are `NO_DATASET` / no LLM.
+  `ctx = {pack, charset: CharsetId | null, parsers?, dataset?, llm?}`; the result is
+  `{proposal, country, format, transformTable: "transform-table@2", llmCalled}`. The record is
+  `{id, originalLines, countryLine?, mtOptionF?}` (`countryLine` is the mapped country field; there is no separate
+  `mappedCountryField`).
+- **Job file.** `apps/server/src/modules/structuring/structure.job.ts` (exports `structureChunk`, `structureJob`,
+  `structuringInput`, `STRUCTURE_COUNTRY_JOB = "structuring.country"`, `STRUCTURE_STEP`).
+- **Outcomes** are `proposed | conflict | unknown` (not `none`).
+- **Finding severity.** `country.conflict`, `country.unknown` and `charset.no_deterministic_transform` are all `warn`:
+  the field is empty and review decides; none of them rejects the file. Messages never carry a value.
+- **Line signals as built.** Last two non-empty lines (the mapped line excluded): a whole line in any case; the text
+  after the last comma (codes in upper case only); the last whitespace token of the last line (upper case only, and
+  not when it directly follows a comma). After a comma, a token that is a `sub_keys`/`sub_names` entry of a country
+  whose `fmt` contains `%C, %S` (US, MX, CO, …) is not a signal, so `Los Angeles, CA` and `Atlanta, Georgia` give no
+  country (BL-01 7254082292).
+- **Postcode shape as built.** Every chromium `zip` pattern (case-sensitive) plus the CEPT forms of
+  `postcode-format.ts`; a hit must hold a digit (letter-only patterns such as IE's would match words). Hits many
+  countries share are ignored; a subdivision code just before a hit narrows it to countries that have that code; a
+  hit unique to one country is dropped when the text it adds around a shorter hit is a subdivision code of that hit's
+  countries (Somalia's `AA 12345` over `CA 90001`); a unique hit inside a longer unique hit is part of it (`SW1A` in
+  `SW1A 2AA`); the remaining unique hits must all name one country. A bare `10115` therefore gives no country (five
+  digits match about 50 countries): the AC 3 "German postcode shape alone" is the CEPT form `D-10115`.
+- **Chains** are as designed: `iso9-cyrillic@1>latin-ascii@1` at version 2; `transformRef(members)` builds the
+  reference (a single member keeps its own id and version).
+- **Arbitraries** live in the property test files (`structuring/pipeline.property.test.ts`,
+  `transforms/transliteration.property.test.ts`) and reuse `addressLine` from `packages/core/test/arbitraries.ts`.
+  A probe dataset port offers span, single-transform and chain candidates over random substrings, plus corrupted
+  ones, so every stage runs. The upload fixture for the integration test is `fixtures/structuring/structuring-upload.csv`.
+- **Purity guard.** `packages/core/test/purity.test.ts` skips `src/**/*.test.ts` (not built or shipped), so the
+  fixture-driven tests under `src/` may read `fixtures/` from disk.
+- **Blank values.** The pipeline relies on the Proposal constructor; see the backlog pass of M2-10 for BL-01
+  7183591795.
+
+### Planted bugs as built
+
+Each runs `fc.check` against the planted variant with a fixed seed and asserts the property fails.
+
+| Property | Planted bug | Runs to failure | Seed |
+|---|---|---|---|
+| P-STR-1 | the first field's value concatenated with the second field's value | 2 | 2010 |
+| P-STR-2 | every value cut to its element's maximum length and the `length.exceeded` findings dropped | 9 | 2020 |
+| P-STR-3 | a dataset port with hidden state (answers on odd calls only); the planned "registry order" bug cannot change the output because `buildProposal` sorts | 1 | 2030 |
+| P-STR-4 | sign case restored by position only (always lower case) | 2 | 2040 |
+| P-STR-5 | Latin-ASCII only, without `iso9-cyrillic` and without the charset check | 2 | 2050 |
+| P-STR-6 | the ASCII apostrophe folded to U+2019 | 27 | 2060 |
+
+P-STR-1 also records coverage over its 1,000 runs (fields by provenance kind, chains, inferred country, rejections,
+charset findings, `length.exceeded`), and asserts each is reached.
