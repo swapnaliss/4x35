@@ -121,6 +121,7 @@ describe("loader: extends resolution", () => {
     expect(listPacks().map((r) => `${r.id}@${r.version}`)).toEqual([
       "_test-child@0.0.1",
       "_test@0.0.1",
+      "cbpr-plus-generic@1.0.0",
     ]);
   });
 

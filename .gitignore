@@ -34,3 +34,5 @@ media/*
 !media/.gitkeep
 *.mp4
 *.mov
+# evidence text extracts (third-party text; local only, scripts/evidence-text.sh)
+docs/evidence/*.txt

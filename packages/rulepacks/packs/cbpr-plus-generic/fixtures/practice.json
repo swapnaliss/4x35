@@ -1,0 +1,551 @@
+{
+  "pack": "cbpr-plus-generic@1.0.0",
+  "cases": [
+    {
+      "id": "placeholder-value.pass.structured.town-starts-with-na",
+      "rule": "placeholder-value",
+      "party": "creditor",
+      "address": {
+        "fields": {
+          "StrtNm": "Satamakatu",
+          "BldgNb": "2",
+          "PstCd": "21100",
+          "TwnNm": "Naantali",
+          "Ctry": "FI"
+        },
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "placeholder-value.pass.hybrid",
+      "rule": "placeholder-value",
+      "party": "debtor",
+      "address": {
+        "fields": {
+          "TwnNm": "Berlin",
+          "Ctry": "DE"
+        },
+        "adrLine": [
+          "N/A Building 3"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "placeholder-value.fail.structured.street-na",
+      "rule": "placeholder-value",
+      "party": "creditor",
+      "address": {
+        "fields": {
+          "StrtNm": "N/A",
+          "BldgNb": "12",
+          "PstCd": "00150",
+          "TwnNm": "Helsinki",
+          "Ctry": "FI"
+        },
+        "adrLine": []
+      },
+      "expect": [
+        "placeholder-value"
+      ]
+    },
+    {
+      "id": "placeholder-value.fail.structured.dash-postcode",
+      "rule": "placeholder-value",
+      "party": "ultimate_creditor",
+      "address": {
+        "fields": {
+          "StrtNm": "Harbour Road",
+          "BldgNb": "12",
+          "PstCd": "-",
+          "TwnNm": "Helsinki",
+          "Ctry": "FI"
+        },
+        "adrLine": []
+      },
+      "expect": [
+        "placeholder-value"
+      ]
+    },
+    {
+      "id": "placeholder-value.fail.hybrid.town-notprovided",
+      "rule": "placeholder-value",
+      "party": "creditor",
+      "address": {
+        "fields": {
+          "TwnNm": "NOTPROVIDED",
+          "Ctry": "DE"
+        },
+        "adrLine": [
+          "Lindenweg 3"
+        ]
+      },
+      "expect": [
+        "placeholder-value"
+      ]
+    },
+    {
+      "id": "placeholder-value.fail.hybrid.line-unknown",
+      "rule": "placeholder-value",
+      "party": "debtor",
+      "address": {
+        "fields": {
+          "TwnNm": "Berlin",
+          "Ctry": "DE"
+        },
+        "adrLine": [
+          "Lindenweg 3",
+          "unknown"
+        ]
+      },
+      "expect": [
+        "placeholder-value"
+      ]
+    },
+    {
+      "id": "placeholder-value.pass.structured.hk-999077",
+      "rule": "placeholder-value",
+      "party": "creditor",
+      "address": {
+        "fields": {
+          "StrtNm": "Lee Garden Road",
+          "BldgNb": "12",
+          "TwnNm": "Wan Chai",
+          "Ctry": "HK"
+        },
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "placeholder-value.pass.hybrid.hk-999077",
+      "rule": "placeholder-value",
+      "party": "creditor",
+      "address": {
+        "fields": {
+          "TwnNm": "Wan Chai",
+          "Ctry": "HK"
+        },
+        "adrLine": [
+          "Flat 3, 12 Lee Garden Road"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "placeholder-value.fail.structured.hk-999077",
+      "rule": "placeholder-value",
+      "party": "creditor",
+      "address": {
+        "fields": {
+          "StrtNm": "Lee Garden Road",
+          "BldgNb": "12",
+          "TwnNm": "Wan Chai",
+          "Ctry": "HK",
+          "PstCd": "999077"
+        },
+        "adrLine": []
+      },
+      "expect": [
+        "placeholder-value"
+      ]
+    },
+    {
+      "id": "placeholder-value.fail.hybrid.hk-999077",
+      "rule": "placeholder-value",
+      "party": "ultimate_creditor",
+      "address": {
+        "fields": {
+          "TwnNm": "Wan Chai",
+          "Ctry": "HK",
+          "PstCd": "999077"
+        },
+        "adrLine": [
+          "Flat 3, 12 Lee Garden Road"
+        ]
+      },
+      "expect": [
+        "placeholder-value"
+      ]
+    },
+    {
+      "id": "country-in-town.pass.structured",
+      "rule": "country-in-town",
+      "party": "creditor",
+      "address": {
+        "fields": {
+          "StrtNm": "Rue des Lilas",
+          "BldgNb": "4",
+          "PstCd": "75011",
+          "TwnNm": "Paris",
+          "Ctry": "FR"
+        },
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "country-in-town.pass.hybrid.town-with-am",
+      "rule": "country-in-town",
+      "party": "debtor",
+      "address": {
+        "fields": {
+          "TwnNm": "Frankfurt am Main",
+          "Ctry": "DE"
+        },
+        "adrLine": [
+          "Lindenweg 3"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "country-in-town.fail.structured.france",
+      "rule": "country-in-town",
+      "party": "creditor",
+      "address": {
+        "fields": {
+          "StrtNm": "Rue des Lilas",
+          "BldgNb": "4",
+          "PstCd": "75011",
+          "TwnNm": "FRANCE",
+          "Ctry": "FR"
+        },
+        "adrLine": []
+      },
+      "expect": [
+        "country-in-town"
+      ]
+    },
+    {
+      "id": "country-in-town.fail.hybrid.town-and-country",
+      "rule": "country-in-town",
+      "party": "debtor",
+      "address": {
+        "fields": {
+          "TwnNm": "Lyon France",
+          "Ctry": "FR"
+        },
+        "adrLine": [
+          "Rue des Lilas 4"
+        ]
+      },
+      "expect": [
+        "country-in-town"
+      ]
+    },
+    {
+      "id": "country-in-town.fail.structured.code",
+      "rule": "country-in-town",
+      "party": "ultimate_debtor",
+      "address": {
+        "fields": {
+          "StrtNm": "Rue des Lilas",
+          "BldgNb": "4",
+          "PstCd": "75011",
+          "TwnNm": "Paris FR",
+          "Ctry": "FR"
+        },
+        "adrLine": []
+      },
+      "expect": [
+        "country-in-town"
+      ]
+    },
+    {
+      "id": "town-is-postcode.pass.structured",
+      "rule": "town-is-postcode",
+      "party": "creditor",
+      "address": {
+        "fields": {
+          "StrtNm": "Rue des Lilas",
+          "BldgNb": "4",
+          "PstCd": "75011",
+          "TwnNm": "Paris",
+          "Ctry": "FR"
+        },
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "town-is-postcode.pass.hybrid",
+      "rule": "town-is-postcode",
+      "party": "creditor",
+      "address": {
+        "fields": {
+          "TwnNm": "Berlin",
+          "Ctry": "DE"
+        },
+        "adrLine": [
+          "Lindenweg 3"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "town-is-postcode.fail.structured.postcode",
+      "rule": "town-is-postcode",
+      "party": "creditor",
+      "address": {
+        "fields": {
+          "StrtNm": "Rue des Lilas",
+          "BldgNb": "4",
+          "PstCd": "75011",
+          "TwnNm": "75011",
+          "Ctry": "FR"
+        },
+        "adrLine": []
+      },
+      "expect": [
+        "town-is-postcode"
+      ]
+    },
+    {
+      "id": "town-is-postcode.fail.structured.street",
+      "rule": "town-is-postcode",
+      "party": "debtor",
+      "address": {
+        "fields": {
+          "StrtNm": "Rue des Lilas",
+          "BldgNb": "4",
+          "PstCd": "75011",
+          "TwnNm": "rue des lilas",
+          "Ctry": "FR"
+        },
+        "adrLine": []
+      },
+      "expect": [
+        "town-is-postcode"
+      ]
+    },
+    {
+      "id": "town-is-postcode.fail.hybrid.street",
+      "rule": "town-is-postcode",
+      "party": "ultimate_creditor",
+      "address": {
+        "fields": {
+          "StrtNm": "Lindenweg",
+          "TwnNm": "Lindenweg",
+          "Ctry": "DE"
+        },
+        "adrLine": [
+          "Haus B"
+        ]
+      },
+      "expect": [
+        "town-is-postcode"
+      ]
+    },
+    {
+      "id": "address-in-name.pass.structured.town-in-name",
+      "rule": "address-in-name",
+      "party": "creditor",
+      "address": {
+        "name": "Oslo Fjord Shipping AS",
+        "fields": {
+          "StrtNm": "Storgata",
+          "BldgNb": "12",
+          "PstCd": "0155",
+          "TwnNm": "Oslo",
+          "Ctry": "NO"
+        },
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "address-in-name.pass.hybrid",
+      "rule": "address-in-name",
+      "party": "debtor",
+      "address": {
+        "name": "Tulip Logistics BV",
+        "fields": {
+          "PstCd": "1012 AB",
+          "TwnNm": "Amsterdam",
+          "Ctry": "NL"
+        },
+        "adrLine": [
+          "Canal Street 5",
+          "Second floor"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "address-in-name.fail.structured.full-address",
+      "rule": "address-in-name",
+      "party": "creditor",
+      "address": {
+        "name": "Nordlys Handel AS Storgata 12 0155 Oslo Norway",
+        "fields": {
+          "StrtNm": "Storgata",
+          "BldgNb": "12",
+          "PstCd": "0155",
+          "TwnNm": "Oslo",
+          "Ctry": "NO"
+        },
+        "adrLine": []
+      },
+      "expect": [
+        "address-in-name",
+        "address-in-name"
+      ]
+    },
+    {
+      "id": "address-in-name.fail.hybrid.street",
+      "rule": "address-in-name",
+      "party": "ultimate_debtor",
+      "address": {
+        "name": "Kestrel Imports Ltd 14 Mill Lane",
+        "fields": {
+          "StrtNm": "Mill Lane",
+          "PstCd": "LS1 4AB",
+          "TwnNm": "Leeds",
+          "Ctry": "GB"
+        },
+        "adrLine": [
+          "Unit 7"
+        ]
+      },
+      "expect": [
+        "address-in-name"
+      ]
+    },
+    {
+      "id": "country-code-valid.pass.structured",
+      "rule": "country-code-valid",
+      "party": "creditor",
+      "address": {
+        "fields": {
+          "StrtNm": "Mill Lane",
+          "BldgNb": "14",
+          "PstCd": "LS1 4AB",
+          "TwnNm": "Leeds",
+          "Ctry": "GB"
+        },
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "country-code-valid.pass.hybrid",
+      "rule": "country-code-valid",
+      "party": "creditor",
+      "address": {
+        "fields": {
+          "PstCd": "1012 AB",
+          "TwnNm": "Amsterdam",
+          "Ctry": "NL"
+        },
+        "adrLine": [
+          "Canal Street 5",
+          "Second floor"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "country-code-valid.fail.structured.uk",
+      "rule": "country-code-valid",
+      "party": "creditor",
+      "address": {
+        "fields": {
+          "StrtNm": "Mill Lane",
+          "BldgNb": "14",
+          "PstCd": "LS1 4AB",
+          "TwnNm": "Leeds",
+          "Ctry": "UK"
+        },
+        "adrLine": []
+      },
+      "expect": [
+        "country-code-valid"
+      ]
+    },
+    {
+      "id": "country-code-valid.fail.hybrid.lowercase",
+      "rule": "country-code-valid",
+      "party": "debtor",
+      "address": {
+        "fields": {
+          "TwnNm": "Berlin",
+          "Ctry": "de"
+        },
+        "adrLine": [
+          "Lindenweg 3"
+        ]
+      },
+      "expect": [
+        "country-code-valid"
+      ]
+    },
+    {
+      "id": "charset.pass.structured.extended-characters",
+      "rule": "charset",
+      "party": "creditor",
+      "address": {
+        "fields": {
+          "StrtNm": "Harbour Road #2 @ Pier",
+          "BldgNb": "12",
+          "PstCd": "00150",
+          "TwnNm": "Helsinki",
+          "Ctry": "FI"
+        },
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "charset.pass.hybrid.ampersand",
+      "rule": "charset",
+      "party": "debtor",
+      "address": {
+        "fields": {
+          "TwnNm": "Berlin",
+          "Ctry": "DE"
+        },
+        "adrLine": [
+          "Suite 4 & 5"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "charset.fail.structured.umlaut",
+      "rule": "charset",
+      "party": "creditor",
+      "address": {
+        "fields": {
+          "StrtNm": "Hämeenkatu",
+          "BldgNb": "12",
+          "PstCd": "00150",
+          "TwnNm": "Helsinki",
+          "Ctry": "FI"
+        },
+        "adrLine": []
+      },
+      "expect": [
+        "charset"
+      ]
+    },
+    {
+      "id": "charset.fail.hybrid.eszett",
+      "rule": "charset",
+      "party": "ultimate_creditor",
+      "address": {
+        "fields": {
+          "TwnNm": "Berlin",
+          "Ctry": "DE"
+        },
+        "adrLine": [
+          "Hauptstraße 5"
+        ]
+      },
+      "expect": [
+        "charset"
+      ]
+    }
+  ]
+}

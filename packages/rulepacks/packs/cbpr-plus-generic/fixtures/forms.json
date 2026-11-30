@@ -1,0 +1,333 @@
+{
+  "pack": "cbpr-plus-generic@1.0.0",
+  "cases": [
+    {
+      "id": "structured-town-country.pass",
+      "rule": "structured-town-country",
+      "party": "debtor",
+      "form": "structured",
+      "address": {
+        "name": "Aurora Timber Oy",
+        "fields": {
+          "StrtNm": "Harbour Road",
+          "BldgNb": "12",
+          "PstCd": "00150",
+          "TwnNm": "Helsinki",
+          "Ctry": "FI"
+        },
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "structured-town-country.fail.no-town",
+      "rule": "structured-town-country",
+      "party": "creditor",
+      "form": "structured",
+      "address": {
+        "name": "Aurora Timber Oy",
+        "fields": {
+          "StrtNm": "Harbour Road",
+          "BldgNb": "12",
+          "PstCd": "00150",
+          "Ctry": "FI"
+        },
+        "adrLine": []
+      },
+      "expect": [
+        "structured-town-country"
+      ]
+    },
+    {
+      "id": "structured-town-country.fail.no-town-no-country",
+      "rule": "structured-town-country",
+      "party": "ultimate_creditor",
+      "form": "structured",
+      "address": {
+        "fields": {
+          "StrtNm": "Harbour Road",
+          "BldgNb": "12"
+        },
+        "adrLine": []
+      },
+      "expect": [
+        "structured-town-country",
+        "structured-town-country"
+      ]
+    },
+    {
+      "id": "structured-no-adrline.pass",
+      "rule": "structured-no-adrline",
+      "party": "creditor",
+      "form": "structured",
+      "address": {
+        "fields": {
+          "StrtNm": "Harbour Road",
+          "BldgNb": "12",
+          "PstCd": "00150",
+          "TwnNm": "Helsinki",
+          "Ctry": "FI"
+        },
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "structured-no-adrline.fail.one-line",
+      "rule": "structured-no-adrline",
+      "party": "debtor",
+      "form": "structured",
+      "address": {
+        "fields": {
+          "StrtNm": "Harbour Road",
+          "BldgNb": "12",
+          "PstCd": "00150",
+          "TwnNm": "Helsinki",
+          "Ctry": "FI"
+        },
+        "adrLine": [
+          "Unit 4"
+        ]
+      },
+      "expect": [
+        "structured-no-adrline"
+      ]
+    },
+    {
+      "id": "hybrid-town-country.pass",
+      "rule": "hybrid-town-country",
+      "party": "creditor",
+      "address": {
+        "name": "Tulip Logistics BV",
+        "fields": {
+          "PstCd": "1012 AB",
+          "TwnNm": "Amsterdam",
+          "Ctry": "NL"
+        },
+        "adrLine": [
+          "Canal Street 5",
+          "Second floor"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "hybrid-town-country.fail.country-only",
+      "rule": "hybrid-town-country",
+      "party": "ultimate_debtor",
+      "address": {
+        "fields": {
+          "Ctry": "NL"
+        },
+        "adrLine": [
+          "Canal Street 5",
+          "1012 AB Amsterdam"
+        ]
+      },
+      "expect": [
+        "hybrid-town-country"
+      ]
+    },
+    {
+      "id": "hybrid-town-country.fail.stated-hybrid-lines-only",
+      "rule": "hybrid-town-country",
+      "party": "debtor",
+      "form": "hybrid",
+      "address": {
+        "fields": {},
+        "adrLine": [
+          "Canal Street 5",
+          "1012 AB Amsterdam"
+        ]
+      },
+      "expect": [
+        "hybrid-town-country",
+        "hybrid-town-country"
+      ]
+    },
+    {
+      "id": "hybrid-max-two-lines.pass",
+      "rule": "hybrid-max-two-lines",
+      "party": "debtor",
+      "address": {
+        "fields": {
+          "PstCd": "1012 AB",
+          "TwnNm": "Amsterdam",
+          "Ctry": "NL"
+        },
+        "adrLine": [
+          "Canal Street 5",
+          "Second floor"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "hybrid-max-two-lines.fail.three-lines",
+      "rule": "hybrid-max-two-lines",
+      "party": "creditor",
+      "address": {
+        "fields": {
+          "PstCd": "1012 AB",
+          "TwnNm": "Amsterdam",
+          "Ctry": "NL"
+        },
+        "adrLine": [
+          "Canal Street 5",
+          "Second floor",
+          "Back entrance"
+        ]
+      },
+      "expect": [
+        "hybrid-max-two-lines"
+      ]
+    },
+    {
+      "id": "hybrid-line-length.pass.exactly-70",
+      "rule": "hybrid-line-length",
+      "party": "creditor",
+      "address": {
+        "fields": {
+          "PstCd": "1012 AB",
+          "TwnNm": "Amsterdam",
+          "Ctry": "NL"
+        },
+        "adrLine": [
+          "Canal Street 5 rear building BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "hybrid-line-length.fail.71",
+      "rule": "hybrid-line-length",
+      "party": "ultimate_creditor",
+      "address": {
+        "fields": {
+          "PstCd": "1012 AB",
+          "TwnNm": "Amsterdam",
+          "Ctry": "NL"
+        },
+        "adrLine": [
+          "Canal Street 5 rear building BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+        ]
+      },
+      "expect": [
+        "hybrid-line-length"
+      ]
+    },
+    {
+      "id": "no-duplication.pass",
+      "rule": "no-duplication",
+      "party": "creditor",
+      "address": {
+        "fields": {
+          "PstCd": "1012 AB",
+          "TwnNm": "Amsterdam",
+          "Ctry": "NL"
+        },
+        "adrLine": [
+          "Canal Street 5",
+          "Second floor"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "no-duplication.fail.postcode-in-line",
+      "rule": "no-duplication",
+      "party": "creditor",
+      "address": {
+        "fields": {
+          "PstCd": "1012 AB",
+          "TwnNm": "Amsterdam",
+          "Ctry": "NL"
+        },
+        "adrLine": [
+          "Canal Street 5",
+          "1012 AB"
+        ]
+      },
+      "expect": [
+        "no-duplication"
+      ]
+    },
+    {
+      "id": "no-duplication.fail.town-in-line",
+      "rule": "no-duplication",
+      "party": "debtor",
+      "address": {
+        "fields": {
+          "PstCd": "1012 AB",
+          "TwnNm": "Amsterdam",
+          "Ctry": "NL"
+        },
+        "adrLine": [
+          "Canal Street 5 Amsterdam"
+        ]
+      },
+      "expect": [
+        "no-duplication"
+      ]
+    },
+    {
+      "id": "unstructured-max-three-lines.pass",
+      "rule": "unstructured-max-three-lines",
+      "party": "debtor",
+      "address": {
+        "fields": {},
+        "adrLine": [
+          "Rua Nova 8",
+          "1100 Lisboa",
+          "Portugal"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "unstructured-max-three-lines.fail.four-lines",
+      "rule": "unstructured-max-three-lines",
+      "party": "creditor",
+      "address": {
+        "fields": {},
+        "adrLine": [
+          "Rua Nova 8",
+          "1100 Lisboa",
+          "Portugal",
+          "Attention Accounts"
+        ]
+      },
+      "expect": [
+        "unstructured-max-three-lines"
+      ]
+    },
+    {
+      "id": "unstructured-line-length.pass.exactly-35",
+      "rule": "unstructured-line-length",
+      "party": "creditor",
+      "address": {
+        "fields": {},
+        "adrLine": [
+          "Rua Nova 8 Edificio BBBBBBBBBBBBBBB",
+          "1100 Lisboa"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "unstructured-line-length.fail.36",
+      "rule": "unstructured-line-length",
+      "party": "ultimate_debtor",
+      "address": {
+        "fields": {},
+        "adrLine": [
+          "Rua Nova 8 Edificio BBBBBBBBBBBBBBBB",
+          "1100 Lisboa"
+        ]
+      },
+      "expect": [
+        "unstructured-line-length"
+      ]
+    }
+  ]
+}
