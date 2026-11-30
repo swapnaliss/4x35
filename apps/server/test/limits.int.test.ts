@@ -143,13 +143,14 @@ describe.skipIf(!hasDatabase)("upload hardening and parse limits (M1-08)", () =>
     return call(app, `/api/v1/workspaces/${w.id}/batches`, { method: "POST", session: s, body });
   }
 
-  /** Waits (reading the database, not the API) until the batch leaves the pipeline. */
-  async function settled(w: SeededWorkspace, batchId: string, timeoutMs = 90_000) {
+  /** Waits until the batch is past parsing (its records are written, so they count against the
+   *  quota), and returns it. Later steps can queue behind other tests' large batches. */
+  async function parsed(w: SeededWorkspace, batchId: string, timeoutMs = 90_000) {
     return waitFor(
-      "the batch to settle",
+      "the batch to pass parsing",
       async () => {
         const row = await forWorkspace({ workspaceId: w.id }, t.db).batches.get(batchId);
-        return row && ["failed", "ready_for_review"].includes(row.status) ? row : undefined;
+        return row && !["uploaded", "parsing"].includes(row.status) ? row : undefined;
       },
       timeoutMs,
     );
@@ -194,7 +195,9 @@ describe.skipIf(!hasDatabase)("upload hardening and parse limits (M1-08)", () =>
   }, 180_000);
 
   it("AC 3: a parse that exceeds the worker timeout fails the batch, and /healthz keeps answering", async () => {
-    const restore = configureParseWorker({ timeoutMs: 400 });
+    // 25 ms from spawn: less than the worker needs to load its modules, so no machine finishes the
+    // parse in time (400 ms was met on a fast CI runner).
+    const restore = configureParseWorker({ timeoutMs: 25 });
     try {
       const s = await uploader(a);
       // While the worker reads the file, the main thread answers /healthz (each answer timed).
@@ -210,7 +213,7 @@ describe.skipIf(!hasDatabase)("upload hardening and parse limits (M1-08)", () =>
           await new Promise((r) => setTimeout(r, 5));
         }
       })();
-      // About 9 MB: the worker cannot detect, decode and parse it in 400 ms.
+      // About 9 MB: the worker cannot load, detect, decode and parse it in 25 ms.
       const res = await upload(a, s, csvForm(listCsv(19_000, 420)));
       done = true;
       await probe;
@@ -307,7 +310,7 @@ describe.skipIf(!hasDatabase)("upload hardening and parse limits (M1-08)", () =>
     const s = await sessionFor(t.db, q.reviewer.id);
     const first = await upload(q, s, csvForm(listCsv(2)));
     const firstId = ((await first.json()) as { batch: { id: string } }).batch.id;
-    expect((await settled(q, firstId)).status).toBe("ready_for_review");
+    expect((await parsed(q, firstId)).status).not.toBe("failed");
     // 2 used + 2 > 3: the upload is written as a failed batch (422).
     const second = await rejected(await upload(q, s, csvForm(listCsv(2))));
     expect(second.reason).toBe(QUOTA_REASON);
@@ -317,12 +320,12 @@ describe.skipIf(!hasDatabase)("upload hardening and parse limits (M1-08)", () =>
     const third = await upload(q, s, csvForm(listCsv(1)));
     expect(third.status).toBe(201);
     const thirdId = ((await third.json()) as { batch: { id: string } }).batch.id;
-    expect((await settled(q, thirdId)).status).toBe("ready_for_review");
+    expect((await parsed(q, thirdId)).status).not.toBe("failed");
     const refused = await upload(q, s, csvForm(listCsv(1)));
     expect(refused.status).toBe(429);
     expect(Number(refused.headers.get("retry-after"))).toBeGreaterThan(0);
-    // Two settles of up to 90 s each: its batches queue behind AC 3's 20,000-row batch (one parse
-    // per instance), so it takes about a minute and needs more than the workspace's 30 s default.
+    // The quota counts records, written by the parse job: waiting past parsing is enough. Structuring
+    // can queue behind AC 3's 20,000-row batch, so the test does not wait for it (up to 2 × 90 s).
   }, 180_000);
 
   it("AC 6: GET …/admin/dead-letters is 200 for an owner (only this workspace's batches), 403 for a reviewer, 404 for another workspace", async () => {
