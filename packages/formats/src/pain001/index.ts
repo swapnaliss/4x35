@@ -23,8 +23,8 @@ export {
 export { detectSignature, MSG_ID_MAX, replaceMsgId } from "./signature.js";
 export {
   type ByteRange as SplicedRange,
-  SpliceError,
   type SpliceEdit,
+  SpliceError,
   splice,
   splicedRanges,
 } from "./splice.js";

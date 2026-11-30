@@ -42,7 +42,10 @@ function pstlAdrRanges(bytes: Uint8Array, prefix: string): Array<[number, number
 
 describe("readPain001 on the fixtures (AC 4)", () => {
   it("the manifest lists every fixture kind the ticket names", () => {
-    const files = [...manifest.accepted.map((a) => a.file), ...manifest.rejected.map((r) => r.file)];
+    const files = [
+      ...manifest.accepted.map((a) => a.file),
+      ...manifest.rejected.map((r) => r.file),
+    ];
     for (const v of ["03", "09", "12"]) expect(files.some((f) => f.includes(`.${v}-`))).toBe(true);
     expect(manifest.accepted.some((a) => a.prefix === "")).toBe(true);
     expect(manifest.accepted.some((a) => a.prefix === "ns2")).toBe(true);
@@ -143,7 +146,11 @@ describe("readPain001: account, payment context and layout", () => {
   });
 
   it("agents carry their BIC; the initiating party sees the whole file", () => {
-    expect(byRole("debtor_agent")?.account).toEqual({ iban: null, other: null, bic: "FJRDNOKKXXX" });
+    expect(byRole("debtor_agent")?.account).toEqual({
+      iban: null,
+      other: null,
+      bic: "FJRDNOKKXXX",
+    });
     expect(byRole("creditor_agent")?.account.bic).toBe("MUSTDEMMXXX");
     expect(byRole("initiating_party")?.location.pmtInfIndex).toBeNull();
     expect(byRole("initiating_party")?.context).toEqual({

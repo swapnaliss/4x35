@@ -278,6 +278,21 @@ export const textArb = fc
   .array(fragment, { minLength: 1, maxLength: 4 })
   .map((parts) => parts.join(" "));
 
+/** Text of exactly `n` code points (lengths around the XSD limits 16, 35 and 70). */
+export const textOfLength = (n: number) =>
+  fc
+    .array(fragment, { minLength: 1, maxLength: 8 })
+    .map((parts) => {
+      let cps = [...parts.join(" ")];
+      while (cps.length < n) cps = [...cps, ...cps];
+      return cps.slice(0, n).join("");
+    })
+    .filter((s) => s.isWellFormed());
+
+export const edgeLengthArb = fc
+  .constantFrom(15, 16, 17, 34, 35, 36, 69, 70)
+  .chain((n) => textOfLength(n));
+
 const STRUCTURED: Readonly<Record<Version, readonly string[]>> = {
   "pain.001.001.03": ["StrtNm", "BldgNb", "PstCd", "TwnNm", "CtrySubDvsn", "Ctry"],
   "pain.001.001.09": [
@@ -360,7 +375,7 @@ const txArb = (v: Version): fc.Arbitrary<TxSpec> =>
       cdtrIban: optional(ibanArb),
       ultmtCdtr: optional(partyArb(v)),
     })
-    .map(dropUndefined);
+    .map((o) => dropUndefined(o) as TxSpec);
 
 const pmtInfArb = (v: Version): fc.Arbitrary<PmtInfSpec> =>
   fc
@@ -370,12 +385,12 @@ const pmtInfArb = (v: Version): fc.Arbitrary<PmtInfSpec> =>
       dbtrIban: ibanArb,
       dbtrAgt: agentArb(v),
       ultmtDbtr: optional(partyArb(v)),
-      txs: fc.array(txArb(v), { minLength: 1, maxLength: 3 }),
+      txs: fc.array(txArb(v), { minLength: 1, maxLength: 4 }),
     })
-    .map(dropUndefined);
+    .map((o) => dropUndefined(o) as PmtInfSpec);
 
-function dropUndefined<T extends object>(o: T): T {
-  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T;
+function dropUndefined(o: object): object {
+  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
 }
 
 export const versionArb = fc.constantFrom<Version>(
@@ -387,12 +402,12 @@ export const versionArb = fc.constantFrom<Version>(
 export const docSpecArb: fc.Arbitrary<DocSpec> = versionArb.chain((version) =>
   fc.record({
     version: fc.constant(version),
-    prefix: fc.constantFrom("", "ns2", "p", "doc"),
+    prefix: fc.constantFrom("", "ns2", "p", "pain", "doc"),
     eol: fc.constantFrom("\n", "\r\n"),
     unit: fc.constantFrom("  ", "    ", "\t", " \t"),
     msgId: fc.stringMatching(/^[A-Z0-9-]{1,35}$/),
     initg: partyArb(version, false),
-    pmtInfs: fc.array(pmtInfArb(version), { minLength: 1, maxLength: 3 }),
+    pmtInfs: fc.array(pmtInfArb(version), { minLength: 1, maxLength: 6 }),
     signed: fc.boolean(),
   }),
 );
