@@ -16,6 +16,7 @@ import {
 import type { App } from "../../src/app.js";
 import { type JobRuntime, startBoss } from "../../src/jobs/boss.js";
 import {
+  hasReaderFindings,
   STRUCTURE_COUNTRY_JOB,
   structureChunk,
   structuringInput,
@@ -164,6 +165,35 @@ describe.skipIf(!hasDatabase)("structuring job (M2-10, real Postgres + pg-boss)"
       [batchId],
     );
     expect(rows[0]?.status).toBe("ready_for_review");
+  });
+
+  it("a record with reader findings goes to review (BL-01 7274858566)", async () => {
+    const loc = { kind: "cell" as const, sheet: "Sheet1", row: 2, columns: ["address1"] };
+    expect(hasReaderFindings(loc)).toBe(false);
+    expect(
+      hasReaderFindings({
+        ...loc,
+        findings: [{ code: "ingest.xlsx.leading_zero_lost", column: 3, digits: 4, expected: 5 }],
+      }),
+    ).toBe(true);
+    // End to end: a pending record whose only issue is a reader finding is set to needs_review.
+    const repos = forWorkspace({ workspaceId: ws.id }, t.db);
+    const rec = await repos.records.insert({
+      batchId,
+      location: { ...loc, findings: [{ code: "ingest.xlsx.leading_zero_lost", column: 3 }] },
+      partyRole: "party",
+      originalLines: ["Musterweg 4", "10115 Berlin", "DE"],
+      status: "pending",
+    });
+    await t.pool.query("update batches set status = 'structuring' where id = $1", [batchId]);
+    await withTx(t.db, (tx) =>
+      structureChunk(tx, { workspaceId: ws.id, batchId, recordIds: [rec.id] }),
+    );
+    const { rows } = await t.pool.query<{ status: string }>(
+      "select status from records where id = $1",
+      [rec.id],
+    );
+    expect(rows[0]?.status).toBe("needs_review");
   });
 
   it("maps the record location to the pipeline's country field", () => {

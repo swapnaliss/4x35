@@ -56,6 +56,14 @@ export function structuringInput(
   };
 }
 
+/**
+ * Whether the reader left findings on the record (XLSX `location.findings`, e.g.
+ * `ingest.xlsx.leading_zero_lost`): any such finding sends the record to review (BL-01 7274858566).
+ */
+export function hasReaderFindings(location: RecordLocation): boolean {
+  return location.kind === "cell" && (location.findings?.length ?? 0) > 0;
+}
+
 export async function structureChunk(tx: Tx, chunk: StructureChunk): Promise<void> {
   const repos = forWorkspace({ workspaceId: chunk.workspaceId }, tx);
   const batch = await repos.batches.lock(chunk.batchId);
@@ -86,7 +94,10 @@ export async function structureChunk(tx: Tx, chunk: StructureChunk): Promise<voi
     const findings = checkCoreMinimal(proposal.fields, form);
     const proposed = transitionRecord("pending", "proposed");
     const next =
-      findings.length > 0 || proposal.findings.length > 0 || proposal.rejected.length > 0
+      findings.length > 0 ||
+      proposal.findings.length > 0 ||
+      proposal.rejected.length > 0 ||
+      hasReaderFindings(record.location as RecordLocation)
         ? transitionRecord(proposed, "needs_review")
         : transitionRecord(proposed, "auto_approvable");
     await repos.records.setStatus(record.id, next);
