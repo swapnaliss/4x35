@@ -21,6 +21,10 @@ This spec covers ticket M2-06 (pillar P3, versioned rule packs, ADR 0009). It de
 - **Wording_Guard**: The test `packages/rulepacks/test/wording-guard.test.ts` that scans Rule_Pack and web i18n text for forbidden promise wording.
 - **Hybrid_Form**: An address with `TwnNm` and `Ctry` mandatory, at most 2 `AdrLine`, and no content duplicated between `AdrLine` and the structured elements.
 - **Test_Pack**: The Rule_Pack at `packages/rulepacks/packs/_test/0.0.1.json`, used only by tests.
+- **CBPR_Generic_Pack**: The Rule_Pack `cbpr-plus-generic@1.0.0` at `packages/rulepacks/packs/cbpr-plus-generic/1.0.0.json`, built from public sources only. Bank packs extend it.
+- **Pack_Fixture**: A synthetic address in `packages/rulepacks/packs/cbpr-plus-generic/fixtures/*.json` with fictional parties and the Findings expected for it.
+- **Copied_Text_Guard**: The test `packages/rulepacks/test/no-copied-text.test.ts` that compares Rule notes with the evidence captures in `docs/evidence/*.txt`.
+- **Party**: One of `debtor`, `creditor`, `ultimate_debtor` and `ultimate_creditor`.
 
 ## Requirements
 
@@ -155,3 +159,41 @@ This spec covers ticket M2-06 (pillar P3, versioned rule packs, ADR 0009). It de
 1. THE Rule_Packs spec SHALL exist at `.kiro/specs/rule-packs/` with `requirements.md`, `design.md` and `tasks.md`.
 2. THE Rule_Packs `design.md` SHALL name the properties P-RULE-1 to P-RULE-5.
 3. THE Rule_Packs spec SHALL have an entry in `docs/kiro-usage.md`.
+
+## CBPR+ generic pack
+
+### Requirement 10: CBPR+ generic pack (cbpr-plus-generic@1.0.0)
+
+**User Story:** As a rule pack author, I want a base pack built from public sources, so that every bank pack can extend it and every finding traces to a named source.
+
+#### Acceptance Criteria
+
+1. THE CBPR_Generic_Pack SHALL carry the sources `pmpg-hybrid-grace-period-guide` (Dec 2025), `epc153-22-v2-1-addresses` (v2.1), `betaalvereniging-structured-address`, `finance-finland-payments-guide-2025` (2025), `geonames-postal-codes`, `clearstream-cbpr-camt052-usage-guideline` and `bofa-camt052-reference-guide`, each with `url`, `docVersion`, `retrieved` and its entry in `docs/evidence/sources.json`.
+2. THE CBPR_Generic_Pack SHALL define `messageVersions` for `pain.001.001.03`, `pain.001.001.09` and `pain.001.001.12`, each with the forms `structured` and `hybrid`.
+3. THE CBPR_Generic_Pack SHALL apply each Rule to the Parties `debtor`, `creditor`, `ultimate_debtor` and `ultimate_creditor`.
+4. WHEN the form is structured, THE CBPR_Generic_Pack SHALL apply the Rule `structured-town-country` (check `required-elements`, params `[TwnNm, Ctry]`, severity `reject`) and the Finding SHALL cite `epc153-22-v2-1-addresses#4`. [epc153-22-v2-1-addresses#4]
+5. WHEN the form is structured, THE CBPR_Generic_Pack SHALL apply the Rule `structured-no-adrline` (check `forbidden-elements`, params `[AdrLine]`, severity `reject`). [epc153-22-v2-1-addresses#4]
+6. WHEN the form is hybrid, THE CBPR_Generic_Pack SHALL apply the Rule `hybrid-town-country` (check `required-elements`, params `[TwnNm, Ctry]`, severity `reject`). [pmpg-hybrid-grace-period-guide#2]
+7. WHEN the form is hybrid, THE CBPR_Generic_Pack SHALL apply the Rule `hybrid-max-two-lines` (check `max-adrline`, params `2`, severity `reject`). [pmpg-hybrid-grace-period-guide#2]
+8. WHEN the form is hybrid, THE CBPR_Generic_Pack SHALL apply the Rule `hybrid-line-length` (check `adrline-length`, params `70`, severity `reject`). [pmpg-hybrid-grace-period-guide#2]
+9. WHEN the form is hybrid, THE CBPR_Generic_Pack SHALL apply the Rule `no-duplication` (check `no-duplication`, severity `reject`) so that no structured value is repeated in an `AdrLine`. [epc153-22-v2-1-addresses#5]
+10. WHEN the form is unstructured, THE CBPR_Generic_Pack SHALL apply the Rule `unstructured-max-three-lines` (check `max-adrline`, params `3`, severity `warn`). [pmpg-hybrid-grace-period-guide#3]
+11. WHEN the form is unstructured, THE CBPR_Generic_Pack SHALL apply the Rule `unstructured-line-length` (check `adrline-length`, params `35`, severity `warn`). [pmpg-hybrid-grace-period-guide#3]
+12. THE CBPR_Generic_Pack SHALL apply to any form the Rule `placeholder-value` (check `placeholder-value`, params `[N/A, NA, NOTPROVIDED, UNKNOWN, -, ., 999077]`, severity `warn`). [pmpg-hybrid-grace-period-guide#2]
+13. THE CBPR_Generic_Pack SHALL treat `999077` as a placeholder value inside the Rule `placeholder-value` (R10.12), because the GeoNames record for Hong Kong holds `999077` although Hong Kong has no postcodes (`docs/evidence/datasets.md` section 5); the Rule's `note` names that source. [geonames-postal-codes] (As built: merged into `placeholder-value`, see design.md.)
+14. THE CBPR_Generic_Pack SHALL apply to any form the Rule `country-in-town` (check `country-in-town`, params with English country names, severity `warn`). [pmpg-hybrid-grace-period-guide#2]
+15. THE CBPR_Generic_Pack SHALL apply to any form the Rule `town-is-postcode` (check `town-is-postcode`, params `compareWith [PstCd, StrtNm]`, severity `warn`). [pmpg-hybrid-grace-period-guide#3]
+16. THE CBPR_Generic_Pack SHALL apply to any form the Rule `address-in-name` (check `address-in-name`, params `elements [StrtNm, PstCd]`, severity `warn`). [pmpg-hybrid-grace-period-guide#3]
+17. THE CBPR_Generic_Pack SHALL apply to any form the Rule `country-code-valid` (check `country-code-valid`, severity `reject`). [betaalvereniging-structured-address]
+18. THE CBPR_Generic_Pack SHALL apply to any form the Rule `charset` (check `charset`, params `cbpr-plus`, severity `reject`). [clearstream-cbpr-camt052-usage-guideline]
+19. THE CBPR_Generic_Pack SHALL set the severity of each Rule from the wording of its source, with `reject` for a requirement the source states as mandatory or not allowed and `warn` for a "do not" practice recommendation, and SHALL state the reason in the `note` of the Rule.
+20. THE CBPR_Generic_Pack SHALL set `effective_from` to `not_set`.
+21. THE CBPR_Generic_Pack SHALL present no date as the Swift cutover, because Swift deferred the removal of unstructured addresses on 27 Aug 2026 and has not set a new date.
+22. THE CBPR_Generic_Pack SHALL write each `note` as a paraphrase of one line, with no sentence copied from a source.
+23. THE CBPR_Generic_Pack SHALL provide, for each Rule and each message version and form where the Rule applies, one Pack_Fixture that passes and one Pack_Fixture that fails, with fictional parties.
+24. FOR ALL Rules of the CBPR_Generic_Pack, evaluating the pack over its Pack_Fixtures SHALL return exactly the expected Findings, with no missing and no extra Finding, and the Rule SHALL have at least one passing and one failing Pack_Fixture (P-PACK-1).
+25. WHEN a Rule_Pack extends the CBPR_Generic_Pack, THE Evaluator SHALL return the Findings of the CBPR_Generic_Pack, minus the Rules the extending Rule_Pack overrides, plus the Findings of the Rules of the extending Rule_Pack (P-PACK-2).
+26. WHEN the Copied_Text_Guard runs, THE Copied_Text_Guard SHALL read the evidence captures `docs/evidence/*.txt` and SHALL pass only when no `note` of 12 or more words matches text in them.
+27. IF a `note` of 12 or more words matches text in a capture of `docs/evidence/*.txt`, THEN THE Copied_Text_Guard SHALL fail and name the Rule and the capture file.
+28. THE Copied_Text_Guard SHALL read the captures from the local checkout and SHALL leave them uncommitted.
+29. WHEN the Evaluator returns Findings for the CBPR_Generic_Pack, THE Evaluator SHALL label them "checked against cbpr-plus-generic@1.0.0".

@@ -698,3 +698,332 @@ properties (never lengthen/shorten, never include an excluded element, never exc
 natural specification — this is squarely the "parsers, data transformations, business logic" case PBT
 is built for, not IaC, UI rendering or CRUD. The loader and wording guard remain example-based because
 they are about specific, named error codes and fixed string scans, not universal input-shape properties.
+
+## CBPR+ generic pack
+
+This section covers Requirement 10 (ticket M2-07). It adds the first real Rule_Pack,
+`cbpr-plus-generic@1.0.0`, one small extension to the rule condition, one optional parameter on an
+existing Check, two shared test helpers and two guard tests. Nothing above this section changes. The
+pack is data only. Every rule is an entry of the existing Vocabulary, and bank packs (M2-08, M2-09) extend
+this pack with `extends: "cbpr-plus-generic@1.0.0"` and add only their differences.
+
+### Pack contents
+
+- **Sources** (R10.1): `pmpg-hybrid-grace-period-guide` (Dec 2025), `epc153-22-v2-1-addresses` (v2.1),
+  `betaalvereniging-structured-address`, `finance-finland-payments-guide-2025` (2025),
+  `geonames-postal-codes`, `clearstream-cbpr-camt052-usage-guideline` and `bofa-camt052-reference-guide`.
+  Each has `url`, `docVersion`, `retrieved`, an `evidence` path under `docs/evidence/` and its entry in
+  `docs/evidence/sources.json`. A rule's `sourceRef` is `<source id>#<locator>`, as in the as-built notes above.
+- **Message versions** (R10.2): `pain.001.001.03`, `.09` and `.12`, each with forms `structured` and
+  `hybrid`. `adrLineOverflow` is set per version in the pack file. It does not matter to any rule here.
+- **Parties** (R10.3): every rule lists `debtor`, `creditor`, `ultimate_debtor` and `ultimate_creditor`.
+- **Dates** (R10.20, R10.21): `effective_from` is `not_set` and the pack has no `stated_dates`. No title,
+  note or other text carries a date presented as the Swift cutover. Swift deferred the removal of
+  unstructured addresses on 27 Aug 2026 and has not set a new one.
+
+### Decision 1: the `when.form` condition
+
+Three of the rules apply only to one address form (structured, hybrid or unstructured), and the existing
+`when` keys (`serviceLevel`, `crossBorder`, `party`, `currency`) cannot express that. The design adds one key.
+
+- `RuleCondition.form?: readonly ("structured" | "hybrid" | "unstructured")[]` in core `evaluate`, and the
+  same key in `conditionSchema` in `packages/rulepacks/schema.ts`. Those are the only two edits to
+  existing files. A rule without `form` behaves as before, so `_test` and `_test-child` are unchanged.
+- `EvaluationContext.form?` lets the caller state the form. It is the form the user chose as target for
+  an export, so it takes precedence.
+- `formOf(address): "structured" | "hybrid" | "unstructured"` is exported from core and used when the
+  caller states no form:
+  1. no non-blank `AdrLine` entry: `structured`;
+  2. at least one non-blank `AdrLine` entry and at least one non-blank structured value: `hybrid`;
+  3. at least one non-blank `AdrLine` entry and no structured value: `unstructured`.
+  "Blank" means empty after trimming whitespace, including non-breaking spaces. "Structured value" means
+  any entry of `fields`, other than `name`.
+- The condition holds when the resolved form is in `when.form`. An absent `form` key is vacuously true,
+  like the other keys. `formOf` is pure and deterministic, so P-RULE-1 is unaffected.
+- The two forms in `messageVersions[v].forms` stay `structured` and `hybrid`. `unstructured` exists only
+  as a rule condition so that the pack can lint a legacy address without declaring it a valid target form.
+
+### Decision 2: `town-is-postcode` gains `compareWith`
+
+The existing Check compares `TwnNm` with the postcode. The PMPG "do not" list also covers a town that
+repeats the street, so the Check takes an optional param:
+
+- `compareWith?: ("PstCd" | "StrtNm")[]`, default `["PstCd"]`. Existing packs that pass no param
+  evaluate as before.
+- When `TwnNm` equals (after NFC, trim and case folding) the value of a listed element, the Check returns
+  a violation. The reason param is `equals_postcode` for `PstCd` and `equals_street` for `StrtNm`. If
+  both match, the violations follow the order of `compareWith`.
+- `paramsSchemaFor("town-is-postcode")` accepts `{}` or `{compareWith: [...]}` and rejects any other
+  element name with `pack.params_invalid`.
+
+### Decision 3: charset verification
+
+`cbpr-plus` and `swift-x` were `verified: false` in M2-06 because no public copy was captured. Two public
+captures now cover them:
+
+- The Bank of America camt.052 reference guide (`bofa-camt052-reference-guide`) verifies the SWIFT FIN X
+  list and the additional characters.
+- The Clearstream-hosted CBPR+ camt.052 usage guideline (`clearstream-cbpr-camt052-usage-guideline`)
+  verifies the additional characters for `cbpr-plus`.
+
+Both charsets move to `verified: true` in the data of `charsets.ts`, each with its source id and the
+evidence path. The `isAllowed` lists are re-checked against the captures by a unit test that reads the
+character lists from the captured text. The test is skipped, with a message, when the captures are absent
+from the checkout (they are uncommitted, see Decision 7). The `charset` rule of this pack uses `cbpr-plus`
+and says in its `note` that the list comes from the two captures.
+
+### Decision 4: severity table
+
+The severity of each rule follows the wording class of its source. A requirement stated as mandatory or
+not allowed gives `reject`. A "do not" practice recommendation gives `warn`. The reason is also written in
+the rule's `note`, as one paraphrased line. The `Rule` column is the rule `id`.
+
+| Rule | Check | Params | Severity | Wording class | sourceRef |
+|---|---|---|---|---|---|
+| `structured-town-country` | `required-elements` | `[TwnNm, Ctry]` | reject | mandatory | `epc153-22-v2-1-addresses#4` |
+| `structured-no-adrline` | `forbidden-elements` | `[AdrLine]` | reject | not allowed | `epc153-22-v2-1-addresses#4` |
+| `hybrid-town-country` | `required-elements` | `[TwnNm, Ctry]` | reject | mandatory | `pmpg-hybrid-grace-period-guide#2` |
+| `hybrid-max-two-lines` | `max-adrline` | `2` | reject | mandatory | `pmpg-hybrid-grace-period-guide#2` |
+| `hybrid-line-length` | `adrline-length` | `70` | reject | mandatory | `pmpg-hybrid-grace-period-guide#2` |
+| `no-duplication` | `no-duplication` | none | reject | not allowed | `epc153-22-v2-1-addresses#5` |
+| `unstructured-max-three-lines` | `max-adrline` | `3` | warn | do-not practice | `pmpg-hybrid-grace-period-guide#3` |
+| `unstructured-line-length` | `adrline-length` | `35` | warn | do-not practice | `pmpg-hybrid-grace-period-guide#3` |
+| `placeholder-value` | `placeholder-value` | `[N/A, NA, NOTPROVIDED, UNKNOWN, -, ., 999077]` | warn | do-not practice | `pmpg-hybrid-grace-period-guide#2` (999077: `geonames-postal-codes`, named in the note) |
+| `country-in-town` | `country-in-town` | English country names | warn | do-not practice | `pmpg-hybrid-grace-period-guide#2` |
+| `town-is-postcode` | `town-is-postcode` | `compareWith [PstCd, StrtNm]` | warn | do-not practice | `pmpg-hybrid-grace-period-guide#3` |
+| `address-in-name` | `address-in-name` | `elements [StrtNm, PstCd]` | warn | do-not practice | `pmpg-hybrid-grace-period-guide#3` |
+| `country-code-valid` | `country-code-valid` | none | reject | mandatory | `betaalvereniging-structured-address` |
+| `charset` | `charset` | `cbpr-plus` | reject | mandatory | `clearstream-cbpr-camt052-usage-guideline` |
+
+Form conditions: `structured-town-country` and `structured-no-adrline` use `when.form: ["structured"]`.
+The four `hybrid-*` and `no-duplication` rules use `when.form: ["hybrid"]`. The two `unstructured-*` rules
+use `when.form: ["unstructured"]`. The other seven rules carry no `when.form` and apply to any form.
+
+Notes on individual rows:
+
+- `999077` (as built: part of `placeholder-value`, not a separate rule) is listed because the GeoNames record for Hong Kong holds `999077` as a postcode
+  although Hong Kong has no postcodes (`docs/evidence/datasets.md` section 5). A dataset value is never
+  auto-approved, so the rule warns on the value in any element.
+- `unstructured-*` rules are `warn` because the source treats long unstructured lines as a practice to
+  move away from during the grace period. They are not `reject`, and they carry no date.
+- `country-in-town` takes English country names as data in `params`. The Check does not guess names that
+  are not listed, so a miss is a false negative and never a false finding.
+
+### Decision 5: fixture format
+
+Fixtures are JSON files at `packages/rulepacks/packs/<id>/fixtures/*.json`. They are synthetic, with
+fictional parties and addresses, and sit beside the pack that they test.
+
+```ts
+interface FixtureFile {
+  readonly pack: string;                 // "<id>@<version>", for example "cbpr-plus-generic@1.0.0"
+  readonly cases: readonly FixtureCase[];
+}
+
+interface FixtureCase {
+  readonly id: string;                   // unique in the pack, for example "country-in-town.fail.france"
+  readonly rule: string;                 // the rule this case covers, as pass or fail
+  readonly versions?: readonly MessageVersion[]; // default: every version the pack declares
+  readonly party: Party;
+  readonly form?: "structured" | "hybrid" | "unstructured"; // sets context.form when present
+  readonly context?: Partial<RuleContext>;
+  readonly address: {
+    readonly name?: string;
+    readonly fields: Readonly<Partial<Record<StructuredElement, string>>>;
+    readonly adrLine: readonly string[];
+  };
+  readonly expect: readonly string[];    // rule ids
+}
+```
+
+`expect` is the exact multiset of rule ids that the whole resolved pack yields for the case, on every
+listed version. A case is a passing case for its `rule` when `expect` does not contain that rule id, and a
+failing case when it does. A fixture therefore has to be clean for every other rule, or list the other
+rules it triggers. The loader of fixtures validates the file shape with zod in the test helper and fails
+on an unknown rule id, a duplicate case id or a `pack` that does not match the loaded pack.
+
+### Decision 6: shared helpers for bank packs
+
+Both helpers live under `packages/rulepacks/test/helpers/` and take the pack reference as an argument, so
+M2-08 and M2-09 call them without copying code.
+
+- `pack-fixtures.ts` exports `checkPackFixtures(ref)`. It loads the pack and its fixtures, computes the
+  coverage table, evaluates every case and returns `{coverage, mismatches}`. The pack test asserts that
+  both are clean. It is run by `packages/rulepacks/test/cbpr-plus-generic.test.ts`, which also prints
+  "checked against cbpr-plus-generic@1.0.0", built from `checkedAgainst(pack)` and the English message,
+  never typed by hand.
+- `inheritance.ts` exports `checkInheritance(parentRef, childRef, options)`, which runs the fast-check
+  property P-PACK-2 against a parent and a child pack. It uses the arbitraries of `arbitraries.ts`.
+  The helper is checked here against `_test@0.0.1` and a child `_test-child@0.0.1`. `_test-child` already
+  exists from M2-06, extends `_test@0.0.1`, overrides `hybrid-two-lines` and adds `street-required-in-eur`,
+  which are two rules.
+
+### Decision 7: copied-text guard and evidence captures
+
+`packages/rulepacks/test/no-copied-text.test.ts` protects the rule that guide text is never copied.
+
+- Normalisation: lowercase, then keep only letters and digits as words, with Unicode letters kept and all
+  other characters treated as word separators. Words are joined by one space.
+- For every rule `note` of every pack, and for every capture file `docs/evidence/*.txt`, the test slides a
+  12-word window over the normalised note and fails when any window occurs as a substring of the
+  normalised capture. The failure names the pack, the rule id and the capture file. A note with fewer
+  than 12 words cannot match and is skipped.
+- The captures are produced locally by `scripts/evidence-text.sh`, which writes `docs/evidence/*.txt`.
+  These files are gitignored and never committed, because they hold third-party text. When no capture
+  exists in the checkout, the test is skipped with an explicit message. It never passes silently as a
+  green result without saying so. CI without captures therefore relies on the local run, and the as-built
+  record states which captures were present.
+
+### Decision 8: the Swift-cutover date test
+
+A test in `cbpr-plus-generic.test.ts` loads the pack and asserts that `effective_from` is `not_set`, that
+`stated_dates` is absent or empty, and that no `title`, rule `note` or source title of the pack file
+matches a date pattern (ISO date, or a day, month name and year). Source `retrieved` and `docVersion`
+fields are excluded from the scan because they are citations, not cutover claims. For any pack, a stated
+date about Swift or CBPR+ must carry `status: "predates_deferral"`. The test applies that rule to every
+pack under `packs/`, so bank packs inherit it.
+
+### Correctness Properties for the CBPR+ generic pack
+
+The two properties below follow the same conventions as P-RULE-1 to P-RULE-5: one fast-check test per
+property, with the property id in the test name, domain arbitraries and a recorded planted bug. Numbers
+continue after P5, and the ticket ids stay verbatim next to them.
+
+Domain arbitraries (added to `packages/rulepacks/test/arbitraries.ts`, never bare `fc.string()`):
+
+- `arbPackAddress()`: structured values and 0 to 4 `AdrLine` entries built from letters of CJK, Devanagari,
+  Arabic, Cyrillic and Latin with diacritics, with whitespace runs of 1 to 4 spaces and runs of 3 or more,
+  tabs and non-breaking spaces, in NFC and NFD forms. Lengths are drawn around each limit: 15, 16, 17 for
+  `PstCd` and `BldgNb`, 34, 35, 36 for `TwnNm` and the unstructured line limit, and 69, 70, 71 for
+  `StrtNm` and the `AdrLine` limit.
+- `arbPlaceholderish()`: values from the placeholder list of this pack, with case, padding and
+  non-breaking space variants, mixed with `999077` and ordinary town names.
+- `arbPackContext()`: `form` absent or one of the three forms, ISO alpha-2 shaped country codes (equal and
+  different), `serviceLevel`, `currency` and `party`. It reuses `arbRuleContext()` and adds `form`.
+
+#### P6 fixture exactness and coverage (P-PACK-1)
+
+FOR ALL rules of a Rule_Pack, for every message version that the pack declares and every form that the
+rule applies to, THE Rule_Pack test helper SHALL satisfy: the pack's fixtures contain at least one passing
+and at least one failing case for that rule, version and form; and FOR ALL fixture cases, evaluating the
+resolved pack on each listed version yields exactly the rule ids in `expect`, with no missing and no extra
+id.
+
+- "The forms a rule applies to" is the list in `when.form` when it has one, and `structured`, `hybrid` and
+  `unstructured` otherwise.
+- A rule with no passing case, or no failing case, for one of its version and form pairs is a coverage
+  gap, and the helper reports the rule, version and form.
+- The check is deterministic over a finite set, so it is a property over the fixture set rather than over
+  generated input. To still give it random power, the test also runs a fast-check pass of 500 runs.
+  Each run draws one fixture case at random, with `arbPackContext()` applied only to fields that the case
+  leaves open (`context.serviceLevel`, `context.currency`, party-neutral country codes), and asserts the
+  same exactness. This shows that `expect` does not rest on an incidental context value.
+- One fast-check test carries the id in its name: `P6 (P-PACK-1): fixture exactness and coverage`,
+  with `numRuns: 500`. The coverage half runs inside the same test, once, before the random pass.
+- Planted bug: a copy of the pack in which one rule is dropped, and a second copy in which one rule's check
+  params are altered (for example `hybrid-line-length` with `70` replaced by `71`, which moves a boundary
+  fixture). The helper must report a coverage gap or a mismatch for each. The task that adds the property
+  records the counterexample and seed, and restores the real pack.
+
+**Validates: Requirements 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 10.10, 10.11, 10.12, 10.13,
+10.14, 10.15, 10.16, 10.17, 10.18, 10.23, 10.24, 10.29**
+
+#### P7 exact inheritance (P-PACK-2)
+
+FOR ALL addresses, message versions, parties and Contexts, and FOR ALL Rule_Packs `child` that extend a
+`parent`, THE Evaluator SHALL satisfy: the multiset of Findings for `child` equals the multiset of Findings
+of `parent`'s rules that `child` does not override, plus the Findings of the rules defined by `child`
+(both new rules and overriding rules).
+
+- A rule is overridden when the child defines a rule with the same `id`. The child's definition replaces it.
+  It is not evaluated in addition to it.
+- The parent's rules that remain are evaluated under the child's `charset`. The `charset` rule reads the
+  pack's charset, so the expected side of the comparison is computed with the child's charset. The
+  property states this explicitly so that a difference in charset between parent and child is not read as
+  a failure.
+- Equality is multiset equality of Findings (`ruleId`, `check`, `severity`, `messageKey`, `params`,
+  `element`). Order is covered by P-RULE-1, and the resolved order is parent rules first, with overrides in
+  place, as stated in the Evaluator section.
+- The expected side is computed independently of the resolver: the test evaluates the parent's rules one
+  by one, removes the overridden ids and adds the child's own rules, each as a single-rule pack. It does
+  not call the flattening code that it checks.
+- One fast-check test: `P7 (P-PACK-2): exact inheritance`, `numRuns: 500`, implemented in
+  `packages/rulepacks/test/helpers/inheritance.ts` and run by `packages/rulepacks/test/inheritance.test.ts`
+  over `_test-child@0.0.1`, which extends `_test@0.0.1` with two rules.
+- Planted bug: a resolver that appends an overriding rule instead of replacing the parent's one, so that
+  the overridden rule is evaluated twice. The property must fail on it. The task records the
+  counterexample and seed, then restores the real resolver.
+
+**Validates: Requirements 10.25**
+
+### Properties and tests that are not fast-check properties
+
+These criteria are fixed examples or file checks. They get example-based tests, not properties.
+
+| Requirement | Test | Why not a property |
+|---|---|---|
+| R10.1, R10.2, R10.3, R10.20 | `cbpr-plus-generic.test.ts` pack shape test | One fixed pack file |
+| R10.4 to R10.18 | covered by P6 through the fixtures | The fixtures state each rule's behaviour |
+| R10.19 | severity table test: the severity of each rule equals the table of Decision 4, and each `note` is non-empty and one line | Fixed data |
+| R10.21 | date test of Decision 8 | Fixed file scan |
+| R10.22, R10.26, R10.27, R10.28 | `no-copied-text.test.ts`, plus a unit test that a note holding a 12-word window of a fixture capture fails the guard (R10.27) | File scan, with one planted example |
+| R10.29 | the label printed by `cbpr-plus-generic.test.ts` | One string |
+| Ticket AC 7 | three example tests: `TwnNm` "FRANCE" yields `country-in-town`; a hybrid case with the postcode in `PstCd` and `AdrLine` yields `no-duplication`; a name holding a full address yields `address-in-name` | Named examples |
+
+### Error handling for the CBPR+ generic pack
+
+- A fixture file that fails its shape check, names an unknown rule or pack, or repeats a case id makes the
+  helper throw a test failure with the file and case id. It is never skipped.
+- `packs:check` validates the new pack with the existing loader. A `sourceRef` that does not resolve, an
+  `evidence` path that does not exist and a `sources.json#<id>` anchor that is not listed all fail with
+  the codes already defined.
+- A missing evidence capture skips only the copied-text guard and the charset re-check, each with a
+  message. It does not skip the pack or fixture tests.
+
+### Testing strategy for the CBPR+ generic pack
+
+- Property tests: P6 and P7, one fast-check test each, `numRuns: 500`, in tests named
+  `P6 (P-PACK-1): ...` and `P7 (P-PACK-2): ...`. Each carries the comment
+  `**Feature: rule-packs, Property N: <name>**`. Each records its planted bug with seed and counterexample
+  in `tasks.md`.
+- Unit tests: severity table, form derivation (`formOf` on each of the three cases, on blank and
+  non-breaking-space lines, and `context.form` taking precedence), `town-is-postcode` with and without
+  `compareWith` (default unchanged, `equals_street` reason), the three ticket examples, the charset
+  re-check, the date test and the copied-text guard with its planted example.
+- Gate: `npm run packs:check -w packages/rulepacks`, `npx vitest run packages/rulepacks`, `npx tsc -b`
+  and `npx biome check packages/rulepacks`.
+- Bank packs M2-08 and M2-09 reuse `checkPackFixtures`, `checkInheritance` and the copied-text guard.
+
+### As-built notes (M2-07, Claude Code review, 2026-11-30)
+
+Kiro wrote the section above. Claude Code built it, and these are the differences:
+
+- **14 rules, not 15.** `placeholder-postcode-hk` was merged into `placeholder-value`. The
+  `placeholder-value` check flags every blank or punctuation-only value whatever its `values` list,
+  so a second rule of the same check reported `-` and `.` twice. `999077` is in the one rule's list;
+  its note names `geonames-postal-codes`, which stays a source of the pack.
+- **Coverage forms (P6).** A rule without `when.form` must be covered in the forms the pack declares
+  for each version (`structured`, `hybrid`), not in all three. `unstructured` is not a form a pack
+  declares, so only the two `unstructured-*` rules are covered in it. Coverage counts a pass or fail
+  only from a fixture whose findings match exactly, and only for the pack's own rules (`cover: "own"`);
+  ancestors cover theirs.
+- **Fixtures.** `fixtures/forms.json` (19 cases, the form rules) and `fixtures/practice.json` (32 cases,
+  the practice rules), generated once and committed. They run on all three versions: 51 cases, 153
+  evaluations, 0 mismatches, 0 coverage gaps.
+- **P6 random pass.** It reuses the fixtures with fast-check over `serviceLevel`, `currency` and both
+  countries (`NUM_RUNS`, at least 500). No new arbitraries were added to `arbitraries.ts`
+  (`arbPackAddress`, `arbPlaceholderish` and `arbPackContext` were not needed). P7 uses the existing
+  `ruleAddress`, `party` and `context`, plus an optional `form`.
+- **Planted bugs.** P6: dropping `country-in-town` makes `country-in-town.fail.structured.france`
+  mismatch. Setting `hybrid-line-length` to 69 makes `hybrid-line-length.pass.exactly-70` mismatch on
+  all three versions and leaves a `pass` gap. This part is deterministic, with no seed. P7: a resolver
+  that appends the child's override fails at seed 7202 after 2 runs.
+- **Charset re-check.** `cbpr-plus-generic.test.ts` reads `docs/evidence/bofa-camt052-reference-guide.txt`
+  when present. It checks that the extra-character list in the capture, plus the FIN X base, equals
+  `CHARSETS["cbpr-plus"]`, and that `swift-x` is the base plus CR and LF. Clearstream's list holds the
+  same 22 characters, except that its PDF renders the backtick as U+2019.
+- **`town-is-postcode`.** When the town has no letter, the reason is `no_letter`, and the `compareWith`
+  list is not consulted. The first equal element in `compareWith` gives the single finding, so it
+  returns one finding, not two. The message `rules.check.town_is_postcode` now says "a postcode or a street".
+- **Known limitation.** `NA` in the placeholder list also matches `Ctry` `NA` (Namibia). The check has
+  no element filter. This is logged to BL-01.

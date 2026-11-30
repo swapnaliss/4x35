@@ -198,11 +198,102 @@ Notes that apply to every task:
   - Confirm `.kiro/specs/rule-packs/` holds `requirements.md`, `design.md`, `tasks.md` and `.config.kiro`, and that `design.md` names P-RULE-1 to P-RULE-5.
   - _Requirements: R9.1, R9.2, R9.3_
 
+- [x] 30. Add the CBPR+ generic sources to the evidence index (M2-07)
+  - Add one entry to `docs/evidence/sources.json` for each of `pmpg-hybrid-grace-period-guide` (Dec 2025), `epc153-22-v2-1-addresses` (v2.1), `betaalvereniging-structured-address`, `finance-finland-payments-guide-2025` (2025), `geonames-postal-codes`, `clearstream-cbpr-camt052-usage-guideline` and `bofa-camt052-reference-guide`.
+  - Each entry carries `url`, `docVersion`, `retrieved` and the path of its capture under `docs/evidence/`. Read these values from the existing captures and the M2-07 ticket. Do not write them from memory.
+  - Do not commit any `docs/evidence/*.txt` capture. Those files hold third-party text and stay local.
+  - Run `npm run packs:check -w packages/rulepacks` and confirm the existing packs still load.
+  - _Requirements: R10.1, R10.28_
+
+- [x] 31. Verify the `cbpr-plus` and `swift-x` charsets (M2-07)
+  - In `packages/core/src/rules/charsets.ts`, set `cbpr-plus` and `swift-x` to `verified: true`, each with its source id (`bofa-camt052-reference-guide` for the SWIFT FIN X list, `clearstream-cbpr-camt052-usage-guideline` for the additional characters of `cbpr-plus`) and its evidence path.
+  - Add `packages/core/src/rules/charsets.test.ts` (or extend the existing one) with a test that reads the character lists from the captured text and compares them with `isAllowed`. Skip the test with an explicit message when the captures are absent from the checkout.
+  - Add one unit test with an allowed and a disallowed code point for each of the two charsets.
+  - _Requirements: R10.1, R10.18_
+
+- [x] 32. Add the `when.form` condition and `formOf` (M2-07)
+  - Hot file: confirm no other ticket is editing `packages/rulepacks/schema.ts` before starting.
+  - In `packages/core/src/rules/evaluate.ts` and `packages/core/src/rules/types.ts`, add `form?: readonly ("structured" | "hybrid" | "unstructured")[]` to the rule condition and `form?` to the evaluation context. A rule without `form` behaves as before.
+  - Export `formOf(address)` from core and re-export it from `packages/core/src/rules/index.ts`. Return `structured` when no `AdrLine` entry is non-blank, `hybrid` when one is and a structured value (any `fields` entry other than `name`) is non-blank, and `unstructured` otherwise. Treat blank as empty after trimming, including non-breaking spaces.
+  - Use `context.form` when present and `formOf(address)` otherwise. Keep `evaluate` pure and deterministic.
+  - In `packages/rulepacks/schema.ts`, add the same `form` key to `conditionSchema`. Do not change any other key. `_test` and `_test-child` must still load unchanged.
+  - Add unit tests for `formOf` on each of the three cases, on blank and non-breaking-space lines, and for `context.form` taking precedence. Add an evaluator test for a rule with `when.form` and a schema test that accepts and rejects `form` values.
+  - _Requirements: R10.4, R10.5, R10.6, R10.7, R10.8, R10.9, R10.10, R10.11_
+
+- [x] 33. Add `compareWith` to the `town-is-postcode` Check (M2-07)
+  - In `packages/core/src/rules/vocabulary/town-is-postcode.ts`, accept the optional param `compareWith?: ("PstCd" | "StrtNm")[]`, default `["PstCd"]`.
+  - Return a violation when `TwnNm` equals (after NFC, trim and case folding) the value of a listed element. Use the reason param `equals_postcode` for `PstCd` and `equals_street` for `StrtNm`. When both match, follow the order of `compareWith`.
+  - Make `paramsSchemaFor("town-is-postcode")` accept `{}` or `{compareWith: [...]}` and reject any other element name, so the loader returns `pack.params_invalid`.
+  - Add the `equals_street` message to `apps/web/src/i18n/en.json` under `rules.*`, with no wording that promises a bank outcome.
+  - Extend `town-is-postcode.test.ts`: the default behaviour is unchanged, `StrtNm` yields `equals_street`, both elements follow the list order, and an unknown element name is rejected.
+  - _Requirements: R10.15_
+
+- [x] 34. Author the `cbpr-plus-generic@1.0.0` pack (M2-07)
+  - Create `packages/rulepacks/packs/cbpr-plus-generic/1.0.0.json`, valid under the Pack_Schema, with the seven sources of task 30, `charset` `cbpr-plus`, `effective_from` `not_set` and no `stated_dates`.
+  - Declare `pain.001.001.03`, `.09` and `.12`, each with the forms `structured` and `hybrid`. Set `adrLineOverflow` per version from the evidence.
+  - Define the 15 rules of the severity table in `design.md` (Decision 4) with the stated check, params, severity and `sourceRef`. Put `when.form` on the structured, hybrid and unstructured rules as listed there. Apply every rule to `debtor`, `creditor`, `ultimate_debtor` and `ultimate_creditor`.
+  - Write each `note` as one paraphrased line that states why the severity was chosen. Copy no sentence from a source. Put no date in any title, note or source title, and no wording that promises a bank outcome.
+  - Run `npm run packs:check -w packages/rulepacks` and the Wording_Guard test.
+  - _Requirements: R10.1, R10.2, R10.3, R10.4, R10.5, R10.6, R10.7, R10.8, R10.9, R10.10, R10.11, R10.12, R10.13, R10.14, R10.15, R10.16, R10.17, R10.18, R10.19, R10.20, R10.21, R10.22_
+
+- [x] 35. Write the Pack_Fixtures for the CBPR+ generic pack (M2-07)
+  - Create the files under `packages/rulepacks/packs/cbpr-plus-generic/fixtures/*.json` in the format of `design.md` Decision 5 (`pack`, `cases[]` with `id`, `rule`, `versions?`, `party`, `form?`, `context?`, `address`, `expect`).
+  - For each rule, each message version it applies to and each form it applies to, write at least one passing and one failing case. Use fictional parties and synthetic addresses only. Each case lists in `expect` the exact rule ids that the whole resolved pack returns.
+  - Include the boundary values 15/16/17, 34/35/36 and 69/70/71 for the length rules, a case with `999077` for `placeholder-value`, and the three examples of the ticket (`TwnNm` "FRANCE" yields `country-in-town`, a postcode in both `PstCd` and `AdrLine` yields `no-duplication`, a name holding a full address yields `address-in-name`).
+  - Make sure case ids are unique in the pack and that every `rule` names a rule of the pack.
+  - _Requirements: R10.23, R10.24_
+
+- [x] 36. Add the pack-fixtures helper and the P6 property test (M2-07)
+  - Create `packages/rulepacks/test/helpers/pack-fixtures.ts` exporting `checkPackFixtures(ref)`. It loads the pack and its fixtures, validates the fixture shape with zod (fail on an unknown rule id, a duplicate case id or a `pack` that does not match), computes the coverage table per rule, version and form, evaluates every case on each listed version and returns `{coverage, mismatches}`.
+  - Add `arbPackAddress`, `arbPlaceholderish` and `arbPackContext` to `packages/rulepacks/test/arbitraries.ts`, with whitespace runs of 3 or more, tabs, non-breaking spaces, CJK, Devanagari, Arabic, Cyrillic and Latin with diacritics, NFC and NFD forms, and lengths 15/16/17, 34/35/36 and 69/70/71. Never use bare `fc.string()`.
+  - Create `packages/rulepacks/test/cbpr-plus-generic.test.ts` with the pack shape test (sources, versions, forms, parties, `effective_from`), the severity table test of Decision 4, the three ticket examples, and a test that prints "checked against cbpr-plus-generic@1.0.0" built from `checkedAgainst(pack)` and the English message.
+  - In the same file add one fast-check test named `P6 (P-PACK-1): fixture exactness and coverage`, `numRuns: max(500, FC_NUM_RUNS)`. It asserts the coverage table has no gap, then draws fixture cases at random with `arbPackContext()` applied to open context fields only, and asserts the findings equal `expect` exactly.
+  - Record the planted bugs in this task's notes: (a) a copy of the pack with one rule dropped, (b) a copy with `hybrid-line-length` params changed from 70 to 71. The helper must report a gap or a mismatch for each. Run the test, paste the counterexample and seed that fast-check prints, then restore the real pack and re-run green. Do not fabricate these values.
+  - **Validates: P6**
+  - _Requirements: R10.2, R10.3, R10.4, R10.5, R10.6, R10.7, R10.8, R10.9, R10.10, R10.11, R10.12, R10.13, R10.14, R10.15, R10.16, R10.17, R10.18, R10.19, R10.23, R10.24, R10.29_
+
+- [x] 37. Add the inheritance helper and the P7 property test (M2-07)
+  - Create `packages/rulepacks/test/helpers/inheritance.ts` exporting `checkInheritance(parentRef, childRef, options)`. It runs the property over the arbitraries of `arbitraries.ts`.
+  - Compute the expected side without the flattening code: evaluate each parent rule alone as a single-rule pack under the child's `charset`, remove the overridden ids, and add the findings of the child's own rules. Compare as multisets of `ruleId`, `check`, `severity`, `messageKey`, `params` and `element`.
+  - Create `packages/rulepacks/test/inheritance.test.ts` with one fast-check test named `P7 (P-PACK-2): exact inheritance`, `numRuns: max(500, FC_NUM_RUNS)`, run over `_test-child@0.0.1` extending `_test@0.0.1`. Add one test that calls the helper on the CBPR+ generic pack through a small child fixture pack kept outside `packs/`.
+  - Record the planted bug in this task's notes: a resolver that appends an overriding rule instead of replacing the parent rule. Run the test, paste the counterexample and seed that fast-check prints, then restore the real resolver and re-run green. Do not fabricate these values.
+  - **Validates: P7**
+  - _Requirements: R10.25, R5.5_
+
+- [x] 38. Add the copied-text guard and the evidence capture script (M2-07)
+  - Create `scripts/evidence-text.sh`, which writes `docs/evidence/*.txt` from the committed evidence files, and add `docs/evidence/*.txt` to `.gitignore` so the captures stay uncommitted.
+  - Create `packages/rulepacks/test/no-copied-text.test.ts`. Normalise text to lowercase words (Unicode letters and digits, other characters as separators, joined by one space). For every rule `note` of every pack and every `docs/evidence/*.txt`, slide a 12-word window over the note and fail, naming the pack, the rule id and the capture file, when a window occurs in the capture. Skip notes of fewer than 12 words.
+  - Skip the test with an explicit message when no capture exists in the checkout.
+  - Add a unit test that a note holding a 12-word window of a small synthetic capture fails the guard, and one that a paraphrased note passes.
+  - _Requirements: R10.22, R10.26, R10.27, R10.28_
+
+- [x] 39. Add the Swift-cutover date test (M2-07)
+  - In `packages/rulepacks/test/cbpr-plus-generic.test.ts`, add a test that loads the pack and asserts `effective_from` is `not_set`, `stated_dates` is absent or empty, and no `title`, rule `note` or source title matches a date pattern (ISO date, or day, month name and year). Leave `retrieved` and `docVersion` out of the scan.
+  - Add a test over every pack under `packs/` that any stated date about Swift or CBPR+ carries `status: "predates_deferral"`.
+  - Add one unit test that a planted title containing a date is caught by the scan.
+  - _Requirements: R10.20, R10.21_
+
+- [x] 40. Checkpoint - CBPR+ generic pack gate
+  - Ensure all tests pass, ask the user if questions arise.
+  - Run `npm run packs:check -w packages/rulepacks`, `npx vitest run packages/core/src/rules`, `npx vitest run packages/rulepacks`, `npx tsc -b`, `npx biome check packages/core/src/rules packages/rulepacks` and `./scripts/landing-checks.sh --fast`.
+  - Confirm that tasks 36 and 37 each have a counterexample and a seed recorded and that the real pack and resolver were restored. Report which evidence captures were present for the guards that skip without them.
+  - _Requirements: R10.24, R10.25, R10.26, R10.29_
+
+- [x] 41. Log the M2-07 Kiro use in `docs/kiro-usage.md` (M2-07)
+  - Add one row per spec action (refine, run tasks) to `docs/kiro-usage.md`, with the date, ticket M2-07, surface, what ran, Kiro version, and credits used (from `/usage` before and after).
+  - Confirm `design.md` names P6 (P-PACK-1) and P7 (P-PACK-2).
+  - _Requirements: R9.2, R9.3_
+
 ## Notes
 
 - Every task is required. Test work sits inside the task that owns the code or property, so no task carries the `*` optional mark.
 - Tasks that write the same file sit in different waves: `packages/core/src/rules/index.ts` (tasks 1, 5, 11), `packages/rulepacks/package.json` (tasks 14, 18), and `properties.test.ts` (tasks 22 to 27).
 - A property task is not done until its planted-bug counterexample and seed are recorded and the real code is restored and green.
+- Tasks 30 to 41 belong to ticket M2-07 (Requirement 10, the CBPR+ generic pack). They add the first real pack. Bank packs (M2-08, M2-09) stay out of scope and reuse the helpers of tasks 36 to 38.
+- Task 32 is the only M2-07 task that edits the hot file `packages/rulepacks/schema.ts`, and it adds only the `form` key. No M2-07 task edits `package-lock.json`, `render.yaml` or `.github/workflows/*`.
+- In the M2-07 tasks, `cbpr-plus-generic.test.ts` is written by tasks 36 and 39, `arbitraries.ts` by task 36 only, and `packages/core/src/rules/index.ts` by task 32 only. Each pair is in different waves.
+- P6 and P7 follow the conventions of P1 to P5: one fast-check test per property, the property id in the test name, `numRuns: max(500, FC_NUM_RUNS)`, domain arbitraries and a recorded planted bug.
+- The copied-text guard and the charset re-check skip with a message when `docs/evidence/*.txt` captures are absent. They never pass silently.
 
 ## Task Dependency Graph
 
@@ -228,11 +319,18 @@ Notes that apply to every task:
     { "id": 16, "tasks": ["26"] },
     { "id": 17, "tasks": ["27"] },
     { "id": 18, "tasks": ["28"] },
-    { "id": 19, "tasks": ["29"] }
+    { "id": 19, "tasks": ["29"] },
+    { "id": 20, "tasks": ["30", "31", "32", "33"] },
+    { "id": 21, "tasks": ["34"] },
+    { "id": 22, "tasks": ["35"] },
+    { "id": 23, "tasks": ["36"] },
+    { "id": 24, "tasks": ["37", "38", "39"] },
+    { "id": 25, "tasks": ["40"] },
+    { "id": 26, "tasks": ["41"] }
   ]
 }
 ```
 
 ## Status (2026-11-29, Claude Code)
-All tasks are done. After M1-07 merged (544ed85), the 21 `rules.*` messages went into the single
+Tasks 1 to 29 (M2-06) are done. Tasks 30 to 41 (M2-07, the CBPR+ generic pack) are done (2026-11-30); see "As-built notes (M2-07)" in design.md. For tasks 1 to 29: after M1-07 merged (544ed85), the 21 `rules.*` messages went into the single
 catalogue `apps/web/src/i18n/en.json`, M1-07's layout. `packages/rulepacks/test/messages.test.ts` reads that file.
