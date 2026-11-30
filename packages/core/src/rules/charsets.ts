@@ -3,8 +3,11 @@
  * check reports characters outside it. Each set lists characters only (no guide text).
  *
  * `verified` is true only when the list was checked against a captured copy of its source in
- * `docs/evidence/sources.json`. `swift-x` and `cbpr-plus` are not yet (swift.com refuses automated
- * fetches; BL-01): a pack must not rely on them as evidence until they are.
+ * `docs/evidence/sources.json`. swift.com refuses automated fetches, so `swift-x` and `cbpr-plus`
+ * were checked (M2-07) against two public captures that state the lists: Bank of America's camt.052
+ * reference guide (FIN X, and the extra characters for names, addresses and remittance) and the
+ * Clearstream-hosted CBPR+ camt.052 usage guideline (the same 22 extra characters; its PDF renders
+ * the backtick as a typographic apostrophe).
  */
 
 export const CHARSET_IDS = ["cbpr-plus", "sepa-latin", "swift-x"] as const;
@@ -42,20 +45,22 @@ export const CHARSETS: Readonly<Record<CharsetId, Charset>> = Object.freeze({
     title: "Swift FIN X character set",
     characters: `${LATIN}/-?:().,'+ \r\n`,
     source: Object.freeze({
-      evidenceId: null,
-      reference: "Swift Standards MT General Information, X character set (copy not captured)",
+      evidenceId: "bofa-camt052-reference-guide",
+      reference: "Bank of America camt.052 reference guide, MT character set panel (FIN X)",
     }),
-    verified: false,
+    verified: true,
   }),
   "cbpr-plus": Object.freeze({
     id: "cbpr-plus",
     title: "CBPR+ extended character set",
     characters: `${LATIN}/-?:().,'+ !#$%&*=^_\`{|}~";<>@[\\]`,
     source: Object.freeze({
-      evidenceId: null,
-      reference: "Swift CBPR+ usage guidelines, extended character set (copy not captured)",
+      evidenceId: "bofa-camt052-reference-guide",
+      reference:
+        "Bank of America camt.052 reference guide, FIN X for ISO plus the extra characters; " +
+        "same extra list in clearstream-cbpr-camt052-usage-guideline (usage rule 5)",
     }),
-    verified: false,
+    verified: true,
   }),
 });
 

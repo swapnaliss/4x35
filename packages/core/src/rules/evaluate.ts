@@ -11,7 +11,8 @@ import type {
   RuleAddress,
   StructuredElement,
 } from "./element-map.js";
-import { isMessageVersion } from "./element-map.js";
+import { isMessageVersion, STRUCTURED_ELEMENTS } from "./element-map.js";
+import { isBlank } from "./text.js";
 import { type CheckId, VOCABULARY } from "./vocabulary/index.js";
 
 export const SEVERITIES = ["reject", "strip", "warn"] as const;
@@ -28,8 +29,26 @@ export const PARTY_ROLES = [
 ] as const;
 export type PartyRole = (typeof PARTY_ROLES)[number];
 
+/**
+ * The form an address is in, for a rule's `when.form`. `unstructured` (address lines only) is not a
+ * form a pack allows for output; rules use it to flag a fully unstructured address.
+ */
+export const RULE_FORMS = ["structured", "hybrid", "unstructured"] as const;
+export type RuleForm = (typeof RULE_FORMS)[number];
+
+/**
+ * The form an address is in: no non-blank `AdrLine` is `structured`; lines plus any structured value
+ * is `hybrid`; lines only is `unstructured`.
+ */
+export function formOf(address: RuleAddress): RuleForm {
+  if (!address.adrLine.some((l) => !isBlank(l))) return "structured";
+  return STRUCTURED_ELEMENTS.some((e) => !isBlank(address.fields[e])) ? "hybrid" : "unstructured";
+}
+
 /** A rule applies only when every condition it states holds. */
 export interface RuleCondition {
+  /** The address form: `context.form` when the caller states it, else `formOf(address)`. */
+  readonly form?: readonly RuleForm[] | undefined;
   readonly serviceLevel?: readonly string[] | undefined;
   /** true: debtor country differs from creditor country; false: they are equal. */
   readonly crossBorder?: boolean | undefined;
@@ -57,6 +76,8 @@ export interface EvaluablePack extends PlacementPack {
 }
 
 export interface EvaluationContext {
+  /** The form the address is meant to be in (e.g. the placement target); else derived. */
+  readonly form?: RuleForm | undefined;
   readonly serviceLevel?: string | undefined;
   readonly debtorCountry?: string;
   readonly creditorCountry?: string;
@@ -72,10 +93,16 @@ export interface RuleFinding {
   readonly element?: StructuredElement | "AdrLine";
 }
 
-function applies(rule: ResolvedRule, party: PartyRole, ctx: EvaluationContext): boolean {
+function applies(
+  rule: ResolvedRule,
+  party: PartyRole,
+  ctx: EvaluationContext,
+  address: RuleAddress,
+): boolean {
   if (!rule.parties.includes(party)) return false;
   const w = rule.when;
   if (w === undefined) return true;
+  if (w.form !== undefined && !w.form.includes(ctx.form ?? formOf(address))) return false;
   if (w.party !== undefined && !w.party.includes(party)) return false;
   if (w.serviceLevel !== undefined) {
     if (ctx.serviceLevel === undefined || !w.serviceLevel.includes(ctx.serviceLevel)) return false;
@@ -108,7 +135,7 @@ export function evaluate(
   }
   const findings: RuleFinding[] = [];
   for (const rule of pack.rules) {
-    if (!applies(rule, party, context)) continue;
+    if (!applies(rule, party, context, address)) continue;
     const check = VOCABULARY[rule.check];
     const parsed = check.params.safeParse(rule.params);
     if (!parsed.success) throw new TypeError(`rule ${rule.id}: params invalid for ${rule.check}`);

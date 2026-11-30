@@ -178,3 +178,19 @@ Claude Code implemented the code and tests from the spec's tasks; Kiro wrote the
 `P-rate-limit-bound` (a database property; the ticket gives no number) was kept. The migration became `0005` after
 M2-01's `0004_batch_file_name` landed first, and its `csv.too_many_rows` reason became `rows.limit` (M1-08 AC 3). **M1-08 total: 5.34 credits** (134.86 → 140.20; the pool is
 shared with concurrent workers, BL-01 7183592046).
+
+### M2-07 · rule-packs spec, CBPR+ generic pack section
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-11-30 | M2-07 | Spec | `--mode spec` updated `.kiro/specs/rule-packs/` from the ticket, with the decisions in the prompt: the 15 rules with check, params, form, severity and source; the `when.form` condition and `formOf`; `town-is-postcode` `compareWith`; charset verification from two public captures; the fixture format; the copied-text guard; the date test. It appended a "CBPR+ generic pack" section to each file. `requirements.md`: R10.1–R10.29 (EARS, one per rule with its source id) and four glossary terms. `design.md`: Decisions 1–8, a severity table, P6 = `P-PACK-1` and P7 = `P-PACK-2` with a planted bug each. `tasks.md`: tasks 30–41 and waves 20–26 | CLI 3.7.1 | 9.13 | 160.22 |
+
+Claude Code implemented the tasks and reviewed Kiro's spec against the ticket. The review edits are in
+`design.md`, "As-built notes (M2-07)":
+- `placeholder-postcode-hk` was merged into `placeholder-value` (R10.13 reworded), because one check flags every punctuation-only value and two rules double-reported `-`.
+- P6 coverage uses the forms the pack declares, not all three.
+- No new arbitraries were added.
+- The planted-bug results are recorded there.
+- Kiro's change to the first sentence of `tasks.md` Status was kept and dated.
+
+**M2-07 total: 9.13 credits** (151.09 → 160.22; the pool is shared with concurrent workers, BL-01 7183592046).

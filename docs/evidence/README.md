@@ -8,6 +8,7 @@ launch rule pack in ADR 0009. Captured by M0-04 on 2026-11-24.
 | `sources.json` | the index, one entry per source |
 | `xsd-licence.md` | the ISO 20022 XSD licence finding and the fetch-at-build-time decision |
 | `load-spike.md` | M0-09: parse and insert cost for 20,000 rows at 1 CPU / 2 GB, and the worker limits |
+| `*.txt` | local text extracts of `data/raw/evidence/` for the copied-text guard (`scripts/evidence-text.sh`); gitignored, never committed |
 | `llm-providers.md` | M0-03: Anthropic and AWS data-handling, retention and sub-processor pages, with retrieval dates |
 
 The downloaded documents live in `data/raw/evidence/` (gitignored, never committed). The XSDs live
@@ -60,6 +61,7 @@ coming date.
 | `pain:thin-master-data` | §2 row 3 (Kyriba case) |
 | `pain:country-quirks` | §2 row 4 (Kyriba case) |
 | `pain:tools-for-banks` | §2 row 5 (Volante, Trace, Kyriba, Addresstune, Swift's model) |
+| `fact:cbpr-charset` | the FIN X and CBPR+ extended character lists (`packages/core/src/rules/charsets.ts`), M2-07 |
 | `pack:<id>` | launch packs: `cbpr-generic`, `nordea`, `danske`, `handelsbanken`, `seb`, `deutsche-bank`, `bnp-paribas`, `ing`, `zkb` |
 
 Coverage check (every key has at least one entry with a hash):

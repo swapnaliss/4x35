@@ -177,6 +177,21 @@ describe("vocabulary edge cases", () => {
     const out = run("town-is-postcode", addr({ PstCd: "SW1A 1AA", TwnNm: "sw1a1aa" }), {});
     expect(out[0]?.params.reason).toBe("equals_postcode");
   });
+  it("placeholder-value skips excluded elements (BL-01 7270979391: Ctry NA is Namibia)", () => {
+    const a = addr({ TwnNm: "Windhoek", Ctry: "NA" });
+    expect(run("placeholder-value", a, { values: ["NA"] })).toHaveLength(1);
+    expect(run("placeholder-value", a, { values: ["NA"], exclude: ["Ctry"] })).toEqual([]);
+    const lines = { fields: {}, adrLine: ["N/A"] };
+    expect(run("placeholder-value", lines, { values: ["N/A"], exclude: ["AdrLine"] })).toEqual([]);
+  });
+  it("town-is-postcode compares with the street only when asked (M2-07)", () => {
+    const a = addr({ StrtNm: "Harbour Road", TwnNm: "harbour  road" });
+    expect(run("town-is-postcode", a, {})).toEqual([]);
+    const out = run("town-is-postcode", a, { compareWith: ["PstCd", "StrtNm"] });
+    expect(out).toEqual([{ element: "TwnNm", params: { reason: "equals_street" } }]);
+    const town = addr({ StrtNm: "Harbour Road", TwnNm: "Harbourtown" });
+    expect(run("town-is-postcode", town, { compareWith: ["StrtNm"] })).toEqual([]);
+  });
   it("country-code-valid accepts a pack's extra code", () => {
     expect(run("country-code-valid", addr({ Ctry: "XK" }), { extra: ["XK"] })).toEqual([]);
   });

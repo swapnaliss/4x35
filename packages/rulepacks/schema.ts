@@ -9,6 +9,7 @@ import {
   CHECK_IDS,
   MESSAGE_VERSIONS,
   PARTY_ROLES,
+  RULE_FORMS,
   SEVERITIES,
 } from "@4x35/core";
 import { z } from "zod";
@@ -50,6 +51,7 @@ export const statedDateSchema = z.strictObject({
 });
 
 export const conditionSchema = z.strictObject({
+  form: z.array(z.enum(RULE_FORMS)).min(1).optional(),
   serviceLevel: z.array(z.string().min(1)).min(1).optional(),
   crossBorder: z.boolean().optional(),
   party: z.array(z.enum(PARTY_ROLES)).min(1).optional(),

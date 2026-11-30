@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { RuleAddress } from "./element-map.js";
-import { checkedAgainst, type EvaluablePack, evaluate, type ResolvedRule } from "./evaluate.js";
+import {
+  checkedAgainst,
+  type EvaluablePack,
+  evaluate,
+  formOf,
+  type ResolvedRule,
+} from "./evaluate.js";
 
 const rule = (r: Partial<ResolvedRule> & Pick<ResolvedRule, "id" | "check">): ResolvedRule => ({
   params: {},
@@ -86,6 +92,40 @@ describe("evaluate", () => {
     expect(run({ ...all, currency: "USD" })).toBe(false);
     expect(run({ ...all, serviceLevel: "SEPA" })).toBe(false);
     expect(run({ currency: "EUR", serviceLevel: "URGP" })).toBe(false); // countries unknown
+  });
+
+  it("formOf: structured without lines, hybrid with lines and a value, unstructured lines only", () => {
+    expect(formOf({ fields: { TwnNm: "Oslo" }, adrLine: [" "] })).toBe("structured");
+    expect(formOf({ fields: { Ctry: "NO" }, adrLine: ["Storgata 1"] })).toBe("hybrid");
+    expect(formOf({ fields: { TwnNm: "  " }, adrLine: ["Storgata 1", "Oslo"] })).toBe(
+      "unstructured",
+    );
+  });
+
+  it("applies a `when.form` rule to the stated form, else to the derived form (M2-07)", () => {
+    const formPack: EvaluablePack = {
+      ...pack,
+      rules: [
+        rule({
+          id: "structured-no-lines",
+          check: "forbidden-elements",
+          params: { elements: ["AdrLine"] },
+          when: { form: ["structured"] },
+        }),
+        rule({
+          id: "unstructured-three",
+          check: "max-adrline",
+          params: { max: 3 },
+          when: { form: ["unstructured"] },
+        }),
+      ],
+    };
+    const lines: RuleAddress = { fields: {}, adrLine: ["a", "b", "c", "d"] };
+    const ids = (ctx: Parameters<typeof evaluate>[4]) =>
+      evaluate(formPack, "pain.001.001.09", "debtor", lines, ctx).map((f) => f.ruleId);
+    expect(ids({})).toEqual(["unstructured-three"]);
+    expect(ids({ form: "structured" })).toEqual(["structured-no-lines"]);
+    expect(ids({ form: "hybrid" })).toEqual([]);
   });
 
   it("throws for a message version the pack does not declare", () => {
