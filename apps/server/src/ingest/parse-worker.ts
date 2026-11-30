@@ -11,14 +11,18 @@
 // The worker runs M2-01's pure `checkCsv` (`./csv.ts`: detect, decode, parse, ≤ 20,000 data rows):
 // the upload route asks for the verdict only (`check`), the parse job for the table too (`parse`).
 // M2-03: the same worker runs the pure pain.001 check (`./pain001.ts`, `readPain001`) for
-// `format: "pain001"` jobs.
+// `format: "pain001"` jobs. M2-04: and the pure MT101 check (`./mt101.ts`, `checkMt101`: messages,
+// fields 50a/59a, ≤ 20,000 parties) for `format: "mt101"` jobs.
 // The same file is the worker's entry. It imports Node built-ins only and loads the CSV module by a
 // dynamic import with its own extension, so it runs as built JavaScript (dist) and as TypeScript
 // source under Node's type stripping (tests).
 import { extname } from "node:path";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 import type { CsvCheck } from "./csv.js";
+import type { Mt101Check } from "./mt101.js";
 import type { Pain001Check } from "./pain001.js";
+
+type Mt101Eol = Extract<Mt101Check, { ok: true }>["eol"];
 
 export const PARSE_LIMITS = Object.freeze({
   maxOldGenerationSizeMb: 256,
@@ -53,8 +57,13 @@ export type Pain001Verdict =
     }
   | { readonly ok: false; readonly reason: string };
 
+/** The MT101 upload's verdict: the EOL and the party count (the parties stay in the worker). */
+export type Mt101Verdict =
+  | { readonly ok: true; readonly eol: Mt101Eol; readonly rows: number }
+  | { readonly ok: false; readonly reason: string; readonly eol?: Mt101Eol };
+
 type Mode = "check" | "parse";
-type Format = "csv" | "pain001";
+type Format = "csv" | "pain001" | "mt101";
 interface Job {
   readonly format: Format;
   readonly mode: Mode;
@@ -65,8 +74,18 @@ interface Job {
 
 async function runInWorker(
   job: Job,
-): Promise<CsvCheck | CsvVerdict | Pain001Check | Pain001Verdict> {
+): Promise<CsvCheck | CsvVerdict | Pain001Check | Pain001Verdict | Mt101Check | Mt101Verdict> {
   const ext = extname(new URL(import.meta.url).pathname) || ".js";
+  if (job.format === "mt101") {
+    const mt = (await import(
+      new URL(`./mt101${ext}`, import.meta.url).href
+    )) as typeof import("./mt101.js");
+    const check = mt.checkMt101(job.bytes);
+    if (job.mode === "parse") return check;
+    return check.ok
+      ? { ok: true, eol: check.eol, rows: check.parties.length }
+      : { ok: false, reason: check.reason, ...(check.eol ? { eol: check.eol } : {}) };
+  }
   if (job.format === "pain001") {
     const xml = (await import(
       new URL(`./pain001${ext}`, import.meta.url).href
@@ -164,6 +183,18 @@ function enqueue<T>(job: Job): Promise<T | Failure> {
 /** The upload's check in a resource-limited worker; never rejects. */
 export async function checkCsvInWorker(bytes: Uint8Array): Promise<CsvVerdict> {
   return enqueue<CsvVerdict>({ format: "csv", mode: "check", bytes });
+}
+
+/** The MT101 upload's check in a resource-limited worker; never rejects. */
+export async function checkMt101InWorker(bytes: Uint8Array): Promise<Mt101Verdict> {
+  return enqueue<Mt101Verdict>({ format: "mt101", mode: "check", bytes });
+}
+
+/** The MT101 parse job's check and parties in a resource-limited worker; never rejects. */
+export async function parseMt101InWorker(bytes: Uint8Array): Promise<Mt101Check> {
+  const r = await enqueue<Mt101Check>({ format: "mt101", mode: "parse", bytes });
+  if (r.ok) return r;
+  return "findings" in r ? r : { ok: false, reason: r.reason, findings: [] };
 }
 
 /** The parse job's check and table in a resource-limited worker; never rejects. */
