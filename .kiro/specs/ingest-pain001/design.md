@@ -99,7 +99,7 @@ Requirements: positions that map exactly to bytes (character offsets only with a
 
 | Candidate | Version | Licence | Native code | Positions | Verdict |
 |---|---|---|---|---|---|
-| `sax` | 1.6.1 (modified 2026-07-24) | BlueOak-1.0.0 | none | `position` and `startTagPosition`, UTF-16 code units | Technically fits. Licence is not on the OSI list as far as I know. |
+| `sax` | 1.6.1 (published 2026-07-24, `latest`) | BlueOak-1.0.0 (OSI-approved 2024-01-19) | none; no runtime dependencies | `position` and `startTagPosition`, UTF-16 code units | Chosen. |
 | `saxes` | 6.0.0 (modified 2022-05-17) | ISC | none | `position`, `line`, `column`, UTF-16 code units; strict XML with namespaces | Licence fits. No release since 2022. |
 | `sax-wasm` | 3.3.0 (modified 2026-10-20) | MIT | WebAssembly | line and character, not byte offsets | Rejected: no byte offsets, so no exact conversion without a second pass. |
 | `@rgrove/parse-xml` | 5.2.0 (modified 2026-11-12) | ISC | none | optional node offsets in a tree | Rejected: not SAX, and builds the whole tree. |
@@ -107,15 +107,11 @@ Requirements: positions that map exactly to bytes (character offsets only with a
 
 Chosen as built: `sax` 1.6.1, pinned in `packages/formats/package.json` with `@types/sax` 1.2.7, with `ByteOffsets` for the exact conversion.
 
-**Open finding (blocks the "verified" box of R2.3).** R2.3 and ticket Scope 2 require an OSI-approved licence. `sax` 1.6.1 is BlueOak-1.0.0. Before merge, one of these must be decided by a person and recorded here and in the PR handoff:
-1. Keep `sax` and record that BlueOak-1.0.0 is accepted for this project (a licence decision, ADR-level).
-2. Switch to `saxes` 6.0.0 (ISC). The scanner's handler interface in `scan.ts` isolates the parser, so the change is local to `scanXml`; the cost is a package with no release since 2022.
-
-The task list holds this as task 2.2 and does not pre-empt the choice.
+**Licence finding resolved (task 2.2, 2026-11-30).** The open question was whether BlueOak-1.0.0 meets R2.3's "OSI-approved licence". It does: the Open Source Initiative approved the Blue Oak Model License 1.0.0 on 2024-01-19 (https://opensource.org/license/blue-oak-model-license, SPDX `BlueOak-1.0.0`; also listed at https://opensource.org/licenses). The npm registry entry for `sax` 1.6.1 (read 2026-11-30) has `"license": "BlueOak-1.0.0"`, no `dependencies`, `dist-tags.latest` 1.6.1. The lock file already holds three other BlueOak-1.0.0 packages. So `sax` stays; no ADR is needed because R2.3 is met as written. `saxes` remains the fallback: the scanner's handler interface in `scan.ts` isolates the parser.
 
 ## Data Models
 
-No new tables. Records use the existing record entity: `location` (JSON, `kind: "xml"` with the Xml_Location fields), `name`, `originalLines`, `account`, and the Payment_Context stored with the record. The batch kind is `payment_file`. The original bytes are stored once and are immutable; the signature flag and the ranges are always re-derived from them.
+No new tables. Records use the existing record entity. As built: `location` (JSON, `kind: "xml"`) holds `xpath`, `byteStart`, `byteEnd`, `pmtInfIndex`, `txIndex`, `partyRole`, `lineElements`, `account {iban, other, bic}` and `context {version, serviceLevel, currencies, debtorCountry, creditorCountry}` (optional fields added to core's `RecordLocationSchema`; no migration); `party_role`, `name`, `original_lines` and `country_hint` are the existing columns. The batch kind is `payment_file`. The original bytes are stored once and are immutable; the signature flag and the ranges are always re-derived from them.
 
 ## Correctness Properties
 
@@ -147,21 +143,21 @@ FOR ALL generated inputs that contain `<!DOCTYPE` (any letter case, at any posit
 
 ### Test configuration
 
-- Files: `packages/formats/src/pain001/splice.property.test.ts` (P1, P2, P3) and `doctype.property.test.ts` (P4), in the same folder as the codec. Each property is one fast-check test whose name contains its ID (`P-XML-1` and so on), with a comment `**Feature: ingest-pain001, Property <n>: <text>**` above it.
+- File (as built): `packages/formats/src/pain001/pain001.property.test.ts` holds all four (one file, so the `scanXml` spy is set up once). Each property is one fast-check test whose name contains its ID (`P-XML-1` and so on), with a comment `**Feature: ingest-pain001, Property <n>: <text>**` above it. `P-XML-1` is also applied to `replaceMsgId` on the signed fixture in `signature.test.ts`.
 - `numRuns`: 500 for `P-XML-1..3` (ticket AC 2). 500 for `P-XML-4` as well.
-- Arbitraries live in `packages/formats/src/pain001/test-support.ts`, not bare `fc.string()`: a document generator with 1 to 6 `PmtInf`, 1 to 4 transactions each, default or random prefix (`ns2`, `p`, `pain`), LF or CRLF, spaces or tabs or mixed indentation, random whitespace between elements, and party names and address values drawn from CJK, Devanagari, Arabic, Cyrillic and Latin with diacritics, in NFC and NFD, with non-breaking spaces and runs of 3 or more spaces. Splice sets are random subsets of the document's ranges, with replacement XML from `renderPostalAddress` over values of length 15/16/17, 34/35/36 and 69/70/71.
+- Arbitraries live in `packages/formats/src/pain001/test-support.ts`, not bare `fc.string()`: a document generator (all three versions) with 1 to 6 `PmtInf`, 1 to 4 transactions each, optional ultimate parties and agents with or without `PstlAdr`, default or random prefix (`ns2`, `p`, `pain`, `doc`), LF or CRLF, two or four spaces, a tab or mixed space-tab indentation, and party names and address values drawn from CJK, Devanagari, Arabic, Cyrillic, Greek and Latin with diacritics, in NFC and NFD, with tabs, non-breaking spaces, runs of 3 or more spaces and the characters `& < > " '`. `P-XML-1` splices arbitrary byte ranges of the document with arbitrary text (the splice is format-agnostic); `P-XML-2` splices random subsets of the `PstlAdr` ranges with their own bytes; `P-XML-3` replaces random subsets with `renderPostalAddress` output (.03/.09; hand-built for read-only .12) over `AdrLine` values including lengths 15/16/17, 34/35/36 and 69/70. Length 71 is a refusal, tested in `render.test.ts` for every element at `max + 1`.
 - Planted bugs: each property task records one deliberately wrong implementation, its counterexample and seed, before the real code is restored. See the table below.
 
 ### Planted bugs
 
-Not yet recorded. R1.4 and tasks 5.2, 5.3, 5.4 and 5.5 fill this table; a row is added only after the property failed on the wrong code and the real code was restored.
+Each wrong implementation lives beside the real one in `pain001.property.test.ts` ("each property catches its planted bug") and runs on every test run, so the record cannot go stale: the test passes only if the property fails the wrong code. `fc.check` with `seed: 20261130`, `numRuns: 500`, `endOnFailure: true` (no shrinking). Recorded 2026-11-30.
 
 | Property | Wrong implementation | Caught on | Seed |
 |---|---|---|---|
-| P1 `P-XML-1` | to be recorded | | |
-| P2 `P-XML-2` | to be recorded | | |
-| P3 `P-XML-3` | to be recorded | | |
-| P4 `P-XML-4` | to be recorded | | |
+| P1 `P-XML-1` | `offByOneSplice`: each edit starts one byte early, dropping the byte before it | run 1 (path `0`): the first generated case | 20261130 |
+| P2 `P-XML-2` | `normalisingSplice`: NFC-normalises the replacement text | run 1 (path `0`): the first generated case (it holds NFD text) | 20261130 |
+| P3 `P-XML-3` | `unitLengthSplice`: counts the replacement in UTF-16 units, so non-ASCII replacements truncate the tail | run 1 (path `0`): the first generated case (it holds a non-ASCII replacement) | 20261130 |
+| P4 `P-XML-4` | `parseFirstReader`: decodes and SAX-scans before the DOCTYPE search | run 1 (path `0`): the first generated case; the `scanXml` spy was called | 20261130 |
 
 Candidate wrong implementations (not yet run): P1, the splicer trims whitespace from the kept bytes after an edit; P2, the end offset is taken at the `>` of the start tag for a prefixed element; P3, `splicedRanges` ignores the delta of earlier edits; P4, the DOCTYPE search is case-sensitive.
 
