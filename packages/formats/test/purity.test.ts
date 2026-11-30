@@ -27,4 +27,13 @@ describe("packages/formats is pure", () => {
     const offenders = files.filter((f) => FORBIDDEN.test(readFileSync(f, "utf8")));
     expect(offenders).toEqual([]);
   });
+
+  it("pain.001 (M2-03): only scan.ts loads the SAX parser and only xsd.ts loads xmllint-wasm", () => {
+    const importers = (pkg: string) =>
+      sources(SRC)
+        .filter((f) => new RegExp(`from\\s+["']${pkg}["']`).test(readFileSync(f, "utf8")))
+        .map((f) => f.slice(SRC.length));
+    expect(importers("sax")).toEqual(["pain001/scan.ts"]);
+    expect(importers("xmllint-wasm")).toEqual(["pain001/xsd.ts"]);
+  });
 });

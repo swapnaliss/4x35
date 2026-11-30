@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic test data (M2-03): every party, account and address below is invented. -->
+<ns2:Document xmlns:ns2="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09">
+	<ns2:CstmrCdtTrfInitn>
+		<ns2:GrpHdr>
+			<ns2:MsgId>4X35-09-B</ns2:MsgId>
+			<ns2:CreDtTm>2026-11-29T09:00:00</ns2:CreDtTm>
+			<ns2:NbOfTxs>4</ns2:NbOfTxs>
+			<ns2:InitgPty>
+				<ns2:Nm>Fjordvik Handel AS</ns2:Nm>
+				<ns2:PstlAdr>
+					<ns2:AdrLine>Sjøgata 14</ns2:AdrLine>
+					<ns2:AdrLine>4005 Stavanger</ns2:AdrLine>
+				</ns2:PstlAdr>
+			</ns2:InitgPty>
+		</ns2:GrpHdr>
+		<ns2:PmtInf>
+			<ns2:PmtInfId>PMTINF-1</ns2:PmtInfId>
+			<ns2:PmtMtd>TRF</ns2:PmtMtd>
+			<ns2:PmtTpInf>
+				<ns2:SvcLvl>
+					<ns2:Cd>SEPA</ns2:Cd>
+				</ns2:SvcLvl>
+			</ns2:PmtTpInf>
+			<ns2:ReqdExctnDt>
+				<ns2:Dt>2026-12-01</ns2:Dt>
+			</ns2:ReqdExctnDt>
+			<ns2:Dbtr>
+				<ns2:Nm>Fjordvik Handel AS</ns2:Nm>
+				<ns2:PstlAdr>
+					<ns2:TwnNm>Stavanger</ns2:TwnNm>
+					<ns2:Ctry>NO</ns2:Ctry>
+					<ns2:AdrLine>Sjøgata 14</ns2:AdrLine>
+				</ns2:PstlAdr>
+			</ns2:Dbtr>
+			<ns2:DbtrAcct>
+				<ns2:Id>
+					<ns2:IBAN>NO9386011117947</ns2:IBAN>
+				</ns2:Id>
+			</ns2:DbtrAcct>
+			<ns2:DbtrAgt>
+				<ns2:FinInstnId>
+					<ns2:BICFI>FJRDNOKKXXX</ns2:BICFI>
+					<ns2:Nm>Eksempelbanken ASA</ns2:Nm>
+					<ns2:PstlAdr>
+						<ns2:StrtNm>Bankgata</ns2:StrtNm>
+						<ns2:BldgNb>1</ns2:BldgNb>
+						<ns2:PstCd>0150</ns2:PstCd>
+						<ns2:TwnNm>Oslo</ns2:TwnNm>
+						<ns2:Ctry>NO</ns2:Ctry>
+					</ns2:PstlAdr>
+				</ns2:FinInstnId>
+			</ns2:DbtrAgt>
+			<ns2:UltmtDbtr>
+				<ns2:Nm>Fjordvik Holding AS</ns2:Nm>
+				<ns2:PstlAdr>
+					<ns2:AdrLine>Postboks 77, 4001 Stavanger</ns2:AdrLine>
+				</ns2:PstlAdr>
+			</ns2:UltmtDbtr>
+			<ns2:CdtTrfTxInf>
+				<ns2:PmtId>
+					<ns2:EndToEndId>E2E-1-1</ns2:EndToEndId>
+				</ns2:PmtId>
+				<ns2:Amt>
+					<ns2:InstdAmt Ccy="EUR">1250.00</ns2:InstdAmt>
+				</ns2:Amt>
+				<ns2:CdtrAgt>
+					<ns2:FinInstnId>
+						<ns2:BICFI>MUSTDEMMXXX</ns2:BICFI>
+						<ns2:Nm>Musterbank AG</ns2:Nm>
+						<ns2:PstlAdr>
+							<ns2:AdrLine>Bankplatz 5</ns2:AdrLine>
+							<ns2:AdrLine>80331 München</ns2:AdrLine>
+						</ns2:PstlAdr>
+					</ns2:FinInstnId>
+				</ns2:CdtrAgt>
+				<ns2:Cdtr>
+					<ns2:Nm>Müller &amp; Weiß GmbH</ns2:Nm>
+					<ns2:PstlAdr>
+						<ns2:AdrLine>Hauptstraße 27, Hinterhof</ns2:AdrLine>
+						<ns2:AdrLine>80331  München&#9;DE</ns2:AdrLine>
+					</ns2:PstlAdr>
+				</ns2:Cdtr>
+				<ns2:CdtrAcct>
+					<ns2:Id>
+						<ns2:IBAN>DE75512108001245126199</ns2:IBAN>
+					</ns2:Id>
+				</ns2:CdtrAcct>
+				<ns2:UltmtCdtr>
+					<ns2:Nm>Weiß Logistik KG</ns2:Nm>
+					<ns2:PstlAdr>
+						<ns2:TwnNm>München</ns2:TwnNm>
+						<ns2:Ctry>DE</ns2:Ctry>
+					</ns2:PstlAdr>
+				</ns2:UltmtCdtr>
+			</ns2:CdtTrfTxInf>
+			<ns2:CdtTrfTxInf>
+				<ns2:PmtId>
+					<ns2:EndToEndId>E2E-1-2</ns2:EndToEndId>
+				</ns2:PmtId>
+				<ns2:Amt>
+					<ns2:InstdAmt Ccy="EUR">310.25</ns2:InstdAmt>
+				</ns2:Amt>
+				<ns2:UltmtDbtr>
+					<ns2:Nm>Fjordvik Shipping AS</ns2:Nm>
+					<ns2:PstlAdr>
+						<ns2:AdrLine>Strandkaien 2, Stavanger</ns2:AdrLine>
+					</ns2:PstlAdr>
+				</ns2:UltmtDbtr>
+				<ns2:Cdtr>
+					<ns2:Nm>Société Exemple SARL</ns2:Nm>
+					<ns2:PstlAdr>
+						<ns2:StrtNm>Rue de l'Exemple</ns2:StrtNm>
+						<ns2:BldgNb>9</ns2:BldgNb>
+						<ns2:PstCd>75002</ns2:PstCd>
+						<ns2:TwnNm>Paris</ns2:TwnNm>
+						<ns2:Ctry>FR</ns2:Ctry>
+					</ns2:PstlAdr>
+				</ns2:Cdtr>
+				<ns2:CdtrAcct>
+					<ns2:Id>
+						<ns2:IBAN>FR7630006000011234567890189</ns2:IBAN>
+					</ns2:Id>
+				</ns2:CdtrAcct>
+			</ns2:CdtTrfTxInf>
+		</ns2:PmtInf>
+		<ns2:PmtInf>
+			<ns2:PmtInfId>PMTINF-2</ns2:PmtInfId>
+			<ns2:PmtMtd>TRF</ns2:PmtMtd>
+			<ns2:PmtTpInf>
+				<ns2:SvcLvl>
+					<ns2:Cd>URGP</ns2:Cd>
+				</ns2:SvcLvl>
+			</ns2:PmtTpInf>
+			<ns2:ReqdExctnDt>
+				<ns2:Dt>2026-12-01</ns2:Dt>
+			</ns2:ReqdExctnDt>
+			<ns2:Dbtr>
+				<ns2:Nm>Fjordvik Handel AS</ns2:Nm>
+				<ns2:PstlAdr>
+					<ns2:TwnNm>Stavanger</ns2:TwnNm>
+					<ns2:Ctry>NO</ns2:Ctry>
+				</ns2:PstlAdr>
+			</ns2:Dbtr>
+			<ns2:DbtrAcct>
+				<ns2:Id>
+					<ns2:IBAN>NO8330001234567</ns2:IBAN>
+				</ns2:Id>
+			</ns2:DbtrAcct>
+			<ns2:DbtrAgt>
+				<ns2:FinInstnId>
+					<ns2:BICFI>FJRDNOKKXXX</ns2:BICFI>
+				</ns2:FinInstnId>
+			</ns2:DbtrAgt>
+			<ns2:CdtTrfTxInf>
+				<ns2:PmtId>
+					<ns2:EndToEndId>E2E-2-1</ns2:EndToEndId>
+				</ns2:PmtId>
+				<ns2:Amt>
+					<ns2:InstdAmt Ccy="JPY">150000</ns2:InstdAmt>
+				</ns2:Amt>
+				<ns2:Cdtr>
+					<ns2:Nm>東京サンプル商事株式会社</ns2:Nm>
+					<ns2:PstlAdr>
+						<ns2:AdrLine>千代田区丸の内1-1-1</ns2:AdrLine>
+						<ns2:AdrLine>100-0005 東京都 千代田区</ns2:AdrLine>
+					</ns2:PstlAdr>
+				</ns2:Cdtr>
+				<ns2:CdtrAcct>
+					<ns2:Id>
+						<ns2:Othr>
+							<ns2:Id>1234567</ns2:Id>
+						</ns2:Othr>
+					</ns2:Id>
+				</ns2:CdtrAcct>
+			</ns2:CdtTrfTxInf>
+			<ns2:CdtTrfTxInf>
+				<ns2:PmtId>
+					<ns2:EndToEndId>E2E-2-2</ns2:EndToEndId>
+				</ns2:PmtId>
+				<ns2:Amt>
+					<ns2:InstdAmt Ccy="INR">80000.00</ns2:InstdAmt>
+				</ns2:Amt>
+				<ns2:Cdtr>
+					<ns2:Nm>नमूना ट्रेडर्स प्राइवेट लिमिटेड</ns2:Nm>
+					<ns2:PstlAdr>
+						<ns2:Ctry>IN</ns2:Ctry>
+						<ns2:AdrLine>12, एमजी रोड</ns2:AdrLine>
+						<ns2:AdrLine>बेंगलुरु 560001</ns2:AdrLine>
+					</ns2:PstlAdr>
+				</ns2:Cdtr>
+				<ns2:CdtrAcct>
+					<ns2:Id>
+						<ns2:Othr>
+							<ns2:Id>000123456789</ns2:Id>
+						</ns2:Othr>
+					</ns2:Id>
+				</ns2:CdtrAcct>
+			</ns2:CdtTrfTxInf>
+		</ns2:PmtInf>
+	</ns2:CstmrCdtTrfInitn>
+</ns2:Document>

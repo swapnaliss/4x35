@@ -10,12 +10,15 @@
 //
 // The worker runs M2-01's pure `checkCsv` (`./csv.ts`: detect, decode, parse, ≤ 20,000 data rows):
 // the upload route asks for the verdict only (`check`), the parse job for the table too (`parse`).
+// M2-03: the same worker runs the pure pain.001 check (`./pain001.ts`, `readPain001`) for
+// `format: "pain001"` jobs.
 // The same file is the worker's entry. It imports Node built-ins only and loads the CSV module by a
 // dynamic import with its own extension, so it runs as built JavaScript (dist) and as TypeScript
 // source under Node's type stripping (tests).
 import { extname } from "node:path";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 import type { CsvCheck } from "./csv.js";
+import type { Pain001Check } from "./pain001.js";
 
 export const PARSE_LIMITS = Object.freeze({
   maxOldGenerationSizeMb: 256,
@@ -41,16 +44,37 @@ export type CsvVerdict =
   | { readonly ok: true; readonly format: CsvFormatOf; readonly rows: number }
   | { readonly ok: false; readonly format?: CsvFormatOf; readonly reason: string };
 
+/** The upload's pain.001 verdict: the check without the records (only their count crosses back). */
+export type Pain001Verdict =
+  | {
+      readonly ok: true;
+      readonly eol: Extract<Pain001Check, { ok: true }>["eol"];
+      readonly parties: number;
+    }
+  | { readonly ok: false; readonly reason: string };
+
 type Mode = "check" | "parse";
+type Format = "csv" | "pain001";
 interface Job {
+  readonly format: Format;
   readonly mode: Mode;
   readonly bytes: Uint8Array;
 }
 
 // ---- worker side ----------------------------------------------------------------------------------
 
-async function runInWorker(job: Job): Promise<CsvCheck | CsvVerdict> {
+async function runInWorker(
+  job: Job,
+): Promise<CsvCheck | CsvVerdict | Pain001Check | Pain001Verdict> {
   const ext = extname(new URL(import.meta.url).pathname) || ".js";
+  if (job.format === "pain001") {
+    const xml = (await import(
+      new URL(`./pain001${ext}`, import.meta.url).href
+    )) as typeof import("./pain001.js");
+    const check = xml.checkPain001(job.bytes);
+    if (job.mode === "parse" || !check.ok) return check;
+    return { ok: true, eol: check.eol, parties: check.records.length };
+  }
   const csv = (await import(
     new URL(`./csv${ext}`, import.meta.url).href
   )) as typeof import("./csv.js");
@@ -139,12 +163,22 @@ function enqueue<T>(job: Job): Promise<T | Failure> {
 
 /** The upload's check in a resource-limited worker; never rejects. */
 export async function checkCsvInWorker(bytes: Uint8Array): Promise<CsvVerdict> {
-  return enqueue<CsvVerdict>({ mode: "check", bytes });
+  return enqueue<CsvVerdict>({ format: "csv", mode: "check", bytes });
 }
 
 /** The parse job's check and table in a resource-limited worker; never rejects. */
 export async function parseCsvInWorker(bytes: Uint8Array): Promise<CsvCheck> {
-  const r = await enqueue<CsvCheck>({ mode: "parse", bytes });
+  const r = await enqueue<CsvCheck>({ format: "csv", mode: "parse", bytes });
   if (r.ok) return r;
   return "findings" in r ? r : { ok: false, reason: r.reason, findings: [] };
+}
+
+/** The pain.001 upload's check in a resource-limited worker; never rejects. */
+export async function checkPain001InWorker(bytes: Uint8Array): Promise<Pain001Verdict> {
+  return enqueue<Pain001Verdict>({ format: "pain001", mode: "check", bytes });
+}
+
+/** The pain.001 parse job's check and Record values in a resource-limited worker; never rejects. */
+export async function parsePain001InWorker(bytes: Uint8Array): Promise<Pain001Check> {
+  return enqueue<Pain001Check>({ format: "pain001", mode: "parse", bytes });
 }

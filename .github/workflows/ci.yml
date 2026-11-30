@@ -26,6 +26,13 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci
+      # The pain.001 XSDs (M2-03 `xsd.test.ts`) are not committed: fetched by sha256 from the pinned
+      # mirror, cached on the lock file so a mirror outage does not break CI (BL-01 7127754512).
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: schemas/xsd/*.xsd
+          key: xsd-${{ hashFiles('schemas/xsd.lock.json') }}
+      - run: ./scripts/fetch-xsd.sh
       - run: ./scripts/landing-checks.sh
 
   integration:

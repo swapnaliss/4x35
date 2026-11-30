@@ -16,6 +16,31 @@ export const RecordLocationSchema = z.discriminatedUnion("kind", [
     xpath: NonEmptyString,
     byteStart: z.number().int().nonnegative(),
     byteEnd: z.number().int().nonnegative(),
+    // pain.001 (M2-03): where the party sits and what the packs and linking need. Optional so a
+    // location written before M2-03 still parses.
+    /** 0-based `PmtInf` index; null for the initiating party. */
+    pmtInfIndex: z.number().int().nonnegative().nullable().optional(),
+    /** 0-based `CdtTrfTxInf` index within its `PmtInf`; null above transaction level. */
+    txIndex: z.number().int().nonnegative().nullable().optional(),
+    partyRole: NonEmptyString.optional(),
+    /** The element name of each original line (`AdrLine`, `StrtNm`, …), parallel to them. */
+    lineElements: z.array(NonEmptyString).readonly().optional(),
+    account: z
+      .object({
+        iban: z.string().nullable(),
+        other: z.string().nullable(),
+        bic: z.string().nullable(),
+      })
+      .optional(),
+    context: z
+      .object({
+        version: NonEmptyString,
+        serviceLevel: z.string().nullable(),
+        currencies: z.array(z.string()).readonly(),
+        debtorCountry: z.string().nullable(),
+        creditorCountry: z.string().nullable(),
+      })
+      .optional(),
   }),
   z.object({
     kind: z.literal("mt"),
