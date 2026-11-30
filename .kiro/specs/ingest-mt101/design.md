@@ -39,84 +39,91 @@ The reader and writer are pure functions of bytes (and, for the writer, the appr
 
 ### Reader: `packages/formats/src/mt101/read.ts`
 
+As built (types in `types.ts`):
+
 ```ts
-type MtLocation = {
-  kind: "mt";
-  message: number;
-  txIndex: number;
-  tag: "50" | "59";
-  option: "" | "A" | "C" | "F" | "G" | "H" | "L";
-  byteStart: number;
-  byteEnd: number;
-};
-
-type MtRecord = {
-  location: MtLocation;
+interface Mt101Location {
+  kind: "mt"; message: number; txIndex: number;
+  tag: string;            // "50", "59" (and every other tag for non-party fields)
+  option: string;         // "" | "A" | "C" | "F" | "G" | "H" | "L" for 50a/59a
+  byteStart: number; byteEnd: number;
+}
+interface Mt101Field { location: Mt101Location; lines: readonly string[] }   // every block-4 field
+interface Mt101Message { index: number; eol: "\r\n" | "\n"; fields: readonly Mt101Field[]; transactions: number }
+interface Mt101Party {
+  location: Mt101Location;
   partyRole: "debtor" | "creditor";
-  account: string | null;
-  name: string | null;
-  nameLines: readonly string[];
-  addressLines: readonly string[];
-  lines: readonly string[];            // every field line verbatim
-  countryHint: string | null;
-};
-
-type Finding = { code: `mt101.${string}`; message?: number; detail?: string };
+  account: string | null;            // first line without its "/", when it starts with "/"
+  partyIdentifier: string | null;    // 50F only: a first line `CODE/CC/id`, verbatim
+  nameLines: readonly string[];      // F: the `1/` lines with their code; free format: the first line
+  name: string | null;               // F: the `1/` lines' text joined by "\n"; free format: the first line
+  addressLines: readonly string[];   // F: `2/` and `3/` lines with their codes; free format: the rest
+  lines: readonly string[];          // every line of the field, verbatim
+  countryHint: string | null;        // F: the first `3/CC/` line's code when core knows it
+}
+interface Mt101Finding { code: Mt101FindingCode; target?: string; length?: number; limit?: number;
+  characters?: readonly string[]; message?: number }   // never the value itself
 
 function readMt101(bytes: Uint8Array):
-  | { ok: true; eol: "\r\n" | "\n"; records: MtRecord[] }
-  | { ok: false; findings: Finding[] };
+  | { ok: true; eol: "\r\n" | "\n"; messages: readonly Mt101Message[]; parties: readonly Mt101Party[] }
+  | { ok: false; findings: readonly Mt101Finding[] };
+function inspectMt101(bytes: Uint8Array, maxRows = MAX_DATA_ROWS): /* readMt101, or { ok: false, tooMany: true, eol } */;
 ```
 
 Steps:
-1. Build a latin1 view of the bytes. Find each `{1:` message start and match its blocks by brace depth.
-2. In `{4:`, split lines on the file's EOL. A field starts at a line that begins with `:`, tag digits and letter, then `:`. A continuation line does not start with `:`. The block ends at a line `-}`.
-3. Sequence_A is the fields before the first `:21:`; each `:21:` starts a Sequence_B. `txIndex` counts them.
-4. For each `:50x:` and `:59x:` field, the option is the letter after the digits (or empty). Addressless options give no Record.
-5. Each line is decoded with `TextDecoder("utf-8", {fatal: true})`. A failure gives `mt101.decode_error`.
-6. Byte offsets are taken from the latin1 string indices (one char = one byte), so `byteStart` and `byteEnd` address the original bytes directly.
+1. The whole file is decoded once with `TextDecoder("utf-8", {fatal: true})`; a failure gives `mt101.decode_error`. A UTF-8 BOM is skipped (offsets still count it).
+2. Build a latin1 view of the bytes (one character per byte). Each `{1:` starts a message; it runs to the next `{1:` or the end of the file.
+3. In the message, `{4:` must be followed by CRLF or LF (the message's EOL) and closed by `<EOL>-}`; otherwise `mt101.malformed`. Lines between are split on that EOL.
+4. A field starts at a line `:<2 digits><optional letter>:`; following lines continue it. Text before the first field is `mt101.malformed`.
+5. Sequence_A is the fields before the first `:21:`; each `:21:` starts a Sequence_B. `txIndex` counts them.
+6. Every field is returned (`messages[].fields`) with its lines decoded as UTF-8; parties are made from 50F, 50H, 59 and 59F only.
+7. Byte offsets are the latin1 string indices, so `byteStart` and `byteEnd` address the original bytes directly.
 
-`countryHint` uses `countryByAlpha2` from `packages/core/src/structuring/countries.ts`.
+`countryHint` uses `countryByAlpha2` from `@4x35/core` (the bundled country list).
 
 ### Writer: `packages/formats/src/mt101/write.ts`
 
 ```ts
-type ApprovedFields = Readonly<Partial<Record<
-  "StrtNm" | "BldgNb" | "BldgNm" | "Flr" | "Room" | "PstBx" | "PstCd" | "TwnNm"
-  | "TwnLctnNm" | "DstrctNm" | "CtrySubDvsn" | "Ctry", string>> & { AdrLine?: readonly string[] }>;
-
+interface Mt101AddressFields {     // approved values by element name (`ELEMENTS` in core)
+  StrtNm?, BldgNb?, BldgNm?, Flr?, Room?, PstBx?, PstCd?, TwnNm?, TwnLctnNm?, DstrctNm?,
+  CtrySubDvsn?, Ctry?: string; AdrLine?: readonly string[];
+}
 type RenderResult =
-  | { ok: true; text: string }
-  | { ok: false; findings: Finding[] };
+  | { ok: true; text: string; lines: readonly string[] }   // text starts with `:59F:` / `:50F:`
+  | { ok: false; findings: readonly Mt101Finding[] };
 
-function renderField59F(account: string | null, nameLines: readonly string[], fields: ApprovedFields, eol?: "\r\n" | "\n"): RenderResult;
-function renderField50F(account: string | null, nameLines: readonly string[], fields: ApprovedFields, eol?: "\r\n" | "\n"): RenderResult;
-function spliceField(original: Uint8Array, location: MtLocation, newText: string): Uint8Array;
-function rewriteField(original: Uint8Array, location: MtLocation, rendered: RenderResult):
-  { bytes: Uint8Array; findings: Finding[] };
+function renderField59F(account: string | null, nameLines: readonly string[], fields: Mt101AddressFields, options?: { eol?: "\r\n" | "\n" }): RenderResult;
+// 50F: the first line is mandatory, passed verbatim: `/account` or a party identifier `CODE/CC/id`.
+function renderField50F(firstLine: string, nameLines: readonly string[], fields: Mt101AddressFields, options?: { eol?: "\r\n" | "\n" }): RenderResult;
+function renderField(location: { tag; option }, lines: readonly string[], eol): string;   // re-emit a read field
+function spliceField(original: Uint8Array, location: { byteStart; byteEnd }, newText: string): Uint8Array;
+function spliceFields(original: Uint8Array, edits: readonly { location; text }[]): Uint8Array;   // last first; overlap throws
+function rewriteField(original: Uint8Array, location: { byteStart; byteEnd }, rendered: RenderResult):
+  { bytes: Uint8Array; findings: readonly Mt101Finding[] };
 ```
 
-`renderField59F` and `renderField50F` build the text after the tag line: `:59F:` or `:50F:` is the first line, then the account line, then coded lines. The element names are those of `ELEMENTS` in `packages/core/src/elements.ts`.
+`nameLines` are given without the `1/` code. The CRLF default is the FIN standard; the export passes the message's EOL.
 
 Render order of `2/` lines: `StrtNm` and `BldgNb` joined by a space on one line when the joined value fits 33 characters, else one line each; then `BldgNm`, `Flr`, `Room`, `PstBx`, `DstrctNm`, `TwnLctnNm`, `CtrySubDvsn`, then each `AdrLine`. The `3/` line is `3/<Ctry>/<TwnNm>` or `3/<Ctry>/<PstCd> <TwnNm>`.
 
-Checks, in order, each adding a Finding and no text:
-1. Charset (`Mt101_Charset_Check`) on every new value: `mt101.charset`.
+Checks, each adding a Finding and no text (all run, so a caller receives every Finding at once):
+1. Charset on every new value and on the first line: `mt101.charset`.
 2. Length of each value after its `n/` code, in code points: more than 33 gives `mt101.value_too_long`.
-3. Number of coded lines after the account line: more than 4 gives `mt101.value_too_long`.
-4. Account line, `/` included: more than 35 gives `mt101.value_too_long`.
+3. No `Ctry` or no `TwnNm` for the `3/` line: `mt101.town_country_required`.
+4. Number of coded lines after the first line: more than 4 gives `mt101.value_too_long` (target `lines`).
+5. First line (account with its `/`, or the 50F identifier): more than 35 gives `mt101.value_too_long`.
 
-All checks run, so a caller receives every Finding at once. `spliceField` is `bytes[0..byteStart] + utf8(newText) + bytes[byteEnd..]`. `rewriteField` calls `spliceField` only when the render succeeded; otherwise it returns the original bytes and the Findings.
+`spliceField` is `bytes[0..byteStart] + utf8(newText) + bytes[byteEnd..]`. `rewriteField` calls `spliceField` only when the render succeeded; otherwise it returns the original bytes and the Findings.
 
 ### Charset: `packages/formats/src/mt101/charset.ts`
 
-`mt101CharsetFindings(value)` uses `charactersOutside(value, "swift-x")` from `packages/core/src/rules/charsets.ts` and returns one `mt101.charset` Finding naming the distinct characters. It never replaces a character. The `swift-x` set is not verified against a captured source yet (`verified: false`, BL-01), so the check reports against the set core holds and the audit report must not present it as certified.
+`nonXCharacters(value)`, `isXLine(value)` and `charsetFinding(target, value)` use core's `CHARSETS["swift-x"]` without CR and LF (which only separate lines). `charsetFinding` returns one `mt101.charset` Finding naming the distinct characters in order. It never replaces a character. The `swift-x` set is not verified against a captured source yet (`verified: false`, BL-01), so the check reports against the set core holds and the audit report must not present it as certified.
 
 ### Server integration (owned by the `ingest` spec, consuming this codec)
 
-- **Upload route.** Content sniffing accepts a `.txt` upload with no `kind` field when the content starts with a `{1:` block and holds `{4:`. The batch stores kind `payment_file`, format `mt101`, encoding `utf-8` and the EOL. A Finding gives `422 application/problem+json` with `batchId` and `reason`, the batch is inserted and moved to `failed(reason)` in the same transaction, and no job is enqueued.
-- **Worker thread.** `parse-worker.ts` gets an `mt101` entry beside `csv` with the same limits (size, time, row count).
-- **Parse job.** `ingest.parse-mt101` re-reads the stored bytes with `readMt101`, inserts Records, then enqueues the country structuring jobs in chunks of at most 200 record ids, in one transaction. It is idempotent by (batch, pack, step, chunk): a second run leaves the stored records unchanged.
+- **Upload route.** `declaredKind` treats a `.txt` upload with no `kind` field as MT101 when core's `sniffKind` says MT101 (content starts with `{1:`); every other mismatch stays the guard's `upload.kind_mismatch`. The batch stores kind `payment_file`, format `mt101`, encoding `utf-8` and the EOL. A Finding gives `422 application/problem+json` with `batchId` and `reason`, the batch is inserted and moved to `failed(reason)` in the same transaction, and no job is enqueued.
+- **Worker thread.** `parse-worker.ts` gets an `mt101` entry beside `csv` with the same limits (heap, time, one parse at a time): `checkMt101InWorker` (upload: EOL and party count) and `parseMt101InWorker` (job: the parties), both running `apps/server/src/ingest/mt101.ts` `checkMt101`.
+- **Parse job.** `ingest.parse-mt101` locks the batch, re-reads the stored bytes in the worker, inserts one Record per party (`location`, `partyRole`, `name`, `originalLines` = the address lines, `countryHint`), then fans out the country structuring jobs in chunks of at most 200 record ids, in one transaction. A replay finds the batch no longer `uploaded` and changes nothing; the enqueue is keyed by (batch, pack, step, chunk).
 - **Limits.** The number of Mt_Records counts against `rows.limit` (20,000) and the daily row quota.
 
 ### Fixtures: `fixtures/ingest/mt101/*.txt`
@@ -139,13 +146,13 @@ FOR ALL generated MT101 messages and all Mt_Records of them and all valid new fi
 
 ### Property 2: P2 re-emitting every field unchanged returns the original bytes (P-MT-2)
 
-FOR ALL generated MT101 messages, THE Mt101_Writer SHALL satisfy: re-emitting every Mt_Record's original lines through `spliceField` (in reverse byte order) returns bytes identical to the original.
+FOR ALL generated MT101 messages, THE Mt101_Writer SHALL satisfy: re-emitting every block-4 field (and, separately, every Mt_Record) from its read lines with `renderField` through `spliceFields` returns bytes identical to the original.
 
 **Validates: Requirements 6.3, 7.2**
 
 ### Property 3: P3 every emitted line is at most 35 characters and in the SWIFT X set, or the write is refused (P-MT-3)
 
-FOR ALL generated approved fields, account and name lines, THE Mt101_Writer SHALL satisfy: either every line of the rendered text is at most 35 code points and every character is in the Swift_X_Set, or the result is `ok: false` with at least one Finding of `mt101.value_too_long` or `mt101.charset`, and `rewriteField` returns the original bytes.
+FOR ALL generated approved fields, account and name lines, THE Mt101_Writer SHALL satisfy: either every line of the rendered text (the first without its `:<tag>F:`) is at most 35 code points, every character is in the Swift_X_Set and every given value stands whole on some line (never shortened), or the result is `ok: false` with at least one Finding of `mt101.value_too_long`, `mt101.charset` or `mt101.town_country_required`, and `rewriteField` returns the original bytes.
 
 **Validates: Requirements 3.5, 4.1, 4.2, 4.3, 4.4, 5.1, 5.2, 7.3**
 
@@ -156,22 +163,25 @@ FOR ALL generated approved fields, account and name lines, THE Mt101_Writer SHAL
   - `mt101Message`: builds a file from blocks `{1:}`, `{2:}`, `{3:}`, `{4:...-}`, `{5:}` with Sequence_A and 1 to 4 Sequence_B, every option of 50a and 59a, CRLF or LF, and a mix of non-party fields.
   - `partyText`: SWIFT X letters plus, in a separate run share, Unicode letters from CJK, Devanagari, Arabic, Cyrillic and Latin with diacritics (NFC and NFD), whitespace runs of 3 or more, tabs and non-breaking spaces. The generator for P1 and P2 may produce UTF-8 text because the codec keeps original bytes; the generator for P3 produces both X-set and non-X-set text, to hit both outcomes.
   - Lengths: values of 32, 33, 34 characters after a code, accounts of 34, 35, 36 characters, and 3, 4, 5 coded lines. Lengths 34, 35 and 36 are also used for whole lines.
-- **Files**: `packages/formats/src/mt101/mt101.property.test.ts`, three tests, names contain `P1 P-MT-1`, `P2 P-MT-2` and `P3 P-MT-3`. A comment `**Feature: ingest-mt101, Property <n>: <text>**` sits above each test.
-- **Planted bugs**: one deliberately wrong implementation per property, run before the real code is restored, with the counterexample and seed recorded in the table below and in `docs/kiro-usage.md`.
+- **Files**: `packages/formats/src/mt101/mt101.property.test.ts`: one `describe` per property titled `P<n> (P-MT-<n>)`, each with the property test (≥ 500 runs, `FC_NUM_RUNS` can raise it) and its planted-bug test; plus a reader model check (generated parties equal the read parties). The P3 test also asserts that both outcomes occur (more than 10% of renders succeed).
+- **Planted bugs**: one deliberately wrong implementation per property, with the seed and counterexample recorded in the table below.
 
-| Property | Planted bug (to run) | Counterexample | Seed |
+| Property | Planted bug (as run) | Caught | Seed |
 |---|---|---|---|
-| P1 (P-MT-1) | `spliceField` also trims trailing whitespace of the byte after the field | to be recorded in task 6.1 | to be recorded |
-| P2 (P-MT-2) | the re-emit normalises the EOL of a replaced field to LF | to be recorded in task 6.2 | to be recorded |
-| P3 (P-MT-3) | the renderer cuts a value to 33 characters instead of returning `mt101.value_too_long` | to be recorded in task 6.3 | to be recorded |
+| P1 (P-MT-1) | the splice also swallows the EOL after the field (`byteEnd + EOL`) | after 1 run: the first generated file with a party | 2041 |
+| P2 (P-MT-2) | the re-emit joins lines with LF whatever the message's EOL | after 3 runs: a CRLF file with a multi-line field | 2042 |
+| P3 (P-MT-3) | values cut to 33 characters instead of refused | after 50 runs: `{tag:"50", nameLines:["A"×36, "A"], TwnNm:"A", Ctry:"DE"}` | 2043 |
+
+The planted implementations live in `mt101.property.test.ts` (one test per property asserts that `fc.check` fails on it with the seed above and logs the counterexample); the real code was never changed. Kiro's P1 bug ("trims whitespace of the byte after the field") became the EOL swallow, which the generator always reaches. P3's statement gained "every given value stands whole on some line": without it, cutting a value keeps every line valid and the planted bug would pass.
 
 ## Error Handling
 
 - No MT101 message or no Block_4: `mt101.malformed`; the upload returns 422 and the batch is `failed(reason)`.
-- Invalid UTF-8 in a Party_Field line: `mt101.decode_error`; same rejection path.
+- Invalid UTF-8 anywhere in the file: `mt101.decode_error`; same rejection path; the batch's encoding is stored as `unknown`.
 - Value too long, too many lines or account too long: `mt101.value_too_long`; the writer returns no text and `rewriteField` keeps the original bytes.
 - Character outside the Swift_X_Set: `mt101.charset`; same behavior. No character is replaced.
-- Row count over 20,000: raised by the Upload_Service as `rows.limit`, same rejection path as CSV.
+- Row count over 20,000: `inspectMt101` reports `tooMany`, the Upload_Service fails the batch with `rows.limit` (EOL still stored), same rejection path as CSV.
+- Missing country or town for the `3/` line: `mt101.town_country_required`; the writer returns no text.
 
 ## Testing Strategy
 
@@ -179,7 +189,7 @@ FOR ALL generated approved fields, account and name lines, THE Mt101_Writer SHAL
 - `read.test.ts`: each fixture returns the expected records (R9.5); no Record for 50C, 50G, 50L, 59A; `message` and `txIndex` for a two-message file; account present and absent; `IDNO/DE/123` is not an account; codes 4 to 8 stay in `lines` and out of address lines; `mt101.malformed` and `mt101.decode_error`; CRLF and LF detection.
 - `write.test.ts`: ticket AC 4: a 59F built from fields with a 40-character street yields `mt101.value_too_long` and `rewriteField` returns bytes identical to the input; street and number on one line when they fit; postcode form of the `3/` line; five coded lines; a 36-character account line.
 - `charset.test.ts`: a value with `é` or `東` yields `mt101.charset` and is not replaced.
-- `purity.test.ts`: no source file in `src/mt101/` imports a DB, framework or Node I/O module.
+- `test/purity.test.ts` (M2-01, scans `src/` recursively): no source file in `src/mt101/` imports a DB, framework or Node I/O module.
 
 **Property tests**: P1 to P3 as above.
 

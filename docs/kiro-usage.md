@@ -194,3 +194,19 @@ Claude Code implemented the tasks and reviewed Kiro's spec against the ticket. T
 - Kiro's change to the first sentence of `tasks.md` Status was kept and dated.
 
 **M2-07 total: 9.13 credits** (151.09 → 160.22; the pool is shared with concurrent workers, BL-01 7183592046).
+
+### M2-04 · ingest-mt101 spec
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-11-30 | M2-04 | Spec | `--mode spec` created `.kiro/specs/ingest-mt101/` from the ticket, the sibling `ingest-csv` spec, core's `swift-x` charset, `RecordLocationSchema` and `ELEMENTS`, with the implementation decisions supplied in the prompt (latin1 byte view with UTF-8 line decoding, CRLF/LF per file, `mt101.decode_error` / `mt101.malformed` → 422 + `failed` batch, the `mt` location `{message, txIndex, tag, option, byteStart, byteEnd}`, parties 50F/50H → debtor and 59/59F → creditor, F lines kept with their codes, the `2/`/`3/` render order, 33-character values and 4 coded lines → `mt101.value_too_long`, `ingest.parse-mt101` and the worker entry, `.txt` sniffing): EARS `requirements.md` (R1–R10), `design.md` with P1 `P-MT-1`, P2 `P-MT-2`, P3 `P-MT-3` and a planted-bug table, `tasks.md` (11 tasks, 15 waves), `.config.kiro`; each file says `ingest-mt101` is a child of `ingest` | CLI 3.7.1 | 5.87 | 155.10 |
+
+Claude Code implemented the code and tests from the spec's tasks; Kiro wrote the spec. Review edits to Kiro's spec
+(Claude Code): R1–R10 diffed against the ticket's scope and AC (nothing invented beyond the supplied decisions). R1.6
+now reads "the file is not valid UTF-8" (the file is decoded once); R7.6 records the planted bugs in `design.md`, not in
+this log; `design.md` interfaces and steps aligned with the code as built (`renderField50F` takes the verbatim first
+line, `renderField`/`spliceFields` for re-emitting, `partyIdentifier`, `mt101.town_country_required`, the charset
+helpers on core's `CHARSETS`); the P1 planted bug became "the splice swallows the EOL after the field", and P3 gained
+"every given value stands whole on some line" so that its planted bug (values cut to 33 characters) is caught (seeds
+2041–2043, table in `design.md`); tasks marked `[x]` after the gate passed. **M2-04 total: 5.87 credits** (149.23 →
+155.10; the pool is shared with concurrent workers, BL-01 7183592046).

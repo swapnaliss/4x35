@@ -49,7 +49,7 @@ Out of scope: MT-to-MX conversion beyond addresses, fields other than 50a and 59
 3. THE Mt101_Reader SHALL accept CRLF and LF as the EOL and detect the EOL of each file.
 4. THE Mt101_Reader SHALL perform no I/O.
 5. IF the file holds no MT101 message or an Mt101_Message has no Block_4, THEN THE Mt101_Reader SHALL return the Finding `mt101.malformed` and no Mt_Record.
-6. IF a line of a Party_Field is not valid UTF-8, THEN THE Mt101_Reader SHALL return the Finding `mt101.decode_error` and no Mt_Record.
+6. IF the file is not valid UTF-8, THEN THE Mt101_Reader SHALL return the Finding `mt101.decode_error` and no Mt_Record.
 
 ### Requirement 2: Produce Records for fields 50a and 59a
 
@@ -92,7 +92,7 @@ Out of scope: MT-to-MX conversion beyond addresses, fields other than 50a and 59
 2. IF the rendered field would hold more than 4 coded lines after the account line, THEN THE Mt101_Writer SHALL return the Finding `mt101.value_too_long` and no rendered text.
 3. IF the account line, including its leading `/`, is longer than 35 characters, THEN THE Mt101_Writer SHALL return the Finding `mt101.value_too_long` and no rendered text.
 4. IF a render fails, THEN `rewriteField(original, location, rendered)` SHALL return the original bytes unchanged together with the Findings.
-5. WHEN a render succeeds, THE Mt101_Writer SHALL measure length in Unicode code points.
+5. THE Mt101_Writer SHALL measure length in Unicode code points.
 
 ### Requirement 5: Refuse characters outside the SWIFT X set
 
@@ -126,7 +126,7 @@ Out of scope: MT-to-MX conversion beyond addresses, fields other than 50a and 59
 3. FOR ALL generated field values, THE Mt101_Writer SHALL emit only lines of at most 35 characters in the Swift_X_Set, or refuse the write with a Finding (`P-MT-3`).
 4. THE test suite SHALL run each of `P-MT-1`, `P-MT-2` and `P-MT-3` as one fast-check test with at least 500 runs.
 5. THE test suite SHALL generate messages with whitespace runs, tabs, non-breaking spaces, NFC and NFD forms, Unicode letters from the countries in scope, and value lengths of 34, 35 and 36 characters.
-6. THE Kiro_Usage_Log SHALL record, for each of the three properties, one deliberately wrong implementation with its counterexample and seed.
+6. THE design SHALL record, for each of the three properties, one deliberately wrong implementation with its counterexample and seed.
 
 ### Requirement 8: Accept MT101 through the upload route
 
