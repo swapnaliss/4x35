@@ -227,3 +227,20 @@ Review edits to Kiro's spec (Claude Code):
 - Tasks were ticked after the gate passed.
 
 **M2-23 total: 34.67 credits** (160.22 → 194.89). This is a pool delta and may include a concurrent worker (BL-01 7183592046).
+
+### M2-02 · ingest-xlsx spec
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-11-30 | M2-02 | Spec | `--mode spec` (`--no-interactive --trust-all-tools --trust-workspace`) created `.kiro/specs/ingest-xlsx/` from the ticket, ADR 0011, the sibling `ingest-csv`/`ingest-mt101` specs, the security-baseline spec, `ParsedTable`/`extractRecords`, the guard, `RecordLocationSchema` and the ingest glue. The prompt supplied the implementation decisions: SheetJS 0.20.3 from the cdn tarball and only `src/xlsx/` importing it, the `parseXlsx`/`XlsxTable` shape with sheet row numbers, the header-row and default-sheet rules, `writeXlsx` appending `escapeCell` text cells and always re-writing, the chromium-i18n leading-zero rule stored in `location.findings`, `classifyWorkbook` with the guard's ZIP checks first and 415 URN problem types per refused format, the `FORMATS` row, worker entry and `ingest.parse-xlsx` job, and the fixture builder. Output: EARS `requirements.md` (R1–R14), `design.md` with P1 `P-XLSX-1`, P2 `P-XLSX-2`, P3 `P-XLSX-3` and a planted-bug table, `tasks.md` (16 tasks, 18 waves), `.config.kiro`; each file says `ingest-xlsx` is a child of `ingest` | CLI 3.7.1 | ≤ 34.67 (pool delta shared with M2-23) | 194.89 |
+
+Claude Code implemented the code and tests from the spec's tasks; Kiro wrote the spec. Kiro ran while the codec was being
+written, so it read some files in progress and called the `ZipEntry` change "uncommitted, owned by security-baseline".
+Review edits to Kiro's spec (Claude Code):
+- R1–R14 were diffed against the ticket's scope and AC; nothing was invented beyond the decisions supplied.
+- The planted-bug table was filled in with the bugs and results as built: dropped formula text (P1), new columns over the last used column (P2) and raw new values (P3), each caught at seed 20261202.
+- The `ZipEntry` note was corrected: M2-02 added the fields (additive).
+- An "As-built notes (M2-02)" section was added to `design.md`. It covers the SheetJS read and write options (`cellDates: false`, shared strings), the `_xHHHH_`/CR encoding and the CRLF fold that the generator found, the dense-row fill, the General-number text rule, the stored-width loop, the per-country leading-zero rule (23 countries re-derived from the snapshot by a test), the refusal routing, and the test files as built (one property file instead of three).
+- Tasks were marked `[x]` after the gate passed.
+
+**M2-02 total: within 34.67 credits** (160.22 → 194.89). This is the same pool window M2-23 logged: both specs ran at the same time, so the 34.67 covers both tickets and the split is unknown (BL-01 7183592046).

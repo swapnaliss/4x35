@@ -210,9 +210,9 @@ FOR ALL generated new values whose text starts with `=`, `+`, `-` or `@`, THE Xl
 
 | Property | Planted bug | Caught | Seed |
 |---|---|---|---|
-| P1 (P-XLSX-1) | `parseXlsx` re-detects the Header_Row by index 0 of `!ref`'s first row instead of searching for the first all-text non-blank row, so a workbook with a blank or non-text first row returns a different `headers`/`rows` split than the one `writeXlsx` was given | _recorded at task execution_ | _recorded at task execution_ |
-| P2 (P-XLSX-2) | `writeXlsx` calls `X.write` with `cellDates: false` while the read used `cellDates: true`, so a date cell's `t` flips from `"d"` back to `"n"` on the write-then-read cycle even though no new column touches that cell | _recorded at task execution_ | _recorded at task execution_ |
-| P3 (P-XLSX-3) | the new-value writer sets `t: "s"` but forgets to call `escapeCell`, writing the raw value (e.g. `"=A1"`) as plain text, so a spreadsheet application reinterprets it as a formula on open even though SheetJS's own `t` is `"s"` | _recorded at task execution_ | _recorded at task execution_ |
+| P1 (P-XLSX-1) | the writer drops every formula's text and keeps its cached value (`dropsFormulas` in `xlsx.property.test.ts`) | run 1 | 20261202 |
+| P2 (P-XLSX-2) | the new columns start on the last used column instead of after it, overwriting it (`overwritesLastColumn`) | run 1 | 20261202 |
+| P3 (P-XLSX-3) | new values are written as typed: the `escapeCell` quote is removed and a leading `=` becomes a formula (`writesRaw`) | run 2 | 20261202 |
 
 ## Error Handling
 
@@ -224,7 +224,7 @@ FOR ALL generated new values whose text starts with `=`, `+`, `-` or `@`, THE Xl
 - Workbook classifies as `xls`/`xlsb`/`xlsm`/`ods`: **no batch is written**; 415 with a format-specific URN type (`upload.xls_not_supported`, etc.) — this is the one rejection path in this spec that differs from every other `failed(reason)` path, because the file was never accepted as an upload attempt of a supported kind at all (Requirement 4.7).
 - Parse worker timeout/crash: `failed("parse.timeout")`/`failed("parse.crashed")` — unchanged, shared infrastructure (M1-08).
 - Daily row quota exceeded: `failed("quota.rows_per_day")` — unchanged, shared infrastructure.
-- Cross-cutting note: `classifyWorkbook`'s `readZipDirectory` call depends on the `ZipEntry.method`/`.offset` fields that are a staged, uncommitted change to `packages/core/src/ingest/guard.ts` as of this design (`git diff` shows it unstaged). This spec does not own that file (a Hot File per steering), but `classifyWorkbook` cannot classify `.xlsb`/`.xlsm` correctly without it (it needs to inflate `[Content_Types].xml` by its ZIP entry offset and compression method). The task list must confirm this diff lands (by this ticket or a prerequisite) before `detect.ts`'s own tests can pass, and must not re-derive a second, conflicting change to the same Hot File.
+- `classifyWorkbook` reads `[Content_Types].xml` by its central-directory entry: M2-02 added `method` and `offset` to core's `ZipEntry` (`packages/core/src/ingest/guard.ts`, additive; the guard's own checks are unchanged).
 
 ## Testing Strategy
 
@@ -262,3 +262,19 @@ FOR ALL generated new values whose text starts with `=`, `+`, `-` or `@`, THE Xl
 | R12 (fixtures) | Fixtures component |
 | R13 (integration tests) | Testing Strategy — integration tests |
 | R14 (traceability, module boundary) | `purity.test.ts`; `docs/kiro-usage.md` entry; this table |
+
+## As-built notes (M2-02)
+
+Claude Code's review of this spec against the code as built. Where this section and the text above differ, this section is right.
+
+- **Read options** (`sheet.ts` `READ_OPTIONS`): `type: "array"`, `dense: true`, `cellFormula`, `cellNF`, `cellText`, and `cellDates: false`, so a date is the stored serial number with its date format (`t: "n"`, `z`). The writer uses the same read. It writes with `type: "array"`, `bookType: "xlsx"`, `bookSST: true` and `compression: true`. The steps above that say `type: "buffer"` and `cellDates: true` are superseded.
+- **Text encoding on write.** SheetJS's reader decodes `_xHHHH_` (either case) in every text, and its writer does not encode it. XML also drops CR. So `writeXlsx` encodes every text cell before writing (`encodeXstring`): an underscore that starts `_xHHHH_` becomes `_x005F_`, and CR becomes `_x000D_`. Shared strings are used because SheetJS decodes inline strings inconsistently. The property generator found both problems; P-XLSX-1 holds only with this encoding.
+- **CRLF in cells.** SheetJS's reader folds CRLF to LF on every text it reads. The written file holds `_x000D_` (Excel reads it back as CR), but a SheetJS re-read shows LF. P-XLSX-3 therefore compares new values with CRLF folded.
+- **Dense rows.** SheetJS's dense writer reads `!data[r]` for each row of `!ref` without checking it. `writeXlsx` gives every row of the range an array before writing.
+- **Cell text** (`cellText`): a whole number in `General` format is its exact digits, because Excel's General display rounds long numbers such as account numbers to `1.23457E+13`. Otherwise the text is `w`, else the raw value. A formula cell's text is its cached value.
+- **Width.** The parser's row width is the longest stored row from the header down, not `!ref`. A declared range such as `A1:XFD1048576` over a few cells would otherwise cost a loop over 16,384 columns per row.
+- **Leading zeros.** The check is `leadingZeroFindings(headers, rows, {sheet, countryColumn?})`. A postcode column on a row whose country is named is judged only by that country's fixed length from `CHROMIUM_POSTCODE_DIGITS`. A country without a fixed digit-only length gives no finding: a 6-digit RU postcode in a column with 5-digit DE ones is whole. Without a country, the expected length is the longest all-digit value. `postcode-digits.test.ts` re-derives the table from `data/chromium-i18n/*.json`, giving 23 countries (IE is excluded because its pattern takes letters). The finding carries `{row, column, digits, expected}` and never the value.
+- **Refusal routing.** The file extensions `.xls`, `.xlsb`, `.xlsm` and `.ods` declare the kind `xlsx`, so the guard's ZIP checks run first. The route classifies when the guard passes an XLSX, or refuses it with `zip.not_xlsx` or `upload.unknown_format` (OLE2 `.xls` holds NUL bytes, so it is not sniffed). It answers 415 with `type` `urn:4x35:problem:upload.<fmt>_not_supported` (`REFUSED_WORKBOOKS` in `routes.ts`). `problem()` takes an optional type, and `ProblemSchema.type` is a string.
+- **Server reasons**: `xlsx.unreadable`, `xlsx.no_header`, `xlsx.format_unsupported` (a non-xlsx file that reached the parser), `xlsx.no_address_columns`, and `rows.limit`. The batch is `master_list` / `xlsx` with encoding `utf-8` and null delimiter and EOL. The record location is `{kind: "cell", sheet, row: sheetRow, columns, findings?}`.
+- **Files as built.** There is one property file, `xlsx.property.test.ts`, holding P-XLSX-1..3 (300 runs each, seed 20261202) and the planted-bug run. Classification, parsing, extraction and the leading-zero cases are in `parse.test.ts` over the fixtures, and the postcode table is in `postcode-digits.test.ts`. `write.test.ts`, `detect.test.ts`, `leading-zero.test.ts` and `fixtures.test.ts` are not separate files: the properties and `parse.test.ts` cover their cases. The fixtures are checked byte for byte by `make-fixtures.ts --check`, because SheetJS writes them deterministically.
+- **Generators**: 1 to 3 sheets, each with a header row of non-blank text and 0 to 8 data rows. A cell is full-Unicode grapheme text, a tricky literal (`_x0041_`, CRLF, formula prefixes, quotes, CJK/Arabic/Devanagari/Cyrillic/Greek, emoji), an integer or double (never -0), a boolean, a date serial with a date format, a formula with its cached value (number, text or boolean), or empty. The 0–50 rows and the merged-range generator above were not built: a merged header range is in the `two-sheet.xlsx` fixture.
