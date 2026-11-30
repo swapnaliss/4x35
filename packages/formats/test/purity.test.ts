@@ -36,4 +36,13 @@ describe("packages/formats is pure", () => {
     expect(importers("sax")).toEqual(["pain001/scan.ts"]);
     expect(importers("xmllint-wasm")).toEqual(["pain001/xsd.ts"]);
   });
+
+  it("XLSX (M2-02): only sheet.ts loads SheetJS and only detect.ts loads zlib", () => {
+    const importers = (pkg: string) =>
+      sources(SRC)
+        .filter((f) => new RegExp(`from\\s+["']${pkg}["']`).test(readFileSync(f, "utf8")))
+        .map((f) => f.slice(SRC.length));
+    expect(importers("xlsx")).toEqual(["xlsx/sheet.ts"]);
+    expect(importers("node:zlib")).toEqual(["xlsx/detect.ts"]);
+  });
 });

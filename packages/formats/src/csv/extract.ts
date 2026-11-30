@@ -4,6 +4,15 @@
 import { countryByAlpha2 } from "@4x35/core";
 import type { ParsedTable } from "./types.js";
 
+/**
+ * The part of a table `extractRecords` reads: M2-01's `ParsedTable`, or an XLSX sheet's table
+ * (M2-02), whose `index` is the sheet row number.
+ */
+export interface RecordSource {
+  readonly headers: ParsedTable["headers"];
+  readonly rows: readonly { readonly index: number; readonly cells: readonly string[] }[];
+}
+
 export const ADDRESS_COLUMNS = ["address1", "address2", "address3", "address4"] as const;
 export const NAME_COLUMN = "name";
 export const COUNTRY_COLUMN = "country";
@@ -21,8 +30,9 @@ export interface CsvColumnMap {
 export interface ExtractedRecord {
   readonly location: {
     readonly kind: "cell";
-    readonly sheet: null;
-    /** Record number in the file (header = 1). */
+    /** The sheet name of an XLSX record (M2-02); null for a CSV. */
+    readonly sheet: string | null;
+    /** Record number in the file (header = 1); for XLSX the sheet row number. */
     readonly row: number;
     /** Headers of the non-empty address and country cells, in `originalLines` order. */
     readonly columns: readonly string[];
@@ -54,7 +64,11 @@ export function defaultColumnMap(headers: readonly string[]): CsvColumnMap {
 }
 
 /** One record per data row that has any non-blank cell. */
-export function extractRecords(table: ParsedTable, columnMap: CsvColumnMap): ExtractedRecord[] {
+export function extractRecords(
+  table: RecordSource,
+  columnMap: CsvColumnMap,
+  sheet: string | null = null,
+): ExtractedRecord[] {
   const at = (h: string) => table.headers.indexOf(h);
   const lineCols = [...columnMap.address, ...(columnMap.country ? [columnMap.country] : [])]
     .map((header) => ({ header, index: at(header) }))
@@ -68,7 +82,7 @@ export function extractRecords(table: ParsedTable, columnMap: CsvColumnMap): Ext
       const countryCell = countryIndex >= 0 ? (row.cells[countryIndex] ?? "").trim() : "";
       const hint = /^[A-Za-z]{2}$/.test(countryCell) ? countryByAlpha2(countryCell) : undefined;
       return {
-        location: { kind: "cell", sheet: null, row: row.index, columns: used.map((c) => c.header) },
+        location: { kind: "cell", sheet, row: row.index, columns: used.map((c) => c.header) },
         partyRole: LIST_PARTY_ROLE,
         name: nameIndex >= 0 ? (row.cells[nameIndex] ?? null) : null,
         originalLines: used.map((c) => row.cells[c.index] ?? ""),
