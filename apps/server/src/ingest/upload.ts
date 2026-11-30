@@ -16,6 +16,8 @@
 // M2-04: an MT101 upload (`format: "mt101"`) runs the MT101 check in the same worker and becomes a
 // `payment_file` batch (encoding `utf-8`, or `unknown` on a decode error; its EOL, kept on a
 // `rows.limit` failure) whose parse job is `ingest.parse-mt101`; the same reject path applies.
+// M2-02: an XLSX upload (`format: "xlsx"`) reads the default sheet in the same worker and becomes a
+// `master_list` batch (encoding `utf-8`, no delimiter or EOL) whose parse job is `ingest.parse-xlsx`.
 import { createHash } from "node:crypto";
 import { CORE_MINIMAL, type TargetForm, transitionBatch } from "@4x35/core";
 import { type BatchRow, type Database, forWorkspace, type Tx, withTx } from "@4x35/db";
@@ -27,10 +29,17 @@ import { eolColumn, MT101_ENCODING } from "./mt101.js";
 import { type BatchUploaded, PARSE_CSV_JOB, PARSE_STEP } from "./parse-csv.job.js";
 import { PARSE_MT101_JOB } from "./parse-mt101.job.js";
 import { PARSE_PAIN001_JOB } from "./parse-pain001.job.js";
-import { checkCsvInWorker, checkMt101InWorker, checkPain001InWorker } from "./parse-worker.js";
+import {
+  checkCsvInWorker,
+  checkMt101InWorker,
+  checkPain001InWorker,
+  checkXlsxInWorker,
+} from "./parse-worker.js";
+import { PARSE_XLSX_JOB } from "./parse-xlsx.job.js";
+import { XLSX_ENCODING } from "./xlsx.js";
 
-/** The upload formats parsed so far: CSV (M1-07, M2-01), pain.001 (M2-03), MT101 (M2-04). */
-export type IngestFormat = "csv" | "pain001" | "mt101";
+/** The upload formats: CSV (M1-07, M2-01), pain.001 (M2-03), MT101 (M2-04), XLSX (M2-02). */
+export type IngestFormat = "csv" | "pain001" | "mt101" | "xlsx";
 
 export interface UploadInput {
   readonly workspaceId: string;
@@ -102,6 +111,14 @@ async function checkMt101(bytes: Uint8Array): Promise<Checked> {
   };
 }
 
+async function checkXlsx(bytes: Uint8Array): Promise<Checked> {
+  const v = await checkXlsxInWorker(bytes);
+  return {
+    verdict: v.ok ? { ok: true, rows: v.rows } : { ok: false, reason: v.reason },
+    columns: { encoding: XLSX_ENCODING, delimiter: null, eol: null },
+  };
+}
+
 /** Each format's check, batch kind and parse job. */
 const FORMATS: Readonly<
   Record<
@@ -116,6 +133,7 @@ const FORMATS: Readonly<
   csv: { check: checkCsv, kind: "master_list", job: PARSE_CSV_JOB },
   pain001: { check: checkPain001, kind: "payment_file", job: PARSE_PAIN001_JOB },
   mt101: { check: checkMt101, kind: "payment_file", job: PARSE_MT101_JOB },
+  xlsx: { check: checkXlsx, kind: "master_list", job: PARSE_XLSX_JOB },
 };
 
 export async function ingestUpload(

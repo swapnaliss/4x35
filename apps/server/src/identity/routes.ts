@@ -40,7 +40,8 @@ const Uuid = z.uuid();
 
 export const ProblemSchema = z
   .object({
-    type: z.literal("about:blank"),
+    // `about:blank`, or a problem type URI (M2-02: each refused spreadsheet format has its own).
+    type: z.string(),
     title: z.string(),
     status: z.number().int(),
     detail: z.string().optional(),

@@ -8,6 +8,9 @@
 // M2-03: a pain.001 file (sniffed by the guard) becomes a `payment_file` batch read by `readPain001`.
 // M2-04: an MT101 file becomes a `payment_file` batch read by `readMt101`; a `.txt` file with no
 // `kind` whose content is MT101 is read as MT101.
+// M2-02: an XLSX workbook becomes a `master_list` batch read by `parseXlsx` (its default sheet). The
+// other spreadsheet formats (.xls, .xlsb, .xlsm, .ods) are refused after the guard's ZIP checks with
+// 415 and a problem `type` of their own; no batch is written.
 import {
   type GuardCode,
   guardUpload,
@@ -20,6 +23,7 @@ import {
   type UploadKind,
 } from "@4x35/core";
 import { type Database, forWorkspace } from "@4x35/db";
+import { classifyWorkbook, type WorkbookFormat } from "@4x35/formats";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { bodyLimit } from "hono/body-limit";
 import type { AppEnv } from "../app.js";
@@ -32,6 +36,7 @@ import { callerOf } from "../workspaces/caller.js";
 import { detailOf, MAX_UPLOAD_BYTES } from "./csv.js";
 import { PAIN001_DETAILS } from "./pain001.js";
 import { ingestUpload } from "./upload.js";
+import { XLSX_DETAILS } from "./xlsx.js";
 
 /** Fixed problem `detail` per MT101 reason (M2-04): never request content. */
 const MT101_DETAILS: Readonly<Record<string, string>> = {
@@ -44,12 +49,13 @@ const MT101_DETAILS: Readonly<Record<string, string>> = {
 };
 
 /** The fixed `detail` of a rejected upload: the format's own sentence, else the shared one. */
-const detailFor = (format: "csv" | "pain001" | "mt101", reason: string): string =>
-  (format === "pain001"
-    ? PAIN001_DETAILS[reason]
-    : format === "mt101"
-      ? MT101_DETAILS[reason]
-      : undefined) ?? detailOf(reason);
+const FORMAT_DETAILS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  pain001: PAIN001_DETAILS,
+  mt101: MT101_DETAILS,
+  xlsx: XLSX_DETAILS,
+};
+const detailFor = (format: "csv" | "pain001" | "mt101" | "xlsx", reason: string): string =>
+  FORMAT_DETAILS[format]?.[reason] ?? detailOf(reason);
 
 const Params = z.object({ id: z.uuid() });
 
@@ -67,7 +73,7 @@ const upload = createRoute({
   method: "post",
   path: `${API_PREFIX}/workspaces/{id}/batches`,
   summary:
-    "Upload a CSV (≤ 10 MB, ≤ 20,000 data rows; UTF-8, UTF-16 with BOM, Windows-1252, ISO-8859-1 or Shift_JIS) as a master-list batch, or a UTF-8 pain.001.001.03/.09/.12 file or an MT101 file (fields 50a/59a, ≤ 20,000 parties) as a payment-file batch, checked against core-minimal@0.1.0",
+    "Upload a CSV (≤ 10 MB, ≤ 20,000 data rows; UTF-8, UTF-16 with BOM, Windows-1252, ISO-8859-1 or Shift_JIS) or an .xlsx workbook (its first sheet with a header row; .xls, .xlsb, .xlsm and .ods answer 415 with a problem type each) as a master-list batch, or a UTF-8 pain.001.001.03/.09/.12 file or an MT101 file (fields 50a/59a, ≤ 20,000 parties) as a payment-file batch, checked against core-minimal@0.1.0",
   request: {
     params: Params,
     body: {
@@ -99,7 +105,7 @@ const upload = createRoute({
     ...problems(400, 401, 403, 404, 413, 415, 429, 503),
     422: {
       description:
-        "The CSV, pain.001 or MT101 check rejected the file (decode error, ambiguous format, NUL, a non-UTF-8 XML declaration, XML not well-formed, another pain.001 version, no party with a PstlAdr, an MT101 file without a complete text block `mt101.malformed`, more than 20,000 data rows or parties `rows.limit`, the daily row quota, a parse timeout or crash): the batch was written and is `failed`. Or the upload guard refused an XML or ZIP file before any batch was written (no `batchId`)",
+        "The CSV, XLSX, pain.001 or MT101 check rejected the file (an unreadable workbook `xlsx.unreadable`, no sheet with a header row `xlsx.no_header`, decode error, ambiguous format, NUL, a non-UTF-8 XML declaration, XML not well-formed, another pain.001 version, no party with a PstlAdr, an MT101 file without a complete text block `mt101.malformed`, more than 20,000 data rows or parties `rows.limit`, the daily row quota, a parse timeout or crash): the batch was written and is `failed`. Or the upload guard refused an XML or ZIP file before any batch was written (no `batchId`)",
       content: {
         "application/problem+json": { schema: z.union([RejectedProblem, ProblemSchema]) },
       },
@@ -122,8 +128,51 @@ const list = createRoute({
 });
 
 export const TOO_LARGE = "The file is larger than 10 MB.";
-export const NOT_SUPPORTED_YET =
-  "This file type is not supported yet. Upload the list as a CSV or pain.001 file.";
+
+/**
+ * Spreadsheet formats other than `.xlsx` (M2-02 AC 5): 415 with a problem `type` per format, so a
+ * client can tell them apart without parsing `detail`. The guard's ZIP checks have passed first.
+ */
+export const REFUSED_WORKBOOKS: Readonly<
+  Record<Exclude<WorkbookFormat, "xlsx">, { type: string; detail: string }>
+> = {
+  xls: {
+    type: "urn:4x35:problem:upload.xls_not_supported",
+    detail:
+      "Excel 97-2003 workbooks (.xls) are not accepted. Save the file as .xlsx (Excel Workbook) and upload it again.",
+  },
+  xlsb: {
+    type: "urn:4x35:problem:upload.xlsb_not_supported",
+    detail:
+      "Excel binary workbooks (.xlsb) are not accepted. Save the file as .xlsx (Excel Workbook) and upload it again.",
+  },
+  xlsm: {
+    type: "urn:4x35:problem:upload.xlsm_not_supported",
+    detail:
+      "Macro-enabled workbooks (.xlsm) are not accepted. Save the file as .xlsx (Excel Workbook) and upload it again.",
+  },
+  ods: {
+    type: "urn:4x35:problem:upload.ods_not_supported",
+    detail:
+      "OpenDocument spreadsheets (.ods) are not accepted. Save the file as .xlsx (Excel Workbook) and upload it again.",
+  },
+};
+
+/**
+ * The refused spreadsheet format of an upload, if it is one: an OLE2 file the guard could not sniff,
+ * a ZIP that failed only the guard's last check (not an XLSX), or a ZIP that passed it (an .xlsm).
+ */
+function refusedWorkbook(
+  bytes: Uint8Array,
+  guard: ReturnType<typeof guardUpload>,
+): Exclude<WorkbookFormat, "xlsx"> | undefined {
+  const candidate = guard.ok
+    ? guard.kind === "xlsx"
+    : guard.code === "zip.not_xlsx" || guard.code === "upload.unknown_format";
+  if (!candidate) return undefined;
+  const format = classifyWorkbook(bytes);
+  return format === undefined || format === "xlsx" ? undefined : format;
+}
 
 /** Multipart framing around the file: the body limit is the file limit plus this. */
 export const MULTIPART_OVERHEAD = 64 * 1024;
@@ -207,13 +256,14 @@ export function registerIngestRoutes(app: OpenAPIHono<AppEnv>, deps: { db: Datab
       const kind = declaredKind(body.kind, file.name, bytes);
       if (kind === undefined) return problem(c, 400, "`kind` is csv, xlsx, pain001 or mt101.");
       const guard = guardUpload(bytes, kind);
+      const refused = refusedWorkbook(bytes, guard);
+      if (refused !== undefined) {
+        const answer = REFUSED_WORKBOOKS[refused];
+        return problem(c, 415, answer.detail, {}, answer.type);
+      }
       if (!guard.ok) {
         const answer = GUARD_ANSWERS[guard.code];
         return problem(c, answer.status, answer.detail);
-      }
-      // XLSX passes its guard checks but is parsed by M2-02.
-      if (guard.kind !== "csv" && guard.kind !== "pain001" && guard.kind !== "mt101") {
-        return problem(c, 415, NOT_SUPPORTED_YET);
       }
       const now = new Date();
       const quota = await rowQuota(db, workspaceId, now);

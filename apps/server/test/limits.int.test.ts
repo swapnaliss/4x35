@@ -6,8 +6,9 @@
  *                     answering while it runs and after it
  *   parse.crashed     a parse that runs out of worker heap fails its batch; the process lives on
  *   body limit        413 before the body is fully read (a streamed body is cut off early)
- *   guard at route    XLSX bytes named `.csv` → 415; DOCTYPE XML → 422; a valid XLSX → 415 "not
- *                     supported yet"
+ *   guard at route    XLSX bytes named `.csv` → 415; DOCTYPE XML → 422; since M2-02 an XLSX
+ *                     container that passes the guard reaches the XLSX check (here: 422
+ *                     `xlsx.unreadable`, its batch failed)
  *   quota             `settings.quotas.rowsPerDay` fails the batch that passes it, then 429
  *   dead letters      owner 200 with only the workspace's batches, reviewer 403, other workspace 404
  */
@@ -286,7 +287,7 @@ describe.skipIf(!hasDatabase)("upload hardening and parse limits (M1-08)", () =>
     expect(res.status).toBe(413);
   });
 
-  it("the guard at the route: XLSX bytes named .csv → 415, DOCTYPE XML → 422, a valid XLSX → 415 not supported yet", async () => {
+  it("the guard at the route: XLSX bytes named .csv → 415, DOCTYPE XML → 422, a guard-passing XLSX container → the XLSX check (M2-02)", async () => {
     const s = await uploader(a);
     const mismatch = await upload(a, s, namedForm(xlsxBytes(), "suppliers.csv"));
     expect(mismatch.status).toBe(415);
@@ -294,11 +295,14 @@ describe.skipIf(!hasDatabase)("upload hardening and parse limits (M1-08)", () =>
     const doctype = enc.encode('<?xml version="1.0"?><!DOCTYPE d [<!ENTITY x "y">]><Document/>');
     const xml = await upload(a, s, namedForm(doctype, "payments.xml"));
     expect(xml.status).toBe(422);
+    // The stub container has no workbook content type: the XLSX check rejects it (M2-02).
     const xlsx = await upload(a, s, namedForm(xlsxBytes(), "suppliers.xlsx"));
-    expect(xlsx.status).toBe(415);
-    expect(((await xlsx.json()) as { detail: string }).detail).toMatch(/not supported yet/);
+    expect(xlsx.status).toBe(422);
+    expect(((await xlsx.json()) as { reason: string }).reason).toBe("xlsx.unreadable");
     const batches = await forWorkspace({ workspaceId: a.id }, t.db).batches.list();
-    expect(batches.some((x) => x.format !== "csv")).toBe(false);
+    expect(batches.filter((x) => x.format !== "csv").map((x) => [x.format, x.status])).toEqual([
+      ["xlsx", "failed"],
+    ]);
   });
 
   it("the daily row quota: the batch that passes it fails with quota.rows_per_day, then uploads answer 429", async () => {
