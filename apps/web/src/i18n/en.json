@@ -1071,7 +1071,7 @@
       "charset": "{{element}} has characters outside the {{charset}} set: {{characters}}",
       "placeholder_value": "{{element}} looks like a placeholder ({{reason}}).",
       "country_in_town": "The town name carries the country ({{country}}).",
-      "town_is_postcode": "The town name looks like a postcode ({{reason}}).",
+      "town_is_postcode": "The town name looks like a postcode or a street, not a town ({{reason}}).",
       "address_in_name": "The party name carries the {{element}} value.",
       "country_code_valid": "{{value}} is not an ISO 3166-1 country code.",
       "address_required_when": "This payment needs an address for this party."
