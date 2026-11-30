@@ -85,6 +85,15 @@ Record: pending → proposed → auto_approvable | needs_review | already_valid
 
 Job:    queued → active → completed | failed (retry ≤ 3, jittered backoff) → dead_letter
 ```
+- **Active states** (BL-01 7183591576, `packages/core/src/state/batch.ts`): `uploaded, parsing,
+  parsed, structuring, ready_for_review, reviewed`. `exported`, `failed` and `purged` are not active.
+- **The purge guard**: any state except `purged` may move to `purged`. The move needs
+  `transitionBatch(from, "purged", { purgeEligible: true })`, and the caller computes eligibility
+  with core `isPurgeEligible(batch, workspace, now)` (M2-23). A batch is eligible when
+  `purge_after < now`, it is not locked, and it is not in a judge sandbox while
+  `now < 2027-01-30T00:00Z`. The daily `retention.sweep` job (03:00 UTC) selects eligible batches.
+  Each `retention.purge-batch` job then re-checks under the row lock and leaves a tombstone: status
+  `purged`, empty `original`, `sha256` kept, and every child row deleted.
 
 ### Events
 Each event is written in the same transaction as its state change, and pg-boss jobs are enqueued

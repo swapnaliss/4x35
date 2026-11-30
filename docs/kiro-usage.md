@@ -210,3 +210,20 @@ helpers on core's `CHARSETS`); the P1 planted bug became "the splice swallows th
 "every given value stands whole on some line" so that its planted bug (values cut to 33 characters) is caught (seeds
 2041–2043, table in `design.md`); tasks marked `[x]` after the gate passed. **M2-04 total: 5.87 credits** (149.23 →
 155.10; the pool is shared with concurrent workers, BL-01 7183592046).
+
+### M2-23 · retention spec
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-11-30 | M2-23 | Spec | `--mode spec` created `.kiro/specs/retention/` from the ticket, ADR 0023, architecture §2/§5, migrations 0002/0005 and the persistence, jobs and security-baseline specs. The prompt supplied the implementation decisions: tombstone rather than delete, with 0006 relaxing `batches_original_frozen` and making `batches_dedup_key` partial; a `system` audit actor kind; delete order with the decisions cascade; `retention.sweep` (daily at 03:00 UTC) enqueueing one `retention.purge-batch` per batch; `llm_cache` pruned when it exists; the `fourx35_app` role and `APP_DATABASE_URL` (owner decision on BL-01 7189226901). Output: EARS `requirements.md` (R1–R10), `design.md` with P1/P2/P3 = T1/T2/T3 and a planted bug each, `tasks.md` (13 tasks, 7 waves), `.config.kiro` | CLI 3.7.1 | 34.67 | 194.89 |
+
+Claude Code implemented the code and tests; Kiro wrote the spec. It saw the ticket's work in progress in the worktree and left it alone.
+
+Review edits to Kiro's spec (Claude Code):
+- MODE `server` → `web` in R6.3 and the glossary, since the `Mode` enum has no `server`.
+- The tasks' planted-bug records were filled in from the test run (seeds 2301–2306).
+- A `design.md` "As-built notes (M2-23)" section covers the differences: one `purge-job.ts` module at the ticket's path; the repository split into `retentionScan` and `retentionPurge`; pgboss grants inside `startBoss`; no separate unit tests for tasks 9–11; and AC 2 run with one clock per scenario.
+- Kiro's additions were kept: the purge re-checks eligibility under the row lock, and a second live batch with the same key is still deduplicated. Both are tested in `purge.test.ts`.
+- Tasks were ticked after the gate passed.
+
+**M2-23 total: 34.67 credits** (160.22 → 194.89). This is a pool delta and may include a concurrent worker (BL-01 7183592046).

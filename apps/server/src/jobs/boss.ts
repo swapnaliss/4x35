@@ -7,7 +7,7 @@ import { PgBoss } from "pg-boss";
 import type { Mode } from "../env.js";
 import { observeAttempt } from "../obs/job-wrapper.js";
 import { type Logger, silentLogger } from "../obs/logger.js";
-import { JobData, type JobDefinition, listJobs } from "./registry.js";
+import { JobData, type JobDefinition, listJobs, singletonKey } from "./registry.js";
 
 /** pg-boss's schema (its default). `getBatchProgress` reads `pgboss.job`. */
 export const BOSS_SCHEMA = "pgboss";
@@ -27,6 +27,53 @@ export interface StartBossOptions {
   readonly onError?: (err: Error) => void;
   /** Job logs (M1-05). Default: a silent logger; `startProcess` passes the process logger. */
   readonly logger?: Logger;
+  /**
+   * The restricted app role (M2-23, migration 0006) whose connection `db` uses. When set, the start
+   * grants it what enqueueing and progress reads need on the `pgboss` schema, which pg-boss creates
+   * and migrates as the owner. Unset: `db` connects as the owner and nothing is granted.
+   */
+  readonly appRole?: string;
+}
+
+/** The app role created by migration 0006 (no UPDATE, DELETE or TRUNCATE on the append-only tables). */
+export const APP_ROLE = "fourx35_app";
+
+/**
+ * Grants `role` DML on pg-boss's schema, now and for the tables pg-boss creates later (a new queue's
+ * partition). Runs on pg-boss's own (owner) connection. Concurrent starts can race on the same
+ * GRANT ("tuple concurrently updated"), so it retries a few times.
+ */
+async function grantJobSchema(boss: PgBoss, role: string): Promise<void> {
+  if (!/^[a-z_][a-z0-9_]{0,62}$/.test(role)) throw new Error("jobs: invalid app role name");
+  const statements = [
+    `GRANT USAGE ON SCHEMA ${BOSS_SCHEMA} TO ${role}`,
+    `GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA ${BOSS_SCHEMA} TO ${role}`,
+    `GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA ${BOSS_SCHEMA} TO ${role}`,
+    `GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA ${BOSS_SCHEMA} TO ${role}`,
+    `ALTER DEFAULT PRIVILEGES IN SCHEMA ${BOSS_SCHEMA} GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO ${role}`,
+  ];
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await boss.getDb().executeSql(`DO $$ BEGIN ${statements.join("; ")}; END $$`);
+      return;
+    } catch (err) {
+      if (attempt >= 3) throw err;
+      await new Promise((r) => setTimeout(r, 200 * attempt));
+    }
+  }
+}
+
+/** Registers `def.schedule` with pg-boss: one job per cron tick, keyed like any other job. */
+async function ensureSchedule(boss: PgBoss, def: JobDefinition): Promise<void> {
+  const schedule = def.schedule;
+  if (!schedule) return;
+  const data: JobData = { key: schedule.key, payload: schedule.payload };
+  await boss.schedule(def.kind, schedule.cron, data, {
+    tz: schedule.tz,
+    singletonKey: singletonKey(schedule.key),
+    // A tick missed while no worker ran (a deploy at 03:00) still runs once when one starts.
+    missed: "once",
+  });
 }
 
 export interface JobRuntime {
@@ -54,14 +101,28 @@ export function runsWorkers(mode: Mode): boolean {
   return mode !== "web";
 }
 
-/** Creates `<kind>.dlq`, then `<kind>` (policy `exclusive`, 3 retries with backoff, dead letter). */
+/** Creates `<kind>.dlq`, then `<kind>` (policy `exclusive`, 3 retries with backoff, dead letter, `JOB_RETENTION`). */
+/**
+ * How long pg-boss keeps a job (BL-01 7191122789, M2-23). A job's data and a failed attempt's
+ * error (which can quote input) must be gone within the 30-day upload retention (ADR 0023):
+ * a job waits at most `retentionSeconds` before it expires, and a job in a terminal state
+ * (completed, failed, cancelled) is deleted `deleteAfterSeconds` later. The worst case, a job that
+ * waits, fails, and whose dead-letter copy waits and expires, is 2 x retention + deletion plus the
+ * attempts (about an hour): `JOB_DATA_MAX_DAYS`, below 30.
+ */
+export const JOB_RETENTION = { retentionSeconds: 7 * 86_400, deleteAfterSeconds: 7 * 86_400 };
+export const JOB_DATA_MAX_DAYS =
+  (2 * JOB_RETENTION.retentionSeconds + JOB_RETENTION.deleteAfterSeconds) / 86_400 + 1;
+
 async function ensureQueues(boss: PgBoss, def: JobDefinition): Promise<void> {
-  await boss.createQueue(def.deadLetter);
+  await boss.createQueue(def.deadLetter, JOB_RETENTION);
+  await boss.updateQueue(def.deadLetter, JOB_RETENTION);
   const options = {
     retryLimit: def.retryLimit,
     retryDelay: def.retryDelaySeconds,
     retryBackoff: true,
     deadLetter: def.deadLetter,
+    ...JOB_RETENTION,
   };
   await boss.createQueue(def.kind, { ...options, policy: "exclusive" });
   // createQueue leaves an existing queue as it is; bring its retry settings up to date.
@@ -127,9 +188,11 @@ export async function startBoss(options: StartBossOptions): Promise<JobRuntime> 
   await boss.start();
   const workerIds: string[] = [];
   try {
+    if (options.appRole !== undefined) await grantJobSchema(boss, options.appRole);
     for (const def of listJobs()) {
       await ensureQueues(boss, def);
       if (!workers) continue;
+      await ensureSchedule(boss, def);
       const id = await boss.work<unknown>(
         def.kind,
         { batchSize: 1, pollingIntervalSeconds: options.pollingIntervalSeconds ?? 2 },

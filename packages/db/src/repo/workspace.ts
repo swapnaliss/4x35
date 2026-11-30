@@ -14,6 +14,7 @@ import {
   inArray,
   isNull,
   lt,
+  ne,
   type SQL,
   sql,
 } from "drizzle-orm";
@@ -143,7 +144,8 @@ export interface WorkspaceRepositories {
     insert(v: ScopedBatchInsert): Promise<BatchRow>;
     /**
      * Inserts unless a batch with the same dedup key (`batches_dedup_key`: workspace, sha256, pack
-     * id, pack version, form) exists; then returns the existing one (`created: false`).
+     * id, pack version, form) exists; then returns the existing one (`created: false`). A purged
+     * tombstone does not count (M2-23): the same file uploaded again makes a new batch.
      */
     insertOrGetExisting(v: ScopedBatchInsert): Promise<{ row: BatchRow; created: boolean }>;
     get(id: string): Promise<BatchRow | undefined>;
@@ -491,6 +493,8 @@ export function forWorkspace(ctx: WorkspaceContext, db: Executor): WorkspaceRepo
                 batches.packVersion,
                 batches.form,
               ],
+              // The index is partial (0006): purged tombstones do not take part in dedup.
+              where: ne(batches.status, "purged"),
             })
             .returning(),
         );
@@ -506,6 +510,7 @@ export function forWorkspace(ctx: WorkspaceContext, db: Executor): WorkspaceRepo
                 eq(batches.packId, v.packId),
                 eq(batches.packVersion, v.packVersion),
                 eq(batches.form, v.form),
+                ne(batches.status, "purged"),
               ),
             ),
         );

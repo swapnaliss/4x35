@@ -15,6 +15,12 @@ const EnvSchema = z.object({
   COMMIT: z.string().min(1).default("unknown"),
   /** Postgres for the app and pg-boss. Required to start the process (startProcess); never logged. */
   DATABASE_URL: z.string().min(1).optional(),
+  /**
+   * Optional (M2-23): the app's own connection as the restricted role `fourx35_app` (migration
+   * 0006). When set, product queries use it; pg-boss, the readiness probe and migrations keep
+   * `DATABASE_URL` (the owner). Unset: everything connects with `DATABASE_URL`. Never logged.
+   */
+  APP_DATABASE_URL: z.string().min(1).optional(),
   /** Keys the stored hash of session ids (M1-03). Required to serve HTTP; never logged. */
   SESSION_SECRET: z.string().min(32).optional(),
   /** Keys the per-session CSRF token (M1-03). Required to serve HTTP; never logged. */

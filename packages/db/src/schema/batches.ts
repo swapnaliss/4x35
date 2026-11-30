@@ -1,6 +1,7 @@
 // Ingest module (architecture §5): batches (one upload) and their records.
 // Immutability of `original`, `sha256` and `original_lines` and the `purge_after` rule live in the
-// triggers of drizzle/0002_immutability.sql (drizzle-kit has no trigger DSL).
+// triggers of drizzle/0002_immutability.sql (drizzle-kit has no trigger DSL); 0006 lets `original`
+// become empty bytes on the move to `purged` only (the M2-23 tombstone).
 import {
   BATCH_FORMATS,
   BATCH_KINDS,
@@ -35,7 +36,7 @@ export const batches = pgTable(
       .references(() => workspaces.id, { onDelete: "cascade" }),
     kind: text("kind").notNull(),
     format: text("format").notNull(),
-    /** The uploaded bytes, never modified (R5). */
+    /** The uploaded bytes, never modified (R5), except emptied by the 30-day purge (M2-23). */
     original: bytea("original").notNull(),
     sha256: text("sha256").notNull(),
     /** The uploaded file's name as the client sent it, or null (M2-01, BL-01 7254082472). */
@@ -58,7 +59,10 @@ export const batches = pgTable(
     purgeAfter: timestamptz("purge_after").notNull().default(sql`now() + interval '30 days'`),
   },
   (t) => [
-    uniqueIndex("batches_dedup_key").on(t.workspaceId, t.sha256, t.packId, t.packVersion, t.form),
+    // Partial (M2-23): a purged tombstone keeps its sha256 but no longer blocks a new upload.
+    uniqueIndex("batches_dedup_key")
+      .on(t.workspaceId, t.sha256, t.packId, t.packVersion, t.form)
+      .where(sql`${t.status} <> 'purged'`),
     index("batches_purge_after_idx").on(t.purgeAfter),
     enumCheck("batches", t.kind, "kind", BATCH_KINDS),
     enumCheck("batches", t.format, "format", BATCH_FORMATS),

@@ -6,7 +6,10 @@ import { sql } from "drizzle-orm";
 import { type Db, fromDrizzle } from "pg-boss";
 import { currentContext } from "../obs/request-id.js";
 import { activeBoss } from "./boss.js";
-import { getJob, type JobData, JobKey } from "./registry.js";
+import { getJob, type JobData, JobKey, singletonKey } from "./registry.js";
+
+// Moved to registry.ts (M2-23: boss.ts keys scheduled jobs the same way); re-exported here.
+export { singletonKey };
 
 /**
  * pg-boss's database executor over a Drizzle transaction (pg-boss's own `fromDrizzle` adapter):
@@ -14,16 +17,6 @@ import { getJob, type JobData, JobKey } from "./registry.js";
  */
 export function txExecutor(tx: Tx): Db {
   return fromDrizzle(tx, sql);
-}
-
-/**
- * The pg-boss `singletonKey` of a job key: `<batchId>/<base64url(packRef)>/<step>/<chunk>`.
- * pg-boss keys allow only `[\w.\-/]`, so the free-form pack reference is base64url-encoded.
- * `getBatchProgress` selects a batch's jobs by the `<batchId>/` prefix.
- */
-export function singletonKey(key: JobKey): string {
-  const pack = Buffer.from(key.packRef, "utf8").toString("base64url");
-  return `${key.batchId}/${pack}/${key.step}/${key.chunk}`;
 }
 
 /**
