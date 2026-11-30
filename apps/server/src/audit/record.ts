@@ -23,7 +23,9 @@ export const AUDIT_ACTIONS = [
   "export.created",
   "export.downloaded",
 ] as const;
-export type AuditAction = (typeof AUDIT_ACTIONS)[number];
+/** Actions the server takes itself, with actor kind `system` and no actor id (M2-23). */
+export const SYSTEM_AUDIT_ACTIONS = ["batch.purged"] as const;
+export type AuditAction = (typeof AUDIT_ACTIONS)[number] | (typeof SYSTEM_AUDIT_ACTIONS)[number];
 
 /** Data hashed into `data_hash`: plain JSON of ids, codes, counts and hashes, never content. */
 export type AuditData = Readonly<
@@ -35,7 +37,8 @@ export interface AuditInput {
   readonly workspaceId: string | null;
   /** The acting user; null for a failed sign-in with an unknown email. */
   readonly actor: string | null;
-  readonly actorKind: "session" | "token";
+  /** `system` only for `SYSTEM_AUDIT_ACTIONS`, with a null actor. */
+  readonly actorKind: "session" | "token" | "system";
   readonly action: AuditAction;
   /** Ids only: `user:<uuid>`, `invite:<uuid>`, `batch:<uuid>`, `export:<uuid>`, `login`. */
   readonly subject: string;
@@ -61,6 +64,10 @@ export function emailHash(email: string): string {
 /** Writes one audit row through the caller's transaction (`tx`) and returns it. */
 export async function recordAudit(tx: Executor, input: AuditInput): Promise<AuditEventRow> {
   if (!SUBJECT.test(input.subject)) throw new Error("audit: subject must be ids only");
+  const systemAction = (SYSTEM_AUDIT_ACTIONS as readonly string[]).includes(input.action);
+  if ((input.actorKind === "system") !== systemAction || (systemAction && input.actor !== null)) {
+    throw new Error("audit: actor kind system goes with a system action and no actor");
+  }
   const row = {
     actorId: input.actor,
     actorKind: input.actorKind,

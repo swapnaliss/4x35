@@ -25,12 +25,35 @@ export const JobKey = z.object({
 });
 export type JobKey = z.infer<typeof JobKey>;
 
+/**
+ * The pg-boss `singletonKey` of a job key: `<batchId>/<base64url(packRef)>/<step>/<chunk>`.
+ * pg-boss keys allow only `[\w.\-/]`, so the free-form pack reference is base64url-encoded.
+ * `getBatchProgress` selects a batch's jobs by the `<batchId>/` prefix.
+ */
+export function singletonKey(key: JobKey): string {
+  const pack = Buffer.from(key.packRef, "utf8").toString("base64url");
+  return `${key.batchId}/${pack}/${key.step}/${key.chunk}`;
+}
+
 /** What a handler receives. It writes its results through `tx` by upsert keyed on (record, pack ref, step). */
 export interface JobContext<P> {
   readonly tx: Tx;
   readonly payload: P;
   readonly jobId: string;
   readonly key: JobKey;
+}
+
+/**
+ * A cron schedule for a job kind (M2-23): a worker process (MODE worker or all) registers it with
+ * pg-boss `schedule` on start, and pg-boss sends one job with `key` and `payload` per tick.
+ */
+export interface JobSchedule {
+  /** Five-field cron expression, e.g. `0 3 * * *`. */
+  readonly cron: string;
+  /** IANA time zone of the cron expression. */
+  readonly tz: string;
+  readonly key: JobKey;
+  readonly payload: unknown;
 }
 
 export interface JobSpec<S extends z.ZodType> {
@@ -41,6 +64,8 @@ export interface JobSpec<S extends z.ZodType> {
   readonly handler: (ctx: JobContext<z.infer<S>>) => Promise<void>;
   /** Base retry delay R in seconds (integer >= 1). Default `DEFAULT_RETRY_DELAY_SECONDS`. */
   readonly retryDelaySeconds?: number;
+  /** Runs the kind on a cron schedule as well (M2-23). */
+  readonly schedule?: JobSchedule;
 }
 
 export interface JobDefinition {
@@ -50,6 +75,7 @@ export interface JobDefinition {
   readonly retryDelaySeconds: number;
   readonly schema: z.ZodType;
   readonly handler: (ctx: JobContext<unknown>) => Promise<void>;
+  readonly schedule?: JobSchedule;
 }
 
 const KIND = /^[a-z][a-z0-9_.-]{0,62}$/;
@@ -72,7 +98,17 @@ export function defineJob<S extends z.ZodType>(spec: JobSpec<S>): JobDefinition 
     retryDelaySeconds,
     schema: spec.schema,
     handler: spec.handler as (ctx: JobContext<unknown>) => Promise<void>,
+    ...(spec.schedule
+      ? {
+          schedule: {
+            ...spec.schedule,
+            key: JobKey.parse(spec.schedule.key),
+            payload: spec.schedule.payload,
+          },
+        }
+      : {}),
   };
+  if (spec.schedule) spec.schema.parse(spec.schedule.payload);
   definitions.set(spec.kind, def);
   return def;
 }

@@ -7,7 +7,7 @@ import { createDb, createPool } from "@4x35/db";
 import { serve } from "@hono/node-server";
 import { type BuildInfo, createApp } from "./app.js";
 import { authConfig, type Env, servesHttp } from "./env.js";
-import { type JobRuntime, runsWorkers, startBoss } from "./jobs/boss.js";
+import { APP_ROLE, type JobRuntime, runsWorkers, startBoss } from "./jobs/boss.js";
 import { createProbePool, selectOne } from "./obs/health.js";
 import { createLogger, type Logger } from "./obs/logger.js";
 // Registers the product job kinds before `startBoss` creates their queues (M1-07).
@@ -45,7 +45,10 @@ export async function startProcess(
   // An HTTP process cannot authenticate anyone without its keys: fail before opening anything.
   const auth = servesHttp(env.MODE) ? authConfig(env) : undefined;
   const logger = options.logger ?? createLogger({ level: env.LOG_LEVEL });
-  const pool = createPool({ connectionString: env.DATABASE_URL });
+  // The app's queries run as the restricted role when APP_DATABASE_URL is set (M2-23); pg-boss and
+  // the probe below keep the owner connection (pg-boss creates and migrates its own schema).
+  const appRole = env.APP_DATABASE_URL === undefined ? undefined : APP_ROLE;
+  const pool = createPool({ connectionString: env.APP_DATABASE_URL ?? env.DATABASE_URL });
   // An idle client's error (Postgres restarted or stopped) must not crash the process: /readyz
   // reports the database, and the next query reconnects. The class only (ADR 0015).
   pool.on("error", (err) => logger.warn({ err }, "database pool error"));
@@ -58,6 +61,7 @@ export async function startProcess(
       mode: env.MODE,
       db,
       logger,
+      ...(appRole === undefined ? {} : { appRole }),
       ...(options.pollingIntervalSeconds === undefined
         ? {}
         : { pollingIntervalSeconds: options.pollingIntervalSeconds }),
