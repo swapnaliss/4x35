@@ -12,7 +12,8 @@
 // the upload route asks for the verdict only (`check`), the parse job for the table too (`parse`).
 // M2-03: the same worker runs the pure pain.001 check (`./pain001.ts`, `readPain001`) for
 // `format: "pain001"` jobs. M2-04: and the pure MT101 check (`./mt101.ts`, `checkMt101`: messages,
-// fields 50a/59a, ≤ 20,000 parties) for `format: "mt101"` jobs.
+// fields 50a/59a, ≤ 20,000 parties) for `format: "mt101"` jobs. M2-02: and the pure XLSX check
+// (`./xlsx.ts`, `parseXlsx`: the default sheet, ≤ 20,000 data rows) for `format: "xlsx"` jobs.
 // The same file is the worker's entry. It imports Node built-ins only and loads the CSV module by a
 // dynamic import with its own extension, so it runs as built JavaScript (dist) and as TypeScript
 // source under Node's type stripping (tests).
@@ -21,6 +22,7 @@ import { isMainThread, parentPort, Worker, workerData } from "node:worker_thread
 import type { CsvCheck } from "./csv.js";
 import type { Mt101Check } from "./mt101.js";
 import type { Pain001Check } from "./pain001.js";
+import type { XlsxCheck } from "./xlsx.js";
 
 type Mt101Eol = Extract<Mt101Check, { ok: true }>["eol"];
 
@@ -62,8 +64,13 @@ export type Mt101Verdict =
   | { readonly ok: true; readonly eol: Mt101Eol; readonly rows: number }
   | { readonly ok: false; readonly reason: string; readonly eol?: Mt101Eol };
 
+/** The XLSX upload's verdict: the sheet read and its data row count (the table stays in the worker). */
+export type XlsxVerdict =
+  | { readonly ok: true; readonly sheet: string; readonly rows: number }
+  | { readonly ok: false; readonly reason: string };
+
 type Mode = "check" | "parse";
-type Format = "csv" | "pain001" | "mt101";
+type Format = "csv" | "pain001" | "mt101" | "xlsx";
 interface Job {
   readonly format: Format;
   readonly mode: Mode;
@@ -74,8 +81,27 @@ interface Job {
 
 async function runInWorker(
   job: Job,
-): Promise<CsvCheck | CsvVerdict | Pain001Check | Pain001Verdict | Mt101Check | Mt101Verdict> {
+): Promise<
+  | CsvCheck
+  | CsvVerdict
+  | Pain001Check
+  | Pain001Verdict
+  | Mt101Check
+  | Mt101Verdict
+  | XlsxCheck
+  | XlsxVerdict
+> {
   const ext = extname(new URL(import.meta.url).pathname) || ".js";
+  if (job.format === "xlsx") {
+    const xlsx = (await import(
+      new URL(`./xlsx${ext}`, import.meta.url).href
+    )) as typeof import("./xlsx.js");
+    const check = xlsx.checkXlsx(job.bytes);
+    if (job.mode === "parse") return check;
+    return check.ok
+      ? { ok: true, sheet: check.table.sheet, rows: check.table.rows.length }
+      : { ok: false, reason: check.reason };
+  }
   if (job.format === "mt101") {
     const mt = (await import(
       new URL(`./mt101${ext}`, import.meta.url).href
@@ -200,6 +226,18 @@ export async function parseMt101InWorker(bytes: Uint8Array): Promise<Mt101Check>
 /** The parse job's check and table in a resource-limited worker; never rejects. */
 export async function parseCsvInWorker(bytes: Uint8Array): Promise<CsvCheck> {
   const r = await enqueue<CsvCheck>({ format: "csv", mode: "parse", bytes });
+  if (r.ok) return r;
+  return "findings" in r ? r : { ok: false, reason: r.reason, findings: [] };
+}
+
+/** The XLSX upload's check in a resource-limited worker; never rejects. */
+export async function checkXlsxInWorker(bytes: Uint8Array): Promise<XlsxVerdict> {
+  return enqueue<XlsxVerdict>({ format: "xlsx", mode: "check", bytes });
+}
+
+/** The XLSX parse job's check and table in a resource-limited worker; never rejects. */
+export async function parseXlsxInWorker(bytes: Uint8Array): Promise<XlsxCheck> {
+  const r = await enqueue<XlsxCheck>({ format: "xlsx", mode: "parse", bytes });
   if (r.ok) return r;
   return "findings" in r ? r : { ok: false, reason: r.reason, findings: [] };
 }

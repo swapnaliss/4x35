@@ -19,15 +19,16 @@ export const PROBLEM_TITLES: Readonly<Record<ProblemStatus, string>> = {
 };
 
 export interface Problem {
-  readonly type: "about:blank";
+  /** `about:blank`, or a problem type URI where a client must tell answers apart (M2-02). */
+  readonly type: string;
   readonly title: string;
   readonly status: ProblemStatus;
   readonly detail?: string;
 }
 
-export function problemBody(status: ProblemStatus, detail?: string): Problem {
+export function problemBody(status: ProblemStatus, detail?: string, type = "about:blank"): Problem {
   return {
-    type: "about:blank",
+    type,
     title: PROBLEM_TITLES[status],
     status,
     ...(detail === undefined ? {} : { detail }),
@@ -40,8 +41,9 @@ export function problem<S extends ProblemStatus>(
   status: S,
   detail?: string,
   headers: Record<string, string> = {},
+  type?: string,
 ) {
-  return c.json(problemBody(status, detail), status, {
+  return c.json(problemBody(status, detail, type), status, {
     ...headers,
     "content-type": "application/problem+json",
   });

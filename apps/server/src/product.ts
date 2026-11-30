@@ -1,5 +1,5 @@
 // The thin slice's product routes and jobs (M1-07). Importing this module registers the job kinds
-// (`ingest.parse-csv`, `ingest.parse-pain001` since M2-03, `ingest.parse-mt101` since M2-04, `structuring.country`, and since M2-23 `retention.sweep` and `retention.purge-batch`) with `defineJob`, so `startBoss` creates their queues
+// (`ingest.parse-csv`, `ingest.parse-pain001` since M2-03, `ingest.parse-mt101` since M2-04, `ingest.parse-xlsx` since M2-02, `structuring.country`, and since M2-23 `retention.sweep` and `retention.purge-batch`) with `defineJob`, so `startBoss` creates their queues
 // and workers; `createApp` registers the routes. Every route is classified in `authz/matrix.ts`.
 import type { Database } from "@4x35/db";
 import type { OpenAPIHono } from "@hono/zod-openapi";
@@ -10,6 +10,7 @@ import { registerExportRoutes } from "./export/routes.js";
 import { parseCsvJob } from "./ingest/parse-csv.job.js";
 import { parseMt101Job } from "./ingest/parse-mt101.job.js";
 import { parsePain001Job } from "./ingest/parse-pain001.job.js";
+import { parseXlsxJob } from "./ingest/parse-xlsx.job.js";
 import { registerIngestRoutes } from "./ingest/routes.js";
 import { retentionPurgeJob, retentionSweepJob } from "./modules/retention/purge-job.js";
 import { registerReportRoutes } from "./report/routes.js";
@@ -21,6 +22,7 @@ export const PRODUCT_JOBS = [
   parseCsvJob.kind,
   parsePain001Job.kind,
   parseMt101Job.kind,
+  parseXlsxJob.kind,
   structureCountryJob.kind,
   // M2-23: the daily 30-day purge (scheduled) and its per-batch purge.
   retentionSweepJob.kind,

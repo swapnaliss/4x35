@@ -10,6 +10,19 @@ export const RecordLocationSchema = z.discriminatedUnion("kind", [
     sheet: z.string().nullable(),
     row: z.number().int().nonnegative(),
     columns: z.array(NonEmptyString).readonly(),
+    // XLSX (M2-02): reader findings on this row, e.g. `ingest.xlsx.leading_zero_lost` with the
+    // 0-based column, the digits the cell holds and the length the column expects. Never a value.
+    findings: z
+      .array(
+        z.object({
+          code: NonEmptyString,
+          column: z.number().int().nonnegative().optional(),
+          digits: z.number().int().nonnegative().optional(),
+          expected: z.number().int().nonnegative().optional(),
+        }),
+      )
+      .readonly()
+      .optional(),
   }),
   z.object({
     kind: z.literal("xml"),

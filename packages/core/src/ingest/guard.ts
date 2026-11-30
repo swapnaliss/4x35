@@ -62,7 +62,13 @@ export function kindFromFileName(name: string | undefined): UploadKind | undefin
     case "tsv":
     case "txt":
       return "csv";
+    // M2-02: the other spreadsheet formats declare a workbook too, so the ZIP checks run on them
+    // first; the route then refuses each one by its own problem type (`classifyWorkbook`).
     case "xlsx":
+    case "xls":
+    case "xlsb":
+    case "xlsm":
+    case "ods":
       return "xlsx";
     case "xml":
       return "pain001";
@@ -173,6 +179,10 @@ export interface ZipEntry {
   readonly name: string;
   readonly compressed: number;
   readonly uncompressed: number;
+  /** Compression method (0 stored, 8 deflate). M2-02 reads one small entry by it. */
+  readonly method: number;
+  /** Offset of the entry's local file header. */
+  readonly offset: number;
 }
 
 /** The central directory's entries, or a code when it cannot be read safely. */
@@ -204,17 +214,19 @@ export function readZipDirectory(
   let at = cdOffset;
   for (let n = 0; n < total; n++) {
     if (at + 46 > eocd || u32(bytes, at) !== CDH_SIG) return { code: "zip.malformed" };
+    const method = u16(bytes, at + 10);
     const compressed = u32(bytes, at + 20);
     const uncompressed = u32(bytes, at + 24);
     const nameLen = u16(bytes, at + 28);
     const extraLen = u16(bytes, at + 30);
     const commentLen = u16(bytes, at + 32);
+    const offset = u32(bytes, at + 42);
     if (compressed === 0xffffffff || uncompressed === 0xffffffff) return { code: "zip.malformed" };
     const nameEnd = at + 46 + nameLen;
     if (nameEnd > eocd) return { code: "zip.malformed" };
     let name = "";
     for (let i = at + 46; i < nameEnd; i++) name += String.fromCharCode(bytes[i] ?? 0);
-    entries.push({ name, compressed, uncompressed });
+    entries.push({ name, compressed, uncompressed, method, offset });
     at = nameEnd + extraLen + commentLen;
   }
   return { entries };
