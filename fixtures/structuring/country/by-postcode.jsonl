@@ -1,0 +1,5 @@
+{"id":"postcode-de-cept","note":"fictional party, AC 3: a German postcode shape alone (CEPT prefix D-)","originalLines":["Musterweg 4","D-10115 Berlin"],"expect":{"ctry":"DE","kind":"inferred","rule":"country.postcode-shape"}}
+{"id":"postcode-nl","note":"fictional party, Dutch 1234 AB shape","originalLines":["Voorbeeldstraat 123","1012 AB Amsterdam"],"expect":{"ctry":"NL","kind":"inferred","rule":"country.postcode-shape"}}
+{"id":"postcode-gb","note":"fictional party, UK postcode with inward code","originalLines":["1 Sample Lane","LONDON","SW1A 2AA"],"expect":{"ctry":"GB","kind":"inferred","rule":"country.postcode-shape"}}
+{"id":"postcode-br","note":"fictional party, Brazil CEP with dash","originalLines":["Rua Exemplo 100","01310-100 São Paulo"],"expect":{"ctry":"BR","kind":"inferred","rule":"country.postcode-shape"}}
+{"id":"postcode-shared-shape","note":"fictional party, five digits are shared by many countries: no inference","originalLines":["Musterweg 4","10115 Berlin"],"expect":{"ctry":null,"finding":"country.unknown"}}

@@ -221,8 +221,8 @@ const EXPECTED: Readonly<Record<string, readonly Expected[]>> = {
       account: "SYNTHACC20030003",
       name: "MODELO SERVICOS SA",
       addressLines: ["2/AVENIDA DO EXEMPLO 300", "3/PT/4000-322 PORTO"],
-      // PT is not in core's bundled country list (M1-07's demo countries): no hint.
-      countryHint: null,
+      // Core's country list covers every ISO code since M2-10 (BL-01 7271015920).
+      countryHint: "PT",
       field: [
         ":59F:/SYNTHACC20030003",
         "1/MODELO SERVICOS SA",

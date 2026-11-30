@@ -1,0 +1,4 @@
+{"id":"absent-latin","note":"fictional party, no country anywhere","originalLines":["Unit 4","Sample Park"],"expect":{"ctry":null,"finding":"country.unknown"}}
+{"id":"absent-empty","note":"fictional party, no lines","originalLines":[],"expect":{"ctry":null,"finding":"country.unknown"}}
+{"id":"absent-code-inside-street","note":"fictional party, a lower-case code inside a street line is not a country","originalLines":["12 Rue de la Gare","Lyon"],"expect":{"ctry":null,"finding":"country.unknown"}}
+{"id":"absent-country-on-first-line","note":"fictional party, a country name on the first of four lines is not on the last lines","originalLines":["FRANCE TRADING HOUSE","1 Sample Lane","Leeds","LS1 4AP"],"expect":{"ctry":"GB","kind":"inferred","rule":"country.postcode-shape"}}

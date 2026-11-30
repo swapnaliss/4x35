@@ -1,0 +1,8 @@
+{"id":"name-english","note":"fictional party, chromium-i18n English name","originalLines":["12 Sample Street","Springfield 2000","AUSTRALIA"],"expect":{"ctry":"AU","kind":"transform","transform":"country-alias"}}
+{"id":"name-english-after-comma","note":"fictional party, name after the last comma","originalLines":["1 Rue de l'Exemple","75002 Paris, France"],"expect":{"ctry":"FR","kind":"transform","transform":"country-alias"}}
+{"id":"name-german","note":"fictional party, German name","originalLines":["Musterweg 4","10115 Berlin","Deutschland"],"expect":{"ctry":"DE","kind":"transform","transform":"country-alias"}}
+{"id":"name-spanish","note":"fictional party, Spanish name with a tilde","originalLines":["Calle Ficticia 8","28013 Madrid","España"],"expect":{"ctry":"ES","kind":"transform","transform":"country-alias"}}
+{"id":"name-japanese","note":"fictional party, Japanese name in kanji","originalLines":["架空町1-2-3","東京都","日本"],"expect":{"ctry":"JP","kind":"transform","transform":"country-alias"}}
+{"id":"name-russian","note":"fictional party, Russian name in Cyrillic","originalLines":["ул. Примерная, д. 1","Москва","Россия"],"expect":{"ctry":"RU","kind":"transform","transform":"country-alias"}}
+{"id":"name-hindi","note":"fictional party, Hindi name in Devanagari","originalLines":["12 उदाहरण मार्ग","नई दिल्ली 110001","भारत"],"expect":{"ctry":"IN","kind":"transform","transform":"country-alias"}}
+{"id":"name-arabic","note":"fictional party, Arabic name","originalLines":["شارع المثال 7","دبي","الإمارات العربية المتحدة"],"expect":{"ctry":"AE","kind":"transform","transform":"country-alias"}}

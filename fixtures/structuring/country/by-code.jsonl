@@ -1,0 +1,9 @@
+{"id":"code-alpha2-line","note":"fictional party, alpha-2 code alone on the last line","originalLines":["Musterweg 4","10115 Berlin","DE"],"expect":{"ctry":"DE","kind":"span"}}
+{"id":"code-alpha2-lower","note":"fictional party, lower-case alpha-2 line","originalLines":["Via Esempio 12","20121 Milano","it"],"expect":{"ctry":"IT","kind":"transform","transform":"country-alias"}}
+{"id":"code-alpha2-last-token","note":"fictional party, upper-case code as the last token","originalLines":["Calle Ficticia 8","28013 MADRID ES"],"expect":{"ctry":"ES","kind":"span"}}
+{"id":"code-alpha3","note":"fictional party, alpha-3 code","originalLines":["Rua Exemplo 5","1100-053 Lisboa","PRT"],"expect":{"ctry":"PT","kind":"transform","transform":"country-alias"}}
+{"id":"code-mapped-column","note":"fictional party, CSV country column mapped (line 2)","originalLines":["Sample Road 1","Testville","DE"],"countryLine":2,"expect":{"ctry":"DE","kind":"span"}}
+{"id":"code-mapped-column-name","note":"fictional party, mapped column holding a name","originalLines":["Sample Road 1","Testville","Japan"],"countryLine":2,"expect":{"ctry":"JP","kind":"transform","transform":"country-alias"}}
+{"id":"code-mt101-option-f","note":"fictional party, MT101 59F 3/CC/ line with a code core's M1 list lacked","originalLines":["2/RUA EXEMPLO 5","3/PT/1100-053 LISBOA"],"mtOptionF":true,"expect":{"ctry":"PT","kind":"span"}}
+{"id":"code-mt101-option-f-de","note":"fictional party, MT101 50F","originalLines":["2/MUSTERWEG 4","3/DE/10115 BERLIN"],"mtOptionF":true,"expect":{"ctry":"DE","kind":"span"}}
+{"id":"code-us-state-not-canada","note":"fictional party, CA after a comma is a US state, never Canada","originalLines":["100 Example Ave","Los Angeles, CA"],"expect":{"ctry":null,"finding":"country.unknown"}}
