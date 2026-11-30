@@ -213,6 +213,11 @@ Not an agent. It is a deterministic workflow with one optional LLM step ([0014](
 - **Determinism**: responses cached by `(record hash, prompt version, model)`.
 - **Governance**: off by default per workspace; sub-processor disclosed in the privacy notice;
   every call traced in `llm_usage` (model, tokens, cost, latency).
+- **Data residency**: the Anthropic API's `inference_geo` takes only `"global"` (the default, "may
+  run in any available geography") or `"us"`; there is no EU value, and no EU-resident route is
+  verified (Bedrock not run, P-08). Address lines sent by the opt-in step may be processed in any
+  geography, so no EU-only claim is made: the opt-in setting (M2-14) and the privacy notice (M3-12)
+  state the geography. Source: [`evidence/llm-providers.md`](evidence/llm-providers.md); BL-01 7138734174.
 - **Evals**: on recorded responses in CI (M2-25), plus a separate live eval (M3-11).
 
 ## 11. Scaling story and cost at 100×

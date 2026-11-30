@@ -110,6 +110,11 @@ Each worker gets exactly this prompt (fill the `<>`):
 > your report. Report the PR number, its checks status, and the Backlog pass table.
 >
 > - Local stack: `PORT_OFFSET=<n>`. Never use another worker's ports.
+> - Scratch files (start note, PRP drafts, `bl-note.md`, `$TMPDIR`) go under a per-ticket
+>   subdirectory, `<scratchpad>/<ticket-id-lowercase>/`: workers share the session scratchpad, and
+>   a shared file name lets one worker post another's note (BL-01 7183592046).
+> - Kiro credits: the `/usage` balance is the account-wide pool, so with workers in parallel a
+>   before/after reading is a pool delta; log it as "pool delta, may include a concurrent worker".
 > - Exclusive resources you hold: `<list or none>`. Resources you do not hold must not be used
 >   (no deploys / applies / quota-bound calls); use recorded responses instead.
 > - Budget: `<per budgeted resource: the amount the owner approved on this issue, with the comment link, or $0 (replay only)>`; report actual spend.

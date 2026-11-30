@@ -88,6 +88,8 @@ that is waved through turns the plan into a broken demo at the deadline, with no
    > - Never edit a file an in-flight ticket owns, or a hot file (`<list from CLAUDE.md>`), without
    >   asking the manager first; skip the entry if unsure.
    > - Never weaken a check, AC or threshold to close an entry.
+   > - Scratch files and `$TMPDIR` go under `<scratchpad>/sweep-<ms-lowercase>/`: the next
+   >   milestone's workers share the scratchpad (BL-01 7183592046).
    > - `gh` runs outside the Bash sandbox. Commits carry no Claude co-author or generated-with
    >   trailer. `.env` is off limits.
    > - Fixing nothing is a valid result: say so and report.
