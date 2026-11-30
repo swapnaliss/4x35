@@ -42,8 +42,8 @@ export {
   type ResolvedRule,
   RULE_FORMS,
   type RuleCondition,
-  type RuleForm,
   type RuleFinding,
+  type RuleForm,
   SEVERITIES,
   type Severity,
 } from "./evaluate.js";
