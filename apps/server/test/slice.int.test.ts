@@ -121,10 +121,12 @@ describe.skipIf(!hasDatabase)("thin slice (M1-07, real Postgres + pg-boss)", () 
     expect(coded.map((c) => c.country).sort()).toEqual(
       ["AT", "BE", "CH", "DE", "ES", "FR", "GB", "IE", "IT", "NL", "PL", "SE"].sort(),
     );
-    expect(coded.reduce((n, c) => n + c.records, 0)).toBe(36);
-    expect(report.byCountry.find((c) => c.country === null)?.records).toBe(14);
+    // M2-10: names and alpha-3 codes resolve through country-alias (8 rows) and two postcode shapes
+    // are unique to one country (IE Eircode, PL 00-001): 36 + 8 + 2 coded; 4 rows name no country.
+    expect(coded.reduce((n, c) => n + c.records, 0)).toBe(46);
+    expect(report.byCountry.find((c) => c.country === null)?.records).toBe(4);
     expect(report.byCheck).toEqual([
-      expect.objectContaining({ ruleId: "ctry.missing", records: 14 }),
+      expect.objectContaining({ ruleId: "ctry.missing", records: 4 }),
       expect.objectContaining({ ruleId: "twnnm.missing", records: 50 }),
     ]);
     console.log(`slice report: ${JSON.stringify(report.byCountry)}`);
@@ -224,9 +226,8 @@ describe.skipIf(!hasDatabase)("thin slice (M1-07, real Postgres + pg-boss)", () 
         if (cell !== (source[j] ?? "")) escaped++;
       });
       const f = row[1 + original.header.length] ?? "";
-      expect(f.split("; ").every((id) => ["ctry.missing", "twnnm.missing"].includes(id))).toBe(
-        true,
-      );
+      const ids = ["ctry.missing", "twnnm.missing", "country.unknown", "country.conflict"];
+      expect(f.split("; ").every((id) => ids.includes(id))).toBe(true);
       expect(row[2 + original.header.length] ?? "").toMatch(/^(Ctry=[A-Z]{2})?$/);
     }
     expect(escaped).toBe(3); // "=Fictional…", "@Fictional…", "-2 Basement Level"
