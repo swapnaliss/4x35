@@ -380,5 +380,5 @@ describe.skipIf(!hasDatabase)("upload hardening and parse limits (M1-08)", () =>
     expect(reviewer.status).toBe(403);
     const other = await call(app, path(a), { session: await sessionFor(t.db, b.owner.id) });
     expect(other.status).toBe(404);
-  });
+  }, 60_000); // root vitest config allows 5 s per test (BL-01 7274859687)
 });
