@@ -68,20 +68,67 @@ export * from "./state/batch.js";
 export { IllegalTransition, type Machine, type MachineName } from "./state/machine.js";
 export * from "./state/record.js";
 export {
+  CHROMIUM_I18N_ID,
+  CHROMIUM_I18N_RETRIEVED,
+  CHROMIUM_KEYS,
+  type ChromiumCountry,
+  type CountryFormat,
+  chromiumRecord,
+  countryFormat,
+} from "./structuring/chromium.js";
+export {
   COUNTRIES,
+  COUNTRY_LIST_ID,
   type CountryEntry,
   countryByAlpha2,
   countryByAlpha3,
   countryByName,
 } from "./structuring/countries.js";
 export {
-  COUNTRY_LIST_ID,
+  COUNTRY_CONFLICT,
+  COUNTRY_UNKNOWN,
   type CountryDetection,
+  type CountryInput,
   type CountryOutcome,
-  type CountrySpan,
-  type CountrySpanKind,
+  type CountrySignal,
+  type CountrySignalSource,
   detectCountry,
-  findCountrySpans,
-  proposeCountry,
+  lineBounds,
+  POSTCODE_SHAPE_RULE,
 } from "./structuring/country.js";
+export { ASIA_MIDEAST_BRAZIL_PARSERS } from "./structuring/parsers/asia-mideast-brazil/index.js";
+export { EUROPE_US_PARSERS } from "./structuring/parsers/europe-us/index.js";
+export { PARSERS, parsersFor } from "./structuring/parsers/registry.js";
+export type { Parser, ParserInput, ParserLine } from "./structuring/parsers/types.js";
+export {
+  CHARSET_NO_TRANSFORM,
+  type DatasetPort,
+  type DatasetRequest,
+  type LlmPort,
+  type LlmRequest,
+  missingRequired,
+  NO_DATASET,
+  NO_LLM,
+  type PipelineContext,
+  type PipelineResult,
+  runPipeline,
+  type StructuringRecord,
+  transliterate,
+} from "./structuring/pipeline.js";
+export {
+  type AliasKind,
+  aliasKey,
+  alpha3Of,
+  COUNTRY_ALIASES,
+  countryAlias,
+  countryAliasTable,
+  resolveCountry,
+} from "./transforms/country-alias.js";
+export { CYRILLIC, decodeIso9, encodeIso9, ISO9_LETTERS } from "./transforms/iso9-cyrillic.js";
+export { latinAscii } from "./transforms/latin-ascii.js";
+export {
+  CEPT_PREFIXES,
+  POSTCODE_FORMAT_COUNTRIES,
+  postcodeFormatter,
+} from "./transforms/postcode-format.js";
 export * from "./transforms.js";

@@ -73,6 +73,8 @@ export function buildProposal(
   record: ProposalRecordInput,
   packRef: PackRef,
   candidates: readonly Candidate[],
+  /** Findings a pipeline stage raised (`country.conflict`, ...); stored with the Proposal. */
+  stageFindings: readonly Finding[] = [],
 ): Proposal {
   assertRecord(record);
   assertPackRef(packRef);
@@ -138,7 +140,15 @@ export function buildProposal(
     .sort(compareRefs)
     .map((f) => ({ ...f, confidence: null }));
 
-  const findings: Finding[] = [];
+  if (!Array.isArray(stageFindings)) {
+    throw new TypeError("buildProposal: findings must be an array");
+  }
+  const findings: Finding[] = stageFindings.map((f) => ({
+    ruleId: f.ruleId,
+    severity: f.severity,
+    target: f.target === null ? null : { element: f.target.element, index: f.target.index },
+    message: f.message,
+  }));
   for (const f of fields) {
     const length = valueLength(f.value);
     const max = ELEMENT_MAX_LENGTH[f.element];

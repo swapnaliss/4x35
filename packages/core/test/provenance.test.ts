@@ -203,12 +203,13 @@ describe("element table", () => {
 });
 
 describe("transform table", () => {
-  it("is closed: nfc, whitespace.collapse, case.upper at version 1, unique ids", () => {
-    expect(TRANSFORMS.map((t) => `${t.id}@${t.version}`)).toEqual([
+  it("keeps the v1 entries first, at version 1 (transform-table@2 adds M2-10's entries after them)", () => {
+    expect(TRANSFORMS.slice(0, 3).map((t) => `${t.id}@${t.version}`)).toEqual([
       "nfc@1",
       "whitespace.collapse@1",
       "case.upper@1",
     ]);
+    expect(new Set(TRANSFORMS.map((t) => t.id)).size).toBe(TRANSFORMS.length);
     expect(Object.isFrozen(TRANSFORMS)).toBe(true);
     expect(getTransform("case.upper", 2)).toBeUndefined();
   });
