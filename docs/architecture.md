@@ -105,7 +105,7 @@ PaymentFileLinked → PreflightCompleted → ExportCreated`.
 | 7 | Structuring | Deterministic first; datasets on unique match | [0007](adr/0007-deterministic-structuring.md) |
 | 8 | Provenance | Six provenance kinds, closed transform table, never truncate | [0008](adr/0008-provenance.md) |
 | 9 | Rule packs | Versioned JSON packs on one rule vocabulary; element map per message version | [0009](adr/0009-rule-packs.md) |
-| 10 | XML | Position-reporting SAX + byte splice; xmllint-wasm XSD check | [0010](adr/0010-xml-byte-splice.md) |
+| 10 | XML | Position-reporting SAX (`sax` 1.6.1) + byte splice; xmllint-wasm XSD check against XSDs fetched at build time from a commit-pinned mirror by sha256 (iso20022.org refuses automated fetches), cached in CI on `schemas/xsd.lock.json` | [0010](adr/0010-xml-byte-splice.md) |
 | 11 | Spreadsheets | SheetJS 0.20.3 + papaparse; encoding round-trip | [0011](adr/0011-spreadsheet-round-trip.md) |
 | 12 | Frontend | React 19 SPA, Vite, TanStack, Tailwind + shadcn | [0012](adr/0012-react-spa.md) |
 | 13 | Auth | Invite-only, argon2id, server sessions, scoped tokens, four-eyes | [0013](adr/0013-auth.md) |
