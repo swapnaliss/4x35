@@ -4,11 +4,12 @@
  *         MT location (message, txIndex, tag, option, byte range), party role, name, the address
  *         lines verbatim (F lines with their codes) and the country hint; none for 50C/50G/50L/59A
  * Also: the batch is a `payment_file` (format mt101, encoding utf-8, EOL crlf); a `.txt` upload with
- * no `kind` is read as MT101; a broken MT101 file is 422 with a `failed` batch and no parse job.
+ * no `kind` is read as MT101; a broken MT101 file is 422 with a `failed` batch and no parse job;
+ * more than 20,000 parties is `rows.limit`; a replayed parse job changes nothing.
  * Every value is synthetic (fictional parties, accounts and BICs).
  */
 import { readFileSync } from "node:fs";
-import { forWorkspace } from "@4x35/db";
+import { forWorkspace, withTx } from "@4x35/db";
 import { readMt101 } from "@4x35/formats";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -17,7 +18,7 @@ import {
   type TestDb,
 } from "../../../../packages/db/test/harness.js";
 import type { App } from "../../src/app.js";
-import { PARSE_MT101_JOB } from "../../src/ingest/parse-mt101.job.js";
+import { PARSE_MT101_JOB, parseMt101Batch } from "../../src/ingest/parse-mt101.job.js";
 import { type JobRuntime, startBoss } from "../../src/jobs/boss.js";
 import {
   call,
@@ -279,5 +280,44 @@ describe.skipIf(!hasDatabase)("MT101 ingest (M2-04, real Postgres + pg-boss)", (
       [PARSE_MT101_JOB, body.batchId],
     );
     expect(parse.rows).toHaveLength(0);
+  }, 120_000);
+
+  it("more than 20,000 parties → 422 rows.limit, the batch is failed, no parse job", async () => {
+    const lines = ["{1:F01EXMPGB2LAXXX0000000010}{2:I101EXMPDEFFXXXXN}{4:", ":20:SYNTH-REF-0010"];
+    for (let i = 0; i < 20_001; i++) lines.push(`:21:T${i}`, ":32B:EUR1,", ":59:N", "A 1");
+    const bytes = new TextEncoder().encode(`${lines.join("\r\n")}\r\n-}`);
+    const res = await upload(mtForm(bytes, "many.mt101"));
+    expect(res.status).toBe(422);
+    const body = (await res.json()) as { batchId: string; reason: string; detail: string };
+    expect(body.reason).toBe("rows.limit");
+    expect(body.detail).toContain("20,000 parties");
+    expect(await batchRow(body.batchId)).toMatchObject({ status: "failed", eol: "crlf" });
+    const parse = await t.pool.query(
+      "select 1 from pgboss.job where name = $1 and data->>'batchId' = $2",
+      [PARSE_MT101_JOB, body.batchId],
+    );
+    expect(parse.rows).toHaveLength(0);
+  }, 120_000);
+
+  it("a replayed parse job leaves the batch and its records unchanged", async () => {
+    const { rows } = await t.pool.query<{ id: string }>(
+      "select id from batches where format = 'mt101' and status = 'ready_for_review' limit 1",
+    );
+    const batchId = rows[0]?.id as string;
+    expect(batchId).toBeDefined();
+    const snapshot = async () =>
+      (
+        await t.pool.query(
+          "select id, location, name, original_lines, status, version from records where batch_id = $1 order by id",
+          [batchId],
+        )
+      ).rows;
+    const before = await snapshot();
+    expect(before.length).toBeGreaterThan(0);
+    await withTx(t.db, (tx) =>
+      parseMt101Batch(tx, { type: "BatchUploaded", workspaceId: ws.id, batchId }),
+    );
+    expect(await snapshot()).toEqual(before);
+    expect((await batchRow(batchId))?.status).toBe("ready_for_review");
   }, 120_000);
 });
