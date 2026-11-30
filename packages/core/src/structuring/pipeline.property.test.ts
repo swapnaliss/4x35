@@ -215,6 +215,11 @@ function neverTruncates(
     if (!src) continue;
     const members = p.kind === "transform" ? (transformChain(p.transform) ?? []) : [];
     if (replay(members, text.slice(src.start, src.end)) !== c.value) continue;
+    // A whitespace-only value is no value (BL-01 7183591795): rejected whole, never shortened.
+    if (c.value.trim() === "") {
+      if (!proposal.rejected.some((r) => r.reason === "value.empty")) return false;
+      continue;
+    }
     const ref = typeof c.element === "string" ? { element: c.element, index: 0 } : c.element;
     const field = proposal.fields.find((f) => f.element === ref.element && f.index === ref.index);
     const conflicted = proposal.rejected.some((r) => r.reason === "field.conflict");

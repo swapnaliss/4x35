@@ -149,3 +149,19 @@ describe("buildProposal", () => {
     expect(forged).toBeDefined();
   });
 });
+
+describe("blank values (BL-01 7183591795)", () => {
+  it("a whitespace-only value is rejected as value.empty even when a span proves it", () => {
+    const p = buildProposal({ id: "r-blank", originalLines: ["A   B", "\t"] }, PACK, [
+      {
+        element: "DstrctNm",
+        value: "   ",
+        provenance: { kind: "span", span: { start: 1, end: 4 } },
+      },
+      { element: "TwnNm", value: "\t", provenance: { kind: "span", span: { start: 6, end: 7 } } },
+      { element: "StrtNm", value: "A", provenance: { kind: "span", span: { start: 0, end: 1 } } },
+    ]);
+    expect(p.fields.map((f) => f.element)).toEqual(["StrtNm"]);
+    expect(p.rejected.map((r) => r.reason)).toEqual(["value.empty", "value.empty"]);
+  });
+});

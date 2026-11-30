@@ -90,6 +90,12 @@ export function buildProposal(
       rejected.push({ candidate: toJsonValue(raw), reason: "candidate.invalid" });
       continue;
     }
+    // A whitespace-only value is no value: no PostalAddress24 element carries blanks, whatever its
+    // provenance (BL-01 7183591795). `proposeField` stays the low-level checker.
+    if (typeof raw.value === "string" && raw.value.length > 0 && raw.value.trim() === "") {
+      rejected.push({ candidate: toJsonValue(raw), reason: "value.empty" });
+      continue;
+    }
     const result = proposeField(
       input,
       raw.element as Element,
