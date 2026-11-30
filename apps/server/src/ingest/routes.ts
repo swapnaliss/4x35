@@ -5,6 +5,7 @@
 // the body is fully read), the byte guard (`@4x35/core` `guardUpload`: size, format sniffed from
 // content and matched to the declared kind, XML DTD/entity, ZIP directory checks), the daily row
 // quota, then the upload (CSV check in the parse worker; the transaction writes the audit event).
+// M2-03: a pain.001 file (sniffed by the guard) becomes a `payment_file` batch read by `readPain001`.
 import {
   type GuardCode,
   guardUpload,
@@ -25,6 +26,7 @@ import { QUOTA_REACHED, rowQuota, secondsToUtcMidnight } from "../security/quota
 import { uploadRateLimit } from "../security/rate-limit.js";
 import { callerOf } from "../workspaces/caller.js";
 import { detailOf, MAX_UPLOAD_BYTES } from "./csv.js";
+import { PAIN001_DETAILS } from "./pain001.js";
 import { ingestUpload } from "./upload.js";
 
 const Params = z.object({ id: z.uuid() });
@@ -43,7 +45,7 @@ const upload = createRoute({
   method: "post",
   path: `${API_PREFIX}/workspaces/{id}/batches`,
   summary:
-    "Upload a CSV (≤ 10 MB, ≤ 20,000 data rows; UTF-8, UTF-16 with BOM, Windows-1252, ISO-8859-1 or Shift_JIS) as a new batch, checked against core-minimal@0.1.0",
+    "Upload a CSV (≤ 10 MB, ≤ 20,000 data rows; UTF-8, UTF-16 with BOM, Windows-1252, ISO-8859-1 or Shift_JIS) as a master-list batch, or a UTF-8 pain.001.001.03/.09/.12 file as a payment-file batch, checked against core-minimal@0.1.0",
   request: {
     params: Params,
     body: {
@@ -75,7 +77,7 @@ const upload = createRoute({
     ...problems(400, 401, 403, 404, 413, 415, 429, 503),
     422: {
       description:
-        "The CSV check rejected the file (decode error, ambiguous format, NUL, more than 20,000 data rows `rows.limit`, the daily row quota, a parse timeout or crash): the batch was written and is `failed`. Or the upload guard refused an XML or ZIP file before any batch was written (no `batchId`)",
+        "The CSV or pain.001 check rejected the file (decode error, ambiguous format, NUL, a non-UTF-8 XML declaration, XML not well-formed, another pain.001 version, no party with a PstlAdr, more than 20,000 data rows `rows.limit`, the daily row quota, a parse timeout or crash): the batch was written and is `failed`. Or the upload guard refused an XML or ZIP file before any batch was written (no `batchId`)",
       content: {
         "application/problem+json": { schema: z.union([RejectedProblem, ProblemSchema]) },
       },
@@ -99,7 +101,7 @@ const list = createRoute({
 
 export const TOO_LARGE = "The file is larger than 10 MB.";
 export const NOT_SUPPORTED_YET =
-  "This file type is not supported yet. Upload the list as a CSV file.";
+  "This file type is not supported yet. Upload the list as a CSV or pain.001 file.";
 
 /** Multipart framing around the file: the body limit is the file limit plus this. */
 export const MULTIPART_OVERHEAD = 64 * 1024;
@@ -176,8 +178,10 @@ export function registerIngestRoutes(app: OpenAPIHono<AppEnv>, deps: { db: Datab
         const answer = GUARD_ANSWERS[guard.code];
         return problem(c, answer.status, answer.detail);
       }
-      // XLSX, pain.001 and MT101 pass their guard checks but are parsed by M2-02..M2-04.
-      if (guard.kind !== "csv") return problem(c, 415, NOT_SUPPORTED_YET);
+      // XLSX and MT101 pass their guard checks but are parsed by M2-02 and M2-04.
+      if (guard.kind !== "csv" && guard.kind !== "pain001") {
+        return problem(c, 415, NOT_SUPPORTED_YET);
+      }
       const now = new Date();
       const quota = await rowQuota(db, workspaceId, now);
       if (quota.used >= quota.limit) {
@@ -199,13 +203,23 @@ export function registerIngestRoutes(app: OpenAPIHono<AppEnv>, deps: { db: Datab
           "The file name cannot be stored. Rename the file and upload it again.",
         );
       }
-      const r = await ingestUpload(db, { workspaceId, userId, bytes, form, fileName });
+      const r = await ingestUpload(db, {
+        workspaceId,
+        userId,
+        bytes,
+        form,
+        fileName,
+        format: guard.kind,
+      });
       if (r.rejected !== undefined) {
         const body = {
           type: "about:blank" as const,
           title: problemBody(422).title,
           status: 422 as const,
-          detail: detailOf(r.rejected),
+          detail:
+            guard.kind === "pain001"
+              ? (PAIN001_DETAILS[r.rejected] ?? detailOf(r.rejected))
+              : detailOf(r.rejected),
           batchId: r.batch.id,
           reason: r.rejected,
         };
