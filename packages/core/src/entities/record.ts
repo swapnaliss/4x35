@@ -42,10 +42,17 @@ export const RecordLocationSchema = z.discriminatedUnion("kind", [
       })
       .optional(),
   }),
+  // An MT101 field (M2-04): 0-based message in the file; txIndex 0 = sequence A, n = n-th
+  // sequence B; tag "50"/"59" and option letter ("" for none); the field's byte range from its
+  // leading `:` to the end of its last line (EOL excluded).
   z.object({
     kind: z.literal("mt"),
     message: z.number().int().nonnegative(),
-    field: NonEmptyString,
+    txIndex: z.number().int().nonnegative(),
+    tag: z.string().regex(/^\d{2}$/),
+    option: z.string().regex(/^[A-Z]?$/),
+    byteStart: z.number().int().nonnegative(),
+    byteEnd: z.number().int().nonnegative(),
   }),
 ]);
 export type RecordLocation = z.infer<typeof RecordLocationSchema>;

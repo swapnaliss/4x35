@@ -165,11 +165,17 @@ const location = fc.oneof(
       length: int4,
     })
     .map(({ length, ...l }) => ({ ...l, byteEnd: l.byteStart + length })),
-  fc.record({
-    kind: fc.constant("mt" as const),
-    message: int4,
-    field: fc.constantFrom("50K", "59", "50F"),
-  }),
+  fc
+    .record({
+      kind: fc.constant("mt" as const),
+      message: int4,
+      txIndex: int4,
+      tag: fc.constantFrom("50", "59"),
+      option: fc.constantFrom("", "F", "H"),
+      byteStart: int4,
+      length: int4,
+    })
+    .map(({ length, ...l }) => ({ ...l, byteEnd: l.byteStart + length })),
 );
 
 const elementRef = fc
