@@ -83,7 +83,7 @@ export function MappingTable({ data, roles, touched, onRole, editable }: Mapping
       <span className="flex flex-col gap-1">
         {ignored ? null : <span className="font-medium">{t(CONFIDENCE_LABEL[s.confidence])}</span>}
         <span className="text-fg-muted">{t(REASON_LABEL[s.reason])}</span>
-        {!ignored && s.confidence === "low" ? (
+        {!ignored && editable && s.confidence === "low" ? (
           <span className="inline-flex w-fit">
             <StatusBadge status="review" size="sm" label={t("upload.mapping.checkThis")} />
           </span>
