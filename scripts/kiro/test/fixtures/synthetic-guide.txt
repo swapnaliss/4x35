@@ -1,0 +1,16 @@
+SYNTHETIC GUIDE CAPTURE (test fixture for scripts/kiro/check-copied-text.mjs; written by the 4x35 project,
+not taken from any bank, scheme or vendor document)
+
+Example Bank of Nowhere: address rules for credit transfer files, fictional edition 0.1
+
+1. General
+Every creditor address that the fictional Example Bank of Nowhere receives in a payment initiation file
+should be supplied in structured form, with the town and the country always present as separate elements.
+
+2. Hybrid form
+During the imaginary transition window the hybrid form is tolerated, provided that the free text lines
+never repeat a value that already appears in a structured element of the same address block.
+
+3. Lengths
+Postal codes longer than sixteen characters are refused by this invented bank without any attempt to
+shorten them, and the sender is asked to correct the master data before the next submission.

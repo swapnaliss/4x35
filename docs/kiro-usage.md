@@ -4,6 +4,19 @@ One entry per Kiro action, appended by every ticket that uses Kiro (CLAUDE.md: "
 submission write-up from this file. Credits are read with `kiro-cli chat --no-interactive --trust-workspace "/usage"`
 before and after each action. That read costs no credits. The balance has 2 decimals and can lag by one session.
 
+## Spec task log
+
+Appended by the `spec-task-done` hook (M3-05): `.kiro/hooks/spec-task-done.json` fires on Kiro's `PostTaskExec` and
+runs `node scripts/kiro/log-usage.mjs --event-stdin`, which inserts one row per successfully completed spec task. A
+repeated (spec, task) pair is a no-op. The hook cannot see credits: the session's row in the ticket tables below
+carries them. Manual entries are only for Kiro work the hook cannot see.
+
+| Date | Spec | Task | Title | Outcome |
+|---|---|---|---|---|
+| 2026-12-01 | kiro-automation | 7.1 | Run `node --test scripts/kiro/test/` and fix any failure | done |
+
+## Kiro actions by ticket
+
 Columns: date · ticket · surface · what ran · Kiro version · credits used · balance after (`kiroween26` pool of 4,000).
 
 | Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
@@ -273,3 +286,24 @@ Review edits to Kiro's spec (Claude Code):
 - Tasks were ticked after the gate passed.
 
 **M3-12 total: 29.32 credits** (197.28 → 226.60). This is a pool delta and may include a concurrent worker (BL-01 7183592046).
+
+### M3-05 · kiro-automation spec, hooks and the rulepack-author agent
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-01 | M3-05 | Hooks (probe) | A temporary probe hook and a one-task spec in the repo: `PreTaskExec`, `PostTaskExec`, `PostFileCreate` and `PostFileSave` fired. `{{filePath}}` still reached the shell literally on 3.7.1. `PostTaskExec` stdin carries `spec_name` (the absolute path of `tasks.md`), `task_name` (`"1. <title>"`) and `task_success`. Probe files removed | CLI 3.7.1 | 1.40 | 198.68 |
+| 2026-12-01 | M3-05 | Spec | `--mode spec` created `.kiro/specs/kiro-automation/` from the ticket and the probe facts. Two sessions: EARS `requirements.md` (R1–R9), then `design.md` (P1, P2, P-AUTH-1, P4, one planted bug each) and `tasks.md` (8 tasks, waves) | CLI 3.7.1 | 27.92 | 226.60 |
+| 2026-12-01 | M3-05 | Custom agent | `--agent rulepack-author` on the PMPG hybrid guide: draft pack (10 rules) and 26 fixture cases. It ran P-AUTH-1 on its own output (`docs/evidence/kiro-agent/`) | CLI 3.7.1 | 0.63 | 228.46 |
+| 2026-12-01 | M3-05 | Hooks, Spec | Three agent-write sessions fired `rulepack-saved` and `core-saved` (one attempt hit a core-test timeout while the two hooks overlapped). Spec mode ran task 7.1 (`node --test scripts/kiro/test/`), and `spec-task-done` appended the first hook row in § Spec task log (`docs/evidence/kiro-hooks/`) | CLI 3.7.1 | 30.89 | 259.35 |
+
+Claude Code implemented tasks 1–6 from Kiro's spec. Kiro ran task 7.1 itself, and the hook logged it. Review edits
+to Kiro's spec (Claude Code), all in `design.md` § As-built notes:
+- the ticket's `log-usage.mjs` replaces Kiro's separate `spec-task-done.mjs`;
+- hooks read stdin only with `--event-stdin`;
+- a missing capture exits 3 instead of skipping silently;
+- the P2 oracle is independent;
+- the planted-bug table is filled in. P-AUTH-1 did not catch the NFKC plant the design assigned to it; P2 caught
+  it. P4 missed its plant until its generator was made to reuse an existing pair.
+
+Unrelated to the hooks, the balance moved by 1.23 between the spec and the agent run (226.60 → 227.83).
+**M3-05 total: within 62.07 credits** (197.28 → 259.35). This is a pool delta and may include a concurrent worker: M3-12 logged the same 197.28 → 226.60 window for its spec, so the two specs shared it and the split is unknown (BL-01 7183592046).

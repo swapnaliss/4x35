@@ -1,0 +1,19 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+I wrote both files back with the file write tool and ran no shell commands:
+
+- `packages/rulepacks/packs/_test/0.0.1.json`
+- `packages/core/src/json.ts`
+
+The content is what I read, with a single trailing newline at the end of each file. I didn't compare the result to the originals, so the byte-for-byte match is unchecked. If either original had no trailing newline, the new file differs by that one byte.

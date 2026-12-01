@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "rulepack-saved",
+      "trigger": "PostFileSave",
+      "matcher": "packages/rulepacks/packs/[^/]+/[^/]+\\.json$",
+      "action": {
+        "type": "command",
+        "command": "node scripts/kiro/rulepack-saved.mjs --event-stdin"
+      },
+      "timeout": 300,
+      "enabled": true
+    }
+  ]
+}

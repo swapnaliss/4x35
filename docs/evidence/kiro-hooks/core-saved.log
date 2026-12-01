@@ -1,0 +1,20 @@
+2026-12-01T04:41:47.663Z [sess_781b74a2-b043-4e4b-9263-d847348d4fbc] hook event on stdin: {"session_id":"sess_781b74a2-b043-4e4b-9263-d847348d4fbc","hook_event_name":"PostFileSave","cwd":"<repo>","file_path":"<repo>/packages/core/src/json.ts"}
+2026-12-01T04:41:57.622Z [sess_781b74a2-b043-4e4b-9263-d847348d4fbc] $ npm run test:property -w packages/core   (in <repo>)
+
+> @4x35/core@0.1.0 test:property
+> vitest run .property.test.ts .prop.test.ts
+
+
+ RUN  v5.1.0 <repo>/packages/core
+
+
+ Test Files  7 passed (7)
+      Tests  37 passed (37)
+   Start at  10:11:48
+   Duration  8.79s (tests 75%, import 21%, transform 3%, worker 1%)
+
+    Isolate  7 workers spawned · ~451ms startup each (spawn + environment, per file)
+             at least ~601ms faster with isolate: false — reuses workers across files instead of one per file
+
+
+2026-12-01T04:41:57.622Z [sess_781b74a2-b043-4e4b-9263-d847348d4fbc] core-saved <repo>/packages/core/src/json.ts exit=0
