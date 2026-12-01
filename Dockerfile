@@ -61,6 +61,9 @@ COPY --from=build /app/packages/formats/dist packages/formats/dist
 COPY --from=build /app/packages/rulepacks/package.json packages/rulepacks/
 COPY --from=build /app/packages/rulepacks/dist packages/rulepacks/dist
 COPY --from=build /app/packages/rulepacks/packs packages/rulepacks/packs
+# The optional LLM span labeller (M2-14), used only when a workspace opts in.
+COPY --from=build /app/packages/llm/package.json packages/llm/
+COPY --from=build /app/packages/llm/dist packages/llm/dist
 # The built web app, served by the API process on the same origin (M1-07, src/web/static.ts).
 COPY --from=build /app/apps/web/dist apps/web/dist
 # SQL migrations for the Render pre-deploy step `node packages/db/dist/migrate.js` (M0-07): it
