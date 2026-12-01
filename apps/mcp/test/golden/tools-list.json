@@ -1,0 +1,1232 @@
+[
+ {
+  "name": "explain_rule",
+  "title": "Explain a pack rule",
+  "description": "A pack rule in our own words: what it checks, its severity and parties, and the public source it cites (URL and retrieved date).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "packId": {
+     "type": "string",
+     "pattern": "^_?[a-z0-9]+(-[a-z0-9]+)*(@(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-[0-9A-Za-z.-]+)?)?$",
+     "description": "A bundled rule pack: `<id>` (its highest version) or `<id>@<version>`. See list_packs."
+    },
+    "ruleId": {
+     "type": "string",
+     "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$",
+     "description": "A rule id from the pack, as findings report it in `code`."
+    }
+   },
+   "required": [
+    "packId",
+    "ruleId"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "outputSchema": {
+   "type": "object",
+   "properties": {
+    "pack": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "version": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "version"
+     ],
+     "additionalProperties": false
+    },
+    "rule": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "check": {
+       "type": "string"
+      },
+      "severity": {
+       "type": "string",
+       "enum": [
+        "reject",
+        "strip",
+        "warn"
+       ]
+      },
+      "parties": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "enum": [
+         "debtor",
+         "creditor",
+         "ultimate_debtor",
+         "ultimate_creditor",
+         "debtor_agent",
+         "creditor_agent"
+        ]
+       }
+      },
+      "when": {
+       "anyOf": [
+        {
+         "type": "object",
+         "properties": {
+          "form": {
+           "minItems": 1,
+           "type": "array",
+           "items": {
+            "type": "string",
+            "enum": [
+             "structured",
+             "hybrid",
+             "unstructured"
+            ]
+           }
+          },
+          "serviceLevel": {
+           "minItems": 1,
+           "type": "array",
+           "items": {
+            "type": "string",
+            "minLength": 1
+           }
+          },
+          "crossBorder": {
+           "type": "boolean"
+          },
+          "party": {
+           "minItems": 1,
+           "type": "array",
+           "items": {
+            "type": "string",
+            "enum": [
+             "debtor",
+             "creditor",
+             "ultimate_debtor",
+             "ultimate_creditor",
+             "debtor_agent",
+             "creditor_agent"
+            ]
+           }
+          },
+          "currency": {
+           "minItems": 1,
+           "type": "array",
+           "items": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+           }
+          }
+         },
+         "additionalProperties": false
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "note": {
+       "type": "string"
+      },
+      "sourceRef": {
+       "type": "string"
+      },
+      "origin": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "check",
+      "severity",
+      "parties",
+      "when",
+      "note",
+      "sourceRef",
+      "origin"
+     ],
+     "additionalProperties": false
+    },
+    "source": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "title": {
+       "type": "string"
+      },
+      "url": {
+       "type": "string"
+      },
+      "docVersion": {
+       "type": "string"
+      },
+      "retrieved": {
+       "type": "string"
+      },
+      "locator": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "id",
+      "title",
+      "url",
+      "docVersion",
+      "retrieved",
+      "locator"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "pack",
+    "rule",
+    "source"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "openWorldHint": false
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "list_packs",
+  "title": "List rule packs",
+  "description": "Every rule pack bundled with this server: id, version, sources (URL and retrieved date), effective_from and the pain.001 message versions and forms it allows.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "outputSchema": {
+   "type": "object",
+   "properties": {
+    "packs": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "version": {
+        "type": "string"
+       },
+       "title": {
+        "type": "string"
+       },
+       "chain": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "sources": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "title": {
+           "type": "string"
+          },
+          "url": {
+           "type": "string"
+          },
+          "retrieved": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "id",
+          "title",
+          "url",
+          "retrieved"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "effective_from": {
+        "type": "string"
+       },
+       "messageVersions": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "version": {
+           "type": "string",
+           "enum": [
+            "pain.001.001.03",
+            "pain.001.001.09",
+            "pain.001.001.12"
+           ]
+          },
+          "forms": {
+           "type": "array",
+           "items": {
+            "type": "string",
+            "enum": [
+             "structured",
+             "hybrid"
+            ]
+           }
+          },
+          "adrLineOverflow": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "version",
+          "forms",
+          "adrLineOverflow"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "rules": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+       }
+      },
+      "required": [
+       "id",
+       "version",
+       "title",
+       "chain",
+       "sources",
+       "effective_from",
+       "messageVersions",
+       "rules"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "packs"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "openWorldHint": false
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "preflight_pain001",
+  "title": "Pre-flight a pain.001 file",
+  "description": "Check every party address in a local pain.001 file (.03, .09 or .12) against a bundled rule pack, per transaction. Reads the file only (never writes it) and refuses a file with a DOCTYPE. The result says which pack it was checked against.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4096,
+     "description": "Path to a local pain.001 XML file (read only, never written)."
+    },
+    "packId": {
+     "type": "string",
+     "pattern": "^_?[a-z0-9]+(-[a-z0-9]+)*(@(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-[0-9A-Za-z.-]+)?)?$",
+     "description": "A bundled rule pack: `<id>` (its highest version) or `<id>@<version>`. See list_packs."
+    }
+   },
+   "required": [
+    "path",
+    "packId"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "outputSchema": {
+   "type": "object",
+   "properties": {
+    "checkedAgainst": {
+     "type": "string",
+     "pattern": "^checked against \\S+@\\S+$"
+    },
+    "pack": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "version": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "version"
+     ],
+     "additionalProperties": false
+    },
+    "file": {
+     "type": "object",
+     "properties": {
+      "messageVersion": {
+       "type": "string",
+       "enum": [
+        "pain.001.001.03",
+        "pain.001.001.09",
+        "pain.001.001.12"
+       ]
+      },
+      "signed": {
+       "type": "boolean"
+      },
+      "parties": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      }
+     },
+     "required": [
+      "messageVersion",
+      "signed",
+      "parties"
+     ],
+     "additionalProperties": false
+    },
+    "transactions": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "pmtInfIndex": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "txIndex": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "parties": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "role": {
+           "type": "string"
+          },
+          "xpath": {
+           "type": "string"
+          },
+          "form": {
+           "type": "string",
+           "enum": [
+            "structured",
+            "hybrid",
+            "unstructured"
+           ]
+          },
+          "evaluated": {
+           "type": "boolean"
+          },
+          "findings": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "stage": {
+              "type": "string",
+              "enum": [
+               "input",
+               "structuring",
+               "placement",
+               "rules"
+              ]
+             },
+             "code": {
+              "type": "string"
+             },
+             "severity": {
+              "type": "string",
+              "enum": [
+               "reject",
+               "strip",
+               "warn"
+              ]
+             },
+             "element": {
+              "type": [
+               "string",
+               "null"
+              ]
+             },
+             "messageKey": {
+              "type": [
+               "string",
+               "null"
+              ]
+             },
+             "params": {
+              "type": "object",
+              "propertyNames": {
+               "type": "string"
+              },
+              "additionalProperties": {
+               "type": [
+                "string",
+                "number"
+               ]
+              }
+             },
+             "message": {
+              "type": [
+               "string",
+               "null"
+              ]
+             }
+            },
+            "required": [
+             "stage",
+             "code",
+             "severity",
+             "element",
+             "messageKey",
+             "params",
+             "message"
+            ],
+            "additionalProperties": false
+           }
+          }
+         },
+         "required": [
+          "role",
+          "xpath",
+          "form",
+          "evaluated",
+          "findings"
+         ],
+         "additionalProperties": false
+        }
+       },
+       "counts": {
+        "type": "object",
+        "properties": {
+         "reject": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+         },
+         "strip": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+         },
+         "warn": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+         }
+        },
+        "required": [
+         "reject",
+         "strip",
+         "warn"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "required": [
+       "pmtInfIndex",
+       "txIndex",
+       "parties",
+       "counts"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "summary": {
+     "type": "object",
+     "properties": {
+      "reject": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      },
+      "strip": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      },
+      "warn": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      },
+      "transactions": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      },
+      "withFindings": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9007199254740991
+      }
+     },
+     "required": [
+      "reject",
+      "strip",
+      "warn",
+      "transactions",
+      "withFindings"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "checkedAgainst",
+    "pack",
+    "file",
+    "transactions",
+    "summary"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "openWorldHint": false
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ },
+ {
+  "name": "structure_address",
+  "title": "Structure a free-text address",
+  "description": "Turn 1-4 free-text address lines into ISO 20022 structured or hybrid address elements for a pain.001 version. Every value carries its provenance (a span of the input or a recorded transform); a value the lines do not support stays empty and becomes a finding. Over-length values are findings, never truncated. Deterministic: no model, no dataset, no network. The result says which pack it was checked against.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "lines": {
+     "minItems": 1,
+     "maxItems": 4,
+     "type": "array",
+     "items": {
+      "type": "string",
+      "maxLength": 280
+     },
+     "description": "The free-text address: 1 to 4 lines, exactly as written (4 x 35 in MT messages)."
+    },
+    "countryHint": {
+     "description": "ISO 3166-1 alpha-2 country the caller expects. It never becomes a value: it only marks an input line naming that country.",
+     "type": "string",
+     "pattern": "^[A-Z]{2}$"
+    },
+    "packId": {
+     "type": "string",
+     "pattern": "^_?[a-z0-9]+(-[a-z0-9]+)*(@(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-[0-9A-Za-z.-]+)?)?$",
+     "description": "A bundled rule pack: `<id>` (its highest version) or `<id>@<version>`. See list_packs."
+    },
+    "form": {
+     "type": "string",
+     "enum": [
+      "structured",
+      "hybrid"
+     ],
+     "description": "Target form: structured, or hybrid (TwnNm + Ctry, at most 2 AdrLine)."
+    },
+    "messageVersion": {
+     "type": "string",
+     "enum": [
+      "pain.001.001.03",
+      "pain.001.001.09",
+      "pain.001.001.12"
+     ],
+     "description": "pain.001 version the address is placed into (ADR 0009 element map)."
+    }
+   },
+   "required": [
+    "lines",
+    "packId",
+    "form",
+    "messageVersion"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  },
+  "outputSchema": {
+   "type": "object",
+   "properties": {
+    "checkedAgainst": {
+     "type": "string",
+     "pattern": "^checked against \\S+@\\S+$"
+    },
+    "pack": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "version": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "version"
+     ],
+     "additionalProperties": false
+    },
+    "messageVersion": {
+     "type": "string",
+     "enum": [
+      "pain.001.001.03",
+      "pain.001.001.09",
+      "pain.001.001.12"
+     ]
+    },
+    "form": {
+     "type": "string",
+     "enum": [
+      "structured",
+      "hybrid"
+     ]
+    },
+    "party": {
+     "type": "string",
+     "enum": [
+      "debtor",
+      "creditor",
+      "ultimate_debtor",
+      "ultimate_creditor",
+      "debtor_agent",
+      "creditor_agent"
+     ]
+    },
+    "country": {
+     "type": "object",
+     "properties": {
+      "outcome": {
+       "type": "string"
+      },
+      "code": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "outcome",
+      "code"
+     ],
+     "additionalProperties": false
+    },
+    "fields": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "element": {
+        "type": "string",
+        "enum": [
+         "StrtNm",
+         "BldgNb",
+         "BldgNm",
+         "Flr",
+         "PstBx",
+         "Room",
+         "PstCd",
+         "TwnNm",
+         "TwnLctnNm",
+         "DstrctNm",
+         "CtrySubDvsn",
+         "Ctry",
+         "AdrLine"
+        ]
+       },
+       "index": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+       },
+       "value": {
+        "type": "string",
+        "minLength": 1
+       },
+       "provenance": {
+        "oneOf": [
+         {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "const": "span"
+           },
+           "span": {
+            "type": "object",
+            "properties": {
+             "start": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+             },
+             "end": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+             }
+            },
+            "required": [
+             "start",
+             "end"
+            ],
+            "additionalProperties": false
+           }
+          },
+          "required": [
+           "kind",
+           "span"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "const": "transform"
+           },
+           "transform": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string",
+              "minLength": 1
+             },
+             "version": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+             }
+            },
+            "required": [
+             "id",
+             "version"
+            ],
+            "additionalProperties": false
+           },
+           "source": {
+            "type": "object",
+            "properties": {
+             "start": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+             },
+             "end": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+             }
+            },
+            "required": [
+             "start",
+             "end"
+            ],
+            "additionalProperties": false
+           }
+          },
+          "required": [
+           "kind",
+           "transform",
+           "source"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "const": "dataset"
+           },
+           "datasetId": {
+            "type": "string",
+            "minLength": 1
+           },
+           "recordKey": {
+            "type": "string",
+            "minLength": 1
+           },
+           "unique": {
+            "type": "boolean",
+            "const": true
+           },
+           "source": {
+            "type": "object",
+            "properties": {
+             "start": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+             },
+             "end": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+             }
+            },
+            "required": [
+             "start",
+             "end"
+            ],
+            "additionalProperties": false
+           }
+          },
+          "required": [
+           "kind",
+           "datasetId",
+           "recordKey",
+           "unique",
+           "source"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "const": "inferred"
+           },
+           "ruleId": {
+            "type": "string",
+            "minLength": 1
+           },
+           "from": {
+            "anyOf": [
+             {
+              "type": "object",
+              "properties": {
+               "span": {
+                "type": "object",
+                "properties": {
+                 "start": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                 },
+                 "end": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                 }
+                },
+                "required": [
+                 "start",
+                 "end"
+                ],
+                "additionalProperties": false
+               }
+              },
+              "required": [
+               "span"
+              ],
+              "additionalProperties": false
+             },
+             {
+              "type": "object",
+              "properties": {
+               "field": {
+                "type": "object",
+                "properties": {
+                 "element": {
+                  "type": "string",
+                  "enum": [
+                   "StrtNm",
+                   "BldgNb",
+                   "BldgNm",
+                   "Flr",
+                   "PstBx",
+                   "Room",
+                   "PstCd",
+                   "TwnNm",
+                   "TwnLctnNm",
+                   "DstrctNm",
+                   "CtrySubDvsn",
+                   "Ctry",
+                   "AdrLine"
+                  ]
+                 },
+                 "index": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 6
+                 }
+                },
+                "required": [
+                 "element",
+                 "index"
+                ],
+                "additionalProperties": false
+               }
+              },
+              "required": [
+               "field"
+              ],
+              "additionalProperties": false
+             }
+            ]
+           }
+          },
+          "required": [
+           "kind",
+           "ruleId",
+           "from"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "const": "human"
+           },
+           "actorId": {
+            "type": "string",
+            "minLength": 1
+           }
+          },
+          "required": [
+           "kind",
+           "actorId"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "const": "external"
+           },
+           "tokenId": {
+            "type": "string",
+            "minLength": 1
+           }
+          },
+          "required": [
+           "kind",
+           "tokenId"
+          ],
+          "additionalProperties": false
+         }
+        ]
+       },
+       "confidence": {
+        "anyOf": [
+         {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "placedFrom": {
+        "anyOf": [
+         {
+          "type": "string",
+          "enum": [
+           "StrtNm",
+           "BldgNb",
+           "BldgNm",
+           "Flr",
+           "PstBx",
+           "Room",
+           "PstCd",
+           "TwnNm",
+           "TwnLctnNm",
+           "DstrctNm",
+           "CtrySubDvsn",
+           "Ctry",
+           "AdrLine"
+          ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "required": [
+       "element",
+       "index",
+       "value",
+       "provenance",
+       "confidence",
+       "placedFrom"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "findings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "stage": {
+        "type": "string",
+        "enum": [
+         "input",
+         "structuring",
+         "placement",
+         "rules"
+        ]
+       },
+       "code": {
+        "type": "string"
+       },
+       "severity": {
+        "type": "string",
+        "enum": [
+         "reject",
+         "strip",
+         "warn"
+        ]
+       },
+       "element": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "messageKey": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "params": {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {
+         "type": [
+          "string",
+          "number"
+         ]
+        }
+       },
+       "message": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "stage",
+       "code",
+       "severity",
+       "element",
+       "messageKey",
+       "params",
+       "message"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "rejected": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "element": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "element",
+       "reason"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "needsReview": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "checkedAgainst",
+    "pack",
+    "messageVersion",
+    "form",
+    "party",
+    "country",
+    "fields",
+    "findings",
+    "rejected",
+    "needsReview"
+   ],
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "additionalProperties": false
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "openWorldHint": false
+  },
+  "execution": {
+   "taskSupport": "forbidden"
+  }
+ }
+]

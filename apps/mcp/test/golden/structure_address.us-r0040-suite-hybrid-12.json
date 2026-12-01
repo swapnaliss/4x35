@@ -1,0 +1,124 @@
+{
+ "isError": false,
+ "result": {
+  "checkedAgainst": "checked against cbpr-plus-generic@1.0.0",
+  "pack": {
+   "id": "cbpr-plus-generic",
+   "version": "1.0.0"
+  },
+  "messageVersion": "pain.001.001.12",
+  "form": "hybrid",
+  "party": "creditor",
+  "country": {
+   "outcome": "proposed",
+   "code": "US"
+  },
+  "fields": [
+   {
+    "element": "StrtNm",
+    "index": 0,
+    "value": "Fernhill Rd",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 5,
+      "end": 16
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "BldgNb",
+    "index": 0,
+    "value": "3760",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 0,
+      "end": 4
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "Room",
+    "index": 0,
+    "value": "281",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 23,
+      "end": 26
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "PstCd",
+    "index": 0,
+    "value": "96818",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 40,
+      "end": 45
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "TwnNm",
+    "index": 0,
+    "value": "Honolulu",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 27,
+      "end": 35
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "CtrySubDvsn",
+    "index": 0,
+    "value": "HI",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 37,
+      "end": 39
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "Ctry",
+    "index": 0,
+    "value": "US",
+    "provenance": {
+     "kind": "transform",
+     "transform": {
+      "id": "country-alias",
+      "version": 1
+     },
+     "source": {
+      "start": 46,
+      "end": 49
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   }
+  ],
+  "findings": [],
+  "rejected": [],
+  "needsReview": false
+ }
+}

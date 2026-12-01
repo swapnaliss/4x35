@@ -1,0 +1,116 @@
+{
+ "isError": false,
+ "result": {
+  "checkedAgainst": "checked against cbpr-plus-generic@1.0.0",
+  "pack": {
+   "id": "cbpr-plus-generic",
+   "version": "1.0.0"
+  },
+  "messageVersion": "pain.001.001.09",
+  "form": "structured",
+  "party": "creditor",
+  "country": {
+   "outcome": "proposed",
+   "code": "GB"
+  },
+  "fields": [
+   {
+    "element": "StrtNm",
+    "index": 0,
+    "value": "Station Road",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 2,
+      "end": 14
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "BldgNb",
+    "index": 0,
+    "value": "1",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 0,
+      "end": 1
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "PstCd",
+    "index": 0,
+    "value": "LL61 5UJ",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 74,
+      "end": 82
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "Ctry",
+    "index": 0,
+    "value": "GB",
+    "provenance": {
+     "kind": "transform",
+     "transform": {
+      "id": "country-alias",
+      "version": 1
+     },
+     "source": {
+      "start": 83,
+      "end": 85
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   }
+  ],
+  "findings": [
+   {
+    "stage": "structuring",
+    "code": "length.exceeded",
+    "severity": "reject",
+    "element": "TwnNm",
+    "messageKey": null,
+    "params": {},
+    "message": "TwnNm is 58 characters; the limit is 35. The value is kept in full and needs review."
+   },
+   {
+    "stage": "placement",
+    "code": "length.exceeded",
+    "severity": "reject",
+    "element": "TwnNm",
+    "messageKey": "rules.placement.length_exceeded",
+    "params": {
+     "element": "TwnNm",
+     "length": 58,
+     "max": 35
+    },
+    "message": null
+   },
+   {
+    "stage": "rules",
+    "code": "structured-town-country",
+    "severity": "reject",
+    "element": "TwnNm",
+    "messageKey": "rules.check.required_elements",
+    "params": {
+     "element": "TwnNm"
+    },
+    "message": "Structured form needs town and country. Reject: the source states both as mandatory."
+   }
+  ],
+  "rejected": [],
+  "needsReview": true
+ }
+}

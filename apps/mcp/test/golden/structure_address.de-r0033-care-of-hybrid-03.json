@@ -1,0 +1,100 @@
+{
+ "isError": false,
+ "result": {
+  "checkedAgainst": "checked against cbpr-plus-generic@1.0.0",
+  "pack": {
+   "id": "cbpr-plus-generic",
+   "version": "1.0.0"
+  },
+  "messageVersion": "pain.001.001.03",
+  "form": "hybrid",
+  "party": "creditor",
+  "country": {
+   "outcome": "proposed",
+   "code": "DE"
+  },
+  "fields": [
+   {
+    "element": "StrtNm",
+    "index": 0,
+    "value": "Holunderstr.",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 18,
+      "end": 30
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "BldgNb",
+    "index": 0,
+    "value": "44",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 31,
+      "end": 33
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "PstCd",
+    "index": 0,
+    "value": "81247",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 34,
+      "end": 39
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "TwnNm",
+    "index": 0,
+    "value": "Munchen",
+    "provenance": {
+     "kind": "transform",
+     "transform": {
+      "id": "latin-ascii",
+      "version": 1
+     },
+     "source": {
+      "start": 40,
+      "end": 47
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "Ctry",
+    "index": 0,
+    "value": "DE",
+    "provenance": {
+     "kind": "transform",
+     "transform": {
+      "id": "country-alias",
+      "version": 1
+     },
+     "source": {
+      "start": 48,
+      "end": 59
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   }
+  ],
+  "findings": [],
+  "rejected": [],
+  "needsReview": false
+ }
+}

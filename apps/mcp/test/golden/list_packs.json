@@ -1,0 +1,87 @@
+{
+ "isError": false,
+ "result": {
+  "packs": [
+   {
+    "id": "cbpr-plus-generic",
+    "version": "1.0.0",
+    "title": "CBPR+ generic: structured and hybrid address rules and the PMPG practice list (public sources only)",
+    "chain": [
+     "cbpr-plus-generic@1.0.0"
+    ],
+    "sources": [
+     {
+      "id": "pmpg-hybrid-grace-period-guide",
+      "title": "Hybrid Postal Address: Grace Period Guide for Banks",
+      "url": "https://www.bde.es/f/webbe/INF/MenuHorizontal/entidades-profesionales/operativa_gestiones/sispago/target/01_PMPG_Hybrid_Postal_Address.pdf",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "epc153-22-v2-1-addresses",
+      "title": "EPC153-22 Guidance on the provision of addresses under the EPC payment schemes",
+      "url": "https://www.europeanpaymentscouncil.eu/sites/default/files/kb/file/2025-10/EPC153-22%20v2.1%20EPC%20guidance%20document%20-%20Provision%20of%20Addresses%20under%20the%20EPC%20Payment%20Schemes.pdf",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "betaalvereniging-structured-address",
+      "title": "Structured ISO 20022 address",
+      "url": "https://www.betaalvereniging.nl/en/knowledge-base/standards-in-payments/iso-20022/structured-iso-20022-address/",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "finance-finland-payments-guide-2025",
+      "title": "ISO 20022 Payments Guide",
+      "url": "https://www.finanssiala.fi/wp-content/uploads/2025/08/iso-20022-payments-guide-2025-en.pdf",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "clearstream-cbpr-camt052-usage-guideline",
+      "title": "Usage Guideline CBPRPlus camt.052.001.08 BankToCustomerAccountReport",
+      "url": "https://www.clearstream.com/resource/blob/4151626/98d0457c88cd913a39e2bed1686dc699/camt-052-data.pdf",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "bofa-camt052-reference-guide",
+      "title": "SWIFT Reference Guide: Bank to Customer Account Report (camt.052)",
+      "url": "https://images.em.bankofamerica.com/GTS/ISO_20022/ReferenceGuideBanktoCustomerStatement(CAMT.052).pdf",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "geonames-postal-codes",
+      "title": "GeoNames postal codes (HK record)",
+      "url": "https://download.geonames.org/export/zip/",
+      "retrieved": "2026-11-24"
+     }
+    ],
+    "effective_from": "not_set",
+    "messageVersions": [
+     {
+      "version": "pain.001.001.03",
+      "forms": [
+       "structured",
+       "hybrid"
+      ],
+      "adrLineOverflow": true
+     },
+     {
+      "version": "pain.001.001.09",
+      "forms": [
+       "structured",
+       "hybrid"
+      ],
+      "adrLineOverflow": true
+     },
+     {
+      "version": "pain.001.001.12",
+      "forms": [
+       "structured",
+       "hybrid"
+      ],
+      "adrLineOverflow": true
+     }
+    ],
+    "rules": 14
+   }
+  ]
+ }
+}

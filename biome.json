@@ -27,7 +27,7 @@
   "assist": { "actions": { "source": { "organizeImports": "on" } } },
   "overrides": [
     {
-      "includes": ["**/fixtures/**/*.json"],
+      "includes": ["**/fixtures/**/*.json", "**/test/golden/**/*.json"],
       "formatter": { "enabled": false }
     }
   ]

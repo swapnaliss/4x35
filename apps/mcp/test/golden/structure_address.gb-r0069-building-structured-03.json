@@ -1,0 +1,110 @@
+{
+ "isError": false,
+ "result": {
+  "checkedAgainst": "checked against cbpr-plus-generic@1.0.0",
+  "pack": {
+   "id": "cbpr-plus-generic",
+   "version": "1.0.0"
+  },
+  "messageVersion": "pain.001.001.03",
+  "form": "structured",
+  "party": "creditor",
+  "country": {
+   "outcome": "proposed",
+   "code": "GB"
+  },
+  "fields": [
+   {
+    "element": "StrtNm",
+    "index": 0,
+    "value": "FERNHILL RD",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 17,
+      "end": 28
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "BldgNb",
+    "index": 0,
+    "value": "24",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 14,
+      "end": 16
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "PstCd",
+    "index": 0,
+    "value": "AB10 2WW",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 38,
+      "end": 46
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "TwnNm",
+    "index": 0,
+    "value": "ABERDEEN",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 29,
+      "end": 37
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "Ctry",
+    "index": 0,
+    "value": "GB",
+    "provenance": {
+     "kind": "transform",
+     "transform": {
+      "id": "country-alias",
+      "version": 1
+     },
+     "source": {
+      "start": 47,
+      "end": 49
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   }
+  ],
+  "findings": [
+   {
+    "stage": "placement",
+    "code": "element.unavailable_in_version",
+    "severity": "reject",
+    "element": "BldgNm",
+    "messageKey": "rules.placement.element_unavailable_in_version",
+    "params": {
+     "element": "BldgNm",
+     "version": "pain.001.001.03",
+     "addressType": "PostalAddress6"
+    },
+    "message": null
+   }
+  ],
+  "rejected": [],
+  "needsReview": true
+ }
+}

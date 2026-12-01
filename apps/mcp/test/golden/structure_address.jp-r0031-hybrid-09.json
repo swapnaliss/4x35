@@ -1,0 +1,51 @@
+{
+ "isError": false,
+ "result": {
+  "checkedAgainst": "checked against cbpr-plus-generic@1.0.0",
+  "pack": {
+   "id": "cbpr-plus-generic",
+   "version": "1.0.0"
+  },
+  "messageVersion": "pain.001.001.09",
+  "form": "hybrid",
+  "party": "creditor",
+  "country": {
+   "outcome": "proposed",
+   "code": "MT"
+  },
+  "fields": [
+   {
+    "element": "Ctry",
+    "index": 0,
+    "value": "MT",
+    "provenance": {
+     "kind": "inferred",
+     "ruleId": "country.postcode-shape",
+     "from": {
+      "span": {
+       "start": 34,
+       "end": 41
+      }
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   }
+  ],
+  "findings": [
+   {
+    "stage": "rules",
+    "code": "hybrid-town-country",
+    "severity": "reject",
+    "element": "TwnNm",
+    "messageKey": "rules.check.required_elements",
+    "params": {
+     "element": "TwnNm"
+    },
+    "message": "Hybrid form needs town and country as elements. Reject: listed as minimum rules."
+   }
+  ],
+  "rejected": [],
+  "needsReview": true
+ }
+}

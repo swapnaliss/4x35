@@ -1,0 +1,104 @@
+{
+ "isError": false,
+ "result": {
+  "checkedAgainst": "checked against cbpr-plus-generic@1.0.0",
+  "pack": {
+   "id": "cbpr-plus-generic",
+   "version": "1.0.0"
+  },
+  "messageVersion": "pain.001.001.09",
+  "form": "structured",
+  "party": "creditor",
+  "country": {
+   "outcome": "proposed",
+   "code": "DE"
+  },
+  "fields": [
+   {
+    "element": "StrtNm",
+    "index": 0,
+    "value": "Birkenstr.",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 0,
+      "end": 10
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "BldgNb",
+    "index": 0,
+    "value": "78",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 11,
+      "end": 13
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "PstCd",
+    "index": 0,
+    "value": "51105",
+    "provenance": {
+     "kind": "transform",
+     "transform": {
+      "id": "postcode-format.de",
+      "version": 1
+     },
+     "source": {
+      "start": 14,
+      "end": 21
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "TwnNm",
+    "index": 0,
+    "value": "Koln",
+    "provenance": {
+     "kind": "transform",
+     "transform": {
+      "id": "latin-ascii",
+      "version": 1
+     },
+     "source": {
+      "start": 22,
+      "end": 26
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "Ctry",
+    "index": 0,
+    "value": "DE",
+    "provenance": {
+     "kind": "transform",
+     "transform": {
+      "id": "country-alias",
+      "version": 1
+     },
+     "source": {
+      "start": 27,
+      "end": 38
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   }
+  ],
+  "findings": [],
+  "rejected": [],
+  "needsReview": false
+ }
+}

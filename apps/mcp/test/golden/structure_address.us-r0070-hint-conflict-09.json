@@ -1,0 +1,133 @@
+{
+ "isError": false,
+ "result": {
+  "checkedAgainst": "checked against cbpr-plus-generic@1.0.0",
+  "pack": {
+   "id": "cbpr-plus-generic",
+   "version": "1.0.0"
+  },
+  "messageVersion": "pain.001.001.09",
+  "form": "structured",
+  "party": "creditor",
+  "country": {
+   "outcome": "proposed",
+   "code": "US"
+  },
+  "fields": [
+   {
+    "element": "StrtNm",
+    "index": 0,
+    "value": "ORCHARD LN",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 5,
+      "end": 15
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "BldgNb",
+    "index": 0,
+    "value": "6675",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 0,
+      "end": 4
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "PstCd",
+    "index": 0,
+    "value": "14819",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 28,
+      "end": 33
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "TwnNm",
+    "index": 0,
+    "value": "CAMERON",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 16,
+      "end": 23
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "CtrySubDvsn",
+    "index": 0,
+    "value": "NY",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 25,
+      "end": 27
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "Ctry",
+    "index": 0,
+    "value": "US",
+    "provenance": {
+     "kind": "transform",
+     "transform": {
+      "id": "country-alias",
+      "version": 1
+     },
+     "source": {
+      "start": 34,
+      "end": 58
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   }
+  ],
+  "findings": [
+   {
+    "stage": "input",
+    "code": "country_hint.unmatched",
+    "severity": "warn",
+    "element": "Ctry",
+    "messageKey": null,
+    "params": {
+     "countryHint": "CA"
+    },
+    "message": "No input line names the hinted country, so the hint is not used as a value; Ctry comes only from the lines."
+   },
+   {
+    "stage": "input",
+    "code": "country_hint.conflict",
+    "severity": "warn",
+    "element": "Ctry",
+    "messageKey": null,
+    "params": {
+     "countryHint": "CA"
+    },
+    "message": "The lines name US, not the hinted country; the value from the lines is kept and needs review."
+   }
+  ],
+  "rejected": [],
+  "needsReview": true
+ }
+}
