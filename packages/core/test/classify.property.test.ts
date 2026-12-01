@@ -1,0 +1,427 @@
+/**
+ * M2-15 AC 1: properties C1-C5 of `.kiro/specs/confidence/design.md` (P1-P5), 1,000 runs each, and
+ * each one run against a planted bug that it must catch.
+ *
+ * Inputs are real Proposals built by `buildProposal` from four-line records: Latin (with
+ * diacritics and whitespace runs), CJK, Cyrillic, Devanagari and Arabic towns, towns around the
+ * 35-character limit, valid and invalid postcodes for countries with and without a zip pattern, all
+ * six provenance kinds with and without the LLM origin, findings of every severity, and evidence.
+ */
+import fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import {
+  buildProposal,
+  type Candidate,
+  type ClassifiableProposal,
+  type ClassifyEvidence,
+  type ClassifyPack,
+  CORE_MINIMAL_CLASSIFY_PACK,
+  classify,
+  countryFormat,
+  type Element,
+  type Finding,
+  ISO_3166_ALPHA2,
+  mandatoryElements,
+  type Proposal,
+  type ProvenanceKind,
+  type TargetForm,
+} from "../src/index.js";
+import {
+  type FieldPlan,
+  type FieldSpec,
+  layout,
+  proposalFor,
+  type RecordSpec,
+} from "./classify-support.js";
+
+const RUNS = 1000;
+const PLAN_ELEMENTS = ["StrtNm", "PstCd", "TwnNm", "CtrySubDvsn", "Ctry"] as const;
+type PlanElement = (typeof PLAN_ELEMENTS)[number];
+
+const OTHER_PACK: ClassifyPack = Object.freeze({
+  id: "test-pack",
+  version: "1.0.0",
+  mandatory: (form: TargetForm) =>
+    form === "structured" ? (["TwnNm", "PstCd", "StrtNm"] as Element[]) : (["TwnNm"] as Element[]),
+});
+
+const recordArb: fc.Arbitrary<RecordSpec> = fc.record({
+  ctry: fc.constantFrom("DE", "GB", "US", "JP", "HK", "FR", "NO", "XX"),
+  postcode: fc.constantFrom(
+    "10115",
+    "SW1A 1AA",
+    "94105",
+    "112-0001",
+    "999077",
+    "75001",
+    "1011",
+    "ABCDE",
+  ),
+  town: fc.oneof(
+    fc.constantFrom(
+      "BERLIN",
+      "München",
+      "東京",
+      "Щёлково",
+      "मुंबई",
+      "دبي",
+      "SAN FRANCISCO",
+      "Saint-Étienne",
+    ),
+    fc.integer({ min: 34, max: 36 }).map((n) => "S".repeat(n)),
+  ),
+  street: fc.constantFrom(
+    "WACHOLDERWEG",
+    "Hauptstraße\t5",
+    "MAIN   STREET",
+    "Rue de la Paix",
+    "白山",
+  ),
+  sub: fc.constantFrom("BE", "CA", "ZZZ", "TOKYO TO", "Île-de-France"),
+});
+
+const kindArb: fc.Arbitrary<ProvenanceKind> = fc.oneof(
+  { weight: 4, arbitrary: fc.constantFrom<ProvenanceKind>("span", "transform") },
+  {
+    weight: 1,
+    arbitrary: fc.constantFrom<ProvenanceKind>("dataset", "inferred", "human", "external"),
+  },
+);
+const fieldSpecArb: fc.Arbitrary<FieldSpec> = fc.record({ kind: kindArb, llm: fc.boolean() });
+const planArb: fc.Arbitrary<FieldPlan> = fc.record(
+  Object.fromEntries(PLAN_ELEMENTS.map((e) => [e, fieldSpecArb])) as Record<
+    PlanElement,
+    fc.Arbitrary<FieldSpec>
+  >,
+  { requiredKeys: [] },
+);
+const findingArb: fc.Arbitrary<Finding> = fc.record({
+  ruleId: fc.constantFrom(
+    "dataset.no_match",
+    "dataset.partial_coverage",
+    "dataset.ambiguous",
+    "llm.unavailable",
+    "country.conflict",
+    "test.rule",
+  ),
+  severity: fc.constantFrom("warn", "warn", "strip", "reject"),
+  target: fc.option(
+    fc.constantFrom(...PLAN_ELEMENTS).map((element) => ({ element: element as Element, index: 0 })),
+    { nil: null },
+  ),
+  message: fc.constant("generated"),
+});
+const sourceArb = fc.option(
+  fc.constantFrom(
+    [
+      { element: "TwnNm", value: "Stavanger" },
+      { element: "Ctry", value: "NO" },
+      { element: "AdrLine", value: "Sjøgata 14" },
+    ],
+    [
+      { element: "StrtNm", value: "Bankgata" },
+      { element: "PstCd", value: "0150" },
+      { element: "TwnNm", value: "Oslo" },
+      { element: "Ctry", value: "NO" },
+    ],
+    [{ element: "AdrLine", value: "Bankgata 1" }],
+  ),
+  { nil: null },
+);
+const evidenceArb: fc.Arbitrary<ClassifyEvidence> = fc.record({
+  knownTown: fc.boolean().map((b) => (b ? [{ element: "TwnNm" as Element, index: 0 }] : [])),
+  source: sourceArb,
+  sourceFindings: fc.constantFrom([], [], ["ingest.xlsx.leading_zero_lost"]),
+});
+const thresholdArb = fc.oneof(
+  fc.constantFrom(0, 0.8, 1),
+  fc.double({ min: 0, max: 1, noNaN: true }),
+);
+
+interface Input {
+  readonly spec: RecordSpec;
+  readonly plan: FieldPlan;
+  readonly findings: readonly Finding[];
+  readonly evidence: ClassifyEvidence;
+  readonly pack: ClassifyPack;
+  readonly form: TargetForm;
+  readonly threshold: number;
+}
+
+const noisyArb: fc.Arbitrary<Input> = fc.record({
+  spec: recordArb,
+  plan: planArb,
+  findings: fc.array(findingArb, { maxLength: 3 }),
+  evidence: evidenceArb,
+  pack: fc.constantFrom(CORE_MINIMAL_CLASSIFY_PACK, OTHER_PACK),
+  form: fc.constantFrom<TargetForm>("structured", "hybrid"),
+  threshold: thresholdArb,
+});
+
+/**
+ * Inputs one change away from `auto_approvable`: a German record whose fields are deterministic
+ * spans or transforms, informational findings at most and no source evidence. Mixed in so every
+ * property also explores the boundary of the auto-approvable state.
+ */
+const cleanSpecArb: fc.Arbitrary<FieldSpec> = fc.record({
+  kind: fc.constantFrom<ProvenanceKind>("span", "transform"),
+  llm: fc.constant(false),
+});
+const cleanArb: fc.Arbitrary<Input> = fc.record({
+  spec: fc.record({ town: fc.constantFrom("BERLIN", "München", "Frankfurt am Main") }),
+  plan: fc.record(
+    { Ctry: cleanSpecArb, TwnNm: cleanSpecArb, PstCd: cleanSpecArb, StrtNm: cleanSpecArb },
+    { requiredKeys: ["Ctry", "TwnNm"] },
+  ),
+  findings: fc.array(
+    findingArb.map((f) => ({
+      ...f,
+      ruleId: "dataset.partial_coverage",
+      severity: "warn" as const,
+    })),
+    { maxLength: 1 },
+  ),
+  evidence: fc.record({ knownTown: evidenceArb.map((e) => e.knownTown ?? []) }),
+  pack: fc.constant(CORE_MINIMAL_CLASSIFY_PACK),
+  form: fc.constantFrom<TargetForm>("structured", "hybrid"),
+  threshold: fc.constantFrom(0, 0.5, 0.8),
+});
+const inputArb: fc.Arbitrary<Input> = fc.oneof(noisyArb, cleanArb);
+
+type Classifier = typeof classify;
+const proposalOf = (i: Input): Proposal => proposalFor(i.plan, i.findings, i.spec);
+const run = (cls: Classifier, i: Input, p: ClassifiableProposal = proposalOf(i)) =>
+  cls(p, i.pack, i.form, i.threshold, i.evidence);
+
+/** The Proposal's fields as candidates again (with their origin), minus the one at `drop`. */
+function rebuildWithout(i: Input, p: Proposal, drop: number): Proposal {
+  const candidates: Candidate[] = p.fields
+    .filter((_, k) => k !== drop)
+    .map((f) => ({
+      element: { element: f.element, index: f.index },
+      value: f.value,
+      provenance: f.provenance,
+      ...(f.origin === "llm" ? { origin: "llm" as const } : {}),
+    }));
+  return buildProposal(
+    { id: "r-1", originalLines: layout(i.spec).lines },
+    p.pack,
+    candidates,
+    i.findings,
+  );
+}
+
+/** An independent oracle for C3: does every validator of this LLM field agree? */
+function llmFieldAgrees(
+  f: Proposal["fields"][number],
+  p: Proposal,
+  evidence: ClassifyEvidence,
+): boolean {
+  const results: boolean[] = [];
+  const ctry = p.fields.find((x) => x.element === "Ctry")?.value ?? "";
+  const fmt = ISO_3166_ALPHA2.has(ctry) ? countryFormat(ctry) : null;
+  if (f.element === "Ctry")
+    results.push(ISO_3166_ALPHA2.has(f.value) && countryFormat(f.value) !== null);
+  if (f.element === "PstCd" && fmt?.zip) results.push(fmt.zip.test(f.value));
+  if (
+    f.element === "TwnNm" &&
+    (evidence.knownTown ?? []).some((r) => r.element === "TwnNm" && r.index === f.index)
+  ) {
+    results.push(true);
+  }
+  if (f.element === "CtrySubDvsn" && fmt) {
+    const key = (s: string) =>
+      s.normalize("NFC").trim().replace(/\s+/g, " ").toLocaleUpperCase("en");
+    if ([...fmt.subKeys, ...fmt.subNames].map(key).includes(key(f.value))) results.push(true);
+  }
+  if (p.findings.some((x) => x.target?.element === f.element && x.target.index === f.index)) {
+    results.push(false);
+  }
+  return results.length > 0 && results.every(Boolean);
+}
+
+// --- C1 ------------------------------------------------------------------------------------------
+const neverAutoKinds = fc.constantFrom<ProvenanceKind>("dataset", "inferred", "external");
+const c1Arb = fc
+  .tuple(inputArb, fc.constantFrom(...PLAN_ELEMENTS), neverAutoKinds, fc.boolean())
+  .map(([i, element, kind, llm]) => ({ ...i, plan: { ...i.plan, [element]: { kind, llm } } }));
+const P1 = (cls: Classifier) =>
+  fc.property(c1Arb, (i) => {
+    const p = proposalOf(i);
+    fc.pre(p.fields.some((f) => ["dataset", "inferred", "external"].includes(f.provenance.kind)));
+    return run(cls, i, p).state !== "auto_approvable";
+  });
+
+// --- C2 ------------------------------------------------------------------------------------------
+const c2Arb = fc
+  .tuple(inputArb, findingArb)
+  .map(([i, f]) => ({ ...i, findings: [...i.findings, { ...f, severity: "reject" as const }] }));
+const P2 = (cls: Classifier) => fc.property(c2Arb, (i) => run(cls, i).state !== "auto_approvable");
+
+// --- C3 ------------------------------------------------------------------------------------------
+// Bias towards LLM fields that cannot be verified: a street (no validator), an unconfirmed town, a
+// postcode the zip rejects, or any field a finding aims at.
+const c3Arb = fc
+  .tuple(
+    inputArb,
+    fc.constantFrom<PlanElement>("StrtNm", "TwnNm", "PstCd", "CtrySubDvsn"),
+    fc.constantFrom("as-is", "no-town", "bad-zip", "aimed"),
+    findingArb,
+  )
+  .map(([i, element, mode, f]) => {
+    const plan = { ...i.plan, [element]: { kind: "span" as const, llm: true } };
+    switch (mode) {
+      case "no-town":
+        return { ...i, plan, evidence: { ...i.evidence, knownTown: [] } };
+      case "bad-zip":
+        return { ...i, plan, spec: { ...i.spec, ctry: "DE", postcode: "ABCDE" } };
+      case "aimed":
+        return {
+          ...i,
+          plan,
+          findings: [...i.findings, { ...f, target: { element: element as Element, index: 0 } }],
+        };
+      default:
+        return { ...i, plan };
+    }
+  });
+const P3 = (cls: Classifier) =>
+  fc.property(c3Arb, (i) => {
+    const p = proposalOf(i);
+    const unverified = p.fields.some(
+      (f) => f.origin === "llm" && !llmFieldAgrees(f, p, i.evidence),
+    );
+    fc.pre(unverified);
+    return run(cls, i, p).state !== "auto_approvable";
+  });
+
+// --- C4 ------------------------------------------------------------------------------------------
+const c4Arb = fc.tuple(inputArb, findingArb, fc.nat());
+const P4 = (cls: Classifier) =>
+  fc.property(c4Arb, ([i, extra, n]) => {
+    const p = proposalOf(i);
+    const base = run(cls, i, p).confidence;
+    const more = { ...i, findings: [...i.findings, extra] };
+    if (run(cls, more).confidence > base) return false;
+    if (p.fields.length === 0) return true;
+    const fewer = rebuildWithout(i, p, n % p.fields.length);
+    return run(cls, i, fewer).confidence <= base;
+  });
+
+// --- C5 ------------------------------------------------------------------------------------------
+const c5Arb = fc.tuple(inputArb, fc.integer(), fc.integer());
+const sortedFields = (fs: ReturnType<Classifier>["fields"]) =>
+  [...fs].sort((a, b) => `${a.element}#${a.index}`.localeCompare(`${b.element}#${b.index}`));
+const P5 = (cls: Classifier) =>
+  fc.property(c5Arb, ([i, s1, s2]) => {
+    const p = proposalOf(i);
+    const a = run(cls, i, p);
+    // The same inputs in another shape: fields and findings shuffled, a fresh pack object for the
+    // same id@version (mandatory list in another order), a deep, frozen copy of the evidence.
+    const shuffle = <T>(xs: readonly T[], seed: number) =>
+      xs
+        .map((x, k) => [Math.sin(seed + k * 7919), x] as const)
+        .sort(([u], [v]) => u - v)
+        .map(([, x]) => x);
+    const pack: ClassifyPack = {
+      id: i.pack.id,
+      version: i.pack.version,
+      mandatory: (form) => [...i.pack.mandatory(form)].reverse(),
+    };
+    const evidence = Object.freeze(structuredClone(i.evidence));
+    const q: ClassifiableProposal = {
+      fields: shuffle(p.fields, s1),
+      findings: shuffle(p.findings, s2),
+      rejected: [...p.rejected],
+    };
+    const b = cls(q, pack, i.form, i.threshold, evidence);
+    const c = run(cls, i, p);
+    const core = (x: ReturnType<Classifier>) => ({ ...x, fields: sortedFields(x.fields) });
+    expect(core(b)).toEqual(core(a));
+    expect(c).toEqual(a);
+    return true;
+  });
+
+// --- planted bugs ----------------------------------------------------------------------------------
+const bugs: Record<"P1" | "P2" | "P3" | "P4" | "P5", Classifier> = {
+  // P1: a dataset value is scored as a span.
+  P1: (p, ...rest) =>
+    classify(
+      {
+        ...p,
+        fields: p.fields.map((f) =>
+          f.provenance.kind === "dataset" ? { ...f, provenance: { kind: "span" } } : f,
+        ),
+      },
+      ...rest,
+    ),
+  // P2: the reject check looks at warn findings only.
+  P2: (p, ...rest) =>
+    classify({ ...p, findings: p.findings.filter((f) => f.severity !== "reject") }, ...rest),
+  // P3: an LLM field with no applicable validator is taken as agreeing (origin dropped).
+  P3: (p, ...rest) =>
+    classify({ ...p, fields: p.fields.map(({ origin: _o, ...f }) => f) }, ...rest),
+  // P4: confidence is the minimum over the mandatory fields that are present (a removed one is
+  // simply skipped).
+  P4: (p, pack, form, threshold, evidence) => {
+    const c = classify(p, pack, form, threshold, evidence);
+    const m = new Set(mandatoryElements(pack, form));
+    const present = c.fields.filter((f) => m.has(f.element)).map((f) => f.confidence);
+    return { ...c, confidence: present.length > 0 ? Math.min(...present) : 1 };
+  },
+  // P5: confidence is the first mandatory field's, so it depends on field order.
+  P5: (p, pack, form, threshold, evidence) => {
+    const c = classify(p, pack, form, threshold, evidence);
+    const m = new Set(mandatoryElements(pack, form));
+    const first = c.fields.find((f) => m.has(f.element));
+    return { ...c, confidence: first?.confidence ?? 0 };
+  },
+};
+
+type Id = "P1" | "P2" | "P3" | "P4" | "P5";
+/** Runs one property; returns fast-check's report when it fails, else null. */
+function runProperty(
+  id: Id,
+  cls: Classifier,
+  params: { readonly numRuns: number; readonly seed?: number; readonly maxSkipsPerRun: number },
+): string | null {
+  const report = <T>(out: fc.RunDetails<T>) =>
+    out.failed ? (fc.defaultReportMessage(out) ?? "failed") : null;
+  const p = { ...params };
+  switch (id) {
+    case "P1":
+      return report(fc.check(P1(cls), p));
+    case "P2":
+      return report(fc.check(P2(cls), p));
+    case "P3":
+      return report(fc.check(P3(cls), p));
+    case "P4":
+      return report(fc.check(P4(cls), p));
+    case "P5":
+      return report(fc.check(P5(cls), p));
+  }
+}
+const NAMES = {
+  P1: "P1 C1 dataset/inferred/external never auto_approvable",
+  P2: "P2 C2 reject finding never auto_approvable",
+  P3: "P3 C3 LLM field without agreeing validators never auto_approvable",
+  P4: "P4 C4 adding a finding or removing a field never raises confidence",
+  P5: "P5 C5 classification is a pure function of its inputs",
+} as const;
+const SEEDS = { P1: 1501, P2: 1502, P3: 1503, P4: 1504, P5: 1505 } as const;
+
+describe("confidence properties (M2-15 C1-C5)", () => {
+  for (const id of ["P1", "P2", "P3", "P4", "P5"] as const) {
+    it(`${NAMES[id]} (${RUNS} runs)`, () => {
+      expect(runProperty(id, classify, { numRuns: RUNS, maxSkipsPerRun: 100 })).toBeNull();
+    });
+    it(`${id} catches planted bug (seed ${SEEDS[id]})`, () => {
+      const report = runProperty(id, bugs[id], {
+        numRuns: RUNS,
+        seed: SEEDS[id],
+        maxSkipsPerRun: 100,
+      });
+      expect(report).not.toBeNull();
+    });
+  }
+});

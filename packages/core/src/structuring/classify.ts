@@ -1,0 +1,358 @@
+/**
+ * `classify` (M2-15, `.kiro/specs/confidence/`): a finished Proposal -> a confidence, a risk rank and
+ * the Record state `auto_approvable | needs_review | already_valid`, with reason codes (i18n keys)
+ * for anything sent to review. Pure: the result depends only on its arguments and the confidence
+ * table version (C5).
+ *
+ * The rules that make a record reviewable are fixed by the architecture (§2, ADR 0008, ADR 0014):
+ * - C1: a field of kind `dataset`, `inferred` or `external` (or `human`) is never auto-approved;
+ * - C2: a `reject` finding is never auto-approved;
+ * - C3: an LLM-origin field is auto-approved only when the deterministic validators agree.
+ * Confidence is the minimum field confidence over the pack's mandatory elements for the form, so
+ * adding a finding or removing a field never raises it (C4).
+ */
+import {
+  ELEMENT_MAX_LENGTH,
+  ELEMENT_MAX_OCCURS,
+  type Element,
+  isElement,
+  valueLength,
+} from "../elements.js";
+import type { Finding, PackRef } from "../proposal.js";
+import type { ElementRef, Provenance } from "../provenance.js";
+import { CORE_MINIMAL, CORE_MINIMAL_CHECKS, type TargetForm } from "../rules/core-minimal.js";
+import { ISO_3166_ALPHA2 } from "../rules/country-codes.js";
+import { containsValue, isBlank } from "../rules/text.js";
+import { type CountryFormat, countryFormat } from "./chromium.js";
+import { CONFIDENCE_TABLE_VERSION, confidenceRow } from "./confidence-table.js";
+
+/** The states `classify` can give a `proposed` Record. */
+export const CLASSIFIED_STATES = ["auto_approvable", "needs_review", "already_valid"] as const;
+export type ClassifiedState = (typeof CLASSIFIED_STATES)[number];
+
+/**
+ * Why a record needs review: a closed list of i18n keys (M2-16 and M2-18 render them). Sorted in a
+ * result; empty for `auto_approvable` and `already_valid`.
+ */
+export const REASON_CODES = [
+  "classify.reason.below_threshold",
+  "classify.reason.llm_unverified",
+  "classify.reason.mandatory_missing",
+  "classify.reason.provenance_not_auto",
+  "classify.reason.reject_finding",
+  "classify.reason.rejected_candidate",
+  "classify.reason.review_finding",
+  "classify.reason.source_finding",
+  "classify.reason.validators_disagree",
+] as const;
+export type ReasonCode = (typeof REASON_CODES)[number];
+
+/**
+ * `warn` findings that say something about dataset coverage, not about a value: they never block
+ * auto-approval of a deterministic field by themselves (BL-01 7308783295). Every other `warn`, and
+ * every `strip` and `reject`, sends the record to review.
+ */
+export const INFORMATIONAL_FINDINGS: ReadonlySet<string> = new Set([
+  "dataset.ambiguous",
+  "dataset.no_match",
+  "dataset.partial_coverage",
+]);
+
+/** A pack as classification sees it: its reference and the elements it requires per form. */
+export interface ClassifyPack extends PackRef {
+  /** Elements the form requires. Ctry is always added: the validators read the country from it. */
+  readonly mandatory: (form: TargetForm) => readonly Element[];
+}
+
+/** core-minimal@0.1.0: its two checks are the mandatory elements, for either form. */
+export const CORE_MINIMAL_CLASSIFY_PACK: ClassifyPack = Object.freeze({
+  id: CORE_MINIMAL.id,
+  version: CORE_MINIMAL.version,
+  mandatory: () => CORE_MINIMAL_CHECKS.map((c) => c.element),
+});
+
+/** One element of the input as the file itself structures it (pain.001 `lineElements`). */
+export interface SourceElement {
+  readonly element: string;
+  readonly value: string;
+}
+
+/** What the Proposal itself does not hold, from the same deterministic pipeline run. */
+export interface ClassifyEvidence {
+  /** TwnNm occurrences a unique dataset place confirmed (`PipelineResult.validators.knownTown`). */
+  readonly knownTown?: readonly ElementRef[];
+  /** The input's own structured elements, or null/absent when the input is address lines only. */
+  readonly source?: readonly SourceElement[] | null;
+  /** Reader findings on the record (e.g. `ingest.xlsx.leading_zero_lost`). */
+  readonly sourceFindings?: readonly string[];
+}
+
+/** The part of a Proposal (built or stored) that classification reads. */
+export interface ClassifiableProposal {
+  readonly fields: readonly {
+    readonly element: Element;
+    readonly index: number;
+    readonly value: string;
+    readonly provenance: Pick<Provenance, "kind">;
+    readonly origin?: "llm";
+  }[];
+  readonly findings: readonly Pick<Finding, "ruleId" | "severity" | "target">[];
+  readonly rejected: readonly unknown[];
+}
+
+export const VALIDATOR_IDS = [
+  "country.iso",
+  "finding.target",
+  "postcode.zip",
+  "subdivision.known",
+  "town.known",
+] as const;
+export type ValidatorId = (typeof VALIDATOR_IDS)[number];
+
+export interface ValidatorResult {
+  readonly id: ValidatorId;
+  readonly pass: boolean;
+}
+
+export interface FieldAssessment {
+  readonly element: Element;
+  readonly index: number;
+  readonly confidence: number;
+  readonly validatorsAgree: boolean;
+  /** The validators that applied, in id order; a validator that cannot run is absent. */
+  readonly validators: readonly ValidatorResult[];
+}
+
+export interface Classification {
+  readonly state: ClassifiedState;
+  /** Minimum field confidence over the mandatory elements; 0 when one is missing. */
+  readonly confidence: number;
+  /** Higher is reviewed first: reject findings, then empty mandatory elements, then low confidence. */
+  readonly risk: number;
+  readonly reasons: readonly ReasonCode[];
+  /** One per Proposal field, in the Proposal's order. */
+  readonly fields: readonly FieldAssessment[];
+  readonly threshold: number;
+  readonly tableVersion: typeof CONFIDENCE_TABLE_VERSION;
+  /** `<id>@<version>` of the pack the mandatory elements came from. */
+  readonly pack: string;
+}
+
+const AUTO_KINDS: ReadonlySet<string> = new Set(["span", "transform"]);
+
+/** Risk tiers: `tier × RISK_TIER + (1000 − round(confidence × 1000))`. */
+export const RISK_TIER = 1001;
+
+export function riskOf(tier: 0 | 1 | 2, confidence: number): number {
+  return tier * RISK_TIER + (1000 - Math.round(confidence * 1000));
+}
+
+/** The pack's mandatory elements for a form, with Ctry, deduplicated and in a fixed order. */
+export function mandatoryElements(pack: ClassifyPack, form: TargetForm): Element[] {
+  const set = new Set<Element>(["Ctry", ...pack.mandatory(form)]);
+  return [...set].sort();
+}
+
+const refKey = (r: { element: string; index: number }) => `${r.element}#${r.index}`;
+const fold = (s: string) => s.normalize("NFC").trim().replace(/\s+/g, " ").toLocaleUpperCase("en");
+
+/** The deterministic validators of one field. Exported for tests and the record detail (M2-19). */
+export function fieldValidators(
+  field: ClassifiableProposal["fields"][number],
+  ctx: {
+    readonly format: CountryFormat | null;
+    readonly knownTown: ReadonlySet<string>;
+    readonly targeted: ReadonlyMap<string, readonly Pick<Finding, "ruleId" | "severity">[]>;
+  },
+): ValidatorResult[] {
+  const out: ValidatorResult[] = [];
+  const key = refKey(field);
+  switch (field.element) {
+    case "Ctry":
+      out.push({
+        id: "country.iso",
+        pass: ISO_3166_ALPHA2.has(field.value) && countryFormat(field.value) !== null,
+      });
+      break;
+    case "PstCd":
+      if (ctx.format?.zip) out.push({ id: "postcode.zip", pass: ctx.format.zip.test(field.value) });
+      break;
+    case "TwnNm":
+      if (ctx.knownTown.has(key)) out.push({ id: "town.known", pass: true });
+      break;
+    case "CtrySubDvsn": {
+      const known = [...(ctx.format?.subKeys ?? []), ...(ctx.format?.subNames ?? [])].map(fold);
+      if (known.includes(fold(field.value))) out.push({ id: "subdivision.known", pass: true });
+      break;
+    }
+    default:
+      break;
+  }
+  // A finding aimed at the field contradicts it: always for an LLM field; for a deterministic field
+  // unless the finding is informational (dataset coverage).
+  const aimed = ctx.targeted.get(key) ?? [];
+  if (aimed.some((f) => field.origin === "llm" || !INFORMATIONAL_FINDINGS.has(f.ruleId))) {
+    out.push({ id: "finding.target", pass: false });
+  }
+  return out.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+
+/**
+ * Deterministic field: agrees when no applicable validator fails. LLM field: agrees only when at
+ * least one applicable validator passes and none fails (no independent evidence is no agreement).
+ */
+export function validatorsAgree(
+  origin: "llm" | undefined,
+  validators: readonly ValidatorResult[],
+): boolean {
+  const failed = validators.some((v) => !v.pass);
+  if (origin === "llm") return !failed && validators.some((v) => v.pass);
+  return !failed;
+}
+
+/**
+ * Whether the input is already a structured or hybrid address that passes the pack unchanged: at
+ * least one structured element; every element known, non-blank, within its length and occurrence
+ * limits; the mandatory elements present; Ctry an ISO code; and the form's shape (structured: no
+ * AdrLine; hybrid: at most 2 AdrLine, none repeating TwnNm or PstCd).
+ */
+export function sourcePassesPack(
+  source: readonly SourceElement[],
+  pack: ClassifyPack,
+  form: TargetForm,
+): boolean {
+  const counts = new Map<Element, number>();
+  const lines: string[] = [];
+  const values = new Map<Element, string>();
+  let structured = false;
+  for (const { element, value } of source) {
+    if (!isElement(element) || typeof value !== "string" || isBlank(value)) return false;
+    if (valueLength(value) > ELEMENT_MAX_LENGTH[element]) return false;
+    const n = (counts.get(element) ?? 0) + 1;
+    if (n > ELEMENT_MAX_OCCURS[element]) return false;
+    counts.set(element, n);
+    if (element === "AdrLine") lines.push(value);
+    else {
+      structured = true;
+      values.set(element, value);
+    }
+  }
+  if (!structured) return false;
+  if (mandatoryElements(pack, form).some((e) => !counts.has(e))) return false;
+  if (!ISO_3166_ALPHA2.has(values.get("Ctry") ?? "")) return false;
+  if (form === "structured") return lines.length === 0;
+  if (lines.length > 2) return false;
+  const repeated = (["TwnNm", "PstCd"] as const)
+    .map((e) => values.get(e))
+    .filter((v): v is string => v !== undefined);
+  return !lines.some((l) => repeated.some((v) => containsValue(l, v)));
+}
+
+export function classify(
+  proposal: ClassifiableProposal,
+  pack: ClassifyPack,
+  form: TargetForm,
+  threshold: number,
+  evidence: ClassifyEvidence = {},
+): Classification {
+  if (
+    typeof threshold !== "number" ||
+    !Number.isFinite(threshold) ||
+    threshold < 0 ||
+    threshold > 1
+  ) {
+    throw new TypeError(`classify: threshold must be a number in [0, 1], got ${String(threshold)}`);
+  }
+  const t = threshold;
+  const ctry = proposal.fields.find((f) => f.element === "Ctry");
+  const format =
+    ctry && ISO_3166_ALPHA2.has(ctry.value) ? (countryFormat(ctry.value) ?? null) : null;
+  const knownTown = new Set((evidence.knownTown ?? []).map(refKey));
+  const targeted = new Map<string, Pick<Finding, "ruleId" | "severity">[]>();
+  for (const f of proposal.findings) {
+    if (f.target === null) continue;
+    const k = refKey(f.target);
+    targeted.set(k, [...(targeted.get(k) ?? []), f]);
+  }
+
+  const reasons = new Set<ReasonCode>();
+  const fields: FieldAssessment[] = proposal.fields.map((field) => {
+    const validators = fieldValidators(field, { format, knownTown, targeted });
+    const agree = validatorsAgree(field.origin, validators);
+    const row = confidenceRow(
+      field.provenance.kind,
+      field.origin === "llm" ? "llm" : "deterministic",
+      agree,
+    );
+    if (!AUTO_KINDS.has(field.provenance.kind)) reasons.add("classify.reason.provenance_not_auto");
+    else if (!agree) {
+      reasons.add(
+        field.origin === "llm"
+          ? "classify.reason.llm_unverified"
+          : "classify.reason.validators_disagree",
+      );
+    }
+    return {
+      element: field.element,
+      index: field.index,
+      confidence: row.confidence,
+      validatorsAgree: agree,
+      validators,
+    };
+  });
+
+  const mandatory = mandatoryElements(pack, form);
+  let confidence = 1;
+  let missing = false;
+  for (const element of mandatory) {
+    const present = fields.filter(
+      (f, i) => f.element === element && !isBlank(proposal.fields[i]?.value),
+    );
+    if (present.length === 0) missing = true;
+    for (const f of present) confidence = Math.min(confidence, f.confidence);
+  }
+  if (missing) {
+    confidence = 0;
+    reasons.add("classify.reason.mandatory_missing");
+  }
+
+  const hasReject = proposal.findings.some((f) => f.severity === "reject");
+  if (hasReject) reasons.add("classify.reason.reject_finding");
+  if (
+    proposal.findings.some(
+      (f) =>
+        f.severity === "strip" || (f.severity === "warn" && !INFORMATIONAL_FINDINGS.has(f.ruleId)),
+    )
+  ) {
+    reasons.add("classify.reason.review_finding");
+  }
+  const sourceFindings = evidence.sourceFindings ?? [];
+  if (sourceFindings.length > 0) reasons.add("classify.reason.source_finding");
+  if (proposal.rejected.length > 0) reasons.add("classify.reason.rejected_candidate");
+  if (!missing && confidence < t) reasons.add("classify.reason.below_threshold");
+
+  const risk = riskOf(hasReject ? 2 : missing ? 1 : 0, confidence);
+  const source = evidence.source ?? null;
+  const alreadyValid =
+    source !== null &&
+    source.length > 0 &&
+    !hasReject &&
+    sourceFindings.length === 0 &&
+    sourcePassesPack(source, pack, form);
+  const state: ClassifiedState = alreadyValid
+    ? "already_valid"
+    : reasons.size === 0
+      ? "auto_approvable"
+      : "needs_review";
+
+  return {
+    state,
+    confidence,
+    risk,
+    reasons: state === "needs_review" ? [...reasons].sort() : [],
+    fields,
+    threshold: t,
+    tableVersion: CONFIDENCE_TABLE_VERSION,
+    pack: `${pack.id}@${pack.version}`,
+  };
+}

@@ -1,0 +1,403 @@
+/**
+ * M2-15 AC 2 (`.kiro/specs/confidence/`): every row of the confidence table and every reason code,
+ * table-driven, plus the validators, the risk order, `already_valid` and the pipeline end to end.
+ */
+import { describe, expect, it } from "vitest";
+import {
+  type ClassifyEvidence,
+  CONFIDENCE_TABLE,
+  CONFIDENCE_TABLE_VERSION,
+  CORE_MINIMAL_CLASSIFY_PACK,
+  classify,
+  confidenceRow,
+  DEFAULT_AUTO_APPROVE_THRESHOLD,
+  FIELD_ORIGINS,
+  type Finding,
+  PROVENANCE_KINDS,
+  type Proposal,
+  REASON_CODES,
+  type ReasonCode,
+  resolveThreshold,
+  riskOf,
+  runPipeline,
+  sourcePassesPack,
+} from "../src/index.js";
+import { type FieldPlan, proposalFor, SPAN, warnOn } from "./classify-support.js";
+
+const PACK = CORE_MINIMAL_CLASSIFY_PACK;
+const T = DEFAULT_AUTO_APPROVE_THRESHOLD;
+const TOWN_KNOWN: ClassifyEvidence = { knownTown: [{ element: "TwnNm", index: 0 }] };
+
+describe("confidence table v1", () => {
+  it("has exactly one row per (kind × origin × agree): 24 rows", () => {
+    expect(CONFIDENCE_TABLE.version).toBe("1");
+    expect(CONFIDENCE_TABLE_VERSION).toBe("1");
+    expect(CONFIDENCE_TABLE.defaultThreshold).toBe(0.8);
+    const keys = CONFIDENCE_TABLE.rows.map((r) => `${r.kind}|${r.origin}|${r.validatorsAgree}`);
+    expect(new Set(keys).size).toBe(24);
+    for (const kind of PROVENANCE_KINDS)
+      for (const origin of FIELD_ORIGINS)
+        for (const agree of [true, false]) expect(keys).toContain(`${kind}|${origin}|${agree}`);
+  });
+
+  it("is ordered: agree >= disagree, deterministic >= llm, values in [0, 1]", () => {
+    for (const kind of PROVENANCE_KINDS) {
+      for (const origin of FIELD_ORIGINS) {
+        expect(confidenceRow(kind, origin, true).confidence).toBeGreaterThanOrEqual(
+          confidenceRow(kind, origin, false).confidence,
+        );
+      }
+      for (const agree of [true, false]) {
+        expect(confidenceRow(kind, "deterministic", agree).confidence).toBeGreaterThanOrEqual(
+          confidenceRow(kind, "llm", agree).confidence,
+        );
+      }
+    }
+    for (const r of CONFIDENCE_TABLE.rows) {
+      expect(r.confidence).toBeGreaterThanOrEqual(0);
+      expect(r.confidence).toBeLessThanOrEqual(1);
+      expect(r.autoApprovable).toBe(
+        (r.kind === "span" || r.kind === "transform") && r.validatorsAgree,
+      );
+    }
+  });
+
+  // Each row through `classify`: Ctry is a deterministic span that agrees (0.95), and TwnNm takes
+  // the row's kind, origin and agreement. Deterministic disagreement: a warn finding aimed at TwnNm.
+  // LLM agreement: a known-town confirmation; LLM disagreement: none (no independent evidence).
+  it.each(
+    CONFIDENCE_TABLE.rows.map((r) => [
+      `${r.kind} / ${r.origin} / ${r.validatorsAgree ? "agree" : "disagree"} = ${r.confidence}`,
+      r,
+    ]),
+  )("row %s", (_name, row) => {
+    const llm = row.origin === "llm";
+    const plan: FieldPlan = { Ctry: SPAN, TwnNm: { kind: row.kind, llm } };
+    const findings = !llm && !row.validatorsAgree ? [warnOn("TwnNm")] : [];
+    const evidence = llm && row.validatorsAgree ? TOWN_KNOWN : {};
+    const c = classify(proposalFor(plan, findings), PACK, "hybrid", T, evidence);
+    const town = c.fields.find((f) => f.element === "TwnNm");
+    expect(town?.confidence).toBe(row.confidence);
+    expect(town?.validatorsAgree).toBe(row.validatorsAgree);
+    expect(c.confidence).toBe(Math.min(0.95, row.confidence));
+    expect(c.state).toBe(
+      row.autoApprovable && row.confidence >= T ? "auto_approvable" : "needs_review",
+    );
+  });
+});
+
+const reject: Finding = {
+  ruleId: "length.exceeded",
+  severity: "reject",
+  target: null,
+  message: "t",
+};
+
+/** One minimal case per reason code. */
+const REASON_CASES: Record<
+  ReasonCode,
+  () => { proposal: Proposal; evidence?: ClassifyEvidence; threshold?: number }
+> = {
+  "classify.reason.below_threshold": () => ({
+    proposal: proposalFor({ Ctry: SPAN, TwnNm: SPAN }),
+    threshold: 0.99,
+  }),
+  "classify.reason.llm_unverified": () => ({
+    proposal: proposalFor({ Ctry: SPAN, TwnNm: SPAN, StrtNm: { kind: "span", llm: true } }),
+  }),
+  "classify.reason.mandatory_missing": () => ({ proposal: proposalFor({ Ctry: SPAN }) }),
+  "classify.reason.provenance_not_auto": () => ({
+    proposal: proposalFor({ Ctry: { kind: "inferred" }, TwnNm: SPAN }),
+  }),
+  "classify.reason.reject_finding": () => ({
+    proposal: proposalFor({ Ctry: SPAN, TwnNm: SPAN }, [reject]),
+  }),
+  "classify.reason.rejected_candidate": () => ({
+    proposal: proposalFor({ Ctry: SPAN, TwnNm: SPAN }, [], {}, [
+      {
+        element: "StrtNm",
+        value: "NOT IN THE INPUT",
+        provenance: { kind: "span", span: { start: 0, end: 3 } },
+      },
+    ]),
+  }),
+  "classify.reason.review_finding": () => ({
+    proposal: proposalFor({ Ctry: SPAN, TwnNm: SPAN }, [
+      { ruleId: "llm.unavailable", severity: "warn", target: null, message: "t" },
+    ]),
+  }),
+  "classify.reason.source_finding": () => ({
+    proposal: proposalFor({ Ctry: SPAN, TwnNm: SPAN }),
+    evidence: { sourceFindings: ["ingest.xlsx.leading_zero_lost"] },
+  }),
+  "classify.reason.validators_disagree": () => ({
+    // A deterministic PstCd that the DE zip pattern does not accept.
+    proposal: proposalFor({ Ctry: SPAN, TwnNm: SPAN, PstCd: SPAN }, [], { postcode: "1011" }),
+  }),
+};
+
+describe("reason codes", () => {
+  it("the case table covers the closed list exactly", () => {
+    expect(Object.keys(REASON_CASES).sort()).toEqual([...REASON_CODES]);
+    expect([...REASON_CODES]).toEqual([...REASON_CODES].sort());
+  });
+
+  it.each([...REASON_CODES])("%s", (code) => {
+    const { proposal, evidence, threshold } = REASON_CASES[code]();
+    const c = classify(proposal, PACK, "hybrid", threshold ?? T, evidence ?? {});
+    expect(c.state).toBe("needs_review");
+    expect(c.reasons).toContain(code);
+    expect(c.reasons).toEqual([...c.reasons].sort());
+  });
+
+  it("the baseline is auto_approvable with no reasons", () => {
+    const c = classify(
+      proposalFor({ Ctry: SPAN, TwnNm: SPAN, PstCd: SPAN }),
+      PACK,
+      "structured",
+      T,
+    );
+    expect(c).toMatchObject({ state: "auto_approvable", reasons: [], confidence: 0.95 });
+    expect(c.threshold).toBe(T);
+    expect(c.tableVersion).toBe("1");
+    expect(c.pack).toBe("core-minimal@0.1.0");
+  });
+});
+
+describe("validators", () => {
+  const fieldOf = (c: ReturnType<typeof classify>, e: string) =>
+    c.fields.find((f) => f.element === e);
+
+  it("PstCd: the chromium zip of the record's country", () => {
+    const ok = classify(proposalFor({ Ctry: SPAN, TwnNm: SPAN, PstCd: SPAN }), PACK, "hybrid", T);
+    expect(fieldOf(ok, "PstCd")?.validators).toEqual([{ id: "postcode.zip", pass: true }]);
+    const gb = classify(
+      proposalFor({ Ctry: SPAN, TwnNm: SPAN, PstCd: SPAN }, [], { ctry: "GB", postcode: "10115" }),
+      PACK,
+      "hybrid",
+      T,
+    );
+    expect(fieldOf(gb, "PstCd")?.validatorsAgree).toBe(false);
+    // HK has no zip pattern: not applicable, so a deterministic PstCd agrees and an LLM one does not.
+    const hk = (llm: boolean) =>
+      classify(
+        proposalFor({ Ctry: SPAN, TwnNm: SPAN, PstCd: { kind: "span", llm } }, [], { ctry: "HK" }),
+        PACK,
+        "hybrid",
+        T,
+      );
+    expect(fieldOf(hk(false), "PstCd")?.validators).toEqual([]);
+    expect(fieldOf(hk(false), "PstCd")?.validatorsAgree).toBe(true);
+    expect(fieldOf(hk(true), "PstCd")?.validatorsAgree).toBe(false);
+    expect(hk(true).reasons).toContain("classify.reason.llm_unverified");
+  });
+
+  it("an LLM PstCd that the zip accepts is auto-approvable (C3 allows it)", () => {
+    const c = classify(
+      proposalFor({ Ctry: SPAN, TwnNm: SPAN, PstCd: { kind: "span", llm: true } }),
+      PACK,
+      "hybrid",
+      T,
+    );
+    expect(c.state).toBe("auto_approvable");
+  });
+
+  it("TwnNm: known town only from the dataset stage; an LLM town needs it", () => {
+    const llmTown: FieldPlan = { Ctry: SPAN, TwnNm: { kind: "span", llm: true } };
+    expect(classify(proposalFor(llmTown), PACK, "hybrid", T).state).toBe("needs_review");
+    const known = classify(proposalFor(llmTown), PACK, "hybrid", T, TOWN_KNOWN);
+    expect(known.state).toBe("auto_approvable");
+    expect(known.confidence).toBe(0.85);
+  });
+
+  it("CtrySubDvsn: a chromium sub key or name; Ctry: an ISO code with a chromium record", () => {
+    const us = classify(
+      proposalFor({ Ctry: SPAN, TwnNm: SPAN, CtrySubDvsn: { kind: "span", llm: true } }, [], {
+        ctry: "US",
+        postcode: "94105",
+        town: "SAN FRANCISCO",
+        sub: "CA",
+      }),
+      PACK,
+      "hybrid",
+      T,
+    );
+    expect(fieldOf(us, "CtrySubDvsn")?.validators).toEqual([
+      { id: "subdivision.known", pass: true },
+    ]);
+    expect(fieldOf(us, "Ctry")?.validators).toEqual([{ id: "country.iso", pass: true }]);
+    const xx = classify(
+      proposalFor({ Ctry: SPAN, TwnNm: SPAN }, [], { ctry: "XX" }),
+      PACK,
+      "hybrid",
+      T,
+    );
+    expect(fieldOf(xx, "Ctry")?.validatorsAgree).toBe(false);
+    expect(xx.reasons).toContain("classify.reason.validators_disagree");
+  });
+
+  it("dataset findings are informational for deterministic fields, not for LLM fields", () => {
+    for (const ruleId of ["dataset.no_match", "dataset.ambiguous", "dataset.partial_coverage"]) {
+      const det = classify(
+        proposalFor({ Ctry: SPAN, TwnNm: SPAN, PstCd: SPAN }, [warnOn("PstCd", ruleId)]),
+        PACK,
+        "hybrid",
+        T,
+      );
+      expect(det.state, ruleId).toBe("auto_approvable");
+      const llm = classify(
+        proposalFor({ Ctry: SPAN, TwnNm: SPAN, PstCd: { kind: "span", llm: true } }, [
+          warnOn("PstCd", ruleId),
+        ]),
+        PACK,
+        "hybrid",
+        T,
+      );
+      expect(llm.state, ruleId).toBe("needs_review");
+      expect(llm.reasons).toEqual(["classify.reason.llm_unverified"]);
+    }
+  });
+});
+
+describe("risk", () => {
+  it("reject findings first, then empty mandatory elements, then ascending confidence", () => {
+    const withReject = classify(
+      proposalFor({ Ctry: SPAN, TwnNm: SPAN }, [reject]),
+      PACK,
+      "hybrid",
+      T,
+    );
+    const empty = classify(proposalFor({ Ctry: SPAN }), PACK, "hybrid", T);
+    const low = classify(
+      proposalFor({ Ctry: SPAN, TwnNm: { kind: "dataset" } }),
+      PACK,
+      "hybrid",
+      T,
+    );
+    const high = classify(proposalFor({ Ctry: SPAN, TwnNm: SPAN }), PACK, "hybrid", T);
+    expect(withReject.risk).toBeGreaterThan(empty.risk);
+    expect(empty.risk).toBeGreaterThan(low.risk);
+    expect(low.risk).toBeGreaterThan(high.risk);
+    expect(high.risk).toBe(riskOf(0, 0.95));
+    expect(riskOf(0, 0.95)).toBe(50);
+    expect(riskOf(1, 0)).toBe(2001);
+    expect(riskOf(2, 0)).toBe(3002);
+    // Tiers never overlap: the lowest tier-1 risk exceeds the highest tier-0 risk.
+    expect(riskOf(1, 1)).toBeGreaterThan(riskOf(0, 0));
+    expect(riskOf(2, 1)).toBeGreaterThan(riskOf(1, 0));
+  });
+});
+
+describe("threshold", () => {
+  it("a confidence equal to the threshold is auto-approvable", () => {
+    const p = proposalFor({ Ctry: SPAN, TwnNm: SPAN });
+    expect(classify(p, PACK, "hybrid", 0.95).state).toBe("auto_approvable");
+    expect(classify(p, PACK, "hybrid", 0.951).state).toBe("needs_review");
+  });
+
+  it("classify rejects a threshold outside [0, 1]; resolveThreshold falls back to the default", () => {
+    const p = proposalFor({ Ctry: SPAN, TwnNm: SPAN });
+    for (const bad of [-0.1, 1.1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(() => classify(p, PACK, "hybrid", bad)).toThrow(TypeError);
+    }
+    for (const bad of [undefined, null, "0.5", -1, 2, Number.NaN])
+      expect(resolveThreshold(bad)).toBe(0.8);
+    expect(resolveThreshold(0)).toBe(0);
+    expect(resolveThreshold(0.65)).toBe(0.65);
+  });
+});
+
+describe("already_valid", () => {
+  const hybrid = [
+    { element: "TwnNm", value: "Stavanger" },
+    { element: "Ctry", value: "NO" },
+    { element: "AdrLine", value: "Sjøgata 14" },
+  ];
+  const structured = [
+    { element: "StrtNm", value: "Bankgata" },
+    { element: "BldgNb", value: "1" },
+    { element: "PstCd", value: "0150" },
+    { element: "TwnNm", value: "Oslo" },
+    { element: "Ctry", value: "NO" },
+  ];
+  const unchanged = proposalFor({ Ctry: SPAN });
+
+  it("a structured or hybrid source that passes the pack is already_valid", () => {
+    expect(classify(unchanged, PACK, "hybrid", T, { source: hybrid }).state).toBe("already_valid");
+    expect(classify(unchanged, PACK, "structured", T, { source: structured }).state).toBe(
+      "already_valid",
+    );
+    expect(classify(unchanged, PACK, "hybrid", T, { source: structured }).state).toBe(
+      "already_valid",
+    );
+    const c = classify(unchanged, PACK, "hybrid", T, { source: hybrid });
+    expect(c.reasons).toEqual([]);
+  });
+
+  it.each([
+    ["an AdrLine under a structured target", hybrid, "structured"],
+    [
+      "three AdrLine",
+      [...hybrid, { element: "AdrLine", value: "b" }, { element: "AdrLine", value: "c" }],
+      "hybrid",
+    ],
+    [
+      "an AdrLine repeating TwnNm",
+      [...hybrid.slice(0, 2), { element: "AdrLine", value: "Sjøgata 14, Stavanger" }],
+      "hybrid",
+    ],
+    ["no TwnNm", hybrid.filter((e) => e.element !== "TwnNm"), "hybrid"],
+    [
+      "an unknown Ctry",
+      hybrid.map((e) => (e.element === "Ctry" ? { ...e, value: "XX" } : e)),
+      "hybrid",
+    ],
+    [
+      "an over-length TwnNm",
+      hybrid.map((e) => (e.element === "TwnNm" ? { ...e, value: "S".repeat(36) } : e)),
+      "hybrid",
+    ],
+    [
+      "an element outside PostalAddress24",
+      [...structured, { element: "Dept", value: "A" }],
+      "structured",
+    ],
+    ["a blank value", [...structured.slice(1), { element: "StrtNm", value: "  " }], "structured"],
+    ["two TwnNm", [...structured, { element: "TwnNm", value: "Oslo" }], "structured"],
+    ["address lines only", [{ element: "AdrLine", value: "Bankgata 1" }], "hybrid"],
+  ] as const)("not with %s", (_n, source, form) => {
+    expect(sourcePassesPack(source, PACK, form)).toBe(false);
+    expect(classify(unchanged, PACK, form, T, { source }).state).toBe("needs_review");
+  });
+
+  it("not with a reject finding or a reader finding", () => {
+    expect(
+      classify(proposalFor({ Ctry: SPAN }, [reject]), PACK, "hybrid", T, { source: hybrid }).state,
+    ).toBe("needs_review");
+    expect(
+      classify(unchanged, PACK, "hybrid", T, { source: hybrid, sourceFindings: ["x"] }).state,
+    ).toBe("needs_review");
+  });
+});
+
+describe("through the pipeline", () => {
+  const run = (lines: string[]) =>
+    runPipeline({ id: "r", originalLines: lines }, { pack: PACK, charset: null });
+
+  it("M2-13 de-01 (WACHOLDERWEG 52A / D-10115 BERLIN / DE) is auto_approvable", async () => {
+    const r = await run(["WACHOLDERWEG 52A", "D-10115 BERLIN", "DE"]);
+    const c = classify(r.proposal, PACK, "structured", T, { knownTown: r.validators.knownTown });
+    expect(c.state).toBe("auto_approvable");
+    // Every field is a span (`DE` written as the alpha-2 code); PstCd is a transform (`D-` dropped).
+    expect(c.confidence).toBe(0.95);
+    expect(c.fields.find((f) => f.element === "PstCd")?.confidence).toBe(0.9);
+  });
+
+  it("a country inferred from the postcode shape is never auto-approved (C1)", async () => {
+    const r = await run(["Musterweg 4", "D-10115 Berlin"]);
+    expect(r.proposal.fields.find((f) => f.element === "Ctry")?.provenance.kind).toBe("inferred");
+    const c = classify(r.proposal, PACK, "hybrid", T);
+    expect(c.state).toBe("needs_review");
+    expect(c.reasons).toContain("classify.reason.provenance_not_auto");
+  });
+});
