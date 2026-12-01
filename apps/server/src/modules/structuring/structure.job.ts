@@ -3,12 +3,15 @@
 // `structuring.country` so jobs queued before a deploy keep running. The batch row is locked first,
 // so chunks of one batch run one at a time; only records still `pending` get a Proposal, so a replay
 // writes nothing. Each record runs core's structuring pipeline (country -> format -> parsers ->
-// dataset and LLM ports, no-ops until M2-11 and M2-14 -> transliteration -> Proposal constructor).
-// The chunk that leaves no `pending` record moves the batch to `ready_for_review`.
+// dataset port (M2-11: GeoNames / Japan Post, one lookup query per chunk) -> LLM port, a no-op until
+// M2-14 -> transliteration -> Proposal constructor). The chunk's pipelines run together so their
+// dataset lookups share that one query; Proposals are then written in record order. The chunk that
+// leaves no `pending` record moves the batch to `ready_for_review`.
 import { randomUUID } from "node:crypto";
 import {
   CORE_MINIMAL,
   checkCoreMinimal,
+  datasetPort,
   type RecordLocation,
   runPipeline,
   type StructuringRecord,
@@ -16,9 +19,11 @@ import {
   transitionBatch,
   transitionRecord,
 } from "@4x35/core";
-import { forWorkspace, proposalToRow, storedProposal, type Tx } from "@4x35/db";
+import { datasetRepository, forWorkspace, proposalToRow, storedProposal, type Tx } from "@4x35/db";
 import { z } from "zod";
 import { defineJob } from "../../jobs/registry.js";
+import type { Logger } from "../../obs/logger.js";
+import { chunkDatasetLookup } from "./datasets.js";
 
 export const STRUCTURE_COUNTRY_JOB = "structuring.country";
 export const STRUCTURE_STEP = "structure";
@@ -64,25 +69,46 @@ export function hasReaderFindings(location: RecordLocation): boolean {
   return location.kind === "cell" && (location.findings?.length ?? 0) > 0;
 }
 
-export async function structureChunk(tx: Tx, chunk: StructureChunk): Promise<void> {
+export async function structureChunk(
+  tx: Tx,
+  chunk: StructureChunk,
+  logger?: Logger,
+): Promise<void> {
   const repos = forWorkspace({ workspaceId: chunk.workspaceId }, tx);
   const batch = await repos.batches.lock(chunk.batchId);
   if (batch?.status !== "structuring") return;
   const form = batch.form as TargetForm;
 
-  for (const record of await repos.records.lockPending(chunk.batchId, chunk.recordIds)) {
-    const { proposal } = await runPipeline(
-      structuringInput(
-        {
-          id: record.id,
-          originalLines: record.originalLines,
-          location: record.location as RecordLocation,
-        },
-        batch.columnMap,
+  const records = await repos.records.lockPending(chunk.batchId, chunk.recordIds);
+  // Global read-only reference data (GeoNames, Japan Post): one lookup query for the chunk.
+  const dataset = datasetPort(
+    chunkDatasetLookup(datasetRepository(tx), {
+      onOff: (reason, err) =>
+        logger?.warn(
+          { kind: STRUCTURE_COUNTRY_JOB, count: records.length, ...(err ? { err } : {}) },
+          `structuring: dataset stage off for this chunk (${reason})`,
+        ),
+    }),
+  );
+  const results = await Promise.all(
+    records.map((record) =>
+      runPipeline(
+        structuringInput(
+          {
+            id: record.id,
+            originalLines: record.originalLines,
+            location: record.location as RecordLocation,
+          },
+          batch.columnMap,
+        ),
+        // core-minimal declares no charset, so nothing is transliterated for it.
+        { pack: CORE_MINIMAL, charset: null, dataset },
       ),
-      // core-minimal declares no charset, so nothing is transliterated for it.
-      { pack: CORE_MINIMAL, charset: null },
-    );
+    ),
+  );
+
+  for (const [i, record] of records.entries()) {
+    const proposal = (results[i] as (typeof results)[number]).proposal;
     await repos.proposals.insert(
       proposalToRow({
         id: randomUUID(),
@@ -117,5 +143,5 @@ export async function structureChunk(tx: Tx, chunk: StructureChunk): Promise<voi
 export const structureJob = defineJob({
   kind: STRUCTURE_COUNTRY_JOB,
   schema: StructureChunk,
-  handler: ({ tx, payload }) => structureChunk(tx, payload),
+  handler: ({ tx, payload, logger }) => structureChunk(tx, payload, logger),
 });

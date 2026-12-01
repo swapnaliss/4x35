@@ -3,6 +3,7 @@
 // test file. Every kind gets a pg-boss queue `<kind>` and a dead-letter queue `<kind>.dlq`.
 import type { Tx } from "@4x35/db";
 import { z } from "zod";
+import type { Logger } from "../obs/logger.js";
 
 /** Attempts after the first one: 4 attempts in total, then the dead-letter queue. */
 export const RETRY_LIMIT = 3;
@@ -41,6 +42,8 @@ export interface JobContext<P> {
   readonly payload: P;
   readonly jobId: string;
   readonly key: JobKey;
+  /** The job logger (M2-11: degradation warnings). Absent when a test calls a handler directly. */
+  readonly logger?: Logger;
 }
 
 /**
