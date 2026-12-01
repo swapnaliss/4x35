@@ -104,7 +104,7 @@ Tasks that write to the same file sit in different waves.
     - Confirm every script uses only Node 24 built-in modules (no new npm dependency)
     - _Requirements: R9.1, R9.2, R9.3_
 
-- [ ] 8. Agent exercise and evidence (checkpoint) (M3-05)
+- [x] 8. Agent exercise and evidence (checkpoint) (M3-05)
   - [x] 8.1 Exercise `rulepack-author` once in real Kiro
     - Run the agent on the source of one launch pack (for example Nordea); save the transcript and a draft-versus-committed comparison to `docs/evidence/kiro-agent/`
     - Run `check-copied-text.mjs` on the draft and confirm it exits 0
@@ -116,7 +116,7 @@ Tasks that write to the same file sit in different waves.
     - Confirm the `spec-task-done` hook's appended row is present in `docs/kiro-usage.md`
     - _Requirements: R7.4, R7.5_
 
-  - [ ] 8.3 Checkpoint: run the ticket's Validation Gate end to end
+  - [x] 8.3 Checkpoint: run the ticket's Validation Gate end to end
     - `node scripts/kiro/validate-hooks.mjs .kiro/hooks`; `node --test scripts/kiro/test/`; `check-copied-text.mjs` over every committed pack; the fixture non-zero check; the `log-usage.mjs` idempotence shell check; `docs/evidence/kiro-hooks/` and `docs/evidence/kiro-agent/` present and non-empty; `./scripts/landing-checks.sh`
     - _Requirements: R1.4, R2.4, R2.5, R3.3, R4.5, R5.5, R5.6, R7.4, R7.5_
 
