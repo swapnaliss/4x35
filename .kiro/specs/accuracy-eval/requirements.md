@@ -175,7 +175,9 @@ The property P-GOLD-1 is named by the ticket. Properties P2 and P3 cover draftin
 3. THE Gold_Checker SHALL report zero Open_Flags for the Gold_File, and THE Review_Log SHALL list every Flag with its resolution.
 4. WHEN `v1/gold.jsonl` exists, THE Gold_Tests SHALL run a fast-check property over the Gold_File and a direct check, and both SHALL pass for every Gold_Record (P-GOLD-1).
 5. THE Gold_Tests SHALL prove the scripts with synthetic TEST labels in `test/fixtures/` that are marked as test data.
-6. THE Hand_Labelled_Set SHALL carry the Owner's comment on issue #55 confirming that the Owner labelled the set.
+6. THE Hand_Labelled_Set SHALL carry the Owner's comment on issue #55 confirming that the Owner labelled the set. _(Amended 2026-12-01, see the note below. The original text is kept for the record.)_
+
+> **Amendment 2026-12-01 (issue #55, comment 7315889692).** The Owner decided that Claude drafts the labels instead of the Owner labelling by hand. The Gold_Records carry `labelledBy: claude-draft`, never `owner`. R10.6 now reads: THE Hand_Labelled_Set SHALL carry the Owner's comment on issue #55 confirming that the Owner reviewed the Claude draft, all rows or a stated sample. Rows the Owner reviewed may be re-imported as `labelledBy: claude-draft+owner-reviewed`, and the re-import is recorded in the Review_Log. The same decision changes every other place that says only the Owner writes labels or resolutions: Claude writes the draft labels and the Review_Log resolutions, and the Owner reviews them. The independence rule is in the design amendment of the same date.
 
 ### R11: Property tests
 

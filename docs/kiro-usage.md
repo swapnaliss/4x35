@@ -398,6 +398,18 @@ Worker tasks 1–10 are marked `[x]`; owner tasks 11 and the closing tasks 12–
 
 **M3-06 total: 10.00 credits** (288.87 → 298.87). This is a pool delta and may include a concurrent worker (BL-01 7183592046).
 
+### M3-06 · closing half: spec amendment for Claude-drafted labels
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-01 | M3-06 | Spec | One headless `--mode spec` turn (`kiro-cli chat --no-interactive --trust-workspace --trust-tools='read,write,glob,grep' --mode spec`, no shell) amended `.kiro/specs/accuracy-eval/` for the owner's decision on #55 (comment 7315889692) that Claude drafts the labels. Task group 11 became "Label drafting (Claude) and owner review": 11.1–11.3 are worker tasks (the independence rule, the allowed transforms, `--labelled-by claude-draft`, flag resolution), and 11.4 is the owner's review. Task 12.1 gained the README disclosure. R10.6 is marked amended, with the new reading, and `design.md` gained "Amendment 2026-12-01: Claude-drafted labels". Kiro flagged a gap: the importer might lack `--labelled-by`. Claude Code checked and found it already exists (`import-labels.ts`, since #110) | CLI 3.8.0 | 1.82 (pool delta, may include a concurrent worker) | 386.34 |
+
+Claude Code then did tasks 11.1–11.3, 12.1 and 13 from the amended tasks. It drafted the labels by hand per country,
+imported 211 records as `claude-draft`, resolved 171 flags in `review-log.md` and filled the README table. Tasks
+11.1–11.3, 12.1 and 13 were ticked after the gate passed. 11.4 (owner review) stays open.
+
+**M3-06 closing-half total: 1.82 credits** (384.52 → 386.34). This is a pool delta and may include a concurrent worker (BL-01 7183592046).
+
 ### M2-24 · synthetic-data spec
 
 | Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
