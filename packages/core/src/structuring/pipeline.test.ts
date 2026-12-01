@@ -212,11 +212,11 @@ describe("pipeline stages", () => {
 });
 
 describe("registry and group indexes", () => {
-  it("the two group indexes exist and are empty until M2-12 and M2-13", () => {
-    expect(ASIA_MIDEAST_BRAZIL_PARSERS).toEqual([]);
-    expect(EUROPE_US_PARSERS).toEqual([]);
-    expect(PARSERS).toEqual([]);
+  it("the registry is the two frozen group indexes, in order", () => {
+    expect(PARSERS).toEqual([...ASIA_MIDEAST_BRAZIL_PARSERS, ...EUROPE_US_PARSERS]);
     expect(Object.isFrozen(PARSERS)).toBe(true);
+    expect(Object.isFrozen(ASIA_MIDEAST_BRAZIL_PARSERS)).toBe(true);
+    expect(Object.isFrozen(EUROPE_US_PARSERS)).toBe(true);
   });
   it("parsersFor keeps registry order and filters by country", () => {
     const a = townParser("JP", 0);
