@@ -1,0 +1,25 @@
+2026-12-01T04:40:36.325Z [sess_dedb5d99-21fa-4a40-8341-ff20bab5301e] hook event on stdin: {"session_id":"sess_dedb5d99-21fa-4a40-8341-ff20bab5301e","hook_event_name":"PostFileSave","cwd":"<repo>","file_path":"<repo>/packages/rulepacks/packs/_test/0.0.1.json"}
+2026-12-01T04:40:38.324Z [sess_dedb5d99-21fa-4a40-8341-ff20bab5301e] hook event on stdin: {"session_id":"sess_dedb5d99-21fa-4a40-8341-ff20bab5301e","hook_event_name":"PostFileSave","cwd":"<repo>","file_path":"<repo>/packages/core/src/json.ts"}
+2026-12-01T04:40:38.770Z [sess_dedb5d99-21fa-4a40-8341-ff20bab5301e] $ npm run packs:check -w packages/rulepacks   (in <repo>)
+
+> @4x35/rulepacks@0.1.0 packs:check
+> tsc -b && node dist/src/check.js
+
+ok    _test-child@0.0.1  15 rules  chain _test-child@0.0.1 <- _test@0.0.1
+ok    _test@0.0.1  14 rules  chain _test@0.0.1
+ok    cbpr-plus-generic@1.0.0  14 rules  chain cbpr-plus-generic@1.0.0
+
+3/3 packs valid
+
+2026-12-01T04:40:45.392Z [sess_dedb5d99-21fa-4a40-8341-ff20bab5301e] $ npx vitest run test/loader.test.ts   (in <repo>/packages/rulepacks)
+
+ RUN  v5.1.0 <repo>/packages/rulepacks
+
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  10:10:42
+   Duration  2.58s (import 56%, transform 24%, tests 17%, worker 2%)
+
+
+2026-12-01T04:40:45.491Z [sess_dedb5d99-21fa-4a40-8341-ff20bab5301e] rulepack-saved _test@0.0.1 exit=0

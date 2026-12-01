@@ -1,0 +1,36 @@
+{
+  "id": "_copied-fixture",
+  "version": "0.0.1",
+  "title": "Planted copy (P-AUTH-1 negative fixture): one note repeats a 12-word run of the synthetic capture",
+  "sources": [
+    {
+      "id": "synthetic-guide",
+      "url": "https://example.invalid/synthetic-guide",
+      "title": "Synthetic guide capture (test fixture)",
+      "docVersion": "0.1",
+      "retrieved": "2026-12-01",
+      "evidence": "scripts/kiro/test/fixtures/synthetic-guide.txt"
+    }
+  ],
+  "effective_from": "not_set",
+  "rules": [
+    {
+      "id": "structured-town-country",
+      "check": "required-elements",
+      "params": { "elements": ["TwnNm", "Ctry"] },
+      "parties": ["creditor"],
+      "severity": "reject",
+      "sourceRef": "synthetic-guide#1",
+      "note": "Our paraphrase: structured form, town and country present."
+    },
+    {
+      "id": "hybrid-no-duplication",
+      "check": "hybrid-no-duplication",
+      "params": {},
+      "parties": ["creditor"],
+      "severity": "reject",
+      "sourceRef": "synthetic-guide#2",
+      "note": "Free text lines never repeat a value that already appears in a structured element."
+    }
+  ]
+}

@@ -110,6 +110,25 @@ fi
 if [ -f packages/rulepacks/package.json ]; then
   npm run validate -w packages/rulepacks --if-present
 fi
+# 4x35 (M3-05): Kiro hooks. The hook files match the recorded v1 format, and the hook scripts' tests pass.
+# scripts/kiro is not an npm workspace, so --fast runs its tests only when the hooks, their scripts or the
+# packages they run against (core, rulepacks) changed.
+node scripts/kiro/validate-hooks.mjs .kiro/hooks
+kiro_tests=1
+if [ "$FAST" = 1 ]; then
+  kiro_base=$(git merge-base HEAD origin/main 2>/dev/null || git merge-base HEAD main 2>/dev/null || true)
+  if [ -n "$kiro_base" ]; then
+    kiro_changed="$(git diff --name-only "$kiro_base"; git ls-files --others --exclude-standard)"
+    if ! printf '%s\n' "$kiro_changed" | grep -qE '^(scripts/kiro/|\.kiro/hooks/|packages/(core|rulepacks)/)'; then
+      kiro_tests=0
+    fi
+  fi
+fi
+if [ "$kiro_tests" = 1 ]; then
+  node --test scripts/kiro/test/
+else
+  echo "landing-checks --fast: scripts/kiro, .kiro/hooks, core and rulepacks unchanged; kiro hook tests skipped"
+fi
 # 4x35: slow checks: integration tests on Postgres and the accuracy eval (created by M1-02 / M2-25).
 if [ "$FAST" = 0 ]; then
   if [ -f package.json ]; then

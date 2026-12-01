@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "core-saved",
+      "trigger": "PostFileSave",
+      "matcher": "packages/core/src/.+\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "node scripts/kiro/core-saved.mjs --event-stdin"
+      },
+      "timeout": 300,
+      "enabled": true
+    }
+  ]
+}

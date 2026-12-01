@@ -1,0 +1,8 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+I wrote `packages/core/src/json.ts` back with the content I read. I didn't diff it against the original, so byte-for-byte equality is unchecked.

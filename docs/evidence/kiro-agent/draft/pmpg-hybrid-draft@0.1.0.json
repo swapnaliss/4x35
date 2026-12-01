@@ -1,0 +1,125 @@
+{
+  "id": "pmpg-hybrid-draft",
+  "version": "0.1.0",
+  "title": "Draft hybrid-address checks taken from the PMPG grace period guide for banks",
+  "sources": [
+    {
+      "id": "pmpg-hybrid-grace-period-guide",
+      "url": "https://www.bde.es/f/webbe/INF/MenuHorizontal/entidades-profesionales/operativa_gestiones/sispago/target/01_PMPG_Hybrid_Postal_Address.pdf",
+      "title": "PMPG operational guide on hybrid postal addresses during the transition",
+      "docVersion": "December 2025",
+      "retrieved": "2026-11-24",
+      "evidence": "docs/evidence/sources.json#pmpg-hybrid-grace-period-guide"
+    }
+  ],
+  "effective_from": "not_set",
+  "stated_dates": [],
+  "messageVersions": {
+    "pain.001.001.03": { "forms": ["structured", "hybrid"], "adrLineOverflow": false },
+    "pain.001.001.09": { "forms": ["structured", "hybrid"], "adrLineOverflow": false },
+    "pain.001.001.12": { "forms": ["structured", "hybrid"], "adrLineOverflow": false }
+  },
+  "charset": "cbpr-plus",
+  "rules": [
+    {
+      "id": "hybrid-town-country",
+      "check": "required-elements",
+      "params": { "elements": ["TwnNm", "Ctry"] },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": { "form": ["hybrid"] },
+      "severity": "reject",
+      "sourceRef": "pmpg-hybrid-grace-period-guide#section-2",
+      "note": "A hybrid address needs both a town and a country code in their structured elements. One of the two alone is not enough."
+    },
+    {
+      "id": "hybrid-max-two-lines",
+      "check": "max-adrline",
+      "params": { "max": 2 },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": { "form": ["hybrid"] },
+      "severity": "reject",
+      "sourceRef": "pmpg-hybrid-grace-period-guide#section-2",
+      "note": "A hybrid address carries at most two AdrLine occurrences. Three lines belong only to a deliberately fully unstructured address."
+    },
+    {
+      "id": "hybrid-line-length",
+      "check": "adrline-length",
+      "params": { "max": 70 },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": { "form": ["hybrid"] },
+      "severity": "reject",
+      "sourceRef": "pmpg-hybrid-grace-period-guide#section-2",
+      "note": "Each AdrLine in a hybrid address may hold up to 70 characters."
+    },
+    {
+      "id": "unstructured-line-length",
+      "check": "adrline-length",
+      "params": { "max": 35 },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": { "form": ["unstructured"] },
+      "severity": "reject",
+      "sourceRef": "pmpg-hybrid-grace-period-guide#section-3",
+      "note": "In a fully unstructured address each AdrLine stays within 35 characters. The 70-character limit is for hybrid only."
+    },
+    {
+      "id": "no-duplication",
+      "check": "no-duplication",
+      "params": {},
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": { "form": ["hybrid"] },
+      "severity": "reject",
+      "sourceRef": "pmpg-hybrid-grace-period-guide#section-3",
+      "note": "Town, country or any other value already in a structured element is not repeated inside an AdrLine."
+    },
+    {
+      "id": "no-placeholder-values",
+      "check": "placeholder-value",
+      "params": { "values": ["N/A", "NOTPROVIDED"] },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": { "form": ["structured", "hybrid"] },
+      "severity": "reject",
+      "sourceRef": "pmpg-hybrid-grace-period-guide#section-2",
+      "note": "Filler values such as N/A or NOTPROVIDED must not stand in for real address data, in any element."
+    },
+    {
+      "id": "town-not-country",
+      "check": "country-in-town",
+      "params": { "names": { "FR": ["France"] } },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": { "form": ["structured", "hybrid"] },
+      "severity": "reject",
+      "sourceRef": "pmpg-hybrid-grace-period-guide#section-2",
+      "note": "TwnNm holds a town only. The country, as a code or as a name, goes in Ctry. The name list is a minimal example."
+    },
+    {
+      "id": "town-not-other-data",
+      "check": "town-is-postcode",
+      "params": { "compareWith": ["PstCd", "StrtNm"] },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": { "form": ["structured", "hybrid"] },
+      "severity": "reject",
+      "sourceRef": "pmpg-hybrid-grace-period-guide#section-3",
+      "note": "TwnNm must not hold a post code or a street name. It also needs at least one letter."
+    },
+    {
+      "id": "name-no-address",
+      "check": "address-in-name",
+      "params": { "elements": ["StrtNm", "PstCd", "TwnNm"] },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": { "form": ["structured", "hybrid"] },
+      "severity": "warn",
+      "sourceRef": "pmpg-hybrid-grace-period-guide#section-3",
+      "note": "The party name should not carry the postal address. A match on street, post code or town is only a hint, so it is a warning."
+    },
+    {
+      "id": "country-code-iso",
+      "check": "country-code-valid",
+      "params": {},
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": { "form": ["structured", "hybrid"] },
+      "severity": "reject",
+      "sourceRef": "pmpg-hybrid-grace-period-guide#section-2",
+      "note": "Ctry must be a valid ISO 3166 alpha-2 country code."
+    }
+  ]
+}
