@@ -539,6 +539,7 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
         role: "reviewer",
       }),
       "PATCH /api/v1/workspaces/{id}/members/{userId}": () => ({ role: "reviewer" }),
+      "PATCH /api/v1/workspaces/{id}/settings": () => ({ llmOptIn: false }),
       "POST /api/v1/workspaces": () => ({ name: "Synthetic CSRF workspace" }),
       // A fresh multipart body per request: a FormData is consumed by one request.
       "POST /api/v1/workspaces/{id}/batches": () => csvForm(syntheticCsv()),
@@ -613,6 +614,8 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
       // API tokens (M3-01): owner session routes.
       "DELETE /api/v1/workspaces/{id}/tokens/{tokenId}",
       "PATCH /api/v1/workspaces/{id}/members/{userId}",
+      // Workspace settings (M2-14): the LLM opt-in.
+      "PATCH /api/v1/workspaces/{id}/settings",
       "POST /api/v1/auth/logout",
       // Thin slice (M1-07).
       "POST /api/v1/workspaces",
