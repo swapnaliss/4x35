@@ -103,7 +103,10 @@ describe.skipIf(!hasDatabase)("thin slice (M1-07, real Postgres + pg-boss)", () 
     expect(st.batch.status).toBe("ready_for_review");
     expect(st.batch.recordCount).toBe(50);
     expect(st.progress.records.pending).toBe(0);
-    expect(st.progress.records.needs_review).toBe(50); // every record lacks TwnNm in M1
+    // M2-13: the DE GB FR NL ES IT parsers settle TwnNm for 23 records (4 DE, 3 GB, 4 FR, 4 NL, 4 ES,
+    // 4 IT); the other 27 (no country, or a country without an M2-13 parser) still lack TwnNm.
+    expect(st.progress.records.needs_review).toBe(27);
+    expect(st.progress.records.auto_approvable).toBe(23);
 
     const rep = await call(app, `${base(a)}/${batch.id}/report`, { session: reviewer });
     expect(rep.status).toBe(200);
@@ -116,7 +119,7 @@ describe.skipIf(!hasDatabase)("thin slice (M1-07, real Postgres + pg-boss)", () 
     };
     expect(report.checkedAgainst).toBe("checked against core-minimal@0.1.0");
     expect(report.complete).toBe(true);
-    expect(report.totals).toEqual({ records: 50, checked: 50, pass: 0, fail: 50 });
+    expect(report.totals).toEqual({ records: 50, checked: 50, pass: 23, fail: 27 });
     const coded = report.byCountry.filter((c) => c.country !== null);
     expect(coded.map((c) => c.country).sort()).toEqual(
       ["AT", "BE", "CH", "DE", "ES", "FR", "GB", "IE", "IT", "NL", "PL", "SE"].sort(),
@@ -127,7 +130,7 @@ describe.skipIf(!hasDatabase)("thin slice (M1-07, real Postgres + pg-boss)", () 
     expect(report.byCountry.find((c) => c.country === null)?.records).toBe(4);
     expect(report.byCheck).toEqual([
       expect.objectContaining({ ruleId: "ctry.missing", records: 4 }),
-      expect.objectContaining({ ruleId: "twnnm.missing", records: 50 }),
+      expect.objectContaining({ ruleId: "twnnm.missing", records: 27 }),
     ]);
     console.log(`slice report: ${JSON.stringify(report.byCountry)}`);
   });
@@ -227,7 +230,8 @@ describe.skipIf(!hasDatabase)("thin slice (M1-07, real Postgres + pg-boss)", () 
       });
       const f = row[1 + original.header.length] ?? "";
       const ids = ["ctry.missing", "twnnm.missing", "country.unknown", "country.conflict"];
-      expect(f.split("; ").every((id) => ids.includes(id))).toBe(true);
+      // M2-13: a record whose TwnNm a parser settled has no finding at all (empty cell).
+      expect(f === "" || f.split("; ").every((id) => ids.includes(id))).toBe(true);
       expect(row[2 + original.header.length] ?? "").toMatch(/^(Ctry=[A-Z]{2})?$/);
     }
     expect(escaped).toBe(3); // "=Fictional…", "@Fictional…", "-2 Basement Level"
