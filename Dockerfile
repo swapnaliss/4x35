@@ -22,6 +22,8 @@ COPY integrations/kiro-power/package.json integrations/kiro-power/
 FROM manifests AS build
 RUN npm ci
 COPY tsconfig.base.json tsconfig.json ./
+# The MCP bundle step (M3-02) copies the licence and data attributions into apps/mcp/dist.
+COPY LICENSE NOTICE ./
 COPY packages/ packages/
 COPY apps/ apps/
 COPY integrations/ integrations/

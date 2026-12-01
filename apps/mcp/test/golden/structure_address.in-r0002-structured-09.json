@@ -1,0 +1,53 @@
+{
+ "isError": false,
+ "result": {
+  "checkedAgainst": "checked against cbpr-plus-generic@1.0.0",
+  "pack": {
+   "id": "cbpr-plus-generic",
+   "version": "1.0.0"
+  },
+  "messageVersion": "pain.001.001.09",
+  "form": "structured",
+  "party": "creditor",
+  "country": {
+   "outcome": "unknown",
+   "code": null
+  },
+  "fields": [],
+  "findings": [
+   {
+    "stage": "structuring",
+    "code": "country.unknown",
+    "severity": "warn",
+    "element": "Ctry",
+    "messageKey": null,
+    "params": {},
+    "message": "No country could be read from the address; Ctry is left for review."
+   },
+   {
+    "stage": "rules",
+    "code": "structured-town-country",
+    "severity": "reject",
+    "element": "TwnNm",
+    "messageKey": "rules.check.required_elements",
+    "params": {
+     "element": "TwnNm"
+    },
+    "message": "Structured form needs town and country. Reject: the source states both as mandatory."
+   },
+   {
+    "stage": "rules",
+    "code": "structured-town-country",
+    "severity": "reject",
+    "element": "Ctry",
+    "messageKey": "rules.check.required_elements",
+    "params": {
+     "element": "Ctry"
+    },
+    "message": "Structured form needs town and country. Reject: the source states both as mandatory."
+   }
+  ],
+  "rejected": [],
+  "needsReview": true
+ }
+}

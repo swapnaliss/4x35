@@ -1,0 +1,110 @@
+{
+ "isError": false,
+ "result": {
+  "checkedAgainst": "checked against cbpr-plus-generic@1.0.0",
+  "pack": {
+   "id": "cbpr-plus-generic",
+   "version": "1.0.0"
+  },
+  "messageVersion": "pain.001.001.09",
+  "form": "structured",
+  "party": "creditor",
+  "country": {
+   "outcome": "proposed",
+   "code": "US"
+  },
+  "fields": [
+   {
+    "element": "StrtNm",
+    "index": 0,
+    "value": "JUNIPER ROAD",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 5,
+      "end": 17
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "BldgNb",
+    "index": 0,
+    "value": "2761",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 0,
+      "end": 4
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "PstCd",
+    "index": 0,
+    "value": "94127",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 36,
+      "end": 41
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "TwnNm",
+    "index": 0,
+    "value": "SAN FRANCISCO",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 18,
+      "end": 31
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "CtrySubDvsn",
+    "index": 0,
+    "value": "CA",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 33,
+      "end": 35
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "Ctry",
+    "index": 0,
+    "value": "US",
+    "provenance": {
+     "kind": "transform",
+     "transform": {
+      "id": "country-alias",
+      "version": 1
+     },
+     "source": {
+      "start": 42,
+      "end": 55
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   }
+  ],
+  "findings": [],
+  "rejected": [],
+  "needsReview": false
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "isError": true,
+ "result": {
+  "error": {
+   "code": "pack.not_found",
+   "message": "No bundled pack has the id \"no-such-pack\"."
+  }
+ }
+}

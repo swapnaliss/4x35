@@ -423,6 +423,16 @@ as measured on the real file, corroboration-first selection for Japan Post, the 
 the seed runtime and fixtures, and the tests with their planted-bug seeds. Tasks were ticked after the gate passed.
 **M2-11 total: 13.02 credits** (298.87 → 311.89; a pool delta that may include a concurrent worker, BL-01 7183592046).
 
+### M3-02 · mcp-server spec
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-01 | M3-02 | Spec | One headless `--mode spec` turn (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`) created `.kiro/specs/mcp-server/` from the ticket (scope and AC verbatim), ADRs 0008/0009/0019/0020, the never-invent and ISO 20022 steering, the core pipeline, `place`, `evaluate`, `ProvenanceSchema`, the pack loader and the pain.001 reader. The prompt supplied the decisions: the SDK server and bin, the esbuild bundle with `@4x35/*` inside and third-party packages external, the pack bundling, the four tool shapes, the shared core schemas, the `creditor` role, the `countryHint` rule, the byte-wise prolog read, the test layout and P1 = P-MCP-1, P2 = P-MCP-2, P3 = P-MCP-3. Output: EARS `requirements.md` (R1–R14), `design.md` (P1–P3, each with a planted bug), `tasks.md` (9 task groups, 9 waves), `.config.kiro`. Kiro flagged three additions for review (bare `<id>` resolves to the highest version, the `country_hint.unmatched` code, its error-code list); all three were kept | CLI 3.8.0 | 7.84 (pool delta, may include a concurrent worker) | 319.73 |
+
+Claude Code implemented the workspace, tools, bundle and tests from the spec's tasks; Kiro wrote the spec. Claude Code's review edits are in `design.md` under "As-built notes (M3-02)": the file layout, the bundle, the error codes as built, the output shapes, the goldens, and the preload's `syncBuiltinESMExports()`, which the first P-MCP-3 plant showed was missing. The planted-bug table records the three plants: P-MCP-1 (seed 2094958223), P-MCP-2 (seed -1158923762), and P-MCP-3, which is deterministic. Tasks were marked `[x]` after the local gate passed.
+
+**M3-02 total: 7.84 credits** (311.89 → 319.73). This is a pool delta and may include a concurrent worker (BL-01 7183592046).
+
 ### M2-05 · column-mapping spec
 
 | Date | Ticket | Surface | What ran | Kiro | Credits | Balance |

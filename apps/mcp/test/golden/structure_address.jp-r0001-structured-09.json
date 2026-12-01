@@ -1,0 +1,96 @@
+{
+ "isError": false,
+ "result": {
+  "checkedAgainst": "checked against cbpr-plus-generic@1.0.0",
+  "pack": {
+   "id": "cbpr-plus-generic",
+   "version": "1.0.0"
+  },
+  "messageVersion": "pain.001.001.09",
+  "form": "structured",
+  "party": "creditor",
+  "country": {
+   "outcome": "proposed",
+   "code": "JP"
+  },
+  "fields": [
+   {
+    "element": "PstCd",
+    "index": 0,
+    "value": "403-0011",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 46,
+      "end": 54
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "TwnNm",
+    "index": 0,
+    "value": "FUJIYOSHIDA SHI",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 15,
+      "end": 30
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "TwnLctnNm",
+    "index": 0,
+    "value": "ARAKURA",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 7,
+      "end": 14
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "CtrySubDvsn",
+    "index": 0,
+    "value": "YAMANASHI KEN",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 32,
+      "end": 45
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "Ctry",
+    "index": 0,
+    "value": "JP",
+    "provenance": {
+     "kind": "transform",
+     "transform": {
+      "id": "country-alias",
+      "version": 1
+     },
+     "source": {
+      "start": 55,
+      "end": 60
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   }
+  ],
+  "findings": [],
+  "rejected": [],
+  "needsReview": false
+ }
+}

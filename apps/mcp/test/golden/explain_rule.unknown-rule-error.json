@@ -1,0 +1,9 @@
+{
+ "isError": true,
+ "result": {
+  "error": {
+   "code": "rule.not_found",
+   "message": "cbpr-plus-generic@1.0.0 has no rule \"no-such-rule\"."
+  }
+ }
+}

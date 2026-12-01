@@ -1,0 +1,93 @@
+{
+ "isError": false,
+ "result": {
+  "checkedAgainst": "checked against cbpr-plus-generic@1.0.0",
+  "pack": {
+   "id": "cbpr-plus-generic",
+   "version": "1.0.0"
+  },
+  "messageVersion": "pain.001.001.12",
+  "form": "structured",
+  "party": "creditor",
+  "country": {
+   "outcome": "proposed",
+   "code": "JP"
+  },
+  "fields": [
+   {
+    "element": "PstCd",
+    "index": 0,
+    "value": "471-0031",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 1,
+      "end": 9
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "Ctry",
+    "index": 0,
+    "value": "JP",
+    "provenance": {
+     "kind": "transform",
+     "transform": {
+      "id": "country-alias",
+      "version": 1
+     },
+     "source": {
+      "start": 27,
+      "end": 33
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   }
+  ],
+  "findings": [
+   {
+    "stage": "structuring",
+    "code": "charset.no_deterministic_transform",
+    "severity": "warn",
+    "element": "CtrySubDvsn",
+    "messageKey": null,
+    "params": {},
+    "message": "No transform in transform-table@2 brings this value inside the cbpr-plus character set; the field is left for review."
+   },
+   {
+    "stage": "structuring",
+    "code": "charset.no_deterministic_transform",
+    "severity": "warn",
+    "element": "TwnLctnNm",
+    "messageKey": null,
+    "params": {},
+    "message": "No transform in transform-table@2 brings this value inside the cbpr-plus character set; the field is left for review."
+   },
+   {
+    "stage": "structuring",
+    "code": "charset.no_deterministic_transform",
+    "severity": "warn",
+    "element": "TwnNm",
+    "messageKey": null,
+    "params": {},
+    "message": "No transform in transform-table@2 brings this value inside the cbpr-plus character set; the field is left for review."
+   },
+   {
+    "stage": "rules",
+    "code": "structured-town-country",
+    "severity": "reject",
+    "element": "TwnNm",
+    "messageKey": "rules.check.required_elements",
+    "params": {
+     "element": "TwnNm"
+    },
+    "message": "Structured form needs town and country. Reject: the source states both as mandatory."
+   }
+  ],
+  "rejected": [],
+  "needsReview": true
+ }
+}

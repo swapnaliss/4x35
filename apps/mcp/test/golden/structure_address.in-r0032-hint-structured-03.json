@@ -1,0 +1,92 @@
+{
+ "isError": false,
+ "result": {
+  "checkedAgainst": "checked against cbpr-plus-generic@1.0.0",
+  "pack": {
+   "id": "cbpr-plus-generic",
+   "version": "1.0.0"
+  },
+  "messageVersion": "pain.001.001.03",
+  "form": "structured",
+  "party": "creditor",
+  "country": {
+   "outcome": "proposed",
+   "code": "IN"
+  },
+  "fields": [
+   {
+    "element": "StrtNm",
+    "index": 0,
+    "value": "MAPLE STREET",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 6,
+      "end": 18
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "PstCd",
+    "index": 0,
+    "value": "323304",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 29,
+      "end": 35
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "TwnNm",
+    "index": 0,
+    "value": "GOPALPURA",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 19,
+      "end": 28
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "CtrySubDvsn",
+    "index": 0,
+    "value": "RAJASTHAN",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 36,
+      "end": 45
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   },
+   {
+    "element": "Ctry",
+    "index": 0,
+    "value": "IN",
+    "provenance": {
+     "kind": "span",
+     "span": {
+      "start": 46,
+      "end": 48
+     }
+    },
+    "confidence": null,
+    "placedFrom": null
+   }
+  ],
+  "findings": [],
+  "rejected": [],
+  "needsReview": false
+ }
+}

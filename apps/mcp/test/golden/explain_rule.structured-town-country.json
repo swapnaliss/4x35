@@ -1,0 +1,36 @@
+{
+ "isError": false,
+ "result": {
+  "pack": {
+   "id": "cbpr-plus-generic",
+   "version": "1.0.0"
+  },
+  "rule": {
+   "id": "structured-town-country",
+   "check": "required-elements",
+   "severity": "reject",
+   "parties": [
+    "debtor",
+    "creditor",
+    "ultimate_debtor",
+    "ultimate_creditor"
+   ],
+   "when": {
+    "form": [
+     "structured"
+    ]
+   },
+   "note": "Structured form needs town and country. Reject: the source states both as mandatory.",
+   "sourceRef": "epc153-22-v2-1-addresses#4",
+   "origin": "cbpr-plus-generic@1.0.0"
+  },
+  "source": {
+   "id": "epc153-22-v2-1-addresses",
+   "title": "EPC153-22 Guidance on the provision of addresses under the EPC payment schemes",
+   "url": "https://www.europeanpaymentscouncil.eu/sites/default/files/kb/file/2025-10/EPC153-22%20v2.1%20EPC%20guidance%20document%20-%20Provision%20of%20Addresses%20under%20the%20EPC%20Payment%20Schemes.pdf",
+   "docVersion": "v2.1",
+   "retrieved": "2026-11-30",
+   "locator": "4"
+  }
+ }
+}
