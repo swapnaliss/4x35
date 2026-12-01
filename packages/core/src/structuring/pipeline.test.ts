@@ -212,13 +212,11 @@ describe("pipeline stages", () => {
 });
 
 describe("registry and group indexes", () => {
-  it("the two group indexes exist; M2-12's parsers are registered, M2-13's list is empty until M2-13", () => {
-    expect(ASIA_MIDEAST_BRAZIL_PARSERS.map((p) => p.id)).toEqual(
-      ["jp", "in", "cn", "sg", "hk", "ae", "br"].map((cc) => `parser.${cc}`),
-    );
-    expect(EUROPE_US_PARSERS).toEqual([]);
+  it("the registry is the two frozen group indexes, in order", () => {
     expect(PARSERS).toEqual([...ASIA_MIDEAST_BRAZIL_PARSERS, ...EUROPE_US_PARSERS]);
     expect(Object.isFrozen(PARSERS)).toBe(true);
+    expect(Object.isFrozen(ASIA_MIDEAST_BRAZIL_PARSERS)).toBe(true);
+    expect(Object.isFrozen(EUROPE_US_PARSERS)).toBe(true);
   });
   it("parsersFor keeps registry order and filters by country", () => {
     const a = townParser("JP", 0);
