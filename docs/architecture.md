@@ -151,6 +151,23 @@ PaymentFileLinked → PreflightCompleted → ExportCreated`.
 Local only, no network: MCP server (stdio) and Kiro power, with bundled rule packs
 ```
 
+**Crew app (M3-04, [swapnaliss/4x35-crew](https://github.com/swapnaliss/4x35-crew)).** The app runs inside
+the operator's own Kiro Crew gateway, not on Render. It is an `app.json` with an agent and a skill. The
+agent's stdio MCP server (`fourx35_check_file`, `fourx35_command`) uploads a dropped file through the
+public API and replies with counts only. It uses a token with exactly `batches:upload` and
+`batches:read_summary`.
+
+Running Crew 0.15 has these constraints (BL-01 7138818532):
+
+| Constraint | What to do |
+|---|---|
+| A `KIROCREW_HOME` path longer than about 70 characters breaks Crew's Unix sockets | Keep `KIROCREW_HOME` short |
+| The gateway writes into `~/.kiro` (`agents/kirocrew-*.json`, `mates/`, `crew/run/`, `settings/mcp.json`) | Clean up after a test install |
+| Third-party apps do not run until trusted | Run `kirocrew config set agent.apps_trusted '["fourx35"]'` |
+| `kirocrew token --bearer` covers only `/v1/*` | Use the `mc_token_<port>` cookie for `/api/*` |
+| Telemetry is on by default | Set `DO_NOT_TRACK=1` |
+| Crew does not resolve `secret://` for servers an app declares (BL-01 7303304124) | Register the server in `~/.kiro/crew/mcp.json` with vault references (the Crew repo's README) |
+
 ## 5. Data model
 
 | Table | Key columns | Notes |
