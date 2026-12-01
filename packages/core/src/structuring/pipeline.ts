@@ -4,7 +4,8 @@
  *
  *   NFC -> country -> format (chromium `fmt`/`require`, ZZ defaults) -> parsers (registry)
  *       -> dataset port -> LLM port (only when required elements are still missing)
- *       -> transliteration where the pack charset requires it -> Proposal constructor
+ *       -> locate the LLM's substrings (M2-14) -> transliteration where the pack charset requires
+ *       it -> Proposal constructor
  *
  * Every value reaches the Proposal through `buildProposal`, which replays its provenance, so the
  * stages can only drop a value, never invent one (P-STR-1). Transliteration extends a span or
@@ -33,6 +34,14 @@ import {
 } from "../transforms/table.js";
 import { type CountryFormat, countryFormat } from "./chromium.js";
 import { type CountryDetection, type CountryInput, detectCountry } from "./country.js";
+import {
+  isLlmElement,
+  type LlmElement,
+  type LlmLabel,
+  type LlmUnavailableReason,
+  llmUnavailableFinding,
+  locateLabels,
+} from "./locate.js";
 import { PARSERS, parsersFor } from "./parsers/registry.js";
 import type { Parser, ParserInput, ParserLine } from "./parsers/types.js";
 
@@ -67,18 +76,33 @@ export interface DatasetPort {
   readonly lookup: (request: DatasetRequest) => Promise<readonly Candidate[] | DatasetOutcome>;
 }
 
-/** What the LLM stage (M2-14) receives: only records the deterministic stages left incomplete. */
+/**
+ * What the LLM stage (M2-14) receives: only records the deterministic stages left incomplete.
+ * `lines` are the record's address lines in NFC, without MT101 option F name (`1/`) lines; party
+ * names are never part of a record's lines (they are stored apart). Input guardrail, ADR 0014.
+ */
 export interface LlmRequest extends DatasetRequest {
-  /** Required elements (chromium `require`, plus Ctry) still without a candidate. */
-  readonly missing: readonly Element[];
+  /** Required elements the LLM may fill that are still without a candidate (never Ctry). */
+  readonly missing: readonly LlmElement[];
 }
 
+/**
+ * What the LLM stage returns: labels and substrings only (ADR 0014), or why there are none. The
+ * pipeline locates every substring itself (`locateLabels`), so no adapter can turn model text into
+ * a value. An adapter never throws for a provider failure: it answers `unavailable`.
+ */
+export type LlmOutcome =
+  | { readonly kind: "labels"; readonly labels: readonly LlmLabel[] }
+  | { readonly kind: "unavailable"; readonly reason: LlmUnavailableReason };
+
 export interface LlmPort {
-  readonly label: (request: LlmRequest) => Promise<readonly Candidate[]>;
+  readonly label: (request: LlmRequest) => Promise<LlmOutcome>;
 }
 
 export const NO_DATASET: DatasetPort = Object.freeze({ lookup: async () => [] });
-export const NO_LLM: LlmPort = Object.freeze({ label: async () => [] });
+export const NO_LLM: LlmPort = Object.freeze({
+  label: async (): Promise<LlmOutcome> => ({ kind: "labels", labels: [] }),
+});
 
 export interface PipelineContext {
   readonly pack: PackRef;
@@ -97,6 +121,11 @@ export interface PipelineResult {
   readonly transformTable: typeof TRANSFORM_TABLE_VERSION;
   /** Whether the LLM port was called. */
   readonly llmCalled: boolean;
+  /** The LLM stage's outcome when it was called: label count kept, or why it gave none. */
+  readonly llm: null | {
+    readonly located: number;
+    readonly unavailable: LlmUnavailableReason | null;
+  };
   /** Deterministic validator flags for M2-15. `knownTown`: set by the dataset stage. */
   readonly validators: { readonly knownTown: readonly ElementRef[] };
 }
@@ -145,6 +174,26 @@ function targetOf(c: Candidate): { element: Element; index: number } {
 }
 
 /**
+ * The required elements the LLM may fill that are still empty: `missingRequired` plus TwnNm (with
+ * Ctry, core-minimal's mandatory element in both target forms), never Ctry (country detection owns
+ * it). The LLM stage runs only when this is non-empty.
+ */
+export function llmMissing(
+  format: CountryFormat | null,
+  candidates: readonly Candidate[],
+): LlmElement[] {
+  const missing = missingRequired(format, candidates);
+  const hasTown = candidates.some(
+    (c) => (typeof c.element === "string" ? c.element : c.element.element) === "TwnNm",
+  );
+  if (!hasTown && !missing.includes("TwnNm")) missing.push("TwnNm");
+  return missing.filter(isLlmElement);
+}
+
+/** MT101 option F codes its name lines `1/`: they never reach the LLM. */
+const OPTION_F_NAME = /^1\//;
+
+/**
  * Bring one candidate inside the charset through the transform table, or drop it with a finding.
  * Exported for tests; the pipeline is the only product caller.
  */
@@ -189,6 +238,7 @@ export function transliterate(
       element: candidate.element,
       value,
       provenance: { kind: "transform", transform: ref, source },
+      ...(candidate.origin === "llm" ? { origin: "llm" as const } : {}),
     },
   };
 }
@@ -246,18 +296,28 @@ export async function runPipeline(
   findings.push(...outcome.findings);
   const knownTown = outcome.knownTown.map((r) => ({ element: r.element, index: r.index }));
 
-  // 5. LLM port (M2-14), only for records still missing a required element.
-  const missing = missingRequired(format, candidates);
+  // 5. LLM port (M2-14), only for records still missing a required element it may fill. The
+  // pipeline locates the returned substrings itself: exactly one occurrence or no value.
+  const missing = llmMissing(format, candidates);
   let llmCalled = false;
+  let llm: PipelineResult["llm"] = null;
   if (missing.length > 0 && ctx.llm) {
     llmCalled = true;
-    const labelled = await ctx.llm.label({
+    const outcome = await ctx.llm.label({
       country: country.country,
       candidates: [...candidates],
-      lines: nfcLines,
+      lines: record.mtOptionF === true ? nfcLines.filter((l) => !OPTION_F_NAME.test(l)) : nfcLines,
       missing,
     });
-    candidates.push(...labelled);
+    if (outcome.kind === "unavailable") {
+      findings.push(llmUnavailableFinding(outcome.reason));
+      llm = { located: 0, unavailable: outcome.reason };
+    } else {
+      const located = locateLabels(record.originalLines, outcome.labels, candidates);
+      candidates.push(...located.candidates);
+      findings.push(...located.findings);
+      llm = { located: located.candidates.length, unavailable: null };
+    }
   }
 
   // 6. Transliteration where the pack charset requires it.
@@ -285,6 +345,7 @@ export async function runPipeline(
     format,
     transformTable: TRANSFORM_TABLE_VERSION,
     llmCalled,
+    llm,
     validators: { knownTown },
   };
 }

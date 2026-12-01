@@ -14,7 +14,8 @@
   "scripts": {
     "build": "tsc -b",
     "typecheck": "tsc -b test",
-    "test": "vitest run"
+    "test": "vitest run",
+    "llm:record": "tsc -b && node scripts/llm-record.ts"
   },
   "dependencies": {
     "@4x35/core": "0.1.0",

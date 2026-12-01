@@ -26,6 +26,7 @@ import {
   exportsTable,
   idempotencyKeys,
   invites,
+  llmUsage,
   memberships,
   passwordResets,
   paymentFileLinks,
@@ -46,6 +47,7 @@ import type {
   ExportRow,
   IdempotencyKeyRow,
   InviteRow,
+  LlmUsageRow,
   MembershipRole,
   MembershipRow,
   PasswordResetRow,
@@ -59,6 +61,7 @@ import type {
   RecordRow,
   ScopedAuditEventInsert,
   ScopedBatchInsert,
+  ScopedLlmUsageInsert,
   WorkspaceContext,
   WorkspaceRow,
 } from "./types.js";
@@ -103,6 +106,11 @@ export interface WorkspaceRepositories {
   readonly workspaceId: string;
   readonly workspace: {
     get(): Promise<WorkspaceRow | undefined>;
+    /**
+     * Sets `settings.llmOptIn` (M2-14) and returns the previous value, or undefined when the
+     * workspace does not exist. The row is locked for the read, so concurrent changes serialise.
+     */
+    setLlmOptIn(value: boolean): Promise<{ from: boolean } | undefined>;
   };
   readonly memberships: {
     list(): Promise<MemberRow[]>;
@@ -250,6 +258,13 @@ export interface WorkspaceRepositories {
     store(key: string, response: unknown): Promise<void>;
     release(key: string): Promise<void>;
   };
+  /** The optional LLM step's usage rows (M2-14): one per provider call or cache hit. */
+  readonly llmUsage: {
+    insert(v: ScopedLlmUsageInsert): Promise<LlmUsageRow>;
+    /** Input plus output tokens recorded for one batch of this workspace (the per-batch cap). */
+    batchTokens(batchId: string): Promise<number>;
+    list(): Promise<LlmUsageRow[]>;
+  };
 }
 
 /** Repositories whose every query is filtered by `ctx.workspaceId`. */
@@ -324,6 +339,21 @@ export function forWorkspace(ctx: WorkspaceContext, db: Executor): WorkspaceRepo
     workspaceId: ws,
     workspace: {
       get: async () => first(await db.select().from(workspaces).where(eq(workspaces.id, ws))),
+      setLlmOptIn: async (value) => {
+        const row = first(
+          await db
+            .select({ settings: workspaces.settings })
+            .from(workspaces)
+            .where(eq(workspaces.id, ws))
+            .for("update"),
+        );
+        if (!row) return undefined;
+        await db
+          .update(workspaces)
+          .set({ settings: { ...row.settings, llmOptIn: value } })
+          .where(eq(workspaces.id, ws));
+        return { from: row.settings.llmOptIn === true };
+      },
     },
 
     memberships: {
@@ -879,6 +909,30 @@ export function forWorkspace(ctx: WorkspaceContext, db: Executor): WorkspaceRepo
       release: async (key) => {
         await db.delete(idempotencyKeys).where(idemWhere(key));
       },
+    },
+
+    llmUsage: {
+      insert: async (v) =>
+        one(
+          await db
+            .insert(llmUsage)
+            .values({ ...v, workspaceId: ws })
+            .returning(),
+        ),
+      batchTokens: async (batchId) => {
+        if (!isUuid(batchId)) return 0;
+        const [row] = await db
+          .select({
+            n: sql<number>`coalesce(sum(${llmUsage.inputTokens} + ${llmUsage.outputTokens}), 0)`.mapWith(
+              Number,
+            ),
+          })
+          .from(llmUsage)
+          .where(and(eq(llmUsage.workspaceId, ws), eq(llmUsage.batchId, batchId)));
+        return row?.n ?? 0;
+      },
+      list: async () =>
+        db.select().from(llmUsage).where(eq(llmUsage.workspaceId, ws)).orderBy(asc(llmUsage.at)),
     },
   };
 }

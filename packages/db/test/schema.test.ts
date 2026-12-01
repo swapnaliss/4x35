@@ -28,6 +28,8 @@ describe("schema modules", () => {
       "invites",
       "job_timings",
       "jp_post", // M2-11
+      "llm_cache", // M2-14
+      "llm_usage", // M2-14
       "memberships",
       "password_resets",
       "payment_file_links",

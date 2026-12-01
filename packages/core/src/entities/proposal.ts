@@ -45,6 +45,8 @@ export const ProposalFieldSchema = z.object({
   value: z.string().min(1),
   provenance: ProvenanceSchema,
   confidence: z.number().min(0).max(1).nullable(),
+  /** Only on a field the optional LLM labelled (M2-14). */
+  origin: z.literal("llm").optional(),
 });
 
 export const FindingSchema = z.object({
