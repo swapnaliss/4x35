@@ -1,0 +1,36 @@
+{
+  "id": "_clean-fixture",
+  "version": "0.0.1",
+  "title": "Clean paraphrase (P-AUTH-1 positive fixture) of the synthetic capture",
+  "sources": [
+    {
+      "id": "synthetic-guide",
+      "url": "https://example.invalid/synthetic-guide",
+      "title": "Synthetic guide capture (test fixture)",
+      "docVersion": "0.1",
+      "retrieved": "2026-12-01",
+      "evidence": "scripts/kiro/test/fixtures/synthetic-guide.txt"
+    }
+  ],
+  "effective_from": "not_set",
+  "rules": [
+    {
+      "id": "structured-town-country",
+      "check": "required-elements",
+      "params": { "elements": ["TwnNm", "Ctry"] },
+      "parties": ["creditor"],
+      "severity": "reject",
+      "sourceRef": "synthetic-guide#1",
+      "note": "Structured form needs town and country as their own elements."
+    },
+    {
+      "id": "hybrid-no-duplication",
+      "check": "hybrid-no-duplication",
+      "params": {},
+      "parties": ["creditor"],
+      "severity": "reject",
+      "sourceRef": "synthetic-guide#2",
+      "note": "In hybrid form an address line must not restate a structured element's value."
+    }
+  ]
+}

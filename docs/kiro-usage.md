@@ -4,6 +4,18 @@ One entry per Kiro action, appended by every ticket that uses Kiro (CLAUDE.md: "
 submission write-up from this file. Credits are read with `kiro-cli chat --no-interactive --trust-workspace "/usage"`
 before and after each action. That read costs no credits. The balance has 2 decimals and can lag by one session.
 
+## Spec task log
+
+Appended by the `spec-task-done` hook (M3-05): `.kiro/hooks/spec-task-done.json` fires on Kiro's `PostTaskExec` and
+runs `node scripts/kiro/log-usage.mjs --event-stdin`, which inserts one row per successfully completed spec task. A
+repeated (spec, task) pair is a no-op. The hook cannot see credits: the session's row in the ticket tables below
+carries them. Manual entries are only for Kiro work the hook cannot see.
+
+| Date | Spec | Task | Title | Outcome |
+|---|---|---|---|---|
+
+## Kiro actions by ticket
+
 Columns: date · ticket · surface · what ran · Kiro version · credits used · balance after (`kiroween26` pool of 4,000).
 
 | Date | Ticket | Surface | What ran | Kiro | Credits | Balance |

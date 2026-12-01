@@ -15,7 +15,8 @@
     "build": "tsc -b",
     "typecheck": "tsc -b test",
     "lint": "biome check .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:property": "vitest run .property.test.ts .prop.test.ts"
   },
   "dependencies": {
     "zod": "4.6.7"
