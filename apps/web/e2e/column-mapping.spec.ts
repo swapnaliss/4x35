@@ -391,12 +391,33 @@ test.describe("mapping more states", () => {
           page.getByRole("option", { name: /Effective from: not set/ }).first(),
         ).toBeVisible();
         // Viewport only: a full-page capture resizes the window, and Radix closes the list on resize.
-        // The axe JSON is recorded, not asserted: with the list open, Radix hides the rest of the page
-        // (aria-hidden) while its links stay in the DOM, which axe reports as aria-hidden-focus (BL-01).
+        // With the list open, Radix hides the rest of the page (`aria-hidden`) and keeps focus in the
+        // list; axe cannot see the focus trap and reports the hidden links as `aria-hidden-focus`.
+        // That one rule is excluded for this state only, and the trap is proved from the keyboard
+        // below: Tab and Shift+Tab never put focus on a hidden element, and Esc returns it to the
+        // trigger. Every other WCAG 2.2 A/AA rule is asserted.
         await page.screenshot({ path: join(OUT, `${at("pack-open")}.png`) });
-        const open = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+        const open = await new AxeBuilder({ page })
+          .withTags(WCAG_TAGS)
+          .disableRules(["aria-hidden-focus"])
+          .analyze();
         writeFileSync(join(OUT, `${at("pack-open")}.axe.json`), JSON.stringify(open, null, 2));
+        expect(open.violations.map((v) => v.id)).toEqual([]);
+        for (const key of ["Tab", "Shift+Tab"]) {
+          await page.keyboard.press(key);
+          const onHidden = await page.evaluate(
+            () => document.activeElement?.closest('[aria-hidden="true"]') !== null,
+          );
+          expect(onHidden, `${key} with the list open reached a hidden element`).toBe(false);
+          if (!(await page.getByRole("listbox").isVisible())) break;
+        }
+        if (await page.getByRole("listbox").isVisible()) await page.keyboard.press("Escape");
+        await expect(page.getByRole("listbox")).toBeHidden();
+        await packTrigger.focus();
+        await page.keyboard.press("Space");
+        await expect(page.getByRole("listbox")).toBeVisible();
         await page.keyboard.press("Escape");
+        await expect(packTrigger).toBeFocused();
 
         // Confirm answers: duplicate 409, not awaiting 409, form 422.
         const cases: [string, number, object, string | RegExp][] = [
