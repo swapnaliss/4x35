@@ -13,6 +13,8 @@ export default defineConfig({
       "packages/*",
       "apps/*",
       "integrations/*",
+      // M3-06: the hand-labelled accuracy set's scripts and tests (not an npm workspace).
+      "evals/hand-labelled",
       {
         test: {
           name: "integration",
