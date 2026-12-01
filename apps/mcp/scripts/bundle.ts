@@ -79,5 +79,6 @@ if (undeclared.size > 0) {
   process.exit(1);
 }
 // The tarball carries the licence and the data attributions (chromium-i18n, CC-BY 4.0) the bundle needs.
-for (const f of ["LICENSE", "NOTICE"]) copyFileSync(join(root, "..", "..", f), join(root, "dist", f));
+for (const f of ["LICENSE", "NOTICE"])
+  copyFileSync(join(root, "..", "..", f), join(root, "dist", f));
 console.error(`bundle: dist/server.js (${pkg.version}); external: ${runtime.join(", ")}`);
