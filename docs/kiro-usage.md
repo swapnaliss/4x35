@@ -244,3 +244,17 @@ Review edits to Kiro's spec (Claude Code):
 - Tasks were marked `[x]` after the gate passed.
 
 **M2-02 total: within 34.67 credits** (160.22 → 194.89). This is the same pool window M2-23 logged: both specs ran at the same time, so the 34.67 covers both tickets and the split is unknown (BL-01 7183592046).
+
+### M2-10 · structuring-core spec
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-11-30 | M2-10 | Spec | Two headless `--mode spec` turns (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`, the second with `--resume`) created `.kiro/specs/structuring-core/` from the ticket, ADRs 0007/0008/0018, the never-invent and ISO 20022 steering, `provenance.ts`, `proposal.ts`, `transforms.ts`, `charsets.ts`, M1-07's `country.ts` and job, with the implementation decisions supplied in the prompt (transform table v2 in `transforms/table.ts` behind a re-export so `provenance.ts` is not edited; chains recorded as `id@v>id@v` at version 2; ISO 9 Slavic subset; ICU-style Latin-ASCII; `postcode-format.<cc>`; `country-alias`; the chromium-i18n snapshot of every country plus ZZ; mapped, line and postcode-shape signals with `country.conflict`/`country.unknown`; the pipeline stages and no-op ports; the job move to `modules/structuring/`): EARS `requirements.md` (R1–R13), `design.md` naming P-STR-1..P-STR-6 with run counts and a planted bug each, `tasks.md` (22 tasks), `.config.kiro` | CLI 3.7.1 | 34.55 (pool delta, may include a concurrent worker) | 197.28 |
+
+Claude Code implemented the code and tests from the spec's tasks; Kiro wrote the spec. Review edits to Kiro's spec
+(Claude Code) are in `design.md`, "As-built notes (M2-10)": the entry point is `runPipeline` (async, because the
+dataset and LLM ports are), the `charset.no_deterministic_transform` finding has severity `warn` like the country
+findings (the field is empty; review decides), the postcode-shape rules as built, the P-STR-3 and P-STR-5 planted
+bugs as built, and the recorded planted-bug runs and seeds. **M2-10 total: 34.55 credits** (162.73 → 197.28; the pool
+is shared with concurrent workers, and this window overlaps the M2-02 and M2-23 specs above, so the M2-10
+share is lower and unknown; BL-01 7183592046).

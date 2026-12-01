@@ -11,9 +11,9 @@ import { CORE_MINIMAL_REF, transitionBatch } from "@4x35/core";
 import { forWorkspace, type RecordInsert, type Tx } from "@4x35/db";
 import { fanOut } from "../jobs/enqueue.js";
 import { defineJob } from "../jobs/registry.js";
+import { STRUCTURE_COUNTRY_JOB, STRUCTURE_STEP } from "../modules/structuring/structure.job.js";
 import { currentContext } from "../obs/request-id.js";
 import { QUOTA_REASON, rowQuota } from "../security/quota.js";
-import { STRUCTURE_COUNTRY_JOB, STRUCTURE_STEP } from "../structuring/country.job.js";
 import { BatchUploaded } from "./parse-csv.job.js";
 import { parsePain001InWorker } from "./parse-worker.js";
 

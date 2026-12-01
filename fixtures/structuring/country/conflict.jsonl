@@ -1,0 +1,4 @@
+{"id":"conflict-code-and-name","note":"fictional party, AC 3: DE on the last line plus FRANCE","originalLines":["1 Rue de l'Exemple","75002 PARIS, FRANCE","DE"],"expect":{"ctry":null,"finding":"country.conflict"}}
+{"id":"conflict-mapped-and-line","note":"fictional party, mapped column says ES, the address says ITALIA","originalLines":["Via Esempio 12","20121 Milano, ITALIA","ES"],"countryLine":2,"expect":{"ctry":null,"finding":"country.conflict"}}
+{"id":"conflict-two-lines","note":"fictional party, two whole-line countries","originalLines":["Sample Road 1","NETHERLANDS","BELGIUM"],"expect":{"ctry":null,"finding":"country.conflict"}}
+{"id":"agree-code-and-name","note":"fictional party, a name agreeing with the code keeps the code (span)","originalLines":["Musterweg 4","10115 Berlin, Germany","DE"],"expect":{"ctry":"DE","kind":"span"}}

@@ -1,0 +1,7 @@
+{"id": "alias-prc", "note": "fictional party, AC 3: P.R. CHINA", "originalLines": ["88 Example Road", "Pudong, Shanghai 200120", "P.R. CHINA"], "expect": {"ctry": "CN", "kind": "transform", "transform": "country-alias"}}
+{"id": "alias-uk", "note": "fictional party, UK", "originalLines": ["1 Sample Lane", "LONDON", "UK"], "expect": {"ctry": "GB", "kind": "transform", "transform": "country-alias"}}
+{"id": "alias-uk-dotted", "note": "fictional party, U.K. after a comma", "originalLines": ["1 Sample Lane", "Leeds, U.K."], "expect": {"ctry": "GB", "kind": "transform", "transform": "country-alias"}}
+{"id": "alias-hongkong", "note": "fictional party, HONGKONG written as one word", "originalLines": ["Flat 2, 3/F, Example Building", "1 Sample Street, Central", "HONGKONG"], "expect": {"ctry": "HK", "kind": "transform", "transform": "country-alias"}}
+{"id": "alias-uae", "note": "fictional party, UAE as the last token", "originalLines": ["Office 12, Example Tower", "DUBAI UAE"], "expect": {"ctry": "AE", "kind": "transform", "transform": "country-alias"}}
+{"id": "alias-usa", "note": "fictional party, USA (alpha-3)", "originalLines": ["100 Example Ave", "Springfield, IL 62701", "USA"], "expect": {"ctry": "US", "kind": "transform", "transform": "country-alias"}}
+{"id": "alias-singapore", "note": "fictional party, SINGAPORE (chromium spells REP. OF SINGAPORE)", "originalLines": ["1 Example Way #01-01", "018989", "SINGAPORE"], "expect": {"ctry": "SG", "kind": "transform", "transform": "country-alias"}}

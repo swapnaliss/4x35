@@ -1,0 +1,7 @@
+{"id": "script-cyrillic-code", "note": "fictional party, Cyrillic address with an ISO code", "originalLines": ["ул. Примерная, д. 1", "Щёлково", "RU"], "expect": {"ctry": "RU", "kind": "span"}}
+{"id": "script-accented-latin", "note": "fictional party, accented Latin with a name", "originalLines": ["Øvre Eksempelgate 2", "0150 Oslo", "Norge"], "expect": {"ctry": "NO", "kind": "transform", "transform": "country-alias"}}
+{"id": "script-accented-nfd", "note": "fictional party, decomposed accents before the code (offsets are into the NFC input)", "originalLines": ["Rue de l'Église 3", "Genève", "CH"], "expect": {"ctry": "CH", "kind": "span"}}
+{"id": "script-cjk-code", "note": "fictional party, CJK address with an ISO code", "originalLines": ["架空路88号", "上海市浦东新区", "CN"], "expect": {"ctry": "CN", "kind": "span"}}
+{"id": "script-cjk-absent", "note": "fictional party, CJK address without a country", "originalLines": ["架空町1-2-3", "東京都千代田区"], "expect": {"ctry": null, "finding": "country.unknown"}}
+{"id": "script-devanagari-code", "note": "fictional party, Devanagari with an ISO code", "originalLines": ["12 उदाहरण मार्ग", "मुंबई", "IN"], "expect": {"ctry": "IN", "kind": "span"}}
+{"id": "script-arabic-code", "note": "fictional party, Arabic with an alias", "originalLines": ["شارع المثال 7", "أبوظبي", "UAE"], "expect": {"ctry": "AE", "kind": "transform", "transform": "country-alias"}}

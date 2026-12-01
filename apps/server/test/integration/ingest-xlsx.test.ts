@@ -190,8 +190,9 @@ describe.skipIf(!hasDatabase)(
         ["Muster Werkzeug GmbH", ["Beispielweg 12", "Musterstadt", "DE"], "DE", "party"],
         ["Exemple Outils SARL", ["12 rue de l'Exemple", "Villexemple", "FR"], "FR", "party"],
         ["サンプル商事株式会社", ["見本町1-2-3", "架空市", "JP"], "JP", "party"],
-        ["Παράδειγμα Εμπορική ΑΕ", ["Οδός Υποδείγματος 7", "Δειγματούπολη", "GR"], null, "party"],
-        ["Пример Торг ООО", ["ул. Образцовая, д. 5", "Примерск", "RU"], null, "party"],
+        // Core's country list covers every ISO code since M2-10, so GR and RU get a hint too.
+        ["Παράδειγμα Εμπορική ΑΕ", ["Οδός Υποδείγματος 7", "Δειγματούπολη", "GR"], "GR", "party"],
+        ["Пример Торг ООО", ["ул. Образцовая, д. 5", "Примерск", "RU"], "RU", "party"],
       ]);
       // No record comes from the first sheet ("Summary" has no header row).
       expect(rows.every((r) => r.location.sheet === "Suppliers")).toBe(true);

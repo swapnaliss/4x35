@@ -1,64 +1,36 @@
 /**
- * The country list bundled in core for the M1-07 country-only stage (pure data, no I/O).
- *
- * Source: the 30 countries of the committed chromium-i18n snapshot (`data/chromium-i18n/<CC>.json`,
- * fields `key` and `name`; Google libaddressinput Address Data Service, CC-BY 4.0, retrieved
- * 2026-11-24, see NOTICE), plus each country's ISO 3166-1 alpha-3 code (ISO 3166-1, a code list of
- * facts). The names are kept exactly as the snapshot spells them (upper case) and matched without
- * regard to case. M2-10 replaces this list with the chromium-i18n snapshot plus a closed alias list
- * (`country-alias` transform).
+ * The country list in core (pure data, no I/O): every officially assigned ISO 3166-1 alpha-2 code
+ * (249), its alpha-3 code, and the English name the chromium-i18n snapshot gives it
+ * (`packages/core/data/chromium-i18n/countries.json`, CC-BY 4.0, see NOTICE). M2-10 replaced M1-07's
+ * 30-country list; spellings beyond codes and names go through the `country-alias` transform.
  */
+import { ISO_3166_ALPHA2 } from "../rules/country-codes.js";
+import { alpha3Of, resolveCountry } from "../transforms/country-alias.js";
+import { chromiumRecord } from "./chromium.js";
+
 export interface CountryEntry {
   /** ISO 3166-1 alpha-2, upper case. */
   readonly alpha2: string;
   /** ISO 3166-1 alpha-3, upper case. */
   readonly alpha3: string;
-  /** English name as the chromium-i18n snapshot spells it. */
+  /** English name as the chromium-i18n snapshot spells it (empty when it has none). */
   readonly name: string;
 }
 
-export const COUNTRY_LIST_ID = "core.countries@m1";
+export const COUNTRY_LIST_ID = "core.countries@m2-10";
 
 export const COUNTRIES: readonly CountryEntry[] = Object.freeze(
-  (
-    [
-      ["AE", "ARE", "UNITED ARAB EMIRATES"],
-      ["AT", "AUT", "AUSTRIA"],
-      ["AU", "AUS", "AUSTRALIA"],
-      ["BE", "BEL", "BELGIUM"],
-      ["BR", "BRA", "BRAZIL"],
-      ["CA", "CAN", "CANADA"],
-      ["CH", "CHE", "SWITZERLAND"],
-      ["CN", "CHN", "CHINA"],
-      ["DE", "DEU", "GERMANY"],
-      ["DK", "DNK", "DENMARK"],
-      ["ES", "ESP", "SPAIN"],
-      ["FI", "FIN", "FINLAND"],
-      ["FR", "FRA", "FRANCE"],
-      ["GB", "GBR", "UNITED KINGDOM"],
-      ["HK", "HKG", "HONG KONG"],
-      ["IE", "IRL", "IRELAND"],
-      ["IN", "IND", "INDIA"],
-      ["IT", "ITA", "ITALY"],
-      ["JP", "JPN", "JAPAN"],
-      ["KR", "KOR", "SOUTH KOREA"],
-      ["MX", "MEX", "MEXICO"],
-      ["MY", "MYS", "MALAYSIA"],
-      ["NL", "NLD", "NETHERLANDS"],
-      ["NO", "NOR", "NORWAY"],
-      ["PH", "PHL", "PHILIPPINES"],
-      ["PL", "POL", "POLAND"],
-      ["SE", "SWE", "SWEDEN"],
-      ["SG", "SGP", "REP. OF SINGAPORE"],
-      ["TW", "TWN", "TAIWAN"],
-      ["US", "USA", "UNITED STATES"],
-    ] as const
-  ).map(([alpha2, alpha3, name]) => Object.freeze({ alpha2, alpha3, name })),
+  [...ISO_3166_ALPHA2].sort().map((alpha2) =>
+    Object.freeze({
+      alpha2,
+      alpha3: alpha3Of(alpha2) ?? "",
+      name: chromiumRecord(alpha2)?.name ?? "",
+    }),
+  ),
 );
 
 const BY_ALPHA2 = new Map(COUNTRIES.map((c) => [c.alpha2, c]));
 const BY_ALPHA3 = new Map(COUNTRIES.map((c) => [c.alpha3, c]));
-const BY_NAME = new Map(COUNTRIES.map((c) => [c.name, c]));
 
 /** The entry for an alpha-2 code (any case), or undefined. */
 export function countryByAlpha2(code: string): CountryEntry | undefined {
@@ -70,7 +42,8 @@ export function countryByAlpha3(code: string): CountryEntry | undefined {
   return BY_ALPHA3.get(code.toUpperCase());
 }
 
-/** The entry for an English name (any case, inner whitespace collapsed), or undefined. */
+/** The entry for a chromium-i18n name or a closed alias (any case, whitespace collapsed). */
 export function countryByName(name: string): CountryEntry | undefined {
-  return BY_NAME.get(name.replace(/\s+/g, " ").trim().toUpperCase());
+  const r = resolveCountry(name);
+  return r && (r.kind === "name" || r.kind === "alias") ? BY_ALPHA2.get(r.alpha2) : undefined;
 }

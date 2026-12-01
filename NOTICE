@@ -8,7 +8,10 @@ This product uses the following third-party data (attribution is also shown in t
   https://chromium-i18n.appspot.com/ssl-address/data), licensed CC-BY 4.0
   (https://creativecommons.org/licenses/by/4.0/; licence stated in
   https://github.com/google/libaddressinput#license). Snapshot of 30 countries retrieved
-  2026-11-24, committed unmodified in data/chromium-i18n/.
+  2026-11-24, committed unmodified in data/chromium-i18n/; snapshot of every country in the
+  service's index plus its ZZ defaults record retrieved 2026-11-30, the fields key, name, fmt,
+  lfmt, require, upper, zip, zipex, sub_keys, sub_names, sub_lnames and sub_isoids kept as served,
+  in packages/core/data/chromium-i18n/countries.json (scripts/fetch-chromium-i18n.ts).
 - Postal code data from GeoNames (https://www.geonames.org), licensed CC-BY 4.0
   (https://download.geonames.org/export/zip/readme.txt). allCountries.zip retrieved 2026-11-24;
   fetched at seed time, not redistributed in this repository. The data is provided by GeoNames

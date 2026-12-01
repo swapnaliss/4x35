@@ -5,7 +5,7 @@ import { type Database, forWorkspace, withTx } from "@4x35/db";
 import { createExports } from "../src/export/build.js";
 import { parseCsvBatch } from "../src/ingest/parse-csv.job.js";
 import { ingestUpload } from "../src/ingest/upload.js";
-import { structureChunk } from "../src/structuring/country.job.js";
+import { structureChunk } from "../src/modules/structuring/structure.job.js";
 
 export const FIXTURE = new URL("./fixtures/m1-slice-50.csv", import.meta.url);
 export const fixtureBytes = (): Uint8Array => new Uint8Array(readFileSync(FIXTURE));

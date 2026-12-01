@@ -73,6 +73,8 @@ export function buildProposal(
   record: ProposalRecordInput,
   packRef: PackRef,
   candidates: readonly Candidate[],
+  /** Findings a pipeline stage raised (`country.conflict`, ...); stored with the Proposal. */
+  stageFindings: readonly Finding[] = [],
 ): Proposal {
   assertRecord(record);
   assertPackRef(packRef);
@@ -86,6 +88,12 @@ export function buildProposal(
   for (const raw of candidates as readonly unknown[]) {
     if (!isRecord(raw)) {
       rejected.push({ candidate: toJsonValue(raw), reason: "candidate.invalid" });
+      continue;
+    }
+    // A whitespace-only value is no value: no PostalAddress24 element carries blanks, whatever its
+    // provenance (BL-01 7183591795). `proposeField` stays the low-level checker.
+    if (typeof raw.value === "string" && raw.value.length > 0 && raw.value.trim() === "") {
+      rejected.push({ candidate: toJsonValue(raw), reason: "value.empty" });
       continue;
     }
     const result = proposeField(
@@ -138,7 +146,15 @@ export function buildProposal(
     .sort(compareRefs)
     .map((f) => ({ ...f, confidence: null }));
 
-  const findings: Finding[] = [];
+  if (!Array.isArray(stageFindings)) {
+    throw new TypeError("buildProposal: findings must be an array");
+  }
+  const findings: Finding[] = stageFindings.map((f) => ({
+    ruleId: f.ruleId,
+    severity: f.severity,
+    target: f.target === null ? null : { element: f.target.element, index: f.target.index },
+    message: f.message,
+  }));
   for (const f of fields) {
     const length = valueLength(f.value);
     const max = ELEMENT_MAX_LENGTH[f.element];

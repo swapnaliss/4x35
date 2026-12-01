@@ -55,6 +55,9 @@ function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const p = join(dir, e.name);
     if (e.isDirectory()) return sourceFiles(p);
+    // Test files under src/ (M2-10's fixture-driven tests) are not built or shipped
+    // (tsconfig excludes src/**/*.test.ts), so they may read fixtures from disk.
+    if (/\.test\.(c|m)?tsx?$/.test(e.name)) return [];
     return /\.(c|m)?tsx?$/.test(e.name) ? [p] : [];
   });
 }
