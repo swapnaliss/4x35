@@ -120,7 +120,8 @@ function applies(
     if (w.notServiceLevel.includes(ctx.serviceLevel)) return false;
   }
   if (w.debtorCountry !== undefined) {
-    if (ctx.debtorCountry === undefined || !w.debtorCountry.includes(ctx.debtorCountry)) return false;
+    if (ctx.debtorCountry === undefined || !w.debtorCountry.includes(ctx.debtorCountry))
+      return false;
   }
   if (w.creditorCountry !== undefined) {
     if (ctx.creditorCountry === undefined || !w.creditorCountry.includes(ctx.creditorCountry))
