@@ -608,3 +608,79 @@ the seed. Representative planted bugs for the implementing tasks to use:
 Each implementing task runs its property test against the planted bug first, confirms the failure
 (recording the counterexample and seed in the task's PR description per `specs.md`), then restores
 the real code and confirms the test passes, before being marked complete.
+
+## As-built notes (M2-12)
+
+Review edits by Claude Code after the gate passed. Kiro wrote this spec from the ticket and the
+implementation decisions in the prompt; Claude Code drafted `common.ts` and the parsers from the same
+decisions while the spec run was in progress, so Kiro read some of those files mid-write (it says
+so above as "existing"). Differences between the spec text and the code as built:
+
+- **Rule ids.** The ids recorded in `CandidateFlag.rule` use dots and hyphens (`jp.ward-city`,
+  `jp.town-area`, `jp.kanji-prefecture`, `in.pin`, `in.city`, `in.house-no`, `cn.han-city`,
+  `cn.after-district`, `sg.postcode-s`, `sg.block-street`, `hk.district`, `ae.emirate`,
+  `br.cep-format`, `br.bairro-dash`, `br.bairro-position`, ...), not the underscore forms in the
+  tables. The mapping is the same.
+- **JP.** A bare prefecture name counts only as a whole piece (`OSAKA SAMPLE TRADING` is a name),
+  so a name line never yields CtrySubDvsn. "Directly after a ward" ignores text outside every
+  prepared segment (an MT101 `3/JP/` code, a skipped line). Kanji town-area stops at a digit, a
+  kanji numeral followed by 丁目/番, 丁目 itself or a non-CJK character. Kanji and Latin lines of
+  one record are each handled by their own rules (a mixed record is not refused).
+- **IN.** Added `House No 21` / `H.No. 21` / `Door No 21` -> BldgNb (Indian house numbers; without it
+  `House` would read as a building keyword). A state name is not split off a city written with a
+  qualifier (`New Delhi`, `South Goa`). A landmark claims from its keyword to the end of its segment.
+  The city before a PIN is at most three letter-only words; a piece partly claimed (a landmark) gives
+  no city.
+- **CN.** A district keyword takes at most three letter words before it, stopping at digits and
+  street-type words; `Haidian-qu` is also a district. Macau, Taiwan and Hong Kong are excluded from
+  the province lists (they are other countries here).
+- **HK.** The locality list writes the generic one-word districts with `District` (`Eastern
+  District`, `Southern District`, `North District`, `Islands District`) and adds `Admiralty`,
+  `Kwai Chung`, `Tsing Yi`, `Tseung Kwan O`, `Aberdeen`, `Chai Wan`, `Lai Chi Kok`,
+  `Cheung Sha Wan`, `San Po Kong`, `Fo Tan`, `Tung Chung` and `Shatin`. An area or a multi-word
+  locality also matches at the end of a piece (`TSIM SHA TSUI KOWLOON`, `18 Sample Road North Point`);
+  a one-word locality only matches a whole piece, so `Queen's Road Central` stays a street.
+  `N.T.` is accepted as the New Territories area.
+- **AE.** Emirate spelling variants `Umm Al Qaiwain`, `Umm al-Quwain`, `Ras Al-Khaimah`, `Fujeirah`
+  are accepted; an emirate also matches at the end of a piece (`PO BOX 12345 DUBAI`).
+- **BR.** `CIDADE, UF` over two comma pieces is accepted; the bairro-by-position rule also takes a
+  single piece between the street and the city on one comma-separated line.
+- **Shared.** `building` takes the text from the start of a free run to its last building keyword
+  (or the whole run when the keyword starts it, `Edifício X`), and skips a keyword followed by a
+  street type (`Tower Road`), so a street after a building name stays free for the street rule.
+  `parserInput(country, lines, opts)` in `common.ts` builds a `ParserInput` the way the pipeline does
+  (tests and evals call parsers directly with it).
+- **Tests.** One property file, `parsers.property.test.ts`, runs the six properties for each of the
+  seven parsers (42 tests named `P-PAR-<n> <CC>`) instead of seven files plus `arbitraries.ts`; the
+  generators live in that file and reuse `word` from `packages/core/test/arbitraries.ts`. P-PAR-4
+  warms every rule path before timing (V8 compiles each regex on first use, about 30 ms for a
+  parser's first call) and re-measures a call once when it exceeds 50 ms, so a GC pause on a loaded
+  machine does not fail it; a rule that is slow is slow on both measurements. Steady-state cost
+  measured at 0.02-1.3 ms per record on 2026-12-01.
+- **Found by the properties.** A first gate run failed P-PAR-2 once on a random seed; a hunt at
+  30,000 runs (P-PAR-1/2) and 10,000 (P-PAR-3..6) per parser found three word-cutting rules, all
+  fixed: token boundaries now also exclude combining marks (`\p{M}`), so a value never ends before a
+  mark of its own letter (`Room 1203-0J́`); the room keyword must be followed by a separator or a
+  digit (`RMA` is not `Room A`), and `Level`/`Floor G` needs a space; the BR `nº` marker needs `º`,
+  `°`, `O`, `.` or a space after `N`, and the number needs a space or comma before it (`Rua Augusta
+  МN0`). The same hunt then passed all 48 properties.
+- **Planted bugs.** Run as wrappers around a real parser in the same file (the code is never edited),
+  `fc.check` with 1,000 runs:
+
+  | Property | Parser | Planted bug | Failed after (runs) | Seed |
+  |---|---|---|---|---|
+  | P-PAR-1 | IN | every value gets an invented trailing `X` | 4 | 1201 |
+  | P-PAR-2 | BR | every span shortened by one character | 3 | 1202 |
+  | P-PAR-3 | CN | candidate order reversed on every other call | 1 | 1203 |
+  | P-PAR-4 | SG | throws on a character outside the BMP | 1 | 1204 |
+  | P-PAR-5 | HK | the first candidate's range also given to TwnLctnNm | 1 | 1205 |
+  | P-PAR-6 | AE | a five-digit number proposed as PstCd | 1 | 1206 |
+
+- **Outside this folder.** `packages/core/src/structuring/pipeline.test.ts` asserted that both
+  group indexes are empty "until M2-12 and M2-13". By the owner's decision (issues #34 and #35) it
+  is the single allowed exception to AC 7 for M2-12 and M2-13: both tickets carry the same
+  replacement (M2-13 commit a742890), which asserts `PARSERS` equals `ASIA_MIDEAST_BRAZIL_PARSERS`
+  followed by `EUROPE_US_PARSERS` and that all three are frozen. No other file outside
+  `parsers/asia-mideast-brazil/` changes under `packages/core/src/structuring/`.
+- **Not wired yet.** `runPipeline` reads `parse` only, so `analyse`'s findings
+  (`parser.hk.placeholder_postcode`) and flags do not reach the Proposal; BL-01 has the entry.

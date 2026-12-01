@@ -52,7 +52,7 @@ const PROVINCES_HAN: readonly string[] = [
   .filter((n) => n && !NOT_MAINLAND.has(n) && !MUNICIPALITIES_HAN.includes(n))
   .sort((a, b) => b.length - a.length);
 
-const POSTCODE = /(?<![\p{L}\p{N}])(\d{6})(?![\p{L}\p{N}])/dgu;
+const POSTCODE = /(?<![\p{L}\p{M}\p{N}])(\d{6})(?![\p{L}\p{M}\p{N}])/dgu;
 const PROVINCE_SUFFIX = /^([\p{L}\p{M}]+)(?:\s+(?:PROVINCE|SHENG))$/iu;
 const DISTRICT_WORD = /^(?:DISTRICT|QU)$/iu;
 const HYPHEN_QU = /^[\p{L}\p{M}]+-QU$/iu;

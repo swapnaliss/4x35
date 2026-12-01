@@ -31,23 +31,23 @@ import {
 const UF = new Set((chromiumRecord("BR")?.sub_keys ?? "").split("~").filter(Boolean));
 const CEP_FORMAT = getTransform("postcode-format.br", 1);
 
-const CEP = /(?<![\p{L}\p{N}.])(?:CEP\s*:?\s*)?(\d{5}-?\d{3})(?![\p{L}\p{N}.-])/dgiu;
+const CEP = /(?<![\p{L}\p{M}\p{N}.])(?:CEP\s*:?\s*)?(\d{5}-?\d{3})(?![\p{L}\p{M}\p{N}.-])/dgiu;
 const CITY_UF = /^([\p{L}\p{M}][\p{L}\p{M}\s.'’-]*?)\s*(?:[-–—/]\s*|\s)([A-Z]{2})$/du;
 const PLACE = /^[\p{L}\p{M}][\p{L}\p{M}\s.'’-]*$/u;
 const STREET_TYPE =
   "RUA|R\\.|AVENIDA|AV\\.?|ALAMEDA|AL\\.|TRAVESSA|TV\\.|TRAV\\.|PRAÇA|PRACA|PÇA\\.?|ESTRADA|ESTR\\.|RODOVIA|ROD\\.|LARGO|LGO\\.";
 const STREET_NAME = new RegExp(
-  `^((?:${STREET_TYPE})\\s+[^\\d,]*?[\\p{L}\\p{M}.])(?:\\s*,?\\s*(?:N[º°O]?\\.?\\s*)?(\\d{1,6}[A-Z]?|S\\/N))?(?:\\s*[-–]\\s*([\\p{L}\\p{M}][\\p{L}\\p{M}\\s.'’-]*))?$`,
+  `^((?:${STREET_TYPE})\\s+[^\\d,]*?[\\p{L}\\p{M}.])(?:(?:\\s*,\\s*|\\s+)(?:N[º°O.]\\.?\\s*|N\\s+)?(\\d{1,6}[A-Z]?|S\\/N))?(?:\\s*[-–]\\s*([\\p{L}\\p{M}][\\p{L}\\p{M}\\s.'’-]*))?$`,
   "iud",
 );
 const NUMBER =
-  /^(?:N[º°O]?\.?\s*)?(\d{1,6}[A-Z]?|S\/N)(?:\s*[-–]\s*([\p{L}\p{M}][\p{L}\p{M}\s.'’-]*))?$/diu;
+  /^(?:N[º°O.]\.?\s*|N\s+)?(\d{1,6}[A-Z]?|S\/N)(?:\s*[-–]\s*([\p{L}\p{M}][\p{L}\p{M}\s.'’-]*))?$/diu;
 const BAIRRO = /^BAIRRO\s*:?\s+([\p{L}\p{M}][\p{L}\p{M}\s.'’-]*)$/diu;
 const BR_ROOM =
-  /(?<![\p{L}\p{N}])(?:APTO?\.?|APARTAMENTO|AP\.|SALA|CONJ\.?|CONJUNTO|CJ\.?)\s*(?:N[º°O]?\.?\s*)?(\d{1,6}[A-Z]?)(?![\p{L}\p{N}])/dgiu;
+  /(?<![\p{L}\p{M}\p{N}])(?:APTO?\.?|APARTAMENTO|AP\.|SALA|CONJ\.?|CONJUNTO|CJ\.?)\s*(?:N[º°O.]\.?\s*)?(\d{1,6}[A-Z]?)(?![\p{L}\p{M}\p{N}])/dgiu;
 const BR_FLOOR: readonly RegExp[] = [
-  /(?<![\p{L}\p{N}])(\d{1,3})\s?[º°O]?\s*ANDAR(?![\p{L}\p{N}])/dgiu,
-  /(?<![\p{L}\p{N}])ANDAR\s*(\d{1,3})(?![\p{L}\p{N}])/dgiu,
+  /(?<![\p{L}\p{M}\p{N}])(\d{1,3})\s?[º°O]?\s*ANDAR(?![\p{L}\p{M}\p{N}])/dgiu,
+  /(?<![\p{L}\p{M}\p{N}])ANDAR\s*(\d{1,3})(?![\p{L}\p{M}\p{N}])/dgiu,
 ];
 
 /** BldgNb, unless `s/n` (sem número): then the marker is claimed and no number is emitted. */

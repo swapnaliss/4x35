@@ -19,12 +19,13 @@ import {
   uniqueToken,
 } from "./common.js";
 
-const TOWN_POSTCODE = /(?<![\p{L}\p{N}])(SINGAPORE)\s*[-,]?\s*\(?(\d{6})\)?(?![\p{L}\p{N}])/dgiu;
-const S_POSTCODE = /(?<![\p{L}\p{N}])S\s?\(?(\d{6})\)?(?![\p{L}\p{N}])/dgu;
-const BARE_POSTCODE = /(?<![\p{L}\p{N}])(\d{6})(?![\p{L}\p{N}])/dgu;
+const TOWN_POSTCODE =
+  /(?<![\p{L}\p{M}\p{N}])(SINGAPORE)\s*[-,]?\s*\(?(\d{6})\)?(?![\p{L}\p{M}\p{N}])/dgiu;
+const S_POSTCODE = /(?<![\p{L}\p{M}\p{N}])S\s?\(?(\d{6})\)?(?![\p{L}\p{M}\p{N}])/dgu;
+const BARE_POSTCODE = /(?<![\p{L}\p{M}\p{N}])(\d{6})(?![\p{L}\p{M}\p{N}])/dgu;
 const UNIT =
-  /(?<![\p{L}\p{N}])(?:(?:UNIT|APT)\s*)?#\s?([A-Z]?\d{1,3})\s?-\s?(\d{1,5}[A-Z]?)(?![\p{L}\p{N}])/dgiu;
-const BLOCK = /(?<![\p{L}\p{N}])(?:BLK|BLOCK)\.?\s*(\d{1,4}[A-Z]?)(?![\p{L}\p{N}])/dgiu;
+  /(?<![\p{L}\p{M}\p{N}])(?:(?:UNIT|APT)\s*)?#\s?([A-Z]?\d{1,3})\s?-\s?(\d{1,5}[A-Z]?)(?![\p{L}\p{M}\p{N}])/dgiu;
+const BLOCK = /(?<![\p{L}\p{M}\p{N}])(?:BLK|BLOCK)\.?\s*(\d{1,4}[A-Z]?)(?![\p{L}\p{M}\p{N}])/dgiu;
 const STREET_REST = /^[\p{L}\p{M}][\p{L}\p{M}\s.'’-]*(?:\s\d{1,3}[A-Z]?)?$/u;
 
 export const sgParser = defineParser("SG", (b, lines) => {

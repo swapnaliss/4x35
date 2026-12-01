@@ -35,11 +35,11 @@ import {
 const REC = chromiumRecord("IN");
 const STATES = nameSet([...(REC?.sub_keys ?? "").split("~"), ...(REC?.sub_names ?? "").split("~")]);
 
-const PIN = /(?<![\p{L}\p{N}])(\d{6})(?![\p{L}\p{N}])/dgu;
+const PIN = /(?<![\p{L}\p{M}\p{N}])(\d{6})(?![\p{L}\p{M}\p{N}])/dgu;
 const LANDMARK =
-  /(?<![\p{L}\p{N}])(?:NEAR|NR\.|OPP\.?|OPPOSITE|BEHIND|BESIDE|NEXT\s+TO|ADJACENT\s+TO|ADJ\.)(?![\p{L}\p{N}])/iu;
+  /(?<![\p{L}\p{M}\p{N}])(?:NEAR|NR\.|OPP\.?|OPPOSITE|BEHIND|BESIDE|NEXT\s+TO|ADJACENT\s+TO|ADJ\.)(?![\p{L}\p{M}\p{N}])/iu;
 const HOUSE_NO =
-  /(?<![\p{L}\p{N}])(?:HOUSE|H\.|DOOR)\s*NO\.?\s*:?\s*(\d{1,5}[A-Z]?(?:[/-]\d{1,4}[A-Z]?)?)(?![\p{L}\p{N}])/dgiu;
+  /(?<![\p{L}\p{M}\p{N}])(?:HOUSE|H\.|DOOR)\s*NO\.?\s*:?\s*(\d{1,5}[A-Z]?(?:[/-]\d{1,4}[A-Z]?)?)(?![\p{L}\p{M}\p{N}])/dgiu;
 const PLACE = /^[\p{L}\p{M}][\p{L}\p{M}\s.'’-]*$/u;
 
 const isState = (p: Piece) => STATES.has(foldKey(p.text));

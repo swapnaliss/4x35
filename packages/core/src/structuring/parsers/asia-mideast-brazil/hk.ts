@@ -77,7 +77,7 @@ const LOCALITIES = nameSet([
   "Tung Chung",
 ]);
 
-const PLACEHOLDER = /(?<![\p{L}\p{N}])999077(?![\p{L}\p{N}])/dgu;
+const PLACEHOLDER = /(?<![\p{L}\p{M}\p{N}])999077(?![\p{L}\p{M}\p{N}])/dgu;
 
 /**
  * The longest word suffix of `run` whose key is in `set`. A one-word name only matches the whole

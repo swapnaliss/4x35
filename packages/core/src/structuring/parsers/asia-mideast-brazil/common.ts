@@ -299,8 +299,8 @@ export const HAS_CJK = CJK_CHAR;
 
 // --- Shared recognisers --------------------------------------------------------------------------
 
-const B = "(?<![\\p{L}\\p{N}])";
-const E = "(?![\\p{L}\\p{N}])";
+const B = "(?<![\\p{L}\\p{M}\\p{N}])";
+const E = "(?![\\p{L}\\p{M}\\p{N}])";
 
 const PO_BOX = new RegExp(
   `${B}(?:P\\.?\\s?O\\.?\\s?BOX|POB|POST\\s+BOX)(?:\\s+NO\\.?)?\\s*[.:#]?\\s*(\\d{1,10})${E}`,
@@ -321,7 +321,7 @@ export function poBox(b: Builder, segs: readonly Segment[], rule: string): void 
 }
 
 const ROOM = new RegExp(
-  `${B}(?:FLAT|ROOM|RM\\.?|UNIT|OFFICE|SUITE|STE\\.?)\\s*(?:NO\\.?\\s*)?[:#]?\\s*([A-Z]?\\d[\\dA-Z]{0,6}(?:-\\d{1,4}[A-Z]?)?|[A-Z])${E}`,
+  `${B}(?:FLAT|ROOM|RM\\.?|UNIT|OFFICE|SUITE|STE\\.?)(?:\\s*[.:#]\\s*|\\s+|(?=\\d))(?:NO\\.?\\s*)?[:#]?\\s*([A-Z]?\\d[\\dA-Z]{0,6}(?:-\\d{1,4}[A-Z]?)?|[A-Z])${E}`,
   "giud",
 );
 
@@ -342,7 +342,7 @@ const FLOOR_PATTERNS: readonly RegExp[] = [
   new RegExp(`${B}(\\d{1,3}|G|LG|UG|B\\d?)\\s?\\/\\s?F${E}`, "giud"),
   new RegExp(`${B}(\\d{1,3})F${E}`, "gud"),
   new RegExp(`${B}(\\d{1,3}(?:ST|ND|RD|TH)?)\\s+FL(?:OOR|R)?\\.?${E}`, "giud"),
-  new RegExp(`${B}(?:FLOOR|FLR\\.?|LEVEL)\\s*(\\d{1,3}|G)${E}`, "giud"),
+  new RegExp(`${B}(?:FLOOR|FLR\\.?|LEVEL)(?:\\s*(\\d{1,3})|\\s+(G))${E}`, "giud"),
 ];
 
 /** `12/F`, `G/F`, `5F`, `12th Floor`, `Floor 12`, `Level 3` -> Flr `12`, `G`, `5`, `12th`, ... */
@@ -355,7 +355,9 @@ export function floor(
   for (const re of patterns) {
     for (const seg of segs) {
       for (const m of seg.text.matchAll(re)) {
-        const g = group(b.text, seg, m as RegExpExecArray, 1);
+        const g =
+          group(b.text, seg, m as RegExpExecArray, 1) ??
+          group(b.text, seg, m as RegExpExecArray, 2);
         const start = seg.start + (m.index ?? 0);
         const end = start + m[0].length;
         if (g && b.free(start, end) && b.span("Flr", g.start, g.end, rule)) {
@@ -368,10 +370,10 @@ export function floor(
 }
 
 const BUILDING_WORD =
-  /(?<![\p{L}\p{N}])(?:BUILDING|BLDG\.?|TOWERS?|CENTRE|CENTER|PLAZA|HOUSE|MANSIONS?|COURT|COMPLEX|APARTMENTS?|APTS\.?|HEIGHTS|RESIDENCY|CHAMBERS|ARCADE|EDIFÍCIO|EDIFICIO|ED\.)(?![\p{L}\p{N}])/iu;
+  /(?<![\p{L}\p{M}\p{N}])(?:BUILDING|BLDG\.?|TOWERS?|CENTRE|CENTER|PLAZA|HOUSE|MANSIONS?|COURT|COMPLEX|APARTMENTS?|APTS\.?|HEIGHTS|RESIDENCY|CHAMBERS|ARCADE|EDIFÍCIO|EDIFICIO|ED\.)(?![\p{L}\p{M}\p{N}])/iu;
 
 const BUILDING_WORDS = new RegExp(BUILDING_WORD.source, "giu");
-const SUFFIX_NEXT = () => new RegExp(`^\\s+(?:${STREET_SUFFIX})(?![\\p{L}\\p{N}])`, "iu");
+const SUFFIX_NEXT = () => new RegExp(`^\\s+(?:${STREET_SUFFIX})(?![\\p{L}\\p{M}\\p{N}])`, "iu");
 
 /**
  * A free run with a building keyword -> BldgNm: from the run's start to its last keyword

@@ -36,7 +36,7 @@ const REC = chromiumRecord("JP");
 const PREF_LATIN = nameSet((REC?.sub_lnames ?? "").split("~").filter(Boolean));
 const PREF_KANJI: readonly string[] = (REC?.sub_keys ?? "").split("~").filter(Boolean);
 
-const POSTCODE = /(?<![\p{L}\p{N}-])(〒\s?)?(\d{3}-?\d{4})(?![\p{L}\p{N}-])/dgu;
+const POSTCODE = /(?<![\p{L}\p{M}\p{N}-])(〒\s?)?(\d{3}-?\d{4})(?![\p{L}\p{M}\p{N}-])/dgu;
 const WARD = /^[\p{L}\p{M}]+(?:-|\s)KU$/iu;
 const CITY = /^[\p{L}\p{M}]+(?:-|\s)(?:SHI|CITY)$/iu;
 const PREF_SUFFIX = /^([\p{L}\p{M}]+)(?:(?:-|\s)(?:KEN|FU|TO)|\s+PREFECTURE)$/iu;
