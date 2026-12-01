@@ -605,19 +605,27 @@ header is not exactly the valid token of the request's session, and the response
 - **As built**: the route list comes from the AuthZ_Matrix (every route whose access is not `public` and
   whose method is not in `SAFE_METHODS`), so a route added later is covered without editing the test.
   The test also asserts the current list (`PATCH .../members/{userId}`, `POST /auth/logout`,
-  `POST .../invites`, `POST .../reset-link`). A real app, a real database and a logged-in owner. Each
-  run picks a route and a seed. With the bad header the status must be 403; with the valid header the
-  same kind of request, with fresh targets, must be 2xx. A response of any other status throws an error
-  that names the route and the header.
+  `POST .../invites`, `POST .../reset-link`). A real app, a real database and a logged-in owner. Every
+  route is iterated in turn (no route is left to the generator); for each one the setup (a fresh owner
+  session, another session, a target the route accepts) is built once, `P2_RUNS` generated bad headers
+  must each be 403, and then the valid header on the same session and request must be 2xx. A response
+  of any other status throws an error that names the route and the header.
+- **As built, cost (load flake, BL-01)**: the first version drew the route per run and rebuilt users,
+  sessions and targets (a processed batch for the export route) every run, so `P2_RUNS` runs were
+  shared by all routes (about 11 bad headers each) and took 12–15 s alone, at the 30 s limit under
+  the landing gate. Per-route iteration with setup hoisted out of the run gives every route `P2_RUNS`
+  bad headers at about 5.5 s for the whole property.
 - **Domain arbitraries**: `csrfHeader(valid, otherValid)` is `fc.oneof` of: absent, the empty string,
   another session's valid token, the valid token in upper case, the valid token plus `=`, the valid
   token with the character at a random position replaced, and the valid token with its last character
-  removed. The route is `fc.constantFrom` over the matrix routes. Bodies are fixed valid bodies, because
+  removed. The route is not generated: every matrix route is iterated. Bodies are fixed valid bodies, because
   the property is about the header and the route.
 - **Planted bug**: CSRF checked on POST only. Test `P2 P-csrf-required catches a planted bug: CSRF
   checked on POST only` builds the same app with a session step that checks the token only when the
-  method is POST.
-  - Counterexample: the PATCH member route (`["PATCH /api/v1/workspaces/{id}/members/{userId}",0]`).
+  method is POST. Each route is checked in turn and the test asserts the set of routes caught: exactly
+  the non-POST routes, so a route the planted app does not register (404) cannot pass for the bug.
+  - Counterexamples: the PATCH member route and the DELETE token route, each with an absent header
+    (`[null]`).
   - Seed: 4242.
   The real guard is restored and the property passes at 100 runs.
 

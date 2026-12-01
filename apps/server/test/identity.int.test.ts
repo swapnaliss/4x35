@@ -501,7 +501,10 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
     ([key, cls]) => cls.access !== "public" && !SAFE_METHODS.has(key.split(" ")[0] ?? ""),
   );
 
-  /** A request that the route accepts for `owner` in `w`: fresh targets every call. */
+  /**
+   * A request that the route accepts for `owner` in `w`: fresh targets every call. `body()` builds a
+   * fresh body per request (a FormData is consumed by one request).
+   */
   const validRequest = async (key: string, w: SeededWorkspace) => {
     const [method = "", template = ""] = key.split(" ");
     const target = await addMember(t.db, w.id, "csrf-target", "reviewer");
@@ -550,7 +553,18 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
         form: "hybrid",
       }),
     };
-    return { method, path, body: bodies[key]?.() };
+    return { method, path, body: () => bodies[key]?.() };
+  };
+  type ValidRequest = Awaited<ReturnType<typeof validRequest>>;
+
+  const send = (subject: App, r: ValidRequest, s: TestSession, csrf?: string | null) => {
+    const body = r.body();
+    return call(subject, r.path, {
+      method: r.method,
+      session: s,
+      ...(csrf === undefined ? {} : { csrf }),
+      ...(body === undefined ? {} : { body }),
+    });
   };
 
   const csrfHeader = (valid: string, otherValid: string) =>
@@ -566,43 +580,34 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
       fc.constant(valid.slice(0, -1)),
     );
 
-  const csrfProperty = (subject: App) =>
-    fc.asyncProperty(
-      fc.constantFrom(...csrfRoutes.map(([k]) => k)),
-      fc.nat(),
-      async (key, seed) => {
-        // A fresh owner per run: the per-user rate limits (M1-08: 10 uploads/min, 300 requests/min)
-        // must not decide a property about CSRF.
-        const owner = await sessionFor(
-          t.db,
-          (await addMember(t.db, ws.id, "csrf-run", "owner")).id,
-        );
-        const other = await sessionFor(t.db, ws.reviewer.id);
-        const bad = fc.sample(csrfHeader(owner.csrf, other.csrf), { numRuns: 1, seed })[0] ?? null;
-        const r = await validRequest(key, ws);
-        const without = await call(subject, r.path, {
-          method: r.method,
-          session: owner,
-          csrf: bad,
-          ...(r.body === undefined ? {} : { body: r.body }),
-        });
-        if (without.status !== 403) {
-          throw new Error(
-            `${key} with X-CSRF-Token ${JSON.stringify(bad)} answered ${without.status}`,
-          );
-        }
-        const body = r.body instanceof FormData ? (await validRequest(key, ws)).body : r.body;
-        const withToken = await call(subject, r.path, {
-          method: r.method,
-          session: owner,
-          ...(body === undefined ? {} : { body }),
-        });
-        if (withToken.status < 200 || withToken.status > 299) {
-          throw new Error(`${key} with a valid X-CSRF-Token answered ${withToken.status}`);
-        }
-      },
-    );
+  /**
+   * The route-and-session setup of P2, once per route: a fresh owner (the per-user rate limits, M1-08:
+   * 10 uploads/min and 300 requests/min, must not decide a property about CSRF, and logout ends the
+   * session), another session whose valid token is one of the bad headers, and a request the route
+   * accepts. Setup is the costly part (a processed batch for the export route), so it is not repeated
+   * per generated header: a rejected request changes nothing, so one target serves every run.
+   */
+  const csrfSetup = async (key: string) => {
+    const owner = await sessionFor(t.db, (await addMember(t.db, ws.id, "csrf-run", "owner")).id);
+    const other = await sessionFor(t.db, ws.reviewer.id);
+    return { owner, other, r: await validRequest(key, ws) };
+  };
 
+  /** For one route: every generated bad X-CSRF-Token header is answered 403. */
+  const csrfRejected = (subject: App, key: string, s: Awaited<ReturnType<typeof csrfSetup>>) =>
+    fc.asyncProperty(csrfHeader(s.owner.csrf, s.other.csrf), async (bad) => {
+      const without = await send(subject, s.r, s.owner, bad);
+      if (without.status !== 403) {
+        throw new Error(
+          `${key} with X-CSRF-Token ${JSON.stringify(bad)} answered ${without.status}`,
+        );
+      }
+    });
+
+  // Every route is iterated (deterministic, none left to chance) and fast-check varies the header:
+  // P2_RUNS generated bad headers per route, then the valid header on the same session and request
+  // must be 2xx. Before, P2_RUNS runs were shared by all routes (about 11 bad headers per route) and
+  // each run rebuilt users, sessions and targets (a processed batch for the export route).
   it(`P2 P-csrf-required: every non-GET session route is 403 without a valid X-CSRF-Token and succeeds with one (${P2_RUNS} runs)`, async () => {
     expect(csrfRoutes.map(([k]) => k).sort()).toEqual([
       // API tokens (M3-01): owner session routes.
@@ -619,7 +624,15 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
       // Column mapping (M2-05).
       "PUT /api/v1/workspaces/{id}/batches/{batchId}/mapping",
     ]);
-    await fc.assert(csrfProperty(app), { numRuns: P2_RUNS });
+    for (const [key] of csrfRoutes) {
+      const s = await csrfSetup(key);
+      await fc.assert(csrfRejected(app, key, s), { numRuns: P2_RUNS });
+      // After P2_RUNS rejected attempts, the same session and request with the valid token succeed.
+      const withToken = await send(app, s.r, s.owner);
+      if (withToken.status < 200 || withToken.status > 299) {
+        throw new Error(`${key} with a valid X-CSRF-Token answered ${withToken.status}`);
+      }
+    }
   });
 
   it("P2 P-csrf-required catches a planted bug: CSRF checked on POST only", async () => {
@@ -659,10 +672,27 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
       await next();
     });
     registerIdentityRoutes(planted, { db: t.db, auth: AUTH });
-    const out = await fc.check(csrfProperty(planted), { numRuns: P2_RUNS, seed: 4242 });
-    expect(out.failed).toBe(true);
-    console.log(
-      `P-csrf-required planted bug caught: seed ${out.seed}, counterexample ${JSON.stringify(out.counterexample)}`,
+    // The planted app registers the identity routes only, so the rejection half is what is checked:
+    // every non-POST route must be caught, and no POST route may be (so a missing route, which
+    // answers 404 to any header, cannot pass for the planted bug).
+    const caught: string[] = [];
+    for (const [key] of csrfRoutes) {
+      const out = await fc.check(csrfRejected(planted, key, await csrfSetup(key)), {
+        numRuns: P2_RUNS,
+        seed: 4242,
+      });
+      if (out.failed) {
+        caught.push(key);
+        console.log(
+          `P-csrf-required planted bug caught: seed ${out.seed}, route ${key}, counterexample ${JSON.stringify(out.counterexample)}`,
+        );
+      }
+    }
+    expect(caught.sort()).toEqual(
+      csrfRoutes
+        .map(([k]) => k)
+        .filter((k) => !k.startsWith("POST "))
+        .sort(),
     );
   });
 
