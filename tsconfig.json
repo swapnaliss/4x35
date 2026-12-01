@@ -17,6 +17,9 @@
       "path": "packages/llm/test"
     },
     {
+      "path": "packages/synth/test"
+    },
+    {
       "path": "apps/server/test"
     },
     {
