@@ -98,12 +98,37 @@ export {
   lineBounds,
   POSTCODE_SHAPE_RULE,
 } from "./structuring/country.js";
+export {
+  type CoverageRule,
+  DATASET_AMBIGUOUS,
+  DATASET_NO_MATCH,
+  DATASET_PARTIAL_COVERAGE,
+  DATASETS_OFF,
+  type DatasetHits,
+  type DatasetKeys,
+  type DatasetLookup,
+  datasetKeys,
+  datasetPort,
+  exactForm,
+  foldedForm,
+  GEONAMES_DATASET,
+  type GeonamesPlace,
+  isPlaceholderTown,
+  JAPAN_POST_DATASET,
+  type JpPostRecord,
+  PARTIAL_COVERAGE,
+  postcodeKey,
+  resolveDatasetCandidates,
+  townBase,
+  townBaseRoman,
+} from "./structuring/datasets.js";
 export { ASIA_MIDEAST_BRAZIL_PARSERS } from "./structuring/parsers/asia-mideast-brazil/index.js";
 export { EUROPE_US_PARSERS } from "./structuring/parsers/europe-us/index.js";
 export { PARSERS, parsersFor } from "./structuring/parsers/registry.js";
 export type { Parser, ParserInput, ParserLine } from "./structuring/parsers/types.js";
 export {
   CHARSET_NO_TRANSFORM,
+  type DatasetOutcome,
   type DatasetPort,
   type DatasetRequest,
   type LlmPort,

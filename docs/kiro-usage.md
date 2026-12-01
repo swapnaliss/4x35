@@ -410,3 +410,15 @@ Claude Code implemented the generator, templates, writers, tests and `data/demo/
 - Tasks were marked `[x]` after the gate passed.
 
 **M2-24 total: 11.13 credits** (261.43 → 272.56). This is a pool delta and may include a concurrent worker (BL-01 7183592046).
+
+### M2-11 · dataset-lookup spec
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-01 | M2-11 | Spec | One headless `--mode spec` turn (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`) created `.kiro/specs/dataset-lookup/` from the ticket (scope and AC verbatim), ADRs 0003/0007/0008/0018, `docs/evidence/datasets.md` (M0-08), the never-invent steering, the `structuring-core` spec, `pipeline.ts`, `provenance.ts`, `proposal.ts`, the M0-08 loader prototype and `data/sources.json`. The prompt supplied the decisions: file layout, the three tables and the `postcode_key`, the seed's idempotency and pin policy (BL-01 7130372815), `TextDecoder("shift_jis")` instead of iconv-lite (no lockfile change), the `DatasetLookup` port and `DatasetOutcome` (`replaces`, `knownTown`), the exact and folded normalisation levels, the GeoNames and Japan Post rules, the partial-coverage list, the adapter's one query per chunk and degradation, and P-DS-1..4. Output: EARS `requirements.md` (R1–R13, AC verbatim, deviations listed), `design.md` with P-DS-1..4 each with an oracle and a planted bug, a Partial coverage table and Error Handling, `tasks.md` (9 task groups), `.config.kiro` | CLI 3.8.0 | 13.02 (pool delta, may include a concurrent worker) | 311.89 |
+
+Claude Code implemented the code and tests from the spec's tasks; Kiro wrote the spec (it touched no other file).
+Review edits to Kiro's spec (Claude Code) are in `design.md`, "As-built notes (M2-11)": the Japan Post split-row rule
+as measured on the real file, corroboration-first selection for Japan Post, the job logger, the one-query batching,
+the seed runtime and fixtures, and the tests with their planted-bug seeds. Tasks were ticked after the gate passed.
+**M2-11 total: 13.02 credits** (298.87 → 311.89; a pool delta that may include a concurrent worker, BL-01 7183592046).

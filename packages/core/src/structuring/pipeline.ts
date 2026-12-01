@@ -21,7 +21,7 @@ import {
   type PackRef,
   type Proposal,
 } from "../proposal.js";
-import { nfc, type Provenance, recordInput } from "../provenance.js";
+import { type ElementRef, nfc, type Provenance, recordInput } from "../provenance.js";
 import { CHARSETS, type CharsetId, charactersOutside } from "../rules/charsets.js";
 import { CYRILLIC } from "../transforms/iso9-cyrillic.js";
 import {
@@ -50,8 +50,21 @@ export interface DatasetRequest {
   readonly lines: readonly string[];
 }
 
+/**
+ * What the dataset stage returns (M2-11). `replaces` names occurrences whose existing candidate the
+ * dataset value supersedes (the kanji span it romanises, the spelling it restores); `knownTown`
+ * names span or transform candidates a unique dataset place confirmed at the exact level.
+ */
+export interface DatasetOutcome {
+  readonly candidates: readonly Candidate[];
+  readonly findings: readonly Finding[];
+  readonly knownTown: readonly ElementRef[];
+  readonly replaces: readonly ElementRef[];
+}
+
 export interface DatasetPort {
-  readonly lookup: (request: DatasetRequest) => Promise<readonly Candidate[]>;
+  /** A bare candidate array is accepted too (no findings, flags or replacements). */
+  readonly lookup: (request: DatasetRequest) => Promise<readonly Candidate[] | DatasetOutcome>;
 }
 
 /** What the LLM stage (M2-14) receives: only records the deterministic stages left incomplete. */
@@ -84,6 +97,8 @@ export interface PipelineResult {
   readonly transformTable: typeof TRANSFORM_TABLE_VERSION;
   /** Whether the LLM port was called. */
   readonly llmCalled: boolean;
+  /** Deterministic validator flags for M2-15. `knownTown`: set by the dataset stage. */
+  readonly validators: { readonly knownTown: readonly ElementRef[] };
 }
 
 /** chromium `require` letters -> the PostalAddress24 element that carries them. */
@@ -217,7 +232,19 @@ export async function runPipeline(
     candidates: [...candidates],
     lines: nfcLines,
   });
-  candidates.push(...found);
+  const outcome: DatasetOutcome = Array.isArray(found)
+    ? { candidates: found, findings: [], knownTown: [], replaces: [] }
+    : (found as DatasetOutcome);
+  if (outcome.replaces.length > 0) {
+    const gone = new Set(outcome.replaces.map((r) => `${r.element}#${r.index}`));
+    candidates = candidates.filter((c) => {
+      const t = targetOf(c);
+      return !gone.has(`${t.element}#${t.index}`);
+    });
+  }
+  candidates.push(...outcome.candidates);
+  findings.push(...outcome.findings);
+  const knownTown = outcome.knownTown.map((r) => ({ element: r.element, index: r.index }));
 
   // 5. LLM port (M2-14), only for records still missing a required element.
   const missing = missingRequired(format, candidates);
@@ -252,5 +279,12 @@ export async function runPipeline(
     candidates,
     findings,
   );
-  return { proposal, country, format, transformTable: TRANSFORM_TABLE_VERSION, llmCalled };
+  return {
+    proposal,
+    country,
+    format,
+    transformTable: TRANSFORM_TABLE_VERSION,
+    llmCalled,
+    validators: { knownTown },
+  };
 }
