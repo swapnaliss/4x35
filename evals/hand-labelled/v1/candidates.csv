@@ -1,0 +1,219 @@
+id,country,template_id,error_types,name,line1,line2,line3,line4
+c-0001,JP,t-jp-01,district-vs-town;country-name-not-code,Druvesta Co,8-14-16 Marunouchi,"Chiyoda-ku, Tokyo",100-0005,Japan
+c-0002,JP,t-jp-02,mixed-script;missing-country;building-name,Tirravon KK,東京都渋谷区渋谷9-6-13,Tirravon House 10F,〒150-0002,
+c-0003,JP,t-jp-03,building-name;all-caps;town-in-street-line,Ottergrim Hessaline KK,Ottergrim Centre 2F,1-4-21 Umeda Kita-ku,OSAKA-SHI 530-0001,JAPAN
+c-0004,JP,t-jp-04,all-caps;district-vs-town,Rudmerax Co,KITAHAMA 9-7-17,CHUO-KU,OSAKA-SHI 541-0041,JP
+c-0005,JP,t-jp-05,district-vs-town;region-in-address;missing-country,Hessaline Co,"9-1-11, Sakae, Naka-ku","Nagoya-shi, Aichi 460-0008",,
+c-0006,JP,t-jp-06,mixed-script;postcode-prefix,Feldmoor Co,〒810-0001,福岡県福岡市中央区,天神7-2-9,Japan
+c-0007,JP,t-jp-07,building-name;country-name-not-code,Pellucor KK,Pellucor House 12C,8-3-15 Minatomirai,Nishi-ku Yokohama-shi 220-0012,Nippon
+c-0008,JP,t-jp-01,district-vs-town;country-name-not-code,Varkoshi Druvesta KK,2-5-4 Ichibancho,"Aoba-ku, Sendai-shi",980-0811,Japan
+c-0009,JP,t-jp-02,mixed-script;missing-country;building-name,Pavrelli Co,兵庫県神戸市中央区加納町5-4-23,Pavrelli House 16F,〒650-0001,
+c-0010,JP,t-jp-03,building-name;all-caps;town-in-street-line,Brandomir Morvelle Co,Brandomir Court 3F,7-7-19 Motomachi Naka-ku,HIROSHIMA-SHI 730-0011,JAPAN
+c-0011,JP,t-jp-04,all-caps;district-vs-town,Ostravel KK,MARUNOUCHI 9-10-30,CHIYODA-KU,TOKYO 100-0005,JP
+c-0012,JP,t-jp-05,district-vs-town;region-in-address;missing-country,Hessaline Yarrowick KK,"2-19-17, Shibuya, Shibuya-ku","Tokyo, Tokyo 150-0002",,
+c-0013,JP,t-jp-06,mixed-script;postcode-prefix,Strathquin Aldervex Co,〒530-0001,大阪府大阪市北区,梅田6-2-11,Japan
+c-0014,IN,t-in-01,building-name,Zephrona Pvt Ltd,"Zephrona Court, 1st Floor","231, Rosmerin Road","Koramangala, Bengaluru 560034",India
+c-0015,IN,t-in-02,building-name;missing-country;region-in-address,Bexmoor Pvt Ltd,"8B, Bexmoor Tower",Bandra West,Mumbai-400050,Maharashtra
+c-0016,IN,t-in-03,town-in-street-line,Quillbrent Druvesta Pvt Ltd,162 Vintrasse Marg Connaught Place,New Delhi 110001,IN,
+c-0017,IN,t-in-04,all-caps;building-name,Sollentar Ostravel Pvt Ltd,SOLLENTAR TOWER,"DORRIMAC ROAD, MADHAPUR",HYDERABAD,500081 INDIA
+c-0018,IN,t-in-05,postcode-glued-to-town;abbreviation;missing-country,Aldervex Yarrowick Pvt Ltd,Aldervex Tower 12th Flr,"Kelmora Mg, Deccan Gymkhana",Pune411004,
+c-0019,IN,t-in-06,region-in-address;country-name-not-code,Rudmerax Pvt Ltd,"Plot 137, Park Street","Kolkata, West Bengal 700016",Bharat,
+c-0020,IN,t-in-07,landmark;building-name,Strathquin Kastovar Pvt Ltd,38C Strathquin Centre,"Near Glimmerot Plaza, Koramangala",Bengaluru - 560034,India
+c-0021,IN,t-in-01,building-name,Pellucor Jorvette Pvt Ltd,"Pellucor Plaza, 19th Floor","58, Ostravel Road","Koramangala, Bengaluru 560034",India
+c-0022,IN,t-in-02,building-name;missing-country;region-in-address,Glimmerot Lumbrisk Pvt Ltd,"36B, Glimmerot Court",Bandra West,Mumbai-400050,Maharashtra
+c-0023,IN,t-in-03,town-in-street-line,Telvix Pvt Ltd,10 Merrowind Marg Connaught Place,New Delhi 110001,IN,
+c-0024,IN,t-in-04,all-caps;building-name,Quillbrent Calvenna Pvt Ltd,QUILLBRENT COURT,"ORRINDALE ROAD, MADHAPUR",HYDERABAD,500081 INDIA
+c-0025,IN,t-in-05,postcode-glued-to-town;abbreviation;missing-country,Aldervex Ivandrel Pvt Ltd,Aldervex Tower 9th Flr,"Zandrith Mg, Deccan Gymkhana",Pune411004,
+c-0026,IN,t-in-06,region-in-address;country-name-not-code,Islavern Pvt Ltd,"Plot 238, Park Street","Kolkata, West Bengal 700016",Bharat,
+c-0027,CN,t-cn-01,country-name-not-code,Savelline Norvassa Ltd,183 Zandrith Road,"Beijing, Beijing",100000,China
+c-0028,CN,t-cn-02,mixed-script;missing-country,Ostravel Dorrimac Co,上海市 Shanghai,Telvix Road 164号,200000,
+c-0029,CN,t-cn-03,building-name;abbreviation;country-name-not-code,Halvorine Ltd,"Room 11C, Halvorine Court",116 Fennoquay Rd,GUANGZHOU 510000,PRC
+c-0030,CN,t-cn-04,town-in-street-line,Quillbrent Co,179 Feldmoor Road Shenzhen,Guangdong 518000,CN,
+c-0031,CN,t-cn-05,mixed-script;building-name,Lindqvane Ltd,"8th Floor, Lindqvane Court",94 Feldmoor Road,Hangzhou Zhejiang,310000 中国
+c-0032,CN,t-cn-06,single-line;country-name-not-code;abbreviation,Corvantis Ltd,"164 Pellucor Rd, Chengdu 610000 CHN",,,
+c-0033,CN,t-cn-07,postcode-glued-to-town;country-name-not-code,Kastovar Co,Kastovar Tower 3D,Quorvane Road 11,Nanjing210000,People's Rep. of China
+c-0034,CN,t-cn-01,country-name-not-code,Estravin Ltd,27 Tavishmoor Road,"Wuhan, Hubei",430000,China
+c-0035,CN,t-cn-02,mixed-script;missing-country,Hessaline Ltd,北京市 Beijing,Rudmerax Road 147号,100000,
+c-0036,CN,t-cn-03,building-name;abbreviation;country-name-not-code,Rosmerin Ltd,"Room 37A, Rosmerin House",70 Quorvane Rd,SHANGHAI 200000,PRC
+c-0037,CN,t-cn-04,town-in-street-line,Pavrelli Co,187 Kelmora Road Guangzhou,Guangdong 510000,CN,
+c-0038,CN,t-cn-05,mixed-script;building-name,Rosmerin Co,"15th Floor, Rosmerin Centre",95 Norvassa Road,Shenzhen Guangdong,518000 中国
+c-0039,CN,t-cn-06,single-line;country-name-not-code;abbreviation,Pellucor Vellastro Ltd,"15 Kastovar Rd, Hangzhou 310000 CHN",,,
+c-0040,SG,t-sg-01,building-name;missing-country,Halvorine Pte Ltd,189 Marina Boulevard,#23-2550 Halvorine Centre,Singapore 018989,
+c-0041,SG,t-sg-02,abbreviation;postcode-prefix;missing-country,Hessaline Pte Ltd,Blk 16 Raffles Place,#01-2342,S048616,
+c-0042,SG,t-sg-03,town-in-street-line;building-name,Quorvane Pte Ltd,Quorvane Tower,220 Orchard Road Singapore,238859,
+c-0043,SG,t-sg-04,all-caps,Savelline Pte Ltd,117 ANG MO KIO AVENUE 3 #15-169,SINGAPORE 569933,SG,
+c-0044,SG,t-sg-05,postcode-glued-to-town;country-name-not-code,Zandrith Calvenna Pte Ltd,87 Jurong East Street 21,Singapore609601,Republic of Singapore,
+c-0045,SG,t-sg-06,single-line;missing-country,Tavishmoor Pte Ltd,"23 Raffles Place, Singapore 048616",,,
+c-0046,SG,t-sg-07,building-name,Lumbrisk Pte Ltd,"Lumbrisk Court, 73 Raffles Place",SG 048616,,
+c-0047,SG,t-sg-01,building-name;missing-country,Strathquin Pte Ltd,160 Jalan Kembangan,#08-2715 Strathquin Court,Singapore 419149,
+c-0048,SG,t-sg-02,abbreviation;postcode-prefix;missing-country,Gantrella Pte Ltd,Blk 230 Marina Blvd,#13-2793,S018989,
+c-0049,SG,t-sg-03,town-in-street-line;building-name,Corvantis Pte Ltd,Corvantis Court,232 Raffles Place Singapore,048616,
+c-0050,SG,t-sg-04,all-caps,Fennoquay Yarrowick Pte Ltd,89 ORCHARD ROAD #01-460,SINGAPORE 238859,SG,
+c-0051,SG,t-sg-05,postcode-glued-to-town;country-name-not-code,Druvesta Pte Ltd,155 Ang Mo Kio Avenue 3,Singapore569933,Republic of Singapore,
+c-0052,SG,t-sg-06,single-line;missing-country,Ottergrim Pte Ltd,"113 Raffles Place, Singapore 048616",,,
+c-0053,HK,t-hk-01,building-name;missing-country;region-in-address,Dorrimac Jorvette Co,"Flat 24C, 7/F",Dorrimac Court,166 Corvantis Road,"Wan Chai, Hong Kong Island"
+c-0054,HK,t-hk-02,abbreviation;all-caps,Tavishmoor Tirravon Co,10/F Tavishmoor Plaza,189 Hessaline Rd,CENTRAL AND WESTERN,Hong Kong
+c-0055,HK,t-hk-03,mixed-script;town-in-street-line,Savelline Limited,Rm 27A Savelline House,93 Glimmerot Road Kwun Tong,九龍,
+c-0056,HK,t-hk-04,building-name;region-in-address,Halvorine Limited,"Halvorine Tower, 156 Lindqvane Road",Yau Tsim Mong,Kowloon HK,
+c-0057,HK,t-hk-05,building-name;country-name-not-code,Hessaline Lumbrisk Limited,"Unit 35D, 13F, Hessaline Court",206 Kelmora Road,Sha Tin,HONG KONG SAR
+c-0058,HK,t-hk-06,single-line,Brandomir Calvenna Limited,"110 Rosmerin Road, Tsuen Wan, HK",,,
+c-0059,HK,t-hk-07,building-name,Merrowind Co,Merrowind Tower 19/F,Estravin Road 165,Wan Chai 999077,Hong Kong
+c-0060,HK,t-hk-01,building-name;missing-country;region-in-address,Telvix Lumbrisk Limited,"Flat 27A, 4/F",Telvix Centre,69 Vintrasse Road,"Kwun Tong, Kowloon"
+c-0061,HK,t-hk-02,abbreviation;all-caps,Kastovar Limited,18/F Kastovar Tower,48 Ostravel Rd,KWUN TONG,Hong Kong
+c-0062,HK,t-hk-03,mixed-script;town-in-street-line,Brandomir Co,Rm 6A Brandomir Tower,209 Rosmerin Road Yau Tsim Mong,九龍,
+c-0063,HK,t-hk-04,building-name;region-in-address,Zephrona Ottergrim Co,"Zephrona Tower, 10 Morvelle Road",Sha Tin,New Territories HK,
+c-0064,HK,t-hk-05,building-name;country-name-not-code,Hessaline Limited,"Unit 38B, 20F, Hessaline House",223 Feldmoor Road,Tsuen Wan,HONG KONG SAR
+c-0065,HK,t-hk-06,single-line,Orrindale Co,"125 Vellastro Road, Wan Chai, HK",,,
+c-0066,AE,t-ae-01,building-name;country-name-not-code,Varkoshi Jorvette LLC,"Office 1604, Varkoshi Centre","Savelline Street, Al Barsha First",Dubai,UAE
+c-0067,AE,t-ae-02,po-box;all-caps;country-name-not-code,Ottergrim FZ-LLC,PO Box 18851,Al Karama,DUBAI,United Arab Emirates
+c-0068,AE,t-ae-03,mixed-script;missing-country;building-name,Quorvane FZ-LLC,"Quorvane Centre, Al Nahda First",Dubai دبي,,
+c-0069,AE,t-ae-04,town-in-street-line,Norvassa LLC,"Unit 29A, Pavrelli Street",Al Qusais First Dubai,AE,
+c-0070,AE,t-ae-05,po-box;abbreviation;country-name-not-code,Savelline FZ-LLC,"2nd Floor, Savelline Tower","Brandomir St, Al Rigga",P.O.Box 43405 Dubai,U.A.E.
+c-0071,AE,t-ae-06,single-line,Varkoshi LLC,"Shop 147, Al Karama, Dubai, UAE",,,
+c-0072,AE,t-ae-07,country-name-not-code,Tavishmoor LLC,"Villa 14, Rosmerin Street",Al Karama,Dubai - UAE,
+c-0073,AE,t-ae-01,building-name;country-name-not-code,Zephrona Hessaline LLC,"Office 1593, Zephrona Tower","Pavrelli Street, Al Nahda First",Dubai,UAE
+c-0074,AE,t-ae-02,po-box;all-caps;country-name-not-code,Rosmerin FZ-LLC,PO Box 81380,Al Qusais First,DUBAI,United Arab Emirates
+c-0075,AE,t-ae-03,mixed-script;missing-country;building-name,Feldmoor LLC,"Feldmoor Court, Al Rigga",Dubai دبي,,
+c-0076,AE,t-ae-04,town-in-street-line,Halvorine Lindqvane FZ-LLC,"Unit 20A, Tavishmoor Street",Al Barsha First Dubai,AE,
+c-0077,AE,t-ae-05,po-box;abbreviation;country-name-not-code,Ellistrom LLC,"6th Floor, Ellistrom Court","Wendralo St, Al Karama",P.O.Box 95620 Dubai,U.A.E.
+c-0078,AE,t-ae-06,single-line,Fennoquay Tirravon FZ-LLC,"Shop 46, Al Nahda First, Dubai, UAE",,,
+c-0079,BR,t-br-01,country-name-not-code;region-in-address,Dorrimac Sollentar Ltda,"Rua Glimmerot, 103, sala 27B",São Paulo - SP,01000-000,Brasil
+c-0080,BR,t-br-02,abbreviation,Telvix Ltda,R. Aldervex 211,20000-000 Rio de Janeiro/RJ,BR,
+c-0081,BR,t-br-03,town-in-street-line;missing-country,Corvantis Telvix Ltda,Rua Estravin 6 Curitiba,PR 80000-000,,
+c-0082,BR,t-br-04,all-caps;country-name-not-code,Druvesta Aldervex Ltda,"Rua Pavrelli, 224",CEP 30000-000,BELO HORIZONTE MG,BRAZIL
+c-0083,BR,t-br-05,po-box;postcode-glued-to-town,Corvantis Ltda,Caixa Postal 72179,90000-000Porto Alegre-RS,Brasil,
+c-0084,BR,t-br-06,single-line;missing-country;abbreviation,Calvenna Ltda,"R. Ostravel 75, Recife 50000-000",,,
+c-0085,BR,t-br-07,building-name;country-name-not-code,Zandrith Ltda,"Zandrith Centre, 4º andar","Rua Ulmstead, 15",Salvador BA 40000-000,BRA
+c-0086,BR,t-br-01,country-name-not-code;region-in-address,Quorvane Ltda,"Rua Islavern, 111, sala 9B",Fortaleza - CE,60000-000,Brasil
+c-0087,BR,t-br-02,abbreviation,Morvelle Ltda,R. Quillbrent 47,01000-000 São Paulo/SP,BR,
+c-0088,BR,t-br-03,town-in-street-line;missing-country,Halvorine Ltda,Rua Yarrowick 162 Rio de Janeiro,RJ 20000-000,,
+c-0089,BR,t-br-04,all-caps;country-name-not-code,Bexmoor Ltda,"Rua Merrowind, 116",CEP 80000-000,CURITIBA PR,BRAZIL
+c-0090,BR,t-br-05,po-box;postcode-glued-to-town,Islavern Glimmerot Ltda,Caixa Postal 87451,30000-000Belo Horizonte-MG,Brasil,
+c-0091,BR,t-br-06,single-line;missing-country;abbreviation,Zandrith Ltda,"R. Estravin 234, Recife 50000-000",,,
+c-0092,DE,t-de-01,town-in-street-line;missing-country,Fennoquay AG,Varkoshistraße 107 Berlin,10115,,
+c-0093,DE,t-de-02,postcode-glued-to-town;country-name-not-code,Aldervex AG,Savellinestraße 9,80331München,Deutschland,
+c-0094,DE,t-de-03,abbreviation;postcode-prefix,Wendralo AG,Strathquinstr. 204,D-20095 Hamburg,DE,
+c-0095,DE,t-de-04,all-caps;country-name-not-code,Halvorine Ellistrom GmbH,PELLUCORSTRASSE 186,50667 KÖLN,GERMANY,
+c-0096,DE,t-de-05,building-name,Brandomir AG,"Brandomir Court, 5. OG",Corvantisstraße 174,04103 Leipzig,Germany
+c-0097,DE,t-de-06,po-box,Vellastro GmbH,Postfach 42492,90402 Nürnberg,DE,
+c-0098,DE,t-de-07,region-in-address;missing-country,Ottergrim Hessaline GmbH,Varkoshistraße 88,28195 Bremen,Bremen,
+c-0099,DE,t-de-08,single-line,Ellistrom AG,"Varkoshiweg 62, 10115 Berlin, DE",,,
+c-0100,DE,t-de-01,town-in-street-line;missing-country,Varkoshi AG,Rosmerinweg 219 Berlin,10115,,
+c-0101,DE,t-de-02,postcode-glued-to-town;country-name-not-code,Strathquin Savelline AG,Quillbrentstraße 1,80331München,Deutschland,
+c-0102,DE,t-de-03,abbreviation;postcode-prefix,Ostravel Varkoshi GmbH,Kastovarstr. 208,D-20095 Hamburg,DE,
+c-0103,DE,t-de-04,all-caps;country-name-not-code,Zephrona GmbH,VELLASTROWEG 88,50667 KÖLN,GERMANY,
+c-0104,DE,t-de-05,building-name,Morvelle AG,"Morvelle Tower, 19. OG",Pavrelliweg 85,04103 Leipzig,Germany
+c-0105,GB,t-gb-01,country-name-not-code,Vintrasse Limited,51 Brandomir Road,Bristol BS1,UK,
+c-0106,GB,t-gb-02,building-name;abbreviation;missing-country;all-caps,Gantrella Ltd,"Unit 30C, Gantrella House",146 Ivandrel Ln,EDINBURGH,EH1
+c-0107,GB,t-gb-03,town-in-street-line;country-name-not-code,Lindqvane Limited,"37 Ottergrim Lane, Cardiff",CF10,United Kingdom,
+c-0108,GB,t-gb-04,building-name,Feldmoor Limited,Feldmoor Court,211 Vintrasse Lane,Birmingham,B1 GB
+c-0109,GB,t-gb-05,postcode-glued-to-town;missing-country,Tirravon Ulmstead Ltd,34 Plentavo Lane,MANCHESTERM1,,
+c-0110,GB,t-gb-06,po-box;region-in-address,Ulmstead Lumbrisk Limited,PO Box 95827,Leeds,LS1,England
+c-0111,GB,t-gb-07,single-line;abbreviation,Zandrith Limited,"65 Druvesta Rd, Glasgow, G1, UK",,,
+c-0112,GB,t-gb-01,country-name-not-code,Bexmoor Pellucor Limited,79 Islavern Lane,Oxford OX1,UK,
+c-0113,GB,t-gb-02,building-name;abbreviation;missing-country;all-caps,Zephrona Quorvane Limited,"Unit 29B, Zephrona Tower",210 Norvassa Ln,BRISTOL,BS1
+c-0114,GB,t-gb-03,town-in-street-line;country-name-not-code,Brandomir Limited,"59 Nashquell Road, Edinburgh",EH1,United Kingdom,
+c-0115,GB,t-gb-04,building-name,Estravin Merrowind Limited,Estravin Centre,120 Nashquell Lane,Cardiff,CF10 GB
+c-0116,GB,t-gb-05,postcode-glued-to-town;missing-country,Wendralo Tirravon Limited,224 Rudmerax Road,BIRMINGHAMB1,,
+c-0117,GB,t-gb-06,po-box;region-in-address,Halvorine Ltd,PO Box 16967,Manchester,M1,England
+c-0118,US,t-us-01,country-name-not-code,Aldervex Hessaline Inc,145 Tavishmoor Street,"Chicago, IL 60601",USA,
+c-0119,US,t-us-02,abbreviation;missing-country,Rosmerin Ostravel LLC,147 Morvelle Ave Ste 29B,Boston MA 02108,,
+c-0120,US,t-us-03,town-in-street-line;country-name-not-code,Norvassa Feldmoor Inc,24 Telvix Street Columbus,OH 43215,United States,
+c-0121,US,t-us-04,all-caps;building-name,Varkoshi LLC,VARKOSHI COURT,227 LINDQVANE STREET,"PORTLAND, OR 97201",US
+c-0122,US,t-us-05,po-box;postcode-glued-to-town,Glimmerot LLC,PO Box 67957,"Austin, TX78701",US,
+c-0123,US,t-us-06,single-line;missing-country;abbreviation,Orrindale LLC,"77 Strathquin St, Seattle WA 98101",,,
+c-0124,US,t-us-07,region-in-address,Orrindale Tavishmoor Inc,57 Merrowind Avenue,Denver,Colorado,80221 USA
+c-0125,US,t-us-01,country-name-not-code,Rosmerin LLC,202 Zephrona Street,"Atlanta, GA 30319",USA,
+c-0126,US,t-us-02,abbreviation;missing-country,Varkoshi Vintrasse Inc,213 Fennoquay Ave Ste 8C,Chicago IL 60601,,
+c-0127,US,t-us-03,town-in-street-line;country-name-not-code,Zandrith LLC,58 Vintrasse Avenue Boston,MA 02108,United States,
+c-0128,US,t-us-04,all-caps;building-name,Feldmoor LLC,FELDMOOR PLAZA,18 ELLISTROM AVENUE,"COLUMBUS, OH 43215",US
+c-0129,US,t-us-05,po-box;postcode-glued-to-town,Glimmerot Inc,PO Box 8995,"Portland, OR97201",US,
+c-0130,US,t-us-06,single-line;missing-country;abbreviation,Lindqvane Quillbrent Inc,"120 Halvorine Ave, Austin TX 78701",,,
+c-0131,FR,t-fr-01,all-caps,Telvix SAS,66 avenue Aldervex,75008 PARIS,France,
+c-0132,FR,t-fr-02,postcode-glued-to-town;abbreviation,Telvix SAS,"90, av. Wendralo",69002LYON,FR,
+c-0133,FR,t-fr-03,town-in-street-line;missing-country,Gantrella Islavern SARL,222 rue Norvassa Marseille,13001,,
+c-0134,FR,t-fr-04,building-name;all-caps,Corvantis SAS,"Corvantis Tower, 29e étage",24 avenue Brandomir,31000 Toulouse CEDEX,FRANCE
+c-0135,FR,t-fr-05,po-box;country-name-not-code,Islavern Ulmstead SARL,BP 46873,44000 Nantes,FRA,
+c-0136,FR,t-fr-06,country-name-not-code,Vintrasse SARL,164 bis avenue Lumbrisk,Bordeaux 33000,France,
+c-0137,FR,t-fr-07,single-line,Nashquell SAS,"72 avenue Ivandrel, 59000 Lille, FR",,,
+c-0138,FR,t-fr-01,all-caps,Lindqvane SAS,164 rue Quillbrent,67000 STRASBOURG,France,
+c-0139,FR,t-fr-02,postcode-glued-to-town;abbreviation,Orrindale SAS,"162, av. Merrowind",75008PARIS,FR,
+c-0140,FR,t-fr-03,town-in-street-line;missing-country,Telvix Savelline SAS,74 rue Kelmora Lyon,69002,,
+c-0141,FR,t-fr-04,building-name;all-caps,Glimmerot SAS,"Glimmerot Plaza, 24e étage",128 rue Quorvane,13001 Marseille CEDEX,FRANCE
+c-0142,FR,t-fr-05,po-box;country-name-not-code,Islavern SAS,BP 34712,31000 Toulouse,FRA,
+c-0143,FR,t-fr-06,country-name-not-code,Fennoquay SAS,93 bis avenue Rudmerax,Nantes 44000,France,
+c-0144,NL,t-nl-01,all-caps;country-name-not-code,Ottergrim Feldmoor BV,Merrowindstraat 14,1011 AMSTERDAM,Nederland,
+c-0145,NL,t-nl-02,postcode-glued-to-town,Lindqvane Aldervex BV,Varkoshistraat 29D,3011Rotterdam,NL,
+c-0146,NL,t-nl-03,town-in-street-line;missing-country,Islavern Corvantis BV,Morvellelaan 156 Utrecht,3511,,
+c-0147,NL,t-nl-04,abbreviation;country-name-not-code,Tirravon BV,Vellastrostr. 80-22,5611 Eindhoven,The Netherlands,
+c-0148,NL,t-nl-05,po-box,Ottergrim Corvantis BV,Postbus 85518,9711 Groningen,NL,
+c-0149,NL,t-nl-06,single-line,Vellastro Calvenna BV,"Zephronalaan 3, 2311 Leiden, NL",,,
+c-0150,NL,t-nl-07,building-name;country-name-not-code,Lumbrisk Vintrasse BV,Lumbrisk Court,Vintrasselaan 209,2011 Haarlem,Holland
+c-0151,NL,t-nl-01,all-caps;country-name-not-code,Jorvette Telvix BV,Glimmerotstraat 191,2511 'S-GRAVENHAGE,Nederland,
+c-0152,NL,t-nl-02,postcode-glued-to-town,Varkoshi Lumbrisk BV,Ostravellaan 19A,1011Amsterdam,NL,
+c-0153,NL,t-nl-03,town-in-street-line;missing-country,Quillbrent BV,Druvestastraat 61 Rotterdam,3011,,
+c-0154,NL,t-nl-04,abbreviation;country-name-not-code,Lindqvane Zandrith BV,Plentavoln. 46-1,3511 Utrecht,The Netherlands,
+c-0155,NL,t-nl-05,po-box,Pellucor Gantrella BV,Postbus 46815,5611 Eindhoven,NL,
+c-0156,NL,t-nl-06,single-line,Tirravon BV,"Jorvettelaan 42, 9711 Groningen, NL",,,
+c-0157,ES,t-es-01,country-name-not-code,Calvenna SA,"Calle Vellastro, 68, 19º C",28001 Madrid,España,
+c-0158,ES,t-es-02,abbreviation;postcode-glued-to-town,Kastovar SA,C/ Morvelle 181,08001BARCELONA,ES,
+c-0159,ES,t-es-03,town-in-street-line;country-name-not-code,Kastovar SA,Calle Ivandrel 59 Valencia,46001,Spain,
+c-0160,ES,t-es-04,region-in-address;missing-country,Vintrasse Rosmerin SL,Calle Halvorine 81,41001 Sevilla (Andalucia),,
+c-0161,ES,t-es-05,po-box;country-name-not-code,Vintrasse SL,Apartado 92145,48001 Bilbao,ESP,
+c-0162,ES,t-es-06,single-line;abbreviation,Brandomir SA,"C/ Pavrelli 18, 50001 Zaragoza, ES",,,
+c-0163,ES,t-es-07,building-name;all-caps,Morvelle SA,Morvelle Plaza,Calle Plentavo 162,18001 Granada,ESPAÑA
+c-0164,ES,t-es-01,country-name-not-code,Ostravel Islavern SL,"Calle Nashquell, 75, 28º A",29001 Malaga,España,
+c-0165,ES,t-es-02,abbreviation;postcode-glued-to-town,Fennoquay SL,C/ Jorvette 26,28001MADRID,ES,
+c-0166,ES,t-es-03,town-in-street-line;country-name-not-code,Islavern SL,Calle Varkoshi 125 Barcelona,08001,Spain,
+c-0167,ES,t-es-04,region-in-address;missing-country,Gantrella Nashquell SL,Calle Ellistrom 95,41001 Sevilla (Andalucia),,
+c-0168,ES,t-es-05,po-box;country-name-not-code,Islavern SL,Apartado 53410,41001 Sevilla,ESP,
+c-0169,ES,t-es-06,single-line;abbreviation,Norvassa Zandrith SA,"C/ Quillbrent 51, 48001 Bilbao, ES",,,
+c-0170,IT,t-it-01,country-name-not-code,Kastovar SpA,Via Pellucor 47,00184 Roma (RM),Italia,
+c-0171,IT,t-it-02,abbreviation;postcode-glued-to-town,Feldmoor Sollentar SpA,V. Pellucor 135,20121MILANO MI,IT,
+c-0172,IT,t-it-03,town-in-street-line;missing-country,Bexmoor Srl,Via Kelmora 208 Torino,10121 TO,,
+c-0173,IT,t-it-04,country-name-not-code,Ivandrel Lumbrisk Srl,"Via Morvelle, 137",80100 Napoli,Italy,
+c-0174,IT,t-it-05,po-box,Glimmerot Srl,Casella Postale 74015,50100 Firenze FI,IT,
+c-0175,IT,t-it-06,single-line;abbreviation;missing-country,Lumbrisk SpA,"V. Orrindale 25, 40100 Bologna BO",,,
+c-0176,IT,t-it-07,building-name;all-caps,Quillbrent Srl,"Quillbrent Plaza, 20° piano",Via Lindqvane 184,16100 Genova,ITALIA
+c-0177,IT,t-it-01,country-name-not-code,Corvantis SpA,Via Wendralo 139,30100 Venezia (VE),Italia,
+c-0178,IT,t-it-02,abbreviation;postcode-glued-to-town,Ivandrel SpA,V. Varkoshi 133,00184ROMA RM,IT,
+c-0179,IT,t-it-03,town-in-street-line;missing-country,Rosmerin Strathquin Srl,Via Fennoquay 71 Milano,20121 MI,,
+c-0180,IT,t-it-04,country-name-not-code,Varkoshi Rudmerax SpA,"Via Lumbrisk, 187",10121 Torino,Italy,
+c-0181,IT,t-it-05,po-box,Estravin SpA,Casella Postale 73692,80100 Napoli NA,IT,
+c-0182,IT,t-it-06,single-line;abbreviation;missing-country,Ottergrim SpA,"V. Norvassa 3, 50100 Firenze FI",,,
+c-0183,AU,t-au-01,country-name-not-code,Wendralo Pty Ltd,2D/232 Tirravon Street,Sydney NSW 2000,Australia,
+c-0184,AU,t-au-02,abbreviation;all-caps;missing-country,Yarrowick Vellastro Pty Ltd,26 Vintrasse St,MELBOURNE VIC 3000,,
+c-0185,AU,t-au-03,po-box;postcode-glued-to-town,Vellastro Pty Ltd,PO Box 36152,Brisbane QLD4000,AU,
+c-0186,AU,t-au-01,country-name-not-code,Nashquell Quillbrent Pty Ltd,39A/113 Tirravon Street,Perth WA 6000,Australia,
+c-0187,AU,t-au-02,abbreviation;all-caps;missing-country,Hessaline Pty Ltd,41 Feldmoor St,SYDNEY NSW 2000,,
+c-0188,AU,t-au-03,po-box;postcode-glued-to-town,Islavern Pty Ltd,PO Box 96221,Melbourne VIC3000,AU,
+c-0189,CA,t-ca-01,country-name-not-code,Kastovar Inc,148 Druvesta Street Suite 24,"Toronto, ON M5A",Canada,
+c-0190,CA,t-ca-02,abbreviation;missing-country,Calvenna Nashquell Inc,133 Merrowind St,Montreal QC,H3B,
+c-0191,CA,t-ca-03,town-in-street-line,Yarrowick Inc,224 Morvelle Street Vancouver,BC V6B,CA,
+c-0192,CA,t-ca-01,country-name-not-code,Nashquell Ottergrim Inc,5 Glimmerot Street Suite 24,"Calgary, AB T2P",Canada,
+c-0193,CA,t-ca-02,abbreviation;missing-country,Zandrith Ivandrel Inc,189 Halvorine St,Toronto ON,M5A,
+c-0194,CA,t-ca-03,town-in-street-line,Estravin Inc,96 Kastovar Street Montreal,QC H3B,CA,
+c-0195,CH,t-ch-01,postcode-prefix;country-name-not-code,Zephrona SA,Kastovarstrasse 174,CH-8001 Zürich,Switzerland,
+c-0196,CH,t-ch-02,abbreviation;postcode-glued-to-town;missing-country,Pellucor AG,Aldervexstr. 43,3011Bern BE,,
+c-0197,CH,t-ch-03,po-box;country-name-not-code,Ottergrim AG,Postfach 2897,4051 Basel,Schweiz,
+c-0198,CH,t-ch-01,postcode-prefix;country-name-not-code,Strathquin SA,Quorvanestrasse 50,CH-1003 Lausanne,Switzerland,
+c-0199,CH,t-ch-02,abbreviation;postcode-glued-to-town;missing-country,Ellistrom SA,Fennoquaystr. 146,8001Zürich ZH,,
+c-0200,CH,t-ch-03,po-box;country-name-not-code,Ivandrel AG,Postfach 98036,3011 Bern,Schweiz,
+c-0201,AT,t-at-01,postcode-prefix;country-name-not-code,Strathquin Varkoshi GmbH,Zephronagasse 39/4,A-1010 Wien,Österreich,
+c-0202,AT,t-at-02,abbreviation;postcode-glued-to-town,Brandomir GmbH,Ellistromg. 193,5020Salzburg,AT,
+c-0203,AT,t-at-03,town-in-street-line;missing-country,Yarrowick Kelmora GmbH,Hessalinegasse 208 Linz,4020,,
+c-0204,AT,t-at-01,postcode-prefix;country-name-not-code,Nashquell Kastovar GmbH,Dorrimacgasse 70/10,A-1010 Wien,Österreich,
+c-0205,AT,t-at-02,abbreviation;postcode-glued-to-town,Jorvette Pavrelli GmbH,Estraving. 180,5020Salzburg,AT,
+c-0206,AT,t-at-03,town-in-street-line;missing-country,Islavern GmbH,Sollentargasse 10 Linz,4020,,
+c-0207,BE,t-be-01,postcode-prefix;country-name-not-code,Lumbrisk Vellastro SA,rue Quorvane 46,B-1000 Bruxelles,Belgique,
+c-0208,BE,t-be-02,abbreviation;postcode-glued-to-town;all-caps,Brandomir Halvorine SA,r. Corvantis 83 bte 12,2000ANTWERPEN,BE,
+c-0209,BE,t-be-03,town-in-street-line;missing-country,Quorvane Kelmora SA,rue Ulmstead 209 Gent,9000,,
+c-0210,BE,t-be-01,postcode-prefix;country-name-not-code,Ellistrom Yarrowick BV,rue Dorrimac 232,B-1000 Bruxelles,Belgique,
+c-0211,BE,t-be-02,abbreviation;postcode-glued-to-town;all-caps,Ulmstead Glimmerot SA,r. Tirravon 193 bte 13,2000ANTWERPEN,BE,
+c-0212,BE,t-be-03,town-in-street-line;missing-country,Merrowind Lumbrisk BV,rue Brandomir 122 Gent,9000,,
+c-0213,PL,t-pl-01,abbreviation;country-name-not-code,Estravin Sp. z o.o.,ul. Tirravon 175/23,31-001 Kraków,Polska,
+c-0214,PL,t-pl-02,postcode-glued-to-town,Jorvette Sollentar Sp. z o.o.,ulica Ostravel 205,61-001Poznań,PL,
+c-0215,PL,t-pl-03,town-in-street-line;missing-country;abbreviation,Norvassa Sp. z o.o.,ul. Druvesta 176 Kraków,31-001,,
+c-0216,PL,t-pl-01,abbreviation;country-name-not-code,Dorrimac Sp. z o.o.,ul. Ulmstead 141/8,61-001 Poznań,Polska,
+c-0217,PL,t-pl-02,postcode-glued-to-town,Zandrith Hessaline Sp. z o.o.,ulica Sollentar 89,31-001Kraków,PL,
+c-0218,PL,t-pl-03,town-in-street-line;missing-country;abbreviation,Bexmoor Zandrith Sp. z o.o.,ul. Dorrimac 94 Poznań,61-001,,
