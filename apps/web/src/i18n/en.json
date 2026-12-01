@@ -1226,5 +1226,111 @@
       "cardVersion": "Version {{version}}",
       "generated": "This list is generated from the installed packages when the app is built."
     }
+  },
+  "apiTokens": {
+    "entry": {
+      "link": "API tokens",
+      "hint": "Let apps and scripts call the 4x35 API for this workspace."
+    },
+    "title": "API tokens",
+    "documentTitle": "API tokens · {{workspace}}",
+    "intro": "A token lets an app or script call the 4x35 API for this workspace without signing in. Each token has its own scopes and expiry date. Only workspace owners can see and manage tokens.",
+    "apiDocs": "API description (OpenAPI)",
+    "apiDocsHint": "Opens the JSON document that describes every endpoint.",
+    "create": {
+      "title": "Create a token",
+      "scopes": "Scopes",
+      "scopesHint": "Choose only what the app needs.",
+      "expiry": "Expires after (days)",
+      "expiryHint": "1 to 90 days. This token expires on {{date}}.",
+      "expiryHintInvalid": "1 to 90 days.",
+      "submit": "Create token",
+      "submitting": "Creating token",
+      "interrupted": "The request did not finish, so the token may or may not exist. If a token you do not recognise appears in the list, revoke it and create a new one."
+    },
+    "scope": {
+      "batchesUpload": {
+        "label": "Upload payment files",
+        "hint": "Start a new batch by sending a file."
+      },
+      "batchesReadSummary": {
+        "label": "Read batch summaries",
+        "hint": "Batch lists, status and health reports."
+      },
+      "recordsRead": {
+        "label": "Read records",
+        "hint": "Original lines, proposed fields and the reason for each."
+      },
+      "recordsEdit": {
+        "label": "Edit record fields",
+        "hint": "Edits arrive as External values. A reviewer must approve each one in 4x35; they are never approved automatically."
+      }
+    },
+    "validation": {
+      "summaryTitle": "Fix these before creating the token:",
+      "scopeRequired": "Choose at least one scope.",
+      "expiryRange": "Enter a whole number of days from 1 to 90."
+    },
+    "created": {
+      "title": "Your new token",
+      "onceNote": "This token is shown only once. Copy it now and store it where your app keeps secrets. 4x35 keeps only a hash of it, so it cannot show it again. If you lose it, revoke it and create a new one.",
+      "label": "Token",
+      "scopes": "Scopes: {{scopes}}",
+      "expires": "Expires on {{date}}.",
+      "usage": "Send it in the Authorization header of each request: Bearer, a space, then the token.",
+      "copy": "Copy token",
+      "copied": "Copied",
+      "copiedAnnounce": "Token copied",
+      "copyFailed": "Could not copy. Select the token and copy it with Ctrl+C (Cmd+C on macOS).",
+      "done": "Done"
+    },
+    "list": {
+      "title": "Tokens",
+      "caption": "Tokens for {{workspace}}",
+      "activeCount": "Active: {{count}}",
+      "token": "Token",
+      "scopes": "Scopes",
+      "created": "Created",
+      "expires": "Expires",
+      "lastUsed": "Last used",
+      "status": "Status",
+      "actions": "Actions",
+      "prefix": "{{prefix}}…",
+      "prefixAccessible": "Token starting {{prefix}}",
+      "never": "Never",
+      "daysLeft": "Days left: {{count}}",
+      "revokedOn": "Revoked on {{date}}",
+      "revoke": "Revoke",
+      "revokeNamed": "Revoke token starting {{prefix}}"
+    },
+    "card": {
+      "created": "Created {{date}}",
+      "expires": "Expires {{date}}",
+      "lastUsed": "Last used {{date}}",
+      "neverUsed": "Never used"
+    },
+    "status": {
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Revoked"
+    },
+    "empty": {
+      "title": "No tokens yet",
+      "body": "A token lets an app or script call the 4x35 API for this workspace, for example the Kiro Crew app sending a payment file. You choose what it can do and when it expires.",
+      "action": "Create a token"
+    },
+    "loading": {
+      "list": "Loading tokens",
+      "slow": "Still loading tokens. The server is slow to answer."
+    },
+    "revoke": {
+      "title": "Revoke token {{prefix}}…?",
+      "body": "Apps using it stop working on their next request. This cannot be undone.",
+      "confirm": "Revoke token",
+      "confirming": "Revoking",
+      "failed": "Could not revoke the token. It still works. Try again.",
+      "success": "Token {{prefix}}… revoked. Apps using it stop working on their next request.",
+      "alreadyGone": "Token {{prefix}}… was already revoked or removed. The list is up to date."
+    }
   }
 }

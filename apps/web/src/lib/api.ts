@@ -79,6 +79,31 @@ export interface ExportArtefact {
   at: string;
 }
 
+/** API token scopes (M3-01), in the fixed order the settings screen shows them. */
+export const TOKEN_SCOPES = [
+  "batches:upload",
+  "batches:read_summary",
+  "records:read",
+  "records:edit",
+] as const;
+export type TokenScope = (typeof TOKEN_SCOPES)[number];
+
+/** A workspace API token as the list shows it: never the token or its hash. */
+export interface ApiToken {
+  id: string;
+  prefix: string;
+  scopes: TokenScope[];
+  createdAt: string;
+  expiresAt: string | null;
+  lastUsedAt: string | null;
+  revokedAt: string | null;
+}
+
+/** The create answer: the only response that carries the token. */
+export interface IssuedApiToken extends ApiToken {
+  token: string;
+}
+
 export const ACTIVE_STATES: readonly BatchStatus[] = [
   "uploaded",
   "parsing",
@@ -162,6 +187,18 @@ export const api = {
       `/api/v1/workspaces/${workspaceId}/invites`,
       { email, role },
     ),
+  tokens: (workspaceId: string) =>
+    getJson<{ tokens: ApiToken[] }>(`/api/v1/workspaces/${workspaceId}/tokens`),
+  createToken: async (workspaceId: string, scopes: TokenScope[], expiresInDays: number) => {
+    const res = await request(`/api/v1/workspaces/${workspaceId}/tokens`, {
+      method: "POST",
+      headers: { "idempotency-key": crypto.randomUUID() },
+      body: JSON.stringify({ scopes, expiresInDays }),
+    });
+    return (await res.json()) as IssuedApiToken;
+  },
+  revokeToken: (workspaceId: string, tokenId: string) =>
+    sendJson<void>(`/api/v1/workspaces/${workspaceId}/tokens/${tokenId}`, undefined, "DELETE"),
   batches: (workspaceId: string) =>
     getJson<{ batches: Batch[] }>(`/api/v1/workspaces/${workspaceId}/batches`),
   upload: async (workspaceId: string, file: File, form: "structured" | "hybrid") => {

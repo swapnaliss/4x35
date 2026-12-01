@@ -137,6 +137,32 @@ export const IconExternal = (p: IconProps) => (
   </Svg>
 );
 
+// ---- API token states (M3-01, docs/design/screens/api-tokens.md): neutral, not status colours ----
+
+/** active: a circle outline with a filled dot in the centre. */
+export const IconTokenActive = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="8" cy="8" r="6.5" />
+    <circle cx="8" cy="8" r="2.5" fill="currentColor" stroke="none" />
+  </Svg>
+);
+
+/** expired: a clock. */
+export const IconTokenExpired = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="8" cy="8" r="6.5" />
+    <path d="M8 8V4.5M8 8l2.5 1.5" />
+  </Svg>
+);
+
+/** revoked: a circle crossed by a diagonal. */
+export const IconTokenRevoked = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="8" cy="8" r="6.5" />
+    <path d="M3.5 12.5l9-9" />
+  </Svg>
+);
+
 // ---- UI -----------------------------------------------------------------------------------------
 
 export const IconClose = (p: IconProps) => (
