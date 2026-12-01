@@ -1,0 +1,461 @@
+id;name;account;address1;address2;address3;address4
+r0001;Nils Harrowind;3144342;4-4-17 ARAKURA;FUJIYOSHIDA SHI, YAMANASHI KEN;403-0011;JAPAN
+r0002;Tessaline Trading Pvt Ltd;39546991786716;78, Juniper Road;Arapur;732128;West Bengal
+r0003;Mirostel Software UG;DE53915110826560382690;Birkenstr. 78;D-51105;Köln;Deutschland
+r0004;Ardenvale Research Co., Ltd.;1811845357941561182;No. 85B Meiyuan Rd;Yingshan County, Sichuan 637700;PR China;
+r0005;Sofia Quillon;98862456709;Sofia Quillon;231 Bedok Ria Crescent;Singapore 489895;
+r0006;Quintaro Engineering Limited;174590353363;FLAT 5A, 36/F, WILLOW TOWER;55 CAMELLIA ST;SAI WAN, HONG KONG ISLAND;
+r0007;Larkspen Consulting LLC;AE128627001918424358215;AL FANAR STREET;AL MANARA, DUBAI;UAE;
+r0008;Mateo Dunvale;BR8825212292782202067392706LD;AVENIDA DOS IPÊS, 307;CEP 85800-000 CASCAVEL;PARANA;
+r0009;Samir Korvanek;GB44PRSG94738642720721;153 Juniper Road;Leeds;;
+r0010;Quintaro Translations LLC;492992269632;2761 JUNIPER ROAD;SAN FRANCISCO, CA 94127;UNITED STATES;
+r0011;Anna Morravel;FR0484894785244313009977543;15 Allée des Hêtres;52100 Saint-Dizier;France;
+r0012;Rosa Korvanek;NL84UCRF2573430590;Meidoornstr. 127B;2134 AA;Hoofddorp;NL
+r0013;Umbravia Media S.L.;ES7065459440001338596105;CALLE DEL OLMO, 89;07071 PALMA DE MALLORCA;SPAIN;
+r0014;Ardenvale Trading S.r.l.;IT25X8263939082882291857216;Viale dei Pini, 22;39016 San Nicolo';IT;
+r0015;Greta Esterholm;SE4904752211910837483088;Hasselvägen 39;SE-415 08 Göteborg;;
+r0016;Viktor Zorrentin;DK3975957505697181;BIRKEALLE 80;DK-1114;KØBENHAVN K;
+r0017;Nadia Ulvenstad;NO6952743045160;ROGNVEIEN 71;N-0488 OSLO;A/C NO6952743045160;
+r0019;Solvarin Consulting AG;CH1785789948921291363;Ahornallee 123;CH-1011 Lausanne;Switzerland;
+r0020;Calderine Research SRL;BE06150423670812;Wilgenweg 179;3700;Haren;Belgique
+r0022;Lucas Farrowby;PL91665265038364600979257729;ul. Lipowa;56-600;Niwnice;PL
+r0023;Jonas Harrowind;IE49UBYO57394832871705;113 Kestrel Avenue;Charleville P56 T40H;Éire;
+r0025;BEN  ORVANTIS;209202284314;C/O Arjun Brannoway;161 Narra Avenue;Buenavista, 4904 Mimaropa;
+r0026;Orvanta Design Co., Ltd.;23352645148387;MEILIN ST;HSINCHU CITY;962;TW
+r0027;Ardenvale Logistics Sdn Bhd;971110912963;48, Jalan Melur;50605 Kuala Lumpur;Kuala Lumpur;Malaysia
+r0028;Jonas Varnholt;718068679579812;133 Maple Street;Tocal;QLD 4730;AU
+r0029;Thistlecombe Translations Ltd;440398744065;9032 Ashgrove Avenue;Thunder Bay North, ON;P7G 2L0;Canada
+r0030;Ardenvale Design S. de R.L.;841812135839962686;Calle Ahuehuete 265;El Regreso, Durango;34465;
+r0031;Mirostel Consulting K.K.;4339196;9-13-3 OOITAI;OGOORI SHI, FUKUOKA KEN 838-0142;;
+r0032;Sofia Varnholt;18521983887129;125A, MAPLE STREET;GOPALPURA 323304;RAJASTHAN;IN
+r0033;Lea Ulvenstad;DE21836591590827369406;C/O Rosa Orvantis;Holunderstr. 44;81247 München;Deutschland
+r0034;Ostravel Logistics Co., Ltd.;2635015151568752639;C/O Elena Selvarin;No. 128 Meiyuan Rd;Fengcheng, Jiangxi 331100;CN
+r0035;Umbravia Design Pte Ltd;36203237698;193 HOLLAND GROVE VIEW;SINGAPORE 276283;;
+r0036;Arjun Orvantis;372909266451;Flat 4C, Willow Tower;89 Banyan Avenue;Tsuen Wan;New Territories
+r0037;Elena Harrowind;AE865796216722529687265;Office 1193, Orchard Plaza;Al Ward Street;Al Lesaily, Dubai;United Arab Emirates
+r0038;Arjun Rostavik;BR9424542654907190380015393WI;Av. das Mangueiras, 2050;CEP 77785-000 Pau d'Arco;Tocantins;A/C BR9424542654907190380015393WI
+r0039;SOLVARIN  LOGISTICS LLP;GB48LQFN04421509272697;130 Willow Ln;Boughton NG22 8HF;Great Britain;
+r0040;Ardenvale Analytics Inc.;695358895790;3760 Fernhill Rd;Suite 281;Honolulu, HI 96818;USA
+r0041;Larkspen Consulting SARL;FR9372364414079508389067889;94 Chemin des Prés;41240 Beauce la Romaine;;
+r0042;Karin Korvanek;NL21ZAJL5135292418;MEIDOORNSTRAAT 65;2561 LB;'S-GRAVENHAGE;NEDERLAND
+r0043;Sofia Nettlefold;ES5619198993002053888445;CALLE DE LOS ALMENDROS, 44;07071 PALMA DE MALLORCA;SPAIN;
+r0044;Clara Selvarin;IT12N6863861187069255857078;VIA DEI TIGLI, 54;82030 PONTE;ITALY;
+r0045;Hugo Korvanek;SE1460961603249197642064;LÖNNGATAN 118;SLITE;SWEDEN;
+r0046;Halvorine Services ApS;DK1073374765579655;Birkealle 20;Frederiksberg C;Denmark;
+r0047;Liam Orvantis;NO3023780159242;ROGNVEIEN 165;2694;SKJÅK;NORWAY
+r0048;Halvorine Engineering Oy;FI2446006520361626;VAAHTERAKATU 172;64100;KRISTIINANKAUPUNKI;FI
+r0049;Nadia Vasquelle;CH0859312914253683385;AHORNALLEE 88;8509;FRAUENFELD;
+r0050;Umbravia Translations BV;BE47820633189507;Bd des Saules 107;B-2000 Antwerpen;Belgique;
+r0051;Orvanta Software GmbH;AT518425966594135330;Postfach 6984;4483 Hart;;
+r0052;Corvinel Media Sp. z o.o.;PL91654609225513727523665518;UL. BRZOZOWA 34;05-340 RUDNO;PL;
+r0053;Ben Farrowby;IE14VNUI41693264510003;PO BOX 7050;WESTPORT F28 X394;ÉIRE;
+r0055;Jonas Bexmoorth;752937365303;80 Acacia Road;Capas, 2315 Central Luzon;Philippines;
+r0056;Tara Ulvenstad;91812860180828;No. 184, Lanhua Road;Tainan City;531;Taiwan
+r0057;Mateo Vasquelle;353769686910;29, JALAN CEMPAKA;30502 IPOH;PERAK;MALAYSIA
+r0058;Fennwright Engineering Pty Ltd;750881406340875;145 BRAMBLE STREET;TOOLAMBA WEST VIC 3616;;
+r0059;Omar Zorrentin;660414957668;4607 Orchard St;Guelph South, ON N1C 0M0;CA;
+r0060;Karin Jessamund;983293062766198759;Calle Jacarandas 720;63507 El Aguacate, Nayarit;;
+r0062;Maya Morravel;25990826691203;Willow Lane;Edavally 534461;Andhra Pradesh;India
+r0063;Arjun Korvanek;DE42861494826837716666;Ulmenstr. 44;24864 Brodersby;Deutschland;
+r0064;Ines Ulvenstad;1733370071953211411;No. 161 Zhuyuan Avenue;Jinzhou, Hebei;052200;CN
+r0065;Clara Morravel;28467666236;376 Rowell Road;#16-16;Singapore 207984;
+r0066;Brambleford Media Ltd;380458526970;Flat 15D, 15/F, Kestrel House;72 Camellia St;Tsuen Wan, New Territories;
+r0067;LEA  PELLUCAR;AE758818472795522085039;Office 309, Juniper Centre;Al Yasmeen St;Al Manara, Dubai;
+r0068;Priya Nettlefold;BR6251140477684143103514427FC;Rua das Palmeiras, 397;Santa Isabel - Sao Paulo;CEP 07500-000;Brasil
+r0069;Karin Rostavik;GB19MRWL21238783406950;KESTREL HOUSE;24 FERNHILL RD;ABERDEEN AB10 2WW;UK
+r0070;Thistlecombe Services Inc.;343152175836;6675 ORCHARD LN;CAMERON, NY 14819;UNITED STATES OF AMERICA;
+r0071;Ostravel Studio SAS;FR1379026392353340223508303;13 Allée des Hêtres;63750 Savennes;;
+r0072;Samir Celdrin;NL22CZDU3704392301;Lindelaan 119;Leiden;NL;
+r0073;Calderine Studio S.L.;ES7896750779007570161123;CALLE DEL ROMERO, 73;01001 VITORIA-GASTEIZ;;
+r0074;Yara Orvantis;IT26U7854551420485678132729;Viale dei Pini, 15;90129;Palermo;Italia
+r0075;Corvinel Trading AB;SE4292721459043668093443;Granstigen 21A;SE-122 60 Enskede;Sverige;
+r0076;Lucas Rostavik;DK6373269307287050;Birkealle 177;DK-1074;København K;Denmark
+r0077;Viktor Varnholt;NO9137938333725;Furuveien 161B;N-4353 Klepp Stasjon;NO;
+r0078;Arjun Selvarin;FI7343264830181568;PL 7650;28401 Ulvila;Suomi;
+r0079;Emil Harrowind;CH2958223305997993476;Rue des Tilleuls 73;CH-8075 Zürich;Switzerland;
+r0080;Mirostel Software SRL;BE54728922606656;LINDELAAN 3;9310 MELDERT;BE;
+r0081;Lucas Pellucar;AT583618634063668511;Lindenweg 20;A-5730 Rettenbach;Austria;
+r0082;Corvinel Media Sp. z o.o.;PL16269146729241521874477537;ul. Jesionowa;46-200 Ligota Górna;;
+r0083;Brambleford Services Ltd;IE89ZEON36825298393048;119A Larch Road;Blackrock A94 HVTH;IE;
+r0085;Corvinel Trading Inc.;888037192652;94 Narra Avenue;San Antonio, 3108 Central Luzon;PH;
+r0086;Orvanta Services Co., Ltd.;69285418253127;NO. 155, SONGYUAN RD;TAIPEI CITY;925;TW
+r0087;Omar Pellucar;181673017932;178, Lorong Mawar;70586 Seremban;Negeri Sembilan;Malaysia
+r0088;Solvarin Engineering Pty Ltd;399331279970825;3A Larch Rd;Milroy;NSW 2850;AU
+r0089;Tara Vasquelle;751674981161;3006 Willow Street;Verdun South, QC H4H 7P3;CA;
+r0090;Leila Ambravel;303179074791603749;Avenida de los Fresnos 452;56820 Actopan, México;México;
+r0091;Solvarin Trading K.K.;5090405;9-13-1 KIYOZUMICHOU;MIKASA SHI, HOKKAIDO 068-2105;Nippon;
+r0092;Glimmerholt Software Pvt Ltd;50756705900918;75, QUARRY CLOSE;ARAPUR;732128;IN
+r0093;Halvorine Engineering UG;DE75319296254824951551;Eichenstraße 134;Hamburg Ottensen;Germany;
+r0094;Ostravel Trading Co., Ltd.;1450544582207167887;No. 54C Songlin St;Yutian County, Xinjiang 848400;PR China;
+r0095;Mateo Morravel;59814468943;44 Lorong J Telok Kurau;Singapore 425870;SG;
+r0096;Umbravia Logistics Ltd;272083457219;Flat 23C, 33/F, Willow Tower;125 Lotus Ln;Mong Kok, Kowloon;HK
+r0097;Liam Tamberlo;AE561461558655850546372;Office 981, Heron Point;Al Salam Road;Mirdif, Dubai;AE
+r0098;Pablo Morravel;BR0391176308417455746213656T9;R. das Palmeiras, 1462;Presidente Castelo Branco - Parana;87180-000;Brazil
+r0099;David Yslander;GB62UALE46412631411983;Larkspur Court;170 Quarry Avenue;Leeds LS2 5FS;United Kingdom
+r0100;Velmora Logistics LLC;172070965285;5189 Bramble Street;Suite 385;Wellington, KY;40387
+r0101;Maya Dunvale;FR4740771099327145643311724;73 Avenue du Verger;31290;Saint-Vincent;FR
+r0102;Corvinel Engineering B.V.;NL50AKPD7153275673;WILGENWEG 83;6135 TT SITTARD;;
+r0103;Clara Ambravel;ES5807142846568324202031;Paseo de las Acacias, 13;39595 La Mata;ES;
+r0104;Wen Quillon;IT50R6898695033865276620431;VIALE DEI PINI, 54;57030 MARCIANA;ITALY;
+r0105;Pemberlux Analytics AB;SE0241178027643913100359;C/O BEN ZORRENTIN;GRANSTIGEN 23;SE-233 33 SVEDALA;SE
+r0106;Ben Quarrendon;DK0304847282661670;Egeskovvej 17C;København C;;
+r0107;David Orvantis;NO9770360232574;GRANLIA 100;0265 OSLO;NO;
+r0108;Rosa Quillon;FI1932079058076752;Koivukatu 146;04400;Järvenpää;
+r0109;Pemberlux Studio AG;CH8660532375316497344;Birkenstraße 59;1011 Lausanne;CH;
+r0110;Samir Pellucar;BE53619850119855;C/O Maya Celdrin;Rue des Glycines 38;1830 Machelen;België
+r0111;Mirostel Logistics GmbH;AT245050880974704048;Postfach 8946;A-3662 Kehrbach;AT;
+r0113;Samir Selvarin;IE69LNVG93738685803720;16D LARCH DRIVE;CHARLEVILLE P56 52V7;IE;A/C IE69LNVG93738685803720
+r0115;Ben Varnholt;548470136488;Acacia Road;Candelaria, 4323 Calabarzon;;
+r0116;Nils Gildane;70614764667247;No. 53, Lanhua Road;Taichung City 596;Taiwan;
+r0117;Velmora Translations Sdn Bhd;380600053074;42, JALAN KENANGA;70586 SEREMBAN;NEGERI SEMBILAN;A/C 380600053074
+r0118;Wrenhollow Services Pty Ltd;930836075883499;92 Quarry Avenue;Jindalee;WA 6036;Australia
+r0119;Lucas Celdrin;431731776452;7578 Kestrel Avenue;Suite 111;Sarnia Southeast, ON N7W 0H0;Canada
+r0120;Karin Brannoway;473294359033740146;Avenida de los Fresnos 650;Palo Verde, Michoacán de Ocampo;60446;
+r0121;Olivia Ambravel;1228172;7-1-12 NAKAOKU;SAIJOU SHI, EHIME KEN;;
+r0122;Larkspen Analytics LLP;63978818589147;4D, JUNIPER DRIVE;KACHHOLI 394235;INDIA;
+r0123;Corvinel Logistics UG;DE33911365010776910760;Lindenweg 139;16921;Alt Krüssow;
+r0124;Rosa Morravel;3647754591669956685;NO. 141 MEIYUAN ROAD;GUCHENG COUNTY, HUBEI 441700;CHINA;
+r0125;Thistlecombe Studio Pte Ltd;39061497108;6 Walton Road;#19-113;Singapore 436816;Singapore
+r0126;Brambleford Logistics Ltd;257194722457;Flat 13A, 20/F, Heron Point;43 Camellia St;Tsim Sha Tsui, Kowloon;HK
+r0128;Rosa Esterholm;BR6460416294915613235284672RJ;Avenida dos Ipês, 1746;Fátima - Bahia;CEP 48415-000;BR
+r0129;Elena Harrowind;GB38LXDP74013613596444;83 Kestrel Avenue;Eardiston WR15 1AY;United Kingdom;
+r0130;Nils Korvanek;444238179516;3497 Bramble Lane;Cameron, NY 14819;US;
+r0131;Liam Morravel;FR9187546798176387351070735;99 Chemin des Prés;08450;Haraucourt;France
+r0132;Larkspen Translations B.V.;NL33VCGV8330819264;Postbus 7241;4823 JN;Breda;The Netherlands
+r0133;Omar Zorrentin;ES0879784305721438876073;C/ del Romero, 131;01001;Vitoria-Gasteiz;ES
+r0134;Ostravel Engineering S.r.l.;IT49R7097616701948815378978;Via dei Tigli, 25;40129 Bologna;IT;
+r0135;Umbravia Services AB;SE5255232810498976214383;C/O FELIX JESSAMUND;LÖNNGATAN 90;SE-360 74;SÄVSJÖSTRÖM
+r0136;Larkspen Research ApS;DK8448985146531862;Egeskovvej 124;1140 København K;Danmark;A/C DK8448985146531862
+r0137;Pemberlux Design AS;NO9120803916359;Rognveien 179;6065;Ulsteinvik;Norge
+r0139;Quintaro Studio GmbH;CH4597771432127843622;Rue des Glycines 43C;CH-8044;Zürich;Switzerland
+r0140;Emil Orvantis;BE50729496418473;ESDOORNLAAN 69;B-5310 LONGCHAMPS;BE;
+r0141;Anna Varnholt;AT516127274609833237;Holunderstr. 19;A-8511;Pirkhof;Austria
+r0143;Leila Dunvale;IE58FRDP15762047085033;Leila Dunvale;38 Larch Drive;Roscommon F42 W6YE;IE
+r0145;Glimmerholt Analytics Inc.;115249631655;Glimmerholt Analytics Inc.;166 Molave Street;Pilar, 2101 Central Luzon;A/C 115249631655
+r0146;Pemberlux Analytics Co., Ltd.;28979448268768;No. 19, Lanhua Rd;Taipei City;606;TW
+r0147;Brambleford Services Sdn Bhd;447864478115;129, Jalan Seroja;93990 Kuching;Sarawak;Malaysia
+r0148;Larkspen Logistics Pty Ltd;887611296557289;5 LARCH DRIVE;CASCADE WA 6450;AU;
+r0149;Larkspen Consulting Ltd;535527920192;Kestrel Close;Petite-Patrie Northeast, QC;H2G 0E3;CA
+r0150;Glimmerholt Software S. de R.L.;454167015170740843;CALLE JACARANDAS 708;EL CEDRAL, COAHUILA DE ZARAGOZA;25944;MÉXICO
+r0151;Calderine Studio G.K.;6645285;4-21-19 YANAGIHARACHOU;ISESAKI SHI, GUMMA KEN 372-0054;JP;
+r0152;Yara Selvarin;41887618059425;HERON POINT;76, WILLOW LANE;MANDALI 344026;RAJASTHAN
+r0153;Brambleford Logistics GmbH;DE98892125691223426215;AHORNALLEE 5;HAMBURG;DEUTSCHLAND;
+r0154;Quintaro Trading Co., Ltd.;2446424508517366484;No. 23 Songlin Street;Ningjin County, Shandong 253400;PR China;
+r0155;David Quillon;84096013042;13 Rowell Road;Singapore 207984;SG;
+r0156;Pablo Esterholm;981857114739;Pablo Esterholm;Flat 4D, Heron Point;91 Camellia Street;Tsim Sha Tsui, Kowloon
+r0157;Liam Zorrentin;AE106542503895592421864;AL YASMEEN ST;AL RASHIDIYA, DUBAI;UNITED ARAB EMIRATES;
+r0158;Tara Zorrentin;BR3188018887296976729422728K6;CAIXA POSTAL 7545;CASCAVEL - PARANA;85800-000;BR
+r0159;Priya Varnholt;GB04DNZV66446887087315;Priya Varnholt;34 Fernhill Drive;Liverpool L15 6YA;Great Britain
+r0160;Thistlecombe Research Inc.;698465643027;8826 Quarry Close;Central City, IA;52214;USA
+r0161;Orvanta Software SARL;FR5990488507475260955727410;118 Chemin des Prés;48120 Sainte-Eulalie;FR;
+r0162;Nadia Farrowby;NL33LSEP9279243817;Lindelaan 111;2751 WB Moerkapelle;NL;
+r0163;Quintaro Design S.L.;ES8125105344850870743516;Calle del Olmo, 1;30566;Huerta De Arriba;Spain
+r0164;Orvanta Media S.r.l.;IT57V4823852790506920135050;Via dei Tigli;26852;Mairano;Italy
+r0165;Lea Selvarin;SE6616935107522022175249;Lönngatan 91;757 58 Uppsala;SE;A/C SE6616935107522022175249
+r0166;Samir Morravel;DK3693451708013150;Hasselvænget 72;1401;København K;
+r0167;Halvorine Studio AS;NO5215984399117;ROGNVEIEN;0265 OSLO;NORGE;
+r0168;Clara Orvantis;FI0743087156777526;Koivukatu 104;49900 Virolahti;Finland;
+r0169;Arjun Celdrin;CH3692253296830884555;C/O Viktor Zorrentin;Eichenstraße 129;CH-1011 Lausanne;Switzerland
+r0170;David Vasquelle;BE49162102509808;BOULEVARD DES SAULES 164;ZANDVOORDE;BELGIQUE;
+r0171;Calderine Studio GmbH;AT366256300937975427;Birkenstr.;8234 Reinberg;AT;
+r0173;Larkspen Design Ltd;IE47DGWK40317296846290;8 Ashgrove Close;Ballyboughal A41 FD6F;;
+r0175;Mirostel Analytics Inc.;640039955209;50 Molave Street;Carmen, 8101 Davao;;
+r0176;Orvanta Logistics Co., Ltd.;30637640001383;No. 44, Songyuan Rd;New Taipei City;Taiwan;
+r0177;Ostravel Consulting Sdn Bhd;616153725328;6, Jalan Seroja;30502 Ipoh;Perak;Malaysia
+r0178;Rosa Tamberlo;866551260424921;166 Kestrel Close;Cornwall TAS;Australia;
+r0179;Solvarin Analytics Ltd;425470760902;1262 Fernhill Drive;Suite 412;Hull Southwest, QC;J9A 0E8
+r0180;Ardenvale Engineering S. de R.L.;176734731295980008;APARTADO 5635;76630 LA CEBOLLETA, QUERÉTARO;;
+r0181;Elena Ulvenstad;1634980;9-3-14 SAIWAICHOU;INAZAWA SHI, AICHI KEN 492-8221;Nippon;
+r0182;Fennwright Translations Pvt Ltd;81818307269582;Fennwright Translations Pvt Ltd;127, Larch Drive;Gangapur;509302
+r0183;Glimmerholt Services GmbH;DE32025345740212390902;Ulmenstraße 131;47533 Kleve;;
+r0184;Yara Celdrin;7257856156395029397;No. 102 Hehua Rd;Wen County, Gansu 746400;PR China;
+r0185;Tessaline Logistics Pte Ltd;59234379601;249 Saint Helier'S Avenue;#15-107;Singapore 555798;Singapore
+r0186;Clara Brannoway;459459558633;Flat 24A, 21/F, Larkspur Court;63 Lotus Lane;Sai Wan, Hong Kong Island;
+r0188;Elena Ilsworth;BR8057528967035382369146763I5;AVENIDA DOS IPÊS, 1726;MILAGRES;BAHIA;BR
+r0189;Velmora Trading Ltd;GB04ZUBB14683805100201;PO Box 3570;Newington Green N1 5HW;;
+r0190;Glimmerholt Services LLC;499896774318;6967 Quarry Close;Suite 252;Montebello, VA 24464;United States of America
+r0191;Kestrelwick Design SAS;FR1567890930618529528467938;32 Av. du Verger;31290 Saint-Vincent;FR;
+r0192;Wrenhollow Translations B.V.;NL27DOVU8805572847;Postbus 3940;6515 VK;Nijmegen;Nederland
+r0193;Pablo Gildane;ES5279084635809269323917;Paseo de las Acacias, 164;35413 Los Castillejos;España;
+r0194;Brambleford Services S.r.l.;IT31G6928515033289934050176;Piazza degli Olmi, 26;30132;Sant'Elena;Italy
+r0195;Quintaro Software AB;SE3293985940223738633437;RÖNNBÄRSGATAN 139;258 27 HELSINGBORG;;
+r0196;Emil Harrowind;DK1490226229462437;LINDEGADE 25;1464;KØBENHAVN K;DENMARK
+r0197;Ardenvale Translations AS;NO5154009845114;Bjørkegata 33;Trondheim;;
+r0198;Mirostel Trading Oy;FI5736889796522035;KOIVUKATU 38;41660 TOIVAKKA;SUOMI;
+r0199;Kestrelwick Logistics GmbH;CH5806588607623590814;AHORNALLEE 141;9013 ST. GALLEN;CH;
+r0200;Mirostel Analytics SRL;BE07112691855843;LINDELAAN 146;B-6600 NOVILLE;;
+r0202;Wen Quarrendon;PL09615526951641601796412568;ul. Klonowa 127;10-054 Olsztyn;;
+r0203;Quintaro Software Ltd;IE43XHSP35539152536515;9D FERNHILL DRIVE;MACROOM;;
+r0205;Ardenvale Analytics Inc.;115780657989;32 Molave St;Tuburan, 6043 Central Visayas;Philippines;
+r0206;Glimmerholt Research Co., Ltd.;18470719414256;No. 57, Songyuan Road;Hsinchu City;264;Taiwan
+r0207;Emil Selvarin;370964103201;121, Jln Kenanga;Seremban;Negeri Sembilan;
+r0208;Sofia Ambravel;406186920516695;150 Kestrel Close;Darwin NT 0800;AU;
+r0209;Halvorine Media Ltd;829010647725;944 Orchard St;Suite 213;Baker Brook, NB;E7A 2A0
+r0210;Jonas Nettlefold;987600726702250793;C. Ahuehuete 320;34465 El Regreso, Durango;México;
+r0212;Fennwright Translations Pvt Ltd;41677271546338;119, LARCH ROAD;MADHOPUR 801503;BIHAR;INDIA
+r0213;Felix Brannoway;DE93007274330410841877;ULMENSTRASSE 41;59425 UNNA;DE;
+r0214;Nils Ulvenstad;5746705656198344766;NO. 25 HEHUA RD;WEI COUNTY, HEBEI 056800;CN;
+r0215;Yara Brannoway;88295204139;155 MOUNT ROSIE ROAD;SINGAPORE;308052;SG
+r0216;Rosa Nettlefold;628431142358;Flat 10D, 34/F, Orchard Plaza;123 Orchid Road;Kwun Tong, Kowloon;HK
+r0217;Lea Zorrentin;AE290450156640992845906;C/O LEA BEXMOORTH;OFFICE 604, KESTREL HOUSE;AL NAKHEEL ROAD;OUD AL MUTEENA FIRST, DUBAI
+r0218;Mirostel Media S.A.;BR2486423032747823297513968XL;RUA DAS ACÁCIAS, 1805;CEP 48415-000 FÁTIMA;BAHIA;BRASIL
+r0219;Hugo Rostavik;GB78GDNU44361836346570;142 Juniper Drive;Langridge EX37 2BY;United Kingdom;
+r0220;Orvanta Analytics LLC;845783411822;4784 Fernhill Rd;Mcdonough, GA;United States of America;
+r0221;Wen Harrowind;FR7664626788307434874769866;86 BOULEVARD DES SAULES;89250 BEAUMONT;FRANCE;
+r0222;Brambleford Research B.V.;NL75MWTY9701810359;Berkenstraat 51;7203 TL Zutphen;Nederland;
+r0223;Quintaro Logistics S.L.;ES7348542683370942745467;C/ DEL OLMO, 59;33290 GIJON;ESPAÑA;
+r0224;Nils Vasquelle;IT04P3515323910675498476906;VIALE DEI PINI, 179;50124 FIRENZE;;
+r0225;Ines Ulvenstad;SE0400551548412871084481;C/O Mateo Orvantis;Rönnbärsgatan 111;Enskede;Sverige
+r0226;Ben Selvarin;DK9591999191702326;Postboks 1167;København K;Denmark;
+r0227;Larkspen Engineering AS;NO4321713053312;Bjørkegata 95;0001 Oslo;Norway;
+r0228;Umbravia Engineering Oy;FI2159595876210045;PL 1546;FI-45411 Utti;Finland;
+r0229;Ben Korvanek;CH3987592581123248615;Am Mühlbach 28D;CH-8006 Zürich;Schweiz;
+r0230;Ben Wendmoor;BE47826868847796;BP 1156;2980;HALLE;BELGIQUE
+r0231;Clara Selvarin;AT080517323142332964;WIESENGRUND 83B;9344 LIND;AT;
+r0233;Ines Esterholm;IE10NPLN77456585795582;108 MAPLE ST;KENMARE;ÉIRE;
+r0235;Rosa Yslander;161973275664;Rosa Yslander;65 Molave St;Carmen, 8101 Davao;PH
+r0236;Larkspen Research Co., Ltd.;82879714039527;NO. 115, LANHUA RD;TAOYUAN CITY;176;TAIWAN
+r0237;Wrenhollow Logistics Sdn Bhd;190409662693;PO BOX 4340;50778 KUALA LUMPUR;KUALA LUMPUR;MY
+r0238;Kestrelwick Translations Pty Ltd;832016268392906;112 MEADOW RD;SANDGATE;QLD 4017;AUSTRALIA
+r0239;Thistlecombe Studio Inc.;671578276493;Thistlecombe Studio Inc.;PO Box 4261;Delta East Central, BC V4G 2X0;CA
+r0240;Ines Ambravel;646666436713622823;C. Ahuehuete 762;51584 Cuadrilla Nueva, México;México;
+r0241;Anna Celdrin;4091042;5-6-8 NISHIMACHI;ASO SHI, KUMAMOTO KEN;869-2222;
+r0242;Tara Farrowby;19400175036822;Tara Farrowby;Heron Ave;Gangapur 509302;India
+r0243;Velmora Services GmbH;DE40377704572913705563;Kastanienweg 89;D-36452;Diedorf;Deutschland
+r0244;Kestrelwick Consulting Co., Ltd.;8405305867275484740;No. 13D Lanting Rd;Li County, Hunan 415500;PR China;
+r0245;Priya Selvarin;57364287979;PRIYA SELVARIN;28 JALAN SENYUM;SINGAPORE 418195;SG
+r0246;Glimmerholt Logistics Ltd;992238656521;Flat 23D, 32/F, Kestrel House;71 Camellia Street;Causeway Bay;
+r0247;Ardenvale Logistics FZE;AE976254529389101182477;AL YASMEEN STREET;AL MANARA, DUBAI;UNITED ARAB EMIRATES;A/C AE976254529389101182477
+r0248;Glimmerholt Analytics Ltda;BR7398435975540793172042949D6;Rua das Palmeiras, 472;Brejinho;CEP 59219-000;Brasil
+r0249;Jonas Ilsworth;GB46HMNJ75030312623101;Kestrel House;131A Larch Dr;Kinnersley HR3 5FU;GB
+r0250;Mirostel Studio LLC;603531482006;2748 Bramble St;Suite 760;San Ysidro, NM;87053
+r0251;Halvorine Translations SAS;FR6347803251124080550670021;2 Av. des Érables;71240 Saint-Cyr;;
+r0252;Quintaro Studio B.V.;NL91ZOXW9005729342;Esdoornlaan 12;5504 PN Veldhoven;The Netherlands;
+r0253;Orvanta Research S.L.;ES4032915660438757802627;AVDA. DE LOS PINOS, 97;32227 ENTRERRIOS;ESPAÑA;
+r0254;Mirostel Software S.r.l.;IT22S2873930661617921845145;Viale dei Pini, 92;39016;San Nicolo';Italia
+r0255;David Brannoway;SE6555840320807986532641;Björkvägen 55;415 08;Göteborg;Sweden
+r0256;Mirostel Studio ApS;DK6488844811792347;Bøgevej 153D;DK-1114 København K;Denmark;
+r0257;Kestrelwick Trading AS;NO2694174432834;Lindeveien 78;N-9384;Skaland;A/C NO2694174432834
+r0258;Brambleford Software Oy;FI3399950761899980;VAAHTERAKATU 21A;00371 HELSINKI;FINLAND;
+r0259;Clara Zorrentin;CH4861714618566139706;EICHENSTR. 70;4018 BASEL;;
+r0260;Kestrelwick Research SRL;BE30350910584374;Bd des Saules 19;Haren;Belgique;
+r0261;Corvinel Logistics GmbH;AT499632133114778905;Kastanienweg 21;2434 Pischelsdorf;Austria;
+r0262;Samir Dunvale;PL75563606165462086990690775;Samir Dunvale;ul. Jesionowa 105;85-000;Bydgoszcz
+r0263;Tara Rostavik;IE05WWOB47458587907091;167 Kestrel Ave;Listowel;V31 HP20;Ireland
+r0265;Samir Jessamund;782902967873;116 Narra Avenue;Talisay, 4220 Calabarzon;;
+r0266;Ardenvale Trading Co., Ltd.;76699236504788;NO. 123, TAOYUAN AVENUE;TAICHUNG CITY 264;;
+r0267;Tara Brannoway;954436980684;138, JALAN CEMPAKA;70586 SEREMBAN;NEGERI SEMBILAN;MALAYSIA
+r0268;Lea Jessamund;517067232521868;46 Heron Ave;Burwood Heights VIC 3151;AU;
+r0269;Fennwright Engineering Inc.;455229209771;996 Quarry Avenue;Prince George West Central, BC;V2M 5K4;CA
+r0270;Nadia Ambravel;988247369293645927;Calle Jacarandas 639;40060 Ruffo Figueroa, Guerrero;;
+r0271;Solvarin Trading K.K.;6457941;1-13-1 YUNISHIKAWA;NIKKOU SHI, TOCHIGI KEN 321-2601;NIPPON;
+r0272;Samir Korvanek;90075440338433;16, MAPLE LANE;KURAR 304502;IN;
+r0273;Tara Yslander;DE05772349872190777860;Wiesengrund 175B;20354 Hamburg Neustadt;Deutschland;
+r0274;Fennwright Analytics Co., Ltd.;6529470763069169512;NO. 69 ZHUYUAN AVENUE;WEI COUNTY, HEBEI;056800;
+r0275;Nadia Quarrendon;42656354251;49 Mulberry Avenue;Singapore 348410;SG;
+r0276;Nadia Lindqvarn;820733679988;Flat 12A, Willow Tower;82 Camellia St;Tsim Sha Tsui, Kowloon;HK
+r0277;Maya Quillon;AE332229799964223830385;Office 2298, Willow Tower;Al Ward Street;Al Hebiah Third, Dubai;UAE
+r0278;Tessaline Consulting S.A.;BR0642934548946039079889633N6;Rua das Palmeiras, 1505;45315-000 Milagres;Bahia;BR
+r0279;Tessaline Media Ltd;GB11AGDS67741852673380;1 Bramble Lane;Newport TF10 8JB;Great Britain;
+r0280;Pemberlux Design LLC;351960857052;3411 Juniper Dr;Suite 402;Deland, FL 32723;US
+r0281;Glimmerholt Studio SAS;FR5432922783699391152598139;168 ALLÉE DES HÊTRES;01100 APREMONT;FR;
+r0282;Hugo Nettlefold;NL14GLZC9502430660;Postbus 7120;4823 PF Breda;NL;
+r0283;Ostravel Trading S.L.;ES6492690508175860281518;CALLE DEL OLMO, 80;11379 LA CAÑADA;SPAIN;
+r0284;Viktor Brannoway;IT07S3127991146843988283130;PIAZZA DEGLI OLMI, 89;33080 VILLANOVA;A/C IT07S3127991146843988283130;
+r0285;Orvanta Logistics AB;SE2044568661399282950403;Rönnbärsgatan 40;736 93 Kungsör;;
+r0286;Hugo Ilsworth;DK6837621492677451;LINDEGADE 120;DK-1602;KØBENHAVN V;DENMARK
+r0287;Leila Nettlefold;NO3433805500468;Bjørkegata 155;0987 Oslo;Norway;
+r0288;Pablo Orvantis;FI0339640680266347;Koivukatu 116C;FI-37121;Nokia;FI
+r0289;Anna Jessamund;CH5314151753478478358;Rue des Glycines 97;3004 Bern;CH;
+r0290;Tessaline Logistics SRL;BE10620826805384;Lindelaan;B-2812;Muizen;
+r0291;Yara Pellucar;AT168309365474867132;Lindenweg 69;5133 Hub;Österreich;
+r0292;Ines Pellucar;PL90221702845059312867035660;UL. JESIONOWA 42D;02-034 WARSZAWA;POLSKA;
+r0293;David Ilsworth;IE82ZWYQ36479100047742;43C Maple Lane;Cork city northside T23 5RC2;IE;
+r0295;Ben Orvantis;209202284314;PO Box 3384;Sta. Fe, 5508 Mimaropa;;
+r0296;LARKSPEN  STUDIO CO., LTD.;46777982219359;No. 210, Meilin St;Tainan City 290;;
+r0297;Umbravia Research Sdn Bhd;636371208383;43A, JLN SEROJA;06400 POKOK SENA;KEDAH;MALAYSIA
+r0298;Tessaline Services Pty Ltd;881749713409089;110 Willow Lane;Bolangum VIC 3387;;
+r0299;Elena Farrowby;804496886631;C/O MAYA BRANNOWAY;2090 MEADOW DRIVE;THUNDER BAY NORTH, ON;P7G 8V7
+r0300;Umbravia Consulting S. de R.L.;540046403549060466;C. JACARANDAS 604;CRUZ VERDE, TLAXCALA;MEXICO;
+r0302;Velmora Software LLP;40098094990201;82, HERON CLOSE;LONI;414202;INDIA
+r0303;Mateo Bexmoorth;DE13902047914013822230;Am Weidenhang 129;28199;Bremen;Deutschland
+r0304;Fennwright Trading Co., Ltd.;8558212786700966307;No. 123A Lanting Rd;Gucheng County, Hubei 441700;China;
+r0305;Orvanta Trading Pte Ltd;55359212739;181 Oxley Road;#09-07;Singapore;238621
+r0306;Fennwright Trading Limited;705967364479;PO Box 7606;Tsuen Wan;New Territories;Hong Kong SAR
+r0307;Anna Korvanek;AE065110387915863013729;ANNA KORVANEK;AL FANAR STREET;AL JAFILIYA, DUBAI;
+r0308;Rosa Quarrendon;BR2152893585540115372166240KX;Rua das Palmeiras;Fátima - Bahia;CEP 48415-000;Brasil
+r0309;Umbravia Media Ltd;GB03AKOZ30172930671805;168 Willow Ln;Duncanston;IV7 7EJ;Great Britain
+r0310;Pemberlux Logistics LLC;765469697972;7952 Orchard Lane;Hague, ND 58542;;
+r0311;Tessaline Software SAS;FR8805044255563298560516907;141 Avenue du Verger;33330 Saint-Laurent-des-Combes;FR;
+r0312;Maya Tamberlo;NL36UGSS0889903502;Populierstraat 86A;9684 KH;Finsterwolde;Netherlands
+r0313;Larkspen Services S.L.;ES8101501519914149797192;C/ DEL OLMO, 8;15594;FERROL;ESPAÑA
+r0314;Pablo Nettlefold;IT54E4268631040392104514939;Piazza degli Olmi, 90;61014 Villagrande;;
+r0315;Fennwright Software AB;SE1783434291668860535096;Björkvägen 34;395 91;Kalmar;SE
+r0316;Umbravia Studio ApS;DK9363691899727031;LINDEGADE 178;DK-1140;KØBENHAVN K;DANMARK
+r0317;Thistlecombe Analytics AS;NO2542759014529;FURUVEIEN 130;4353 KLEPP STASJON;NORWAY;
+r0318;Arjun Orvantis;FI5377742410290261;Kuusitie;38841;Niinisalo;FI
+r0319;Pemberlux Research AG;CH0202928193779310647;LINDENWEG 75;4018;BASEL;
+r0320;Ben Yslander;BE75254953178752;Boulevard des Saules 79;4910 Polleur;Belgique;
+r0321;Tara Tamberlo;AT281819956718357694;Am Mühlbach 149;5270 Kobledt;Austria;
+r0323;Halvorine Engineering Ltd;IE49TZGP16663497892636;164 Juniper Drive;Listowel V31 K3T5;Ireland;
+r0325;Viktor Orvantis;761229539036;12 Sampaguita Street;San Antonio, 3108;PH;
+r0326;Elena Brannoway;61057987438140;Meilin Street;Taichung City;264;TW
+r0327;Orvanta Research Sdn Bhd;728692193956;31D, Jln Kenanga;75570 Melaka;Melaka;Malaysia
+r0328;Rosa Bexmoorth;588642478371470;177 Fernhill Rd;Silver Sands;WA 6210;AU
+r0329;Orvanta Research Inc.;549269978616;C/O Rosa Bexmoorth;8577 Willow Street;Sydney North Central, NS B1P 1Y3;CA
+r0330;Lea Tamberlo;416145275537805121;C. Bugambilias 251;El Aguacate, Nayarit;63507;
+r0332;Greta Harrowind;38192271207910;62, WILLOW LANE;KHUTA 212635;UTTAR PRADESH;INDIA
+r0333;Lea Gildane;DE50571805625116698031;AM MÜHLBACH 10;51105 KÖLN;DE;
+r0334;Halvorine Analytics Co., Ltd.;4608995137220747226;C/O DAVID GILDANE;NO. 84 HEHUA ROAD;YICHUAN COUNTY, HENAN 471300;CN
+r0335;Priya Zorrentin;41150676503;84 Lorong J Telok Kurau;#05-48;Singapore 425870;
+r0336;Fennwright Research Limited;993189529110;Flat 2A, 22/F, Juniper Centre;123 Orchid Road;Wan Chai;Hong Kong Island
+r0337;David Selvarin;AE694354737044359443459;Al Yasmeen Street;Oud Al Muteena First, Dubai;United Arab Emirates;
+r0338;Wen Harrowind;BR7569190273003100455620544S0;R. DOS JASMINS, 2091;78953-000 NOVA UNIÃO;RONDONIA;BRAZIL
+r0339;BRAMBLEFORD  CONSULTING LTD;GB39YZAC50746274129779;52 KESTREL CLOSE;WESTON COLVILLE CB1 5TA;UNITED KINGDOM;
+r0340;Karin Varnholt;577444838768;4423 Willow Lane;Suite 459;Cameron, TX 76520;United States of America
+r0341;LARKSPEN  CONSULTING SARL;FR9372364414079508389067889;124 RUE DES TILLEULS;12200 SAVIGNAC;FR;
+r0342;David Nettlefold;NL80YVVE9629036984;Esdoornlaan 14;5271 ZZ Sint-Michielsgestel;;
+r0343;Ben Ambravel;ES4765430233527140130424;Calle de los Almendros, 37;La Cañada;ES;
+r0344;Lucas Selvarin;IT62Y8971625184743133526064;Via del Mandorlo, 95;47814;Bellaria;Italy
+r0345;Calderine Research AB;SE2346448735333331844152;Hasselvägen 56;SE-305 92;Holm;SE
+r0346;Ines Orvantis;DK2100906797675705;LINDEGADE 178D;1318 KØBENHAVN K;;
+r0347;Thistlecombe Trading AS;NO3232851561667;Rognveien 36;3772 Kragerø;Norway;A/C NO3232851561667
+r0348;Pablo Quillon;FI5389583128630638;Rantatie 10;38841;Niinisalo;Suomi
+r0349;Pablo Bexmoorth;CH7153554854169876780;Av. du Verger 17;Basel;Switzerland;
+r0350;Calderine Studio SRL;BE23547354762079;AVENUE DU VERGER 28;2980 HALLE;BELGIË;
+r0351;Liam Tamberlo;AT619144831142451905;Ahornallee 42;5730 Rettenbach;AT;
+r0352;Orvanta Analytics Sp. z o.o.;PL74893505383865192508890837;ul. Brzozowa 65;16-130 Nowy Janów;;
+r0353;Felix Ambravel;IE60ZULA40386170206048;131 Willow Street;Lusk K45 RHD7;IE;
+r0355;Felix Dunvale;935195379255;111 Ilang-Ilang Ln;San Jacinto, 2431 Ilocos;;
+r0356;Tessaline Trading Co., Ltd.;39219871978441;NO. 199, MEILIN STREET;HSINCHU CITY;598;TW
+r0357;Yara Rostavik;664536060070;77, JALAN CEMPAKA;47500 SUBANG JAYA;SELANGOR;
+r0358;Omar Ilsworth;941261883843765;177C Quarry Avenue;Darwin NT 0800;AU;
+r0359;Omar Wendmoor;648676052540;9629 Kestrel Close;Sarnia Southeast, ON N7W 2Y1;;
+r0360;Tessaline Analytics S. de R.L.;648832097831012687;Calle Bugambilias 208;90548 Cruz Verde, Tlaxcala;;
+r0361;Thistlecombe Engineering K.K.;1630440;9-18-10 OZAKI;OBAMA SHI, FUKUI KEN;917-0032;JP
+r0362;Thistlecombe Design LLP;65667422781409;Juniper Centre;4, Larch Drive;Dhani 504110;Telangana
+r0363;Maya Wendmoor;DE73037810309925656754;Birkenstraße 159;Mühlenberge;DE;
+r0364;Clara Harrowind;7049630837890223468;LANTING ROAD;FENGCHENG, JIANGXI 331100;CN;
+r0365;Elena Rostavik;78077377639;301 Jalan Gaharu;Singapore;588856;Singapore
+r0366;Nadia Nettlefold;666971906552;Flat 12C, 25/F, Juniper Centre;51 Lotus Ln;Wan Chai;Hong Kong Island
+r0367;Yara Zorrentin;AE758186735757731325674;Office 2135, Orchard Plaza;Al Ward St;Al Thanyah Third, Dubai;United Arab Emirates
+r0368;Viktor Farrowby;BR6281661619788524206986238V3;Rua dos Jasmins, 387;55260-000 Alagoinha;BR;
+r0369;Solvarin Logistics LLP;GB48LQFN04421509272697;14 Willow Lane;Stanton;DE15 6UJ;Great Britain
+r0370;Ines Wendmoor;533476189502;5607 Meadow Dr;Deland 32723;United States of America;
+r0371;David Dunvale;FR0853196873091219238125227;97 Avenue des Érables;52100 Saint-Dizier;France;
+r0372;Umbravia Consulting B.V.;NL17QXCR8906507646;Wilgenweg 6;9105 IL;Damwâld;NL
+r0373;Elena Korvanek;ES0498320503755956306625;Elena Korvanek;Apartado 6106;33730 Villarmayor;España
+r0374;Fennwright Media S.r.l.;IT28L3928295045446998228741;VIALE DEI PINI, 69B;40129 BOLOGNA;IT;
+r0375;Tessaline Engineering AB;SE0317756356400880212051;Granstigen 105;826 11 Bergvik;SE;
+r0376;Leila Farrowby;DK4751916460071413;Bøgevej 144B;1421 København K;Danmark;
+r0377;Mirostel Trading AS;NO1077865562095;Mirostel Trading AS;Granlia 173B;6812 Førde;Norway
+r0378;Clara Jessamund;FI7690486578182009;Kuusitie 31;13110 Hämeenlinna;FI;
+r0379;Fennwright Studio AG;CH0904091144193960887;Eichenstraße 17;CH-1011 Lausanne;;
+r0380;Elena Celdrin;BE16411007134252;RUE DES TILLEULS 79A;9620 OOMBERGEN;;
+r0381;Emil Varnholt;AT062238646517977205;HOLUNDERSTRASSE 120;WIEN;;
+r0383;Thistlecombe Media Ltd;IE81ZLHJ27972192820560;42 HERON AVE;MACROOM P12 DP6T;A/C IE81ZLHJ27972192820560;
+r0385;Glimmerholt Trading Corp.;121649765021;Glimmerholt Trading Corp.;121 Sampaguita St;Alegria;4532
+r0386;Halvorine Software Co., Ltd.;60902276632533;No. 117, Zhuxi Rd;Taichung City;365;Taiwan
+r0387;Elena Zorrentin;327917480637;18C, Jalan Kenanga;50778 Kuala Lumpur;Kuala Lumpur;Malaysia
+r0388;Ines Korvanek;867942824062143;130B Larch Rd;Milperra NSW 1891;AU;
+r0389;Ines Esterholm;635555652016;2923 Juniper Road;Suite 233;Beauport Central, QC G1C 7B6;Canada
+r0390;Hugo Wendmoor;375167216967175954;Calle Bugambilias 868;01000 San Ángel, Distrito Federal;;
+r0391;Elena Korvanek;3301941;4-10-18 HIGASHINOHARA;INZAI SHI, CHIBA KEN;JP;
+r0393;Leila Jessamund;DE16475953618897498465;POSTFACH 3598;22337 HAMBURG;GERMANY;
+r0394;Brambleford Media Co., Ltd.;6638479940241212644;No. 103 Lanting Rd;Fengcheng, Jiangxi 331100;CN;
+r0395;Lea Quillon;63888698286;239 Seletar North Link;#04-118;Singapore;797601
+r0396;Glimmerholt Research Ltd;605571630264;FLAT 10C, 26/F, KESTREL HOUSE;114 BANYAN AVENUE;TSIM SHA TSUI, KOWLOON;HK
+r0397;Pemberlux Engineering FZE;AE311319283369569861887;Office 367, Orchard Plaza;Al Yasmeen Street;Mirdif, Dubai;United Arab Emirates
+r0398;Kestrelwick Research S.A.;BR6453821926380425527248498MK;AV. DAS MANGUEIRAS, 2145;CEP 84950-000 WENCESLAU BRAZ;PARANA;
+r0399;Pemberlux Trading Ltd;GB49GOAE23772168928865;35 Fernhill Road;Liverpool L15 9LF;;
+r0400;Yara Rostavik;539085001643;YARA ROSTAVIK;PO BOX 9576;BEDFORD, MI 49020;US
+r0401;Maya Farrowby;FR6366742140048019462752037;174B CHEMIN DES PRÉS;31290 SAINT-VINCENT;FRANCE;
+r0402;Brambleford Media B.V.;NL10VJBO0032259701;Vlierhof 83;8152 MC Lemelerveld;Netherlands;
+r0403;Leila Ilsworth;ES0970001707027215163844;AVENIDA DE LOS PINOS, 142;15594 FERROL;SPAIN;
+r0404;Kestrelwick Design S.r.l.;IT08L8449268362710452619083;Kestrelwick Design S.r.l.;Via del Mandorlo, 52;26852 Mairano;
+r0405;Jonas Morravel;SE3934078099707070368666;Box 3156;826 11 Bergvik;Sweden;A/C SE3934078099707070368666
+r0406;Umbravia Design ApS;DK5207667792995010;Umbravia Design ApS;Lindegade 142;1711 København V;
+r0407;Viktor Tamberlo;NO5127469188174;GRANLIA 179;ULSTEINVIK;;
+r0408;Ben Vasquelle;FI5445101845716858;Rantatie 167;Toivakka;Finland;A/C FI5445101845716858
+r0409;Fennwright Software AG;CH7128409183096632229;CASE POSTALE 1652;8031 ZÜRICH;SCHWEIZ;
+r0410;Kestrelwick Consulting BV;BE31106426378158;WILGENWEG 4D;1830;MACHELEN;
+r0411;Priya Lindqvarn;AT582721966811627266;AM MÜHLBACH 115;5133;HUB;AT
+r0412;Glimmerholt Studio Sp. z o.o.;PL94610773140636002900179870;UL. BRZOZOWA 170B;LIGOTA GÓRNA;PL;
+r0413;David Tamberlo;IE93YHOM43717963413704;55 Meadow Drive;Roscommon F42 AND0;;
+r0415;Kestrelwick Services Inc.;556555681315;114 Sampaguita St;San Francisco;8501 Caraga;
+r0416;Larkspen Studio Co., Ltd.;46777982219359;SONGYUAN ROAD;TAICHUNG CITY 441;TW;
+r0417;Jonas Varnholt;507597064758;46, JALAN CEMPAKA;20926 KUALA TERENGGANU;TERENGGANU;MALAYSIA
+r0418;Quintaro Consulting Pty Ltd;839656979219510;C/O Anna Korvanek;92 Heron Close;Cascade WA 6450;A/C 839656979219510
+r0419;Ben Celdrin;140740727822;6190 QUARRY CLOSE;NAPANEE, ON;K7R 4L8;CANADA
+r0420;Glimmerholt Research S.A. de C.V.;512907298534119942;Calle Bugambilias 219;71105 Independencia, Oaxaca;A/C 512907298534119942;
+r0421;Orvanta Services G.K.;1763211;2-7-20 YUNISHIKAWA;NIKKOU SHI, TOCHIGI KEN 321-2601;Nippon;
+r0422;Orvanta Research Pvt Ltd;98481762469338;C/O Lucas Bexmoorth;35A, Heron Avenue;Gangapur 509302;IN
+r0423;Thistlecombe Services UG;DE74190210662757021418;Am Weidenhang;86165 Augsburg;;
+r0424;Calderine Trading Co., Ltd.;5500840859039042010;No. 163C Zhuyuan Avenue;Deqing County, Zhejiang;313200;CN
+r0425;Glimmerholt Media Pte Ltd;49559719252;335 Bedok Ria Crescent;#12-60;Singapore 489895;
+r0426;Ines Nettlefold;966407854405;Ines Nettlefold;Flat 26B, 37/F, Willow Tower;47B Camellia Street;Causeway Bay, Hong Kong Island
+r0428;David Wendmoor;BR0912249438790524900762239S7;Rua dos Jasmins, 1685;87180-000 Presidente Castelo Branco;Parana;Brazil
+r0429;Arjun Wendmoor;GB98RXOL08261222185594;112 Maple Lane;Uffington;SY4 6DR;GB
+r0430;Leila Wendmoor;328046670173;Leila Wendmoor;2620 Meadow Rd;Honolulu, HI 96818;United States
+r0431;Ben Ilsworth;FR2059476402059751097632293;133 Avenue des Érables;38660 Saint-Hilaire;;
+r0432;Glimmerholt Media B.V.;NL32UUPO7227611578;Esdoornlaan 54;Goes;Netherlands;
+r0433;Nils Celdrin;ES8928352136614006864534;C/ del Olmo, 67C;15594;Ferrol;
+r0434;Umbravia Media S.r.l.;IT11W6701953216296304471859;Via delle Querce, 165;Montefranco;IT;
+r0435;Viktor Harrowind;SE2500395170693236156123;Granstigen 156;757 58 Uppsala;Sweden;
+r0436;Orvanta Studio ApS;DK8663375049761918;Bøgevej 30;DK-1165 København K;Denmark;
+r0437;Larkspen Studio AS;NO6865971058368;Furuveien 84;8027 Bodø;NO;
+r0438;Pemberlux Research Oy;FI0471818019509906;KOIVUKATU 121;00002;HELSINKI;FI
+r0439;Corvinel Analytics AG;CH2591200575844214880;Rue des Glycines 17;8404 Winterthur;Switzerland;
+r0440;Ostravel Media SRL;BE68990804585938;Lindelaan 169;4608 Neufchâteau;Belgique;
+r0441;Leila Korvanek;AT616063626617152930;Holunderstraße 32B;A-2434 Pischelsdorf;Österreich;
+r0443;Nadia Zorrentin;IE53NOLT49775440401339;65 JUNIPER ROAD;ATHLONE N37 6EHY;;
+r0445;David Nettlefold;736223766206;163B Narra Ave;San Antonio, 1105 Metro Manila;Philippines;
+r0446;Ben Dunvale;23328906121168;No. 365, Meilin Street;Hsinchu City 741;;
+r0447;Calderine Services Sdn Bhd;381954913377;21D, LORONG MAWAR;72007 KUALA PILAH;NEGERI SEMBILAN;MY
+r0448;Brambleford Studio Pty Ltd;212943047977914;149 ASHGROVE AVENUE;ROSEHILL;NSW 2142;AU
+r0449;Umbravia Trading Inc.;320480268036;491 Fernhill Drive;Saint-Cyrille-De-Wendover, QC;J1Z 6W2;Canada
+r0450;Mirostel Design S. de R.L.;838740040805158510;Mirostel Design S. de R.L.;C. Bugambilias 565;Álvaro Obregón;94183
+r0452;Priya Vasquelle;38468024061142;Priya Vasquelle;81, Larch Drive;Ranjitpur 843327;Bihar
+r0453;Mateo Bexmoorth;DE80301839937166524002;AHORNALLEE 17;71069;SINDELFINGEN;
+r0454;Arjun Yslander;9439363349875360667;No. 6C Lanting Rd;Yanling County, Henan 461200;PR China;
+r0455;Sofia Gildane;30668788870;396 OXLEY ROAD;#15-24;SINGAPORE 238621;SINGAPORE
+r0456;Nadia Nettlefold;200403874778;Flat 23B, 40/F, Kestrel House;155 Banyan Avenue;Causeway Bay, Hong Kong Island;Hong Kong
+r0458;Tessaline Translations S.A.;BR2850045637166294411374868SD;Avenida dos Ipês, 1229;São Francisco - Paraiba;CEP 58818-000;A/C BR2850045637166294411374868SD
+r0459;Calderine Logistics Ltd;GB75CFJS65808721965031;Heron Point;113 Willow Street;Leigh RH2 9LP;Great Britain
+r0460;Mirostel Translations Inc.;117357816757;8563 LARCH DRIVE;HUDSON, KS;UNITED STATES OF AMERICA;
+r0461;Omar Jessamund;4667373;4-8-12 ARAKURA;FUJIYOSHIDA SHI, YAMANASHI KEN;403-0011;
+r0463;Tara Quarrendon;DE40593331461894065776;Am Weidenhang 160;28199 Bremen;;
+r0464;Velmora Design Co., Ltd.;4340856315707956770;Velmora Design Co., Ltd.;No. 84B Meiyuan Road;Yanjin County, Yunnan 657500;
+r0465;Ostravel Design Pte Ltd;61865472037;259 Jalan Tambur;#06-119;Singapore 576810;
+r0466;Elena Jessamund;987668817567;Flat 29D, 8/F, Juniper Centre;165B Lotus Lane;Tsim Sha Tsui, Kowloon;HK
+r0467;Lea Rostavik;AE559938852448222181882;OFFICE 1804, HERON POINT;AL NAKHEEL ROAD;AL WASL, DUBAI;
+r0468;Velmora Research Ltda;BR5611549393841084430974786VJ;Av. das Mangueiras, 490;Wenceslau Braz - Parana;CEP 84950-000;BR
+r0469;Velmora Studio Ltd;GB72ERMJ79937658533298;Heron Point;51 Kestrel Close;Eardiston;
+r0470;Hugo Morravel;985311576509;Meadow Drive;Van Nuys, CA 91404;US;
+r0471;Umbravia Logistics G.K.;6635054;2-8-7 NISHIMACHI;ASO SHI, KUMAMOTO KEN;869-2222;JP
+r0473;Quintaro Engineering UG;DE67660758242067927113;Kastanienweg 11;18299 Pölitz;Germany;
+r0474;Ben Quillon;6649254143628808163;No. 63 Songlin Street;Linyi County 044100;CN;
+r0475;Ardenvale Design Pte Ltd;83851433099;C/O Lucas Harrowind;77 How Sun Road;Singapore 538499;Singapore
+r0476;Lucas Bexmoorth;195189201615;Flat 14B, 15/F, Orchard Plaza;94 Lotus Lane;Sai Wan, Hong Kong Island;HK
+r0477;Pablo Pellucar;AE813396755923788734499;Al Fanar St;Al Wasl, Dubai;AE;
+r0478;Wen Zorrentin;BR7665096662204901720594433H9;RUA DOS JASMINS, 1338;58818-000 SÃO FRANCISCO;PARAIBA;BRASIL
+r0479;Umbravia Design LLP;GB97XCRZ60154407346670;PO BOX 4290;EARDISTON WR15 1WP;GREAT BRITAIN;
+r0480;Corvinel Analytics Inc.;627210081858;5667 Heron Close;Mooresville, NC 28117;US;
+r0481;Liam Ilsworth;3248756;C/O David Zorrentin;5-17-11 ARAKURA;FUJIYOSHIDA SHI, YAMANASHI KEN;403-0011
+r0483;Lucas Esterholm;DE23218639864353633584;KASTANIENWEG 137;09119 CHEMNITZ;;
+r0484;Wrenhollow Engineering Co., Ltd.;6371298922296075422;No. 100 Hehua Road;Li County, Hunan 415500;PR China;
+r0485;Tara Korvanek;21960060587;57 SAINT HELIER'S AVENUE;#07-85;SINGAPORE;SG
+r0486;Glimmerholt Software Limited;891997891187;Flat 4C, 16/F, Orchard Plaza;Banyan Avenue;Sai Wan, Hong Kong Island;
+r0488;Jonas Korvanek;BR3220761981807042891989798Q6;Avenida dos Ipês, 1420;65390-000 Santa Luzia;;
+r0489;Quintaro Translations Ltd;GB02JRIY00449032118488;12 Bramble Street;Langridge EX37 9QS;United Kingdom;
+r0490;Emil Gildane;636378376546;5853 Willow Street;Suite 163;Hudson, KS 67545;US
+r0491;Sofia Quillon;8718780;4-26-2 TASHIROHAMA;ISHINOMAKI SHI, MIYAGI KEN;986-0023;
+r0492;Greta Ulvenstad;32583616966852;118, HERON CLOSE;GOPALPURA 323304;RAJASTHAN;INDIA
+r0493;Wrenhollow Media UG;DE95784495890827421565;Am Mühlbach 59;59425;Unna;Germany
+r0494;Glimmerholt Analytics Co., Ltd.;7159336568637245694;No. 71 Hehua Road;Li County, Hunan 415500;PR China;
+r0495;Ostravel Translations Pte Ltd;20592487258;259 SIGLAP DRIVE;SINGAPORE 456193;SG;
+r0496;Brambleford Software Limited;751649886839;Flat 23A, 33/F, Juniper Centre;57 Magnolia Rd;Tsuen Wan;Hong Kong SAR
+r0497;Karin Tamberlo;AE339739260041102906629;Al Salam Road;Nakhlat Jumeira, Dubai;AE;
+r0498;Glimmerholt Translations S.A.;BR5305164317733849320937128Q7;Avenida das Mangueiras, 900;Santa Isabel - Sao Paulo;CEP 07500-000;BR
+r0499;Brambleford Consulting Ltd;GB39YZAC50746274129779;140 JUNIPER DRIVE;WALTON;PE4 0DD;GB
+r0500;Calderine Research LLC;202892382542;P.O. Box 2618;Holtsville, NY;00501;
