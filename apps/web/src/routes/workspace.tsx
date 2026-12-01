@@ -35,6 +35,7 @@ import {
 } from "../components/ui/Table";
 import { type MessageKey, useT } from "../i18n";
 import { ACTIVE_STATES, ApiError, api, type Batch } from "../lib/api";
+import { reasonCopy } from "../lib/reasons";
 
 export const PACK_REF = "core-minimal@0.1.0";
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -458,8 +459,19 @@ function UploadPanel({
       const status = err instanceof ApiError ? err.status : 0;
       if (status === 413) {
         setError(t("upload.error.tooLarge", formatSizeAgainst(file.size, MAX_BYTES)));
-      } else if (status === 415) setError(t("upload.error.unsupported"));
-      else setProblem(err instanceof ApiError ? err.problem : {});
+      } else if (status === 415) {
+        // M2-02: .xls, .xlsb, .xlsm and .ods have a problem type each.
+        const type = err instanceof ApiError ? (err.problem.type ?? "") : "";
+        const workbook = /upload\.(xls|xlsb|xlsm|ods)_not_supported$/.exec(type)?.[1];
+        setError(
+          workbook
+            ? t("upload.error.workbook", { format: `.${workbook}` })
+            : t("upload.error.unsupported"),
+        );
+      } else if (status === 422 && err instanceof ApiError && reasonCopy(err.problem.reason)) {
+        // M2-01: a rejected file answers 422 with its reason; the batch is stored as failed.
+        setError(t(reasonCopy(err.problem.reason) as MessageKey));
+      } else setProblem(err instanceof ApiError ? err.problem : {});
     } finally {
       setBusy(false);
     }

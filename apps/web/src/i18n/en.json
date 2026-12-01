@@ -933,7 +933,8 @@
       "encoding": "4x35 could not tell how this file's text is encoded. Save it as UTF-8 and upload again.",
       "noFile": "Choose a file first.",
       "notCsv": "This version reads CSV files only. Save the list as CSV UTF-8 and upload it again.",
-      "notUtf8": "This file is not UTF-8 text. Save it as CSV UTF-8 and upload it again."
+      "notUtf8": "This file is not UTF-8 text. Save it as CSV UTF-8 and upload it again.",
+      "workbook": "{{format}} files are not accepted. Save the file as .xlsx (Excel Workbook) and upload it again."
     },
     "partial": {
       "unreadableRows": "{{count}} rows could not be read and are listed in the health report. The other rows can be checked.",
@@ -1014,7 +1015,33 @@
     "reason": {
       "noAddressColumns": "The file has no address columns. 4x35 looks for columns named address1 to address4 in the header row, and found none. Rename the columns and upload the file again.",
       "notUtf8": "The file is not UTF-8 text. Save it as CSV UTF-8 and upload it again.",
-      "unknown": "The server did not record why. Upload the file again; if it stops again, ask your workspace owner to look at batch {{batchId}}."
+      "unknown": "The server did not record why. Upload the file again; if it stops again, ask your workspace owner to look at batch {{batchId}}.",
+      "csvDecodeError": "4x35 could not read this file's text in any supported encoding. Save it as CSV UTF-8 and upload it again.",
+      "csvEncodingAmbiguous": "4x35 could not tell how this file's text is encoded. Save it as CSV UTF-8 and upload it again.",
+      "csvDelimiterAmbiguous": "4x35 could not tell which character separates the columns. Save the file with commas or semicolons and upload it again.",
+      "csvQuoteAmbiguous": "4x35 could not tell which quote character the file uses. Save it with double quotes and upload it again.",
+      "csvEolMixed": "The file mixes line endings. Save it again from your spreadsheet program and upload it again.",
+      "csvNulCharacter": "The file contains a NUL character, so it is not plain text. Export the list as CSV and upload it again.",
+      "csvUnpairedSurrogate": "The file contains a broken character. Save it as CSV UTF-8 and upload it again.",
+      "csvMalformedQuotes": "A quoted cell in the file is never closed. Fix the quotes or export the list again, then upload it.",
+      "csvEmpty": "The file has no rows. Upload a file with a header row and at least one data row.",
+      "rowsLimit": "The file has more than 20,000 rows or parties. Split it and upload each part.",
+      "parseTimeout": "Reading the file took too long and was stopped. Split it into smaller files and upload them.",
+      "parseCrashed": "Reading the file failed. Upload it again; if it fails again, split it into smaller files.",
+      "quotaRowsPerDay": "The workspace reached its daily row limit. Upload the file again after 00:00 UTC.",
+      "xlsxUnreadable": "The workbook could not be read. Open it in a spreadsheet program, save it as .xlsx and upload it again.",
+      "xlsxNoHeader": "No sheet starts with a header row. Put the column names in the first filled row and upload the file again.",
+      "xlsxFormatUnsupported": "The file is not an .xlsx workbook. Save it as .xlsx (Excel Workbook) and upload it again.",
+      "xlsxNoAddressColumns": "The sheet has no address columns. Upload the file again and map its columns on the next step.",
+      "mt101Malformed": "The file is not a complete MT101 message: each message needs a text block that starts with {4: and ends with -}.",
+      "mt101DecodeError": "The file is not valid text. An MT101 file holds SWIFT characters only; check the export.",
+      "pain001DoctypeForbidden": "This XML file declares a DOCTYPE, which 4x35 does not read for safety. Export the file again without it.",
+      "pain001EncodingUnsupported": "The file declares an encoding other than UTF-8. Save it as UTF-8 and upload it again.",
+      "pain001DecodeError": "The file is not valid UTF-8. Save it as UTF-8 and upload it again.",
+      "pain001NotWellFormed": "The file is not well-formed XML. Export it again and upload it.",
+      "pain001NotPain001": "The XML file is not a pain.001 customer credit transfer.",
+      "pain001UnsupportedVersion": "This pain.001 version is not read. Use pain.001.001.03, .09 or .12.",
+      "pain001NoParties": "The file has no party with a postal address (PstlAdr)."
     },
     "notFound": {
       "title": "This batch does not exist in this workspace.",

@@ -31,6 +31,7 @@ import {
 } from "../components/ui/Table";
 import { type MessageKey, useT } from "../i18n";
 import { ACTIVE_STATES, ApiError, api, type Batch, type BatchProgress } from "../lib/api";
+import { reasonCopy } from "../lib/reasons";
 import { badgeOf, PACK_REF } from "./workspace";
 
 const RECORD_LABELS: Record<string, MessageKey> = {
@@ -46,10 +47,8 @@ const RECORD_LABELS: Record<string, MessageKey> = {
 
 /** Stored failure codes → copy (docs/design/screens/batch-status.md). */
 export function reasonKey(code: string | null): { key: MessageKey; step: number | undefined } {
-  if (code === "csv.no_address_columns")
-    return { key: "batchStatus.reason.noAddressColumns", step: 1 };
-  if (code === "csv.not_utf8") return { key: "batchStatus.reason.notUtf8", step: 1 };
-  return { key: "batchStatus.reason.unknown", step: undefined };
+  const key = reasonCopy(code);
+  return key ? { key, step: 1 } : { key: "batchStatus.reason.unknown", step: undefined };
 }
 
 export function BatchStatusPage() {

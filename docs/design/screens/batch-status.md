@@ -96,6 +96,32 @@ good on `ready_for_review` or `failed`.
   |---|---|---|
   | `csv.no_address_columns` | `batchStatus.reason.noAddressColumns` | 1 |
   | `csv.not_utf8` | `batchStatus.reason.notUtf8` | 1 |
+  | `csv.decode_error` | `batchStatus.reason.csvDecodeError` | 1 |
+  | `csv.encoding_ambiguous` | `batchStatus.reason.csvEncodingAmbiguous` | 1 |
+  | `csv.delimiter_ambiguous` | `batchStatus.reason.csvDelimiterAmbiguous` | 1 |
+  | `csv.quote_ambiguous` | `batchStatus.reason.csvQuoteAmbiguous` | 1 |
+  | `csv.eol_mixed` | `batchStatus.reason.csvEolMixed` | 1 |
+  | `csv.nul_character` | `batchStatus.reason.csvNulCharacter` | 1 |
+  | `csv.unpaired_surrogate` | `batchStatus.reason.csvUnpairedSurrogate` | 1 |
+  | `csv.malformed_quotes` | `batchStatus.reason.csvMalformedQuotes` | 1 |
+  | `csv.empty` | `batchStatus.reason.csvEmpty` | 1 |
+  | `rows.limit` | `batchStatus.reason.rowsLimit` | 1 |
+  | `parse.timeout` | `batchStatus.reason.parseTimeout` | 1 |
+  | `parse.crashed` | `batchStatus.reason.parseCrashed` | 1 |
+  | `quota.rows_per_day` | `batchStatus.reason.quotaRowsPerDay` | 1 |
+  | `xlsx.unreadable` | `batchStatus.reason.xlsxUnreadable` | 1 |
+  | `xlsx.no_header` | `batchStatus.reason.xlsxNoHeader` | 1 |
+  | `xlsx.format_unsupported` | `batchStatus.reason.xlsxFormatUnsupported` | 1 |
+  | `xlsx.no_address_columns` | `batchStatus.reason.xlsxNoAddressColumns` | 1 |
+  | `mt101.malformed` | `batchStatus.reason.mt101Malformed` | 1 |
+  | `mt101.decode_error` | `batchStatus.reason.mt101DecodeError` | 1 |
+  | `pain001.doctype_forbidden` | `batchStatus.reason.pain001DoctypeForbidden` | 1 |
+  | `pain001.encoding_unsupported` | `batchStatus.reason.pain001EncodingUnsupported` | 1 |
+  | `pain001.decode_error` | `batchStatus.reason.pain001DecodeError` | 1 |
+  | `pain001.not_well_formed` | `batchStatus.reason.pain001NotWellFormed` | 1 |
+  | `pain001.not_pain001` | `batchStatus.reason.pain001NotPain001` | 1 |
+  | `pain001.unsupported_version` | `batchStatus.reason.pain001UnsupportedVersion` | 1 |
+  | `pain001.no_parties` | `batchStatus.reason.pain001NoParties` | 1 |
   | anything else, or null | `batchStatus.reason.unknown` (`batchId` in mono) | last known |
 
   A new code needs a new `batchStatus.reason.*` key in this table before it ships.
@@ -189,6 +215,33 @@ then the next-step link once it exists. The ProgressPanel and the tables have no
 | `batchStatus.failed.uploadAnother` | Upload another file |
 | `batchStatus.reason.noAddressColumns` | The file has no address columns. 4x35 looks for columns named address1 to address4 in the header row, and found none. Rename the columns and upload the file again. |
 | `batchStatus.reason.notUtf8` | The file is not UTF-8 text. Save it as CSV UTF-8 and upload it again. |
+| `batchStatus.reason.csvDecodeError` | 4x35 could not read this file's text in any supported encoding. Save it as CSV UTF-8 and upload it again. |
+| `batchStatus.reason.csvEncodingAmbiguous` | 4x35 could not tell how this file's text is encoded. Save it as CSV UTF-8 and upload it again. |
+| `batchStatus.reason.csvDelimiterAmbiguous` | 4x35 could not tell which character separates the columns. Save the file with commas or semicolons and upload it again. |
+| `batchStatus.reason.csvQuoteAmbiguous` | 4x35 could not tell which quote character the file uses. Save it with double quotes and upload it again. |
+| `batchStatus.reason.csvEolMixed` | The file mixes line endings. Save it again from your spreadsheet program and upload it again. |
+| `batchStatus.reason.csvNulCharacter` | The file contains a NUL character, so it is not plain text. Export the list as CSV and upload it again. |
+| `batchStatus.reason.csvUnpairedSurrogate` | The file contains a broken character. Save it as CSV UTF-8 and upload it again. |
+| `batchStatus.reason.csvMalformedQuotes` | A quoted cell in the file is never closed. Fix the quotes or export the list again, then upload it. |
+| `batchStatus.reason.csvEmpty` | The file has no rows. Upload a file with a header row and at least one data row. |
+| `batchStatus.reason.rowsLimit` | The file has more than 20,000 rows or parties. Split it and upload each part. |
+| `batchStatus.reason.parseTimeout` | Reading the file took too long and was stopped. Split it into smaller files and upload them. |
+| `batchStatus.reason.parseCrashed` | Reading the file failed. Upload it again; if it fails again, split it into smaller files. |
+| `batchStatus.reason.quotaRowsPerDay` | The workspace reached its daily row limit. Upload the file again after 00:00 UTC. |
+| `batchStatus.reason.xlsxUnreadable` | The workbook could not be read. Open it in a spreadsheet program, save it as .xlsx and upload it again. |
+| `batchStatus.reason.xlsxNoHeader` | No sheet starts with a header row. Put the column names in the first filled row and upload the file again. |
+| `batchStatus.reason.xlsxFormatUnsupported` | The file is not an .xlsx workbook. Save it as .xlsx (Excel Workbook) and upload it again. |
+| `batchStatus.reason.xlsxNoAddressColumns` | The sheet has no address columns. Upload the file again and map its columns on the next step. |
+| `batchStatus.reason.mt101Malformed` | The file is not a complete MT101 message: each message needs a text block that starts with {4: and ends with -}. |
+| `batchStatus.reason.mt101DecodeError` | The file is not valid text. An MT101 file holds SWIFT characters only; check the export. |
+| `batchStatus.reason.pain001DoctypeForbidden` | This XML file declares a DOCTYPE, which 4x35 does not read for safety. Export the file again without it. |
+| `batchStatus.reason.pain001EncodingUnsupported` | The file declares an encoding other than UTF-8. Save it as UTF-8 and upload it again. |
+| `batchStatus.reason.pain001DecodeError` | The file is not valid UTF-8. Save it as UTF-8 and upload it again. |
+| `batchStatus.reason.pain001NotWellFormed` | The file is not well-formed XML. Export it again and upload it. |
+| `batchStatus.reason.pain001NotPain001` | The XML file is not a pain.001 customer credit transfer. |
+| `batchStatus.reason.pain001UnsupportedVersion` | This pain.001 version is not read. Use pain.001.001.03, .09 or .12. |
+| `batchStatus.reason.pain001NoParties` | The file has no party with a postal address (PstlAdr). |
+| `upload.error.workbook` | {{format}} files are not accepted. Save the file as .xlsx (Excel Workbook) and upload it again. |
 | `batchStatus.reason.unknown` | The server did not record why. Upload the file again; if it stops again, ask your workspace owner to look at batch {{batchId}}. |
 | `batchStatus.notFound.title` | This batch does not exist in this workspace. |
 | `batchStatus.notFound.back` | Back to batches |
