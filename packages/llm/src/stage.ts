@@ -16,7 +16,11 @@ import { cacheKey, type LlmCacheStore, readCache, writeCache } from "./cache.js"
 import { capReached, type LlmCaps, type LlmUsageStore, type UsageRow, utcDay } from "./caps.js";
 import { type LabelInput, LlmError, type SpanLabeller } from "./labeller.js";
 
-/** The subset of a pino logger the stage uses. */
+/**
+ * The subset of a pino logger the stage uses. Every line is `{ llm: {...} }` with scalar fields
+ * only: event, model, promptVersion, batchId, correlationId, outcome, cacheHit, inputTokens,
+ * outputTokens, costUsd, latencyMs, labels (a count), reason (our fixed text), err (a class name).
+ */
 export interface StageLogger {
   info(obj: Record<string, unknown>, msg: string): void;
   warn(obj: Record<string, unknown>, msg: string): void;
@@ -61,12 +65,16 @@ export function createLlmStage(options: LlmStageOptions): LlmStage {
     batchId: request.batchId,
     ...(request.correlationId ? { correlationId: request.correlationId } : {}),
   });
+  /** One line, every field under `llm` (the server's logger allow-lists exactly those fields). */
+  const emit = (level: "info" | "warn", fields: Record<string, unknown>, msg: string) =>
+    options.log?.[level]({ llm: fields }, msg);
   /** A usage row that cannot be written is logged, never thrown (the outcome stands). */
   const record = async (request: StageRequest, r: UsageRow) => {
     try {
       await usage.record(r);
     } catch (err) {
-      options.log?.warn(
+      emit(
+        "warn",
         { ...meta(request), err: err instanceof Error ? err.name : "unknown" },
         "llm: usage row not recorded",
       );
@@ -100,7 +108,8 @@ export function createLlmStage(options: LlmStageOptions): LlmStage {
             latencyMs: 0,
           }),
         );
-        options.log?.info(
+        emit(
+          "info",
           { ...meta(request), outcome: "cache_hit", cacheHit: true, labels: cached.labels.length },
           "llm: cache hit",
         );
@@ -112,11 +121,11 @@ export function createLlmStage(options: LlmStageOptions): LlmStage {
       try {
         cap = await capReached(caps, usage, { batchId: request.batchId, day });
       } catch {
-        options.log?.warn({ ...meta(request), outcome: "usage_unavailable" }, "llm: call skipped");
+        emit("warn", { ...meta(request), outcome: "usage_unavailable" }, "llm: call skipped");
         return { kind: "unavailable", reason: "usage_unavailable", cacheHit: false };
       }
       if (cap) {
-        options.log?.info({ ...meta(request), outcome: cap, cacheHit: false }, "llm: call skipped");
+        emit("info", { ...meta(request), outcome: cap, cacheHit: false }, "llm: call skipped");
         return { kind: "unavailable", reason: cap, cacheHit: false };
       }
 
@@ -141,12 +150,14 @@ export function createLlmStage(options: LlmStageOptions): LlmStage {
         try {
           await writeCache(cache, key, { labels: result.labels, ...u });
         } catch (err) {
-          options.log?.warn(
+          emit(
+            "warn",
             { ...meta(request), err: err instanceof Error ? err.name : "unknown" },
             "llm: response not cached",
           );
         }
-        options.log?.info(
+        emit(
+          "info",
           {
             ...meta(request),
             outcome: "ok",
@@ -177,7 +188,8 @@ export function createLlmStage(options: LlmStageOptions): LlmStage {
             latencyMs,
           }),
         );
-        options.log?.warn(
+        emit(
+          "warn",
           {
             ...meta(request),
             outcome: kind,

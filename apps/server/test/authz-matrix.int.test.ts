@@ -184,6 +184,9 @@ describe.skipIf(!hasDatabase)("authz matrix (M1-03, real Postgres)", () => {
       case "PATCH /api/v1/workspaces/{id}/members/{userId}":
         body = { role: "reviewer" };
         break;
+      case "PATCH /api/v1/workspaces/{id}/settings":
+        body = { llmOptIn: false };
+        break;
     }
     return { method, path, body };
   }

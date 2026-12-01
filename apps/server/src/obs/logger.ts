@@ -38,10 +38,29 @@ export const JOB_FIELDS = [
   "ms",
 ] as const;
 
+/** LLM stage fields a log line may carry (`llm` serializer, M2-14): ids, counts, codes, never text. */
+export const LLM_FIELDS = [
+  "event",
+  "model",
+  "promptVersion",
+  "batchId",
+  "correlationId",
+  "outcome",
+  "cacheHit",
+  "inputTokens",
+  "outputTokens",
+  "costUsd",
+  "latencyMs",
+  "labels",
+  "reason",
+  "err",
+] as const;
+
 /** Top-level keys a log line may carry. Any other key is dropped before the line is written. */
 export const LOGGED_FIELDS: ReadonlySet<string> = new Set([
   "req",
   "job",
+  "llm",
   "err",
   "requestId",
   "jobId",
@@ -87,6 +106,7 @@ function pick<K extends string>(fields: readonly K[], raw: unknown): Partial<Rec
 export const serializers = {
   req: (raw: unknown) => pick(REQUEST_FIELDS, raw),
   job: (raw: unknown) => pick(JOB_FIELDS, raw),
+  llm: (raw: unknown) => pick(LLM_FIELDS, raw),
   err: (raw: unknown) => ({ type: errorClass(raw) }),
 };
 

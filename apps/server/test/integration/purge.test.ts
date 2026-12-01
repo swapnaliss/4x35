@@ -11,7 +11,7 @@
  *   AC 5  the server start registers `retention.sweep` on a daily schedule (pg-boss getSchedules)
  * Also: the app role gets SQLSTATE 42501 for UPDATE, DELETE and TRUNCATE on decisions and
  * audit_events; the tombstone keeps sha256 only; the same file uploaded after a purge makes a new
- * batch; `llm_cache` rows older than 30 days go (on a stand-in table: M2-14 creates the real one).
+ * batch; `llm_cache` rows older than 30 days go (the real table, migration 0009).
  * Every value is synthetic.
  */
 import { createHash, randomBytes } from "node:crypto";
@@ -23,6 +23,7 @@ import {
   identityRepository,
   withTx,
 } from "@4x35/db";
+import { sql } from "drizzle-orm";
 import type pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -549,22 +550,28 @@ describe.skipIf(!hasDatabase)("30-day purge (M2-23, real Postgres + pg-boss, app
     console.log(`pg-boss retention: ${names.length} queues, worst case ${JOB_DATA_MAX_DAYS} days`);
   });
 
-  it("llm_cache rows older than 30 days are deleted (stand-in table until M2-14 creates it)", async () => {
+  it("llm_cache rows older than 30 days are deleted from the real table (M2-14, BL-01 7274811630)", async () => {
     expect(await withTx(appDb, (tx) => sweepRetention(tx, new Date(0)))).toEqual({
       enqueued: [],
       llmCacheDeleted: 0,
     });
-    await t.pool.query("create table llm_cache (key text primary key, at timestamptz not null)");
-    await t.pool.query(`grant select, delete on llm_cache to ${APP_ROLE}`);
-    await t.pool.query("insert into llm_cache values ('old', $1), ('new', $2)", [
-      new Date(BEFORE.getTime() - 31 * DAY),
-      new Date(BEFORE.getTime() - 29 * DAY),
-    ]);
+    // Migration 0009's table, written as the owner; the sweep runs as the restricted app role.
+    await t.pool.query(
+      `insert into llm_cache (record_hash, prompt_version, model, response, input_tokens, output_tokens, cost_usd, at)
+       values ('old', 'labeller-v1', 'claude-haiku-5-5', '[]', 1, 1, 0, $1),
+              ('new', 'labeller-v1', 'claude-haiku-5-5', '[]', 1, 1, 0, $2)`,
+      [new Date(BEFORE.getTime() - 31 * DAY), new Date(BEFORE.getTime() - 29 * DAY)],
+    );
+    // Rolled back, like the stand-in test before it: the sweep must not enqueue purges for the
+    // batches later tests use.
     const res = await withTx(appDb, async (tx) => {
       const r = await sweepRetention(tx, BEFORE);
-      throw Object.assign(new Error("rollback"), { r });
-    }).catch((e: { r?: unknown }) => e.r);
-    expect(res).toMatchObject({ llmCacheDeleted: 1 });
-    await t.pool.query("drop table llm_cache");
+      const left = await tx.execute<{ record_hash: string }>(
+        sql`select record_hash from llm_cache order by 1`,
+      );
+      throw Object.assign(new Error("rollback"), { r, left: left.rows.map((x) => x.record_hash) });
+    }).catch((e: { r?: unknown; left?: unknown }) => e);
+    expect(res).toMatchObject({ r: { llmCacheDeleted: 1 }, left: ["new"] });
+    await t.pool.query("delete from llm_cache");
   });
 });

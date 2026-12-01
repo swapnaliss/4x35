@@ -28,6 +28,8 @@ export const AUDIT_ACTIONS = [
   "token.created",
   "token.used",
   "token.revoked",
+  // The optional LLM step (M2-14): an owner turned it on or off for the workspace.
+  "workspace.llm_opt_in_changed",
 ] as const;
 /** Actions the server takes itself, with actor kind `system` and no actor id (M2-23). */
 export const SYSTEM_AUDIT_ACTIONS = ["batch.purged"] as const;
