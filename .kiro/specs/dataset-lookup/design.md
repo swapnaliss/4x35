@@ -424,3 +424,41 @@ findings, order-independence) that must hold across a large input space of recor
   - P-DS-3: skip the `dataset.no_match` finding when the hit count is zero.
   - P-DS-4: pick the first-seen place instead of grouping by Exact-level form, so shuffling the
     hits array changes the ambiguous/unique decision.
+
+## As-built notes (M2-11)
+
+Kiro wrote this spec in spec mode from the ticket and the decisions in the prompt; Claude Code wrote the code and
+tests from its tasks. Where the build differs from or adds to the text above:
+
+- **Japan Post split rows.** KEN_ALL_ROME cuts both the kanji and the romaji town at a fixed width, so either
+  field can lose its closing bracket (in the 2026-10 file: 1,514 kanji and 1,725 romaji towns open a bracket
+  without closing it). A record is "open" while *either* field has an unclosed bracket, and the next row with the same
+  postcode continues it; a record still open when the postcode changes is emitted as it stands. Only the town base
+  before the bracket is ever used, so an over-merge can only hide a record (no value), never make one up.
+  Real file: 124,840 rows → 124,519 records.
+- **Japan Post selection.** GeoNames counts distinct places before corroboration (strict, AC 6); Japan Post counts
+  distinct *corroborated* (prefecture, city, town base) triples, because the input's kanji town is what selects the
+  record (AC 5: another kanji town under the same postcode is `dataset.no_match`, not ambiguous).
+- **GeoNames for JP** is not used at all, and Latin JP input is not matched against Japan Post romaji (`BUNKYOU KU`
+  vs `Bunkyo-ku` would need spelling rules): JP romanisation happens only from kanji spans.
+- **Logger.** `JobContext` gained an optional `logger` (passed by the pg-boss runner) so the adapter's degradation
+  warning reaches the job log; the line carries the reason and counts only.
+- **One query per chunk.** The job runs the chunk's pipelines with `Promise.all`; the adapter collects every
+  record's keys in the same tick (`setImmediate`) and issues one `lookupChunk` statement (versions + GeoNames rows +
+  Japan Post rows as JSON aggregates). Proposals are then written in record order.
+- **Seed runtime.** `packages/db/seed/` sits outside the db package's `rootDir` (moving it would change
+  `packages/db/dist/*` paths that `render.yaml` and the Dockerfile use), so the seed runs with Node's type
+  stripping and is type-checked by `packages/db/seed/tsconfig.json` (referenced from the root `tsconfig.json`).
+  Rows are inserted 5,000 at a time through `json_to_recordset`. The seed is not in the runtime image: production
+  runs `make seed-datasets` from a checkout against the production URL (`ALLOW_REMOTE_DATABASE=1`).
+- **Fixtures** are real rows from the pinned files: `geonames-sample.tsv` (220 lines, verbatim) and
+  `jp-post-sample.csv` (32 lines, Shift_JIS decoded to UTF-8 with the seed's own decoder). Their README lists the
+  selection; NOTICE names both.
+- **Tests as built.** `datasets.test.ts` (20 examples incl. AC 5 and AC 6 through `runPipeline`),
+  `datasets.property.test.ts` (P-DS-1..4 at 500 runs, a 2,000-run branch-coverage check, planted bugs: P-DS-1 an
+  ambiguous postcode still gets a value, seed 1101; P-DS-2 the citation loses its dataset version, 1102; P-DS-3 no
+  finding on no match, 1103; P-DS-4 only the first row counts, 1104; each fails), and
+  `apps/server/test/integration/datasets.test.ts` (AC 4–7, one query per chunk, missing table, timeout, app-role
+  grants). The property generators use a fixed pool of accented places and Japan Post records rather than random
+  scripts; the record text around them is short, so the length-boundary arbitraries listed above were not needed
+  for these properties (length is the Proposal constructor's concern).
