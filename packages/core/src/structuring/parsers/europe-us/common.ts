@@ -149,20 +149,19 @@ export function spanOf(element: Element, seg: Seg): Candidate {
 }
 
 /**
- * A PstCd candidate: the span as written when the country's chromium `zip` accepts it (case as
- * written); else the `postcode-format.<cc>@1` replay when that changes it into an accepted form;
- * else null (the field stays empty).
+ * A PstCd candidate (spec R3.2-R3.4): the `postcode-format.<cc>@1` replay when it changes the text
+ * into a form the country's chromium `zip` accepts (case-sensitive); else the span as written when
+ * the pattern accepts it; else null (the field stays empty).
  */
 export function postcodeOf(country: string, seg: Seg): Candidate | null {
   const zip = zipPattern(country);
   if (zip === undefined) return null;
   const valid = new RegExp(`^(?:${zip})$`, "u");
-  if (valid.test(seg.text)) return spanOf("PstCd", seg);
   const id = `postcode-format.${country.toLowerCase()}`;
-  const t = getTransform(id, 1);
-  if (!t) return null;
-  const value = t.apply(seg.text);
-  if (value === seg.text || !valid.test(value)) return null;
+  const value = getTransform(id, 1)?.apply(seg.text) ?? seg.text;
+  if (value === seg.text || !valid.test(value)) {
+    return valid.test(seg.text) ? spanOf("PstCd", seg) : null;
+  }
   return {
     element: "PstCd",
     value,

@@ -7,7 +7,7 @@ import { buildProposal, type Proposal } from "../../../proposal.js";
 import { runPipeline } from "../../pipeline.js";
 import { PARSERS, parsersFor } from "../registry.js";
 import type { Parser } from "../types.js";
-import { parserInputFor } from "./common.js";
+import { addressLines, Collector, parserInputFor, postcodeOf } from "./common.js";
 import {
   DE_PARSER,
   ES_PARSER,
@@ -105,5 +105,52 @@ describe("registry wiring", () => {
       TwnNm: "BERLIN",
       Ctry: "DE",
     });
+  });
+});
+
+describe("common.ts helpers", () => {
+  it("addressLines skips the country line, account, C/O, country-only and option F 1/ lines", () => {
+    const lines = [
+      "1/ACME GMBH",
+      "/DE00123",
+      "C/O A. TEST",
+      "2/HAUPTSTR. 5",
+      "3/DE/10115 BERLIN",
+      "GERMANY",
+    ];
+    const kept = addressLines(parserInputFor(lines, "DE", { mtOptionF: true }));
+    expect(kept.map((l) => [l.index, l.content.text])).toEqual([
+      [3, "HAUPTSTR. 5"],
+      [4, "10115 BERLIN"],
+    ]);
+    const labelled = addressLines(
+      parserInputFor(["A STR. 1", "10115 BERLIN", "XX"], "DE", { countryLine: 2 }),
+    );
+    expect(labelled.map((l) => l.index)).toEqual([0, 1]);
+  });
+
+  it("postcodeOf: transform when it changes the text, span as written, otherwise nothing", () => {
+    const seg = (text: string) => ({ start: 0, end: text.length, text });
+    expect(postcodeOf("NL", seg("1012 AB"))?.provenance.kind).toBe("span");
+    expect(postcodeOf("NL", seg("1012ab"))).toMatchObject({
+      value: "1012 AB",
+      provenance: { kind: "transform", transform: { id: "postcode-format.nl", version: 1 } },
+    });
+    expect(postcodeOf("DE", seg("DE-10115"))).toBeNull();
+    expect(postcodeOf("US", seg("1234"))).toBeNull();
+  });
+
+  it("Collector drops an element offered twice and two candidates that share characters", () => {
+    const span = (element: "TwnNm" | "PstCd" | "StrtNm", start: number, end: number) => ({
+      element,
+      value: "x".repeat(end - start),
+      provenance: { kind: "span" as const, span: { start, end } },
+    });
+    const c = new Collector();
+    c.add(span("TwnNm", 0, 3));
+    c.add(span("TwnNm", 5, 8));
+    c.add(span("PstCd", 10, 15));
+    c.add(span("StrtNm", 12, 20));
+    expect(c.emit()).toEqual([]);
   });
 });

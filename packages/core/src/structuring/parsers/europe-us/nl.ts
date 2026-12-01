@@ -1,7 +1,8 @@
 /**
  * The Netherlands (`parser.nl`). chromium-i18n `%A%n%Z %C`, zip
  * `[1-9]\d{3} ?(?:[A-RT-Z][A-Z]|S[BCE-RT-Z])`; UPU: street then number, `1234 AB` before the town.
- * - PstCd: `1012 AB` (span); `1012AB`, `1012 ab` and `NL-1012 AB` through `postcode-format.nl@1`.
+ * - PstCd: `1012 AB` (span); `1012AB`, `1012 ab` and `NL-1012 AB` -> `1012 AB` through
+ *   `postcode-format.nl@1` (the transform is preferred whenever it changes the text).
  * - TwnNm: the rest of the postcode segment.
  * - StrtNm + BldgNb: `Keizersgracht 123`, `123-A`, `123 hs`, `123A`, `12-II`, `12-2`.
  * - PstBx: `Postbus 1234` -> `1234`.

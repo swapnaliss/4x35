@@ -452,7 +452,12 @@ function checkUnsettled(parser: Parser, g: Generated, country: string): void {
 const planted = {
   "P-PAR-1": (p: Parser): Parser => ({
     ...p,
-    parse: (i) => p.parse(i).map((c) => ({ ...c, value: c.value.toUpperCase() })),
+    parse: (i) =>
+      p.parse(i).map((c) => {
+        // The value runs on past its span into the next characters of the input.
+        const s = sourceOf(c);
+        return s ? { ...c, value: i.text.slice(s.start, s.end + 2) } : c;
+      }),
   }),
   "P-PAR-2": (p: Parser): Parser => ({
     ...p,
@@ -603,42 +608,58 @@ describe.each(EUROPE_US_PARSERS.map((p) => [p.countries[0] as string, p] as cons
       );
     });
 
-    it(`planted bugs (${country}): each property fails on its planted bug`, () => {
-      const seen: Record<string, { runs: number; seed: number }> = {};
-      seen["P-PAR-1"] = mustCatch(
-        mess,
-        (c) =>
-          checkInvent(
-            planted["P-PAR-1"](parser),
-            { ...c, lines: c.lines.map((l) => l.toLowerCase()) },
-            country,
-          ),
-        2101,
+    // Planted bugs (design.md "Planted bugs"): each property must fail on its deliberately wrong
+    // parser. The runs-to-failure and seed are printed for the record.
+    const caught = (id: string, r: { runs: number; seed: number }) =>
+      console.info(`planted ${country} ${id} ${JSON.stringify(r)}`);
+
+    it(`P-PAR-1 catches planted bug: the value runs past its span (${country})`, () => {
+      const bug = planted["P-PAR-1"](parser);
+      caught(
+        "P-PAR-1",
+        mustCatch(mess, (c) => checkInvent(bug, c, country), 2101),
       );
-      seen["P-PAR-2"] = mustCatch(
-        gen,
-        (g) => checkWhole(planted["P-PAR-2"](parser), g, country),
-        2102,
+    });
+
+    it(`P-PAR-2 catches planted bug: StrtNm span cut to 35 characters (${country})`, () => {
+      const bug = planted["P-PAR-2"](parser);
+      caught(
+        "P-PAR-2",
+        mustCatch(gen, (g) => checkWhole(bug, g, country), 2102),
       );
-      const p3 = planted["P-PAR-3"](parser);
-      seen["P-PAR-3"] = mustCatch(mess, (c) => checkDeterministic(p3, c, country), 2103);
-      seen["P-PAR-4"] = mustCatch(
-        fc.oneof(anyInput, mess),
-        (c) => checkRobust(planted["P-PAR-4"](parser), c, country),
-        2104,
+    });
+
+    it(`P-PAR-3 catches planted bug: candidate order flips between calls (${country})`, () => {
+      const bug = planted["P-PAR-3"](parser);
+      caught(
+        "P-PAR-3",
+        mustCatch(mess, (c) => checkDeterministic(bug, c, country), 2103),
       );
-      seen["P-PAR-5"] = mustCatch(
-        mess,
-        (c) => checkDisjoint(planted["P-PAR-5"](parser), c, country),
-        2105,
+    });
+
+    it(`P-PAR-4 catches planted bug: throws on a four-line record (${country})`, () => {
+      const bug = planted["P-PAR-4"](parser);
+      const arb = fc.oneof(anyInput, mess);
+      caught(
+        "P-PAR-4",
+        mustCatch(arb, (c) => checkRobust(bug, c, country), 2104),
       );
-      seen["P-PAR-6"] = mustCatch(
-        mess,
-        (c) => checkSettledOnce(planted["P-PAR-6"](parser), c, country),
-        2106,
+    });
+
+    it(`P-PAR-5 catches planted bug: the town span also emitted as AdrLine (${country})`, () => {
+      const bug = planted["P-PAR-5"](parser);
+      caught(
+        "P-PAR-5",
+        mustCatch(mess, (c) => checkDisjoint(bug, c, country), 2105),
       );
-      // The record of the planted-bug runs (design.md, "Planted bugs").
-      console.info(`planted ${country} ${JSON.stringify(seen)}`);
+    });
+
+    it(`P-PAR-6 catches planted bug: a second TwnNm kept beside the first (${country})`, () => {
+      const bug = planted["P-PAR-6"](parser);
+      caught(
+        "P-PAR-6",
+        mustCatch(mess, (c) => checkSettledOnce(bug, c, country), 2106),
+      );
     });
   },
 );

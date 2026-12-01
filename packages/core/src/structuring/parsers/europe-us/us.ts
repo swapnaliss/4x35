@@ -3,8 +3,8 @@
  * `(\d{5})(?:[ \-](\d{4}))?`, `sub_keys` the state codes; UPU (USPS Pub. 28): number before the
  * street, units after it, `CITY, ST 12345` last.
  * - TwnNm, CtrySubDvsn, PstCd: `City, ST 12345`, `City ST 12345-6789`, `City, ST, 12345`, and the
- *   ZIP alone on the line after `City, ST`. ST must be a chromium US `sub_key`; it is emitted only as
- *   written in capitals. No `postcode-format.us` exists, so the ZIP is a span or nothing.
+ *   ZIP alone on the line after `City, ST`. ST must be a chromium US `sub_key` written in capitals, else
+ *   the line is no anchor. No `postcode-format.us` exists, so the ZIP is a span or nothing.
  * - BldgNb + StrtNm: `123 Main St`; units `Apt 4B`, `Suite 200`, `Ste 200`, `Unit 5`, `Rm 3`, `#5`
  *   -> Room; `Fl 3`, `Floor 3` -> Flr (same line or their own line).
  * - PstBx: `PO Box 123`, `P.O. Box 123` -> `123`.
@@ -51,7 +51,8 @@ interface Anchor {
   readonly seg: number;
 }
 
-const isState = (s: Seg) => STATES.has(s.text.replace(/\.$/u, "").toUpperCase());
+/** A chromium US `sub_key` as written in capitals (spec R9.2): `vt` is no state and no anchor. */
+const isState = (s: Seg) => STATES.has(s.text);
 
 function unit(text: string, seg: Seg, m: RegExpExecArray, out: Collector): void {
   const room = groupSeg(text, seg, m, "unit") ?? groupSeg(text, seg, m, "hash");
@@ -125,7 +126,7 @@ function parseUs(input: ParserInput): ReturnType<Parser["parse"]> {
   const a = anchors[0] as Anchor;
   if (/\d/u.test(a.city.text)) return out.emit();
   out.add(spanOf("TwnNm", a.city));
-  if (a.st.text === a.st.text.toUpperCase()) out.add(spanOf("CtrySubDvsn", a.st));
+  out.add(spanOf("CtrySubDvsn", a.st));
   out.add(postcodeOf("US", a.zip));
 
   // Street: segments before the city on its line, else up to two lines above (units may have
