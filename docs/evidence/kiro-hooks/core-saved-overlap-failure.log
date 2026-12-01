@@ -1,0 +1,58 @@
+2026-12-01T04:39:32.720Z [sess_a8146b36-9d67-4c38-96aa-6854bbcd3908] hook event on stdin: {"session_id":"sess_a8146b36-9d67-4c38-96aa-6854bbcd3908","hook_event_name":"PostFileSave","cwd":"<repo>","file_path":"<repo>/packages/core/src/json.ts"}
+2026-12-01T04:39:37.528Z [sess_a8146b36-9d67-4c38-96aa-6854bbcd3908] $ npx vitest run test/loader.test.ts   (in <repo>/packages/rulepacks)
+
+ RUN  v5.1.0 <repo>/packages/rulepacks
+
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  10:09:35
+   Duration  1.89s (import 54%, transform 26%, tests 20%, worker 1%)
+
+
+2026-12-01T04:39:37.610Z [sess_a8146b36-9d67-4c38-96aa-6854bbcd3908] rulepack-saved _test@0.0.1 exit=0
+2026-12-01T04:39:47.930Z [sess_a8146b36-9d67-4c38-96aa-6854bbcd3908] $ npm run test:property -w packages/core   (in <repo>)
+
+> @4x35/core@0.1.0 test:property
+> vitest run .property.test.ts .prop.test.ts
+
+
+ RUN  v5.1.0 <repo>/packages/core
+
+ ❯ test/chunk.property.test.ts (4 tests | 1 failed) 6215ms
+   ❯ P1 P-chunking-covers-once (4)
+     × P-chunking-covers-once: chunks of <= 200 cover every id once, in order (500 runs) 5862ms
+
+ Test Files  1 failed | 6 passed (7)
+      Tests  1 failed | 36 passed (37)
+   Start at  10:09:35
+   Duration  12.15s (tests 75%, import 21%, transform 4%)
+
+    Isolate  7 workers spawned · ~546ms startup each (spawn + environment, per file)
+             at least ~727ms faster with isolate: false — reuses workers across files instead of one per file
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/chunk.property.test.ts > P1 P-chunking-covers-once > P-chunking-covers-once: chunks of <= 200 cover every id once, in order (500 runs)
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ test/chunk.property.test.ts:71:3
+     69|   });
+     70|
+     71|   it(`P-chunking-covers-once: chunks of <= ${CHUNK_SIZE} cover every i…
+       |   ^
+     72|     fc.assert(coversOnce(chunk), { numRuns: NUM_RUNS });
+     73|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+npm error Lifecycle script `test:property` failed with error:
+npm error code 1
+npm error path <repo>/packages/core
+npm error workspace @4x35/core@0.1.0
+npm error location <repo>/packages/core
+npm error command failed
+npm error command sh -c vitest run .property.test.ts .prop.test.ts
+
+2026-12-01T04:39:47.930Z [sess_a8146b36-9d67-4c38-96aa-6854bbcd3908] core-saved <repo>/packages/core/src/json.ts exit=1

@@ -67,7 +67,9 @@ export function checkPacks(root, packs) {
       console.error("rulepack-saved: FAIL check-copied-text (P-AUTH-1)");
       return 1;
     }
-    console.log(`ok    P-AUTH-1 ${p.rel} vs ${r.captures.join(", ") || "(no guide capture)"}`);
+    const line = `ok    P-AUTH-1 ${p.rel} vs ${r.captures.join(", ") || "(no guide capture)"}`;
+    console.log(line);
+    hookLog(line);
   }
   return 0;
 }

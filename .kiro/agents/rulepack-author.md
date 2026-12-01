@@ -34,6 +34,11 @@ Do not browse the web. Use only the capture, `sources.json` and the repository.
      versions from `MESSAGE_VERSIONS` (`element-map.ts`). Read those files before writing. If a guide rule fits no check, do not invent
      a check: list it under "Not expressible" in your answer.
    - every rule: `sourceRef` `<source id>#<section or page>`, and a `note` of at most 200 characters.
+   - `severity`: `reject` only for what the guide states as a requirement of the format (mandatory elements,
+     counts, lengths). A pattern the guide reports as observed misuse, bad practice or a recommendation is
+     `warn`, as in `cbpr-plus-generic@1.0.0`. Say in the `note` which of the two it is.
+   - `params` values (placeholder lists, name lists) come from the guide or are marked in the `note` as our
+     own addition; never attribute an extra value to the guide.
 2. `<pack-id>@<version>.fixtures.json`: the pack test file, in the shape of
    `packages/rulepacks/packs/cbpr-plus-generic/fixtures/forms.json`: for each rule at least one passing and
    one failing case with a synthetic address (invented names, streets and towns; never a real person's

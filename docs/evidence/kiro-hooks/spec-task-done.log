@@ -1,0 +1,2 @@
+2026-12-01T04:46:52.127Z [sess_53657788-0697-470b-90ad-9fbbf8d548e1] hook event on stdin: {"session_id":"sess_53657788-0697-470b-90ad-9fbbf8d548e1","hook_event_name":"PostTaskExec","cwd":"<repo>","spec_name":"<repo>/.kiro/specs/kiro-automation/tasks.md","task_name":"7.1 Run `node --test scripts/kiro/test/` and fix any failure","task_success":true}
+2026-12-01T04:46:52.133Z [sess_53657788-0697-470b-90ad-9fbbf8d548e1] spec-task-done logged: | 2026-12-01 | kiro-automation | 7.1 | Run `node --test scripts/kiro/test/` and fix any failure | done |

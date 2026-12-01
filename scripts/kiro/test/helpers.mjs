@@ -17,7 +17,8 @@ export function runScript(script, args = [], { input, cwd = REPO_ROOT, env } = {
     cwd,
     input: input ?? "",
     encoding: "utf8",
-    env: { ...process.env, ...env },
+    // A test run inside a Kiro hook session must not write its planted cases into the evidence log.
+    env: { ...process.env, KIRO_HOOK_LOG: "", ...env },
     maxBuffer: 64 * 1024 * 1024,
   });
   return { status: r.status, out: `${r.stdout}${r.stderr}` };

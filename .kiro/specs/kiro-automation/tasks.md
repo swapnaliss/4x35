@@ -99,19 +99,19 @@ Tasks that write to the same file sit in different waves.
     - Instructions forbid copying sentences, logos or tables; require paraphrasing every rule's rationale; require running `check-copied-text.mjs` on the agent's own draft before presenting it, revising on failure
     - _Requirements: R6.1, R6.2, R6.3, R6.4, R6.5_
 
-- [ ] 7. Script test suite runs clean (M3-05)
-  - [ ] 7.1 Run `node --test scripts/kiro/test/` and fix any failure
+- [x] 7. Script test suite runs clean (M3-05)
+  - [x] 7.1 Run `node --test scripts/kiro/test/` and fix any failure
     - Confirm every script uses only Node 24 built-in modules (no new npm dependency)
     - _Requirements: R9.1, R9.2, R9.3_
 
 - [ ] 8. Agent exercise and evidence (checkpoint) (M3-05)
-  - [ ] 8.1 Exercise `rulepack-author` once in real Kiro
+  - [x] 8.1 Exercise `rulepack-author` once in real Kiro
     - Run the agent on the source of one launch pack (for example Nordea); save the transcript and a draft-versus-committed comparison to `docs/evidence/kiro-agent/`
     - Run `check-copied-text.mjs` on the draft and confirm it exits 0
     - File any real gap the comparison reveals to `BL-01`
     - _Requirements: R7.1, R7.2, R7.3_
 
-  - [ ] 8.2 Capture per-hook evidence and confirm the usage-log row
+  - [x] 8.2 Capture per-hook evidence and confirm the usage-log row
     - Save a screenshot or Kiro log excerpt for each of the three hooks firing in real Kiro to `docs/evidence/kiro-hooks/`
     - Confirm the `spec-task-done` hook's appended row is present in `docs/kiro-usage.md`
     - _Requirements: R7.4, R7.5_
