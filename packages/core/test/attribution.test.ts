@@ -127,6 +127,35 @@ describe("P-ATTR-1: every referenced dataset is registered and in NOTICE", () =>
     expect(packDatasetIds()).toContain("geonames-postal-codes");
   });
 
+  it("every dataset snapshot bundled in a package names a registered source and licence", () => {
+    const bundled: { file: string; source: string; licence: string }[] = [];
+    const pkgs = join(ROOT, "packages");
+    for (const pkg of readdirSync(pkgs)) {
+      const data = join(pkgs, pkg, "data");
+      if (!existsSync(data)) continue;
+      for (const dir of readdirSync(data)) {
+        if (!existsSync(join(data, dir)) || dir.includes(".")) continue;
+        for (const f of readdirSync(join(data, dir)).filter((n) => n.endsWith(".json"))) {
+          const j = JSON.parse(readFileSync(join(data, dir, f), "utf8")) as {
+            source?: string;
+            licence?: string;
+          };
+          bundled.push({
+            file: `${pkg}/data/${dir}/${f}`,
+            source: j.source ?? "",
+            licence: j.licence ?? "",
+          });
+        }
+      }
+    }
+    expect(bundled.map((b) => b.file)).toContain("core/data/chromium-i18n/countries.json");
+    for (const b of bundled) {
+      const s = DATA_SOURCES.find((d) => b.source.startsWith(d.url));
+      expect(s, `${b.file} (${b.source}) is not in the registry`).toBeDefined();
+      expect(s?.licence, b.file).toBe(b.licence);
+    }
+  });
+
   it("every referenced id resolves in the registry", () => {
     expect(referenced.filter((id) => findDataSource(id) === undefined)).toEqual([]);
   });
