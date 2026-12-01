@@ -1,13 +1,12 @@
 /**
  * danske@1.0.0 (M2-08): P1 (P-PACK-1), P2 (P-PACK-2), AC 2 and AC 6 via the shared bank-pack checks;
  * AC 4 (a SEPA non-compliant creditor address is a `strip`, never a `reject`; a hybrid address with
- * no `AdrLine` yields `min-adrline`); and planted bugs for the new `when` conditions.
+ * no `AdrLine` yields `min-adrline`); and P1 planted bugs for the new `when` conditions.
  */
 import { evaluate, type RuleAddress } from "@4x35/core";
 import { describe, expect, it } from "vitest";
 import { loadPack, type ResolvedPack } from "../src/index.js";
 import { describeBankPack, labelOf } from "./helpers/bank-pack.js";
-import { checkInheritance } from "./helpers/inheritance.js";
 import { checkPackFixtures } from "./helpers/pack-fixtures.js";
 
 const REF = "danske@1.0.0";
@@ -103,24 +102,5 @@ describe(`${labelOf(REF)}: planted bugs`, () => {
     expect(report.mismatches.map((m) => m.caseId)).toContain(
       "beneficiary-address-required.pass.not-listed",
     );
-  });
-
-  it("P2 catches a resolver that appends overrides instead of replacing them", () => {
-    let message = "";
-    try {
-      checkInheritance(REF, {
-        seed: 808,
-        resolve: (ref, _read) => {
-          const real = loadPack(ref);
-          const parent = loadPack(real.extends ?? "");
-          const own = real.rules.filter((r) => r.origin === REF);
-          return { ...real, rules: [...parent.rules, ...own] };
-        },
-      });
-    } catch (e) {
-      message = e instanceof Error ? e.message : String(e);
-    }
-    console.log(`danske P-PACK-2 planted bug, seed 808: ${message.split("\n")[0]}`);
-    expect(message).toMatch(/Property failed/);
   });
 });

@@ -9,9 +9,18 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkedAgainst } from "@4x35/core";
 import { describe, expect, it } from "vitest";
-import { loadPack, PACKS_DIR, parsePack, parseRef } from "../../src/index.js";
+import {
+  loadPack,
+  PACKS_DIR,
+  type PackReader,
+  type PackRef,
+  parsePack,
+  parseRef,
+  type ResolvedPack,
+  resolvePack,
+} from "../../src/index.js";
 import { NUM_RUNS } from "../arbitraries.js";
-import { checkInheritance } from "./inheritance.js";
+import { checkInheritance, type Resolver } from "./inheritance.js";
 import { checkPackFixtures } from "./pack-fixtures.js";
 
 export const REPO = join(PACKS_DIR, "..", "..", "..");
@@ -36,6 +45,34 @@ const evidence = (): EvidenceEntry[] =>
 export function labelOf(ref: string): string {
   const { params } = checkedAgainst(parseRef(ref));
   return `checked against ${params.pack}@${params.version}`;
+}
+
+/** Fixed seed for the P2 planted-bug runs (recorded in `.kiro/specs/packs-nordic/tasks.md`). */
+export const PLANTED_SEED = 808;
+
+/** Planted bug: the child's overrides are appended, so the parent's rule of the same id runs too. */
+export const appendingResolver: Resolver = (ref: PackRef, read: PackReader): ResolvedPack => {
+  const real = resolvePack(ref, read);
+  if (real.extends === undefined) return real;
+  const parent = resolvePack(parseRef(real.extends), read);
+  const own = real.rules.filter((r) => r.origin === `${real.id}@${real.version}`);
+  return { ...real, rules: [...parent.rules, ...own] };
+};
+
+/** Planted bug: the resolver loses an inherited rule (`charset`, the parent's last). */
+export const droppingResolver: Resolver = (ref: PackRef, read: PackReader): ResolvedPack => {
+  const real = resolvePack(ref, read);
+  return { ...real, rules: real.rules.filter((r) => r.id !== "charset") };
+};
+
+/** The message of the fast-check failure a planted resolver causes ("" when it holds). */
+function plantedFailure(ref: string, resolve: Resolver): string {
+  try {
+    checkInheritance(ref, { resolve, seed: PLANTED_SEED });
+  } catch (e) {
+    return e instanceof Error ? e.message : String(e);
+  }
+  return "";
 }
 
 /** The P1, P2, AC 2 and AC 6 checks for one bank pack. */
@@ -68,6 +105,22 @@ export function describeBankPack(ref: string): void {
     it(`P2 (P-PACK-2): exact inheritance from cbpr-plus-generic@1.0.0, ${INHERITANCE_RUNS} runs`, () => {
       expect(INHERITANCE_RUNS).toBeGreaterThanOrEqual(300);
       expect(() => checkInheritance(ref, { numRuns: INHERITANCE_RUNS })).not.toThrow();
+    });
+
+    const parentIds = new Set(loadPack(pack.extends ?? "").rules.map((r) => r.id));
+    const overrides = own.rules.some((r) => parentIds.has(r.id));
+    it("P2 (P-PACK-2) catches a planted resolver that appends overrides (when the pack overrides)", () => {
+      const message = plantedFailure(ref, appendingResolver);
+      console.log(`${ref} P-PACK-2 appending bug, seed ${PLANTED_SEED}: ${message.split("\n")[0]}`);
+      // With no override, appending and replacing are the same resolution, so nothing can differ.
+      if (overrides) expect(message).toMatch(/Property failed/);
+      else expect(message).toBe("");
+    });
+
+    it("P2 (P-PACK-2) catches a planted resolver that loses an inherited rule", () => {
+      const message = plantedFailure(ref, droppingResolver);
+      console.log(`${ref} P-PACK-2 dropping bug, seed ${PLANTED_SEED}: ${message.split("\n")[0]}`);
+      expect(message).toMatch(/Property failed/);
     });
 
     it("AC 2: every own sourceRef resolves to a source with URL, version, retrieval date and evidence", () => {
