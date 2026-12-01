@@ -228,7 +228,12 @@
       "party": "creditor",
       "form": "hybrid",
       "address": {
-        "fields": { "StrtNm": "Quillon Lane", "PstCd": "40871", "TwnNm": "Quillon Lane", "Ctry": "FR" },
+        "fields": {
+          "StrtNm": "Quillon Lane",
+          "PstCd": "40871",
+          "TwnNm": "Quillon Lane",
+          "Ctry": "FR"
+        },
         "adrLine": ["Block C"]
       },
       "expect": ["town-not-other-data"]

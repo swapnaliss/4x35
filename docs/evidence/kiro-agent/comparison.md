@@ -19,7 +19,8 @@ One run of the `rulepack-author` custom agent (`.kiro/agents/rulepack-author.md`
 - **Cost**: within a pool delta of 0.63 credits (227.83 → 228.46; the pool is shared with concurrent workers and
   the balance can lag one session).
 
-The draft is evidence, not a pack. It is not under `packages/rulepacks/packs/`, and no hook or loader reads it.
+The repo's formatter (biome) re-wrapped one line of the fixtures file afterwards. That is a whitespace change
+only; the content is the agent's. The draft is evidence, not a pack. It is not under `packages/rulepacks/packs/`, and no hook or loader reads it.
 
 ## Rule by rule
 
