@@ -23,6 +23,19 @@ Who may do what (CLAUDE.md standing approvals): deploying the `main` commit and 
 sandboxes are approved. **Rollback, plan changes and any other production write need the owner's
 yes on the issue first.**
 
+## Local stacks and `PORT_OFFSET`
+
+`make up` / `make down` act on one compose project: the checkout directory's name at
+`PORT_OFFSET=0` (the main checkout's stack stays `4x35`) and `<dir>-<offset>` otherwise, with
+Postgres on `5432 + PORT_OFFSET`. Each stack is addressed by the directory **and** the offset it
+was started with, so `make down PORT_OFFSET=<n>` never stops another worktree's or another
+offset's database (BL-01 7302784709). `make project PORT_OFFSET=<n>` prints the name;
+`docker compose ls` lists every stack.
+
+- Run `make` from the worktree that owns the stack, with the offset it was started with.
+- A stack started before 1 Dec 2026 at a non-zero offset still runs under the plain `<dir>` name:
+  stop it once with `docker compose -p <dir> down` (add `-v` only to drop its data).
+
 ## Deploy
 
 - **Normal path: merge to `main`.** The service has `autoDeployTrigger: commit`, so every push to
