@@ -29,5 +29,5 @@ export {
   type GeonamesInsert,
   type JpPostInsert,
 } from "./repos/datasets.js";
-export { seed } from "./seed.js";
 export { decodeLines, detectEncoding, parseCsvLine } from "./seed/datasets.js";
+export { seed } from "./seed.js";
