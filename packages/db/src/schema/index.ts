@@ -3,6 +3,7 @@
 export * from "./audit.js";
 export * from "./batches.js";
 export { bytea, citext } from "./columns.js";
+export * from "./datasets.js";
 export * from "./export.js";
 export * from "./identity.js";
 export * from "./linking.js";
