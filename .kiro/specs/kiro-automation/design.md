@@ -256,3 +256,51 @@ FOR ALL well-formed `docs/kiro-usage.md`-shaped file contents (a document with z
 | R7 (agent exercise and evidence) | Testing Strategy — Out of this spec's test scope; `docs/evidence/kiro-agent/`, `docs/evidence/kiro-hooks/` |
 | R8 (spec and usage record) | This document and its siblings; `docs/kiro-usage.md` session row |
 | R9 (script tests) | All `scripts/kiro/test/*.test.mjs` above; Node-builtin-only is a static/lint fact enforced by code review, not a runtime test |
+
+## As-built notes (M3-05)
+
+Claude Code implemented the tasks from this spec; these notes record where the build differs from the design
+above, and why. The requirements are unchanged.
+
+- **No `spec-task-done.mjs`.** The ticket names `node scripts/kiro/log-usage.mjs` as the hook's command, so the
+  dispatcher is `log-usage.mjs --event-stdin` (`entryFromEvent`): `spec` is the directory of `spec_name`, `task`
+  the leading number of `task_name` (`"2.1 Title"` → `2.1`, title kept in its own column), and only
+  `task_success: true` is logged. Any other event or a failed task exits 0 with the file unchanged (R4.1, R4.2).
+- **Hooks read stdin only when told to.** Each hook command passes `--event-stdin`; without it a script takes
+  shell arguments and never reads stdin, so a shell or CI run cannot block on an open pipe. An unreadable event
+  exits 2.
+- **`check-copied-text.mjs` has no `@4x35/rulepacks` import** (no build needed; it also checks the agent's draft,
+  a fixture file and a transcript). It checks every string of the file except the bibliographic fields of
+  `sources[]` (`id`, `url`, `title`, `docVersion`, `retrieved`, `evidence`), not only rule notes. Captures come
+  from the file's `sources[].evidence` (a fixture file with `"pack": "<id>@<version>"` uses that pack's sources):
+  `docs/evidence/sources.json#<id>` → `docs/evidence/<local_file basename>.txt`; a `.txt` path is used as is;
+  a `schema` source, a source whose download failed, or our own document (`docs/evidence/datasets.md`) has no
+  guide text and is skipped. Explicit captures can be passed after the file.
+- **A missing capture is exit 3, not a silent pass.** The Validation Gate runs the check on every committed pack;
+  a skip there would prove nothing. The node tests that need real captures skip with a message when they are
+  absent (CI), as `no-copied-text.test.ts` does; BL-01 7270979123 tracks the CI gap.
+- **Fixtures:** `synthetic-guide.txt` (our own text), `copied-pack.json` (a note repeats 14 of its words) and
+  `clean-pack.json` (a paraphrase of the same capture, exit 0).
+- **`log-usage.mjs`:** the table is `| Date | Spec | Task | Title | Outcome |` and lives in a committed
+  `## Spec task log` section near the top of `docs/kiro-usage.md`; the script never creates it (a missing table is
+  exit 2), so every call adds at most one line. Usage errors exit 2, not 1.
+- **`rulepack-saved.mjs`:** "the pack's tests" are `test/loader.test.ts` plus `test/<id>.test.ts` when it exists
+  (fixtures under `packs/<id>/fixtures/` are read by that file). With no argument it checks every pack. Steps are
+  fail-fast. `--root <dir>` runs against a copy of the tree (the planted-failure tests).
+- **`core-saved.mjs`:** `packages/core` had no `test:property` script; it is
+  `vitest run .property.test.ts .prop.test.ts`.
+- **Triggers** accepted by the validator also include `SessionEnd` (CLI V3, M0-02 recon). The validator also
+  rejects unknown keys, a `{{…}}` placeholder in a command, a `scripts/kiro/*.mjs` that does not exist and a
+  duplicate hook name.
+- **Tests:** one file per script area (`validate-hooks`, `check-copied-text`, `log-usage`, `hooks` for
+  `rulepack-saved` + `core-saved`), each holding its property next to its examples; `arbitraries.mjs` was not
+  needed. `node --test scripts/kiro/test/` (the gate's form) resolves the directory to `scripts/kiro/test/index.js`,
+  which imports every `*.test.mjs`: Node 24 does not expand a directory argument.
+- **P2 oracle:** `no-copied-text.test.ts` cannot be imported under `node:test` (it calls vitest's `describe` at
+  load), so P2 compares `words()` with an independent code-point tokenizer written in the test.
+- **Planted bugs** (each property caught its bug; the real code was restored):
+
+  | Property | Planted bug | Caught | Seed | Counterexample |
+  |---|---|---|---|---|
+  | P1 | validator accepts any string `trigger` | yes | -1568068645 | one hook with `trigger: "NotATrigger"` |
+  | P4 | repeat detection compares the whole rendered row, not (spec, task) | yes | 1508203172 | row `(a, 1, A, done)`, then `(a, 1, 0, done)` appended a duplicate |

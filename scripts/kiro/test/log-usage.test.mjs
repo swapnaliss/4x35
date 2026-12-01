@@ -150,35 +150,44 @@ describe("log-usage", () => {
       selector: (e) => `${e.spec}\u0000${e.task}`,
     });
     fc.assert(
-      fc.property(log, entry, fc.boolean(), (rows, e, trailing) => {
-        const text = [
-          "# Kiro usage log",
-          "",
-          SECTION,
-          "",
-          HEADER,
-          "|---|---|---|---|---|",
-          ...rows.map(formatRow),
-          "",
-          "## Kiro actions by ticket",
-          "",
-          "| Date | Ticket |",
-          trailing ? "" : "|---|---|",
-        ].join("\n");
-        const once = insertRow(text, e);
-        const present = rows.some((r) => r.spec === e.spec && r.task === e.task);
-        const before = text.split("\n");
-        const after = once.split("\n");
-        if (present) assert.equal(once, text);
-        else {
-          assert.equal(after.length, before.length + 1);
-          const at = 6 + rows.length; // right after the last existing row
-          assert.equal(after[at], formatRow(e));
-          assert.match(after[at], ROW);
-          assert.deepEqual([...after.slice(0, at), ...after.slice(at + 1)], before);
-        }
-        assert.equal(insertRow(once, e), once);
-      }),
+      // `reuse` >= 0 repeats an existing (spec, task) pair with a fresh date, title and outcome.
+      fc.property(
+        log,
+        entry,
+        fc.integer({ min: -1, max: 19 }),
+        fc.boolean(),
+        (rows, fresh, reuse, trailing) => {
+          const old = reuse >= 0 && rows.length > 0 ? rows[reuse % rows.length] : undefined;
+          const e = old === undefined ? fresh : { ...fresh, spec: old.spec, task: old.task };
+          const text = [
+            "# Kiro usage log",
+            "",
+            SECTION,
+            "",
+            HEADER,
+            "|---|---|---|---|---|",
+            ...rows.map(formatRow),
+            "",
+            "## Kiro actions by ticket",
+            "",
+            "| Date | Ticket |",
+            trailing ? "" : "|---|---|",
+          ].join("\n");
+          const once = insertRow(text, e);
+          const present = rows.some((r) => r.spec === e.spec && r.task === e.task);
+          const before = text.split("\n");
+          const after = once.split("\n");
+          if (present) assert.equal(once, text);
+          else {
+            assert.equal(after.length, before.length + 1);
+            const at = 6 + rows.length; // right after the last existing row
+            assert.equal(after[at], formatRow(e));
+            assert.match(after[at], ROW);
+            assert.deepEqual([...after.slice(0, at), ...after.slice(at + 1)], before);
+          }
+          assert.equal(insertRow(once, e), once);
+        },
+      ),
       { numRuns: NUM_RUNS },
     );
   });
