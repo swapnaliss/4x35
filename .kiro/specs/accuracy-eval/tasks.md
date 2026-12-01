@@ -217,7 +217,7 @@ Every task stays under `evals/hand-labelled/` (plus this spec directory). Hot fi
   - Write `evals/hand-labelled/README.md`: how the set is made and that the Owner labels it, the template separation from the Synth_Templates, that the Labelling_Sheet is not committed, the default seed, the Apache-2.0 licence for the labels and the GeoNames CC-BY 4.0 credit. List chromium-i18n and Japan Post as inputs and flag the licence wording for the Owner (design M8). Leave the n-per-country table as a marked placeholder until task 12.1. Write no accuracy number.
   - _Requirements: R5.4, R12.1, R12.2, R12.4_
 
-- [ ] 11. Label drafting (Claude, owner decision 7315889692) and owner review
+- [x] 11. Label drafting (Claude, owner decision 7315889692) and owner review
   Decision of 2026-12-01 on issue #55: Claude drafts the labels. Tasks 11.1 to 11.3 are worker tasks. Task 11.4 is the Owner's.
 
   - [x] 11.1 Claude drafts labels
@@ -235,7 +235,7 @@ Every task stays under `evals/hand-labelled/` (plus this spec directory). Hot fi
     - Run `check-gold --write-log` to append unresolved flags. For each flag, either fix the label and re-import, or write a resolution that states the rule. Use a `*` glob only for a genuine class of cases. Repeat until `check-gold --stats` prints `coverage: met` and `open flags: 0`.
     - _Requirements: R9.1, R9.2, R9.3, R9.4, R9.7, R10.3_
 
-  - [ ] 11.4 OWNER: review the draft and confirm on issue #55
+  - [x] 11.4 OWNER: review the draft and confirm on issue #55 (done 2026-12-01: seeded 20-record sample, no corrections, https://github.com/swapnaliss/4x35/issues/55#issuecomment-7317487349)
     - Review the draft (all rows, or a stated sample) and post a comment on issue #55 confirming the review and naming the scope reviewed. Reviewed rows may become `labelledBy: claude-draft+owner-reviewed`. That is a re-import, recorded in `review-log.md`.
     - _Requirements: R10.6 (amended 2026-12-01)_
 

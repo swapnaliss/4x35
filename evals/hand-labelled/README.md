@@ -5,7 +5,7 @@ asks. Built by ticket M3-06; spec `.kiro/specs/accuracy-eval/` (property **P-GOL
 
 **Status:** `v1/gold.jsonl` holds 211 labelled records (7 candidates dropped). `check-gold --stats`
 prints `coverage: met` and `open flags: 0`. The labels are a **Claude-drafted reference, not human
-ground truth** (see "Who labels it"). The owner's review of the draft is pending on issue #55.
+ground truth** (see "Who labels it"). The owner reviewed a 20-record sample and made no corrections (#55).
 
 ## How the set is made
 
@@ -35,9 +35,12 @@ ground truth** (see "Who labels it"). The owner's review of the draft is pending
 **Who labels it:** **Claude (Opus 5.5) drafted every label** on 2026-12-01. The owner decided this on
 issue #55 (comment 7315889692) instead of labelling by hand. Every record carries
 `labelledBy: claude-draft`. A row the owner later reviews is re-imported as
-`claude-draft+owner-reviewed`, and the re-import is recorded in `v1/review-log.md`. **The owner has not
-reviewed the draft yet.** When they do, the review and its scope (all rows or a stated sample) are
-confirmed on #55.
+`claude-draft+owner-reviewed`, and the re-import is recorded in `v1/review-log.md`.
+
+**Owner review (2026-12-01, #55 comment 7317487349):** the owner reviewed a seeded 20-record sample,
+one record per country, picked with seed 55. The record ids are listed in that comment. The owner made
+no corrections. The other 191 records are Claude-drafted and were not individually reviewed. The
+review is recorded on #55 instead of by relabelling, so every record keeps `labelledBy: claude-draft`.
 
 - **Independence.** The labeller read only `v1/candidates.csv` and the written rules: the sheet's
   Instructions and Columns sheets, this README, `schema.ts`, ADR 0008, ADR 0009 and the
