@@ -90,8 +90,11 @@ export const context: fc.Arbitrary<EvaluationContext> = fc.record(
   {
     serviceLevel: fc.constantFrom("URGP", "SEPA", "NURG"),
     debtorCountry: fc.constantFrom("DE", "FR", "US", "JP"),
-    creditorCountry: fc.constantFrom("DE", "FR", "US", "JP"),
+    creditorCountry: fc.constantFrom("DE", "FR", "US", "JP", "CA", "SG", "NO", "CH"),
     currency: fc.constantFrom("EUR", "USD", "JPY"),
+    // M2-09: the bank packs' conditions (agent BIC, EEA membership, creditor country lists).
+    partyBic: fc.boolean(),
+    debtorAgentCountry: fc.constantFrom("DE", "IT", "GB", "CH", "US", "uk"),
   },
   { requiredKeys: [] },
 );

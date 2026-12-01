@@ -1,0 +1,87 @@
+{
+  "pack": "zkb@1.0.0",
+  "cases": [
+    {
+      "id": "unstructured-address.fail.unstructured.creditor",
+      "rule": "unstructured-address",
+      "party": "creditor",
+      "address": {
+        "name": "Alpenblick Treuhand AG",
+        "fields": {},
+        "adrLine": [
+          "Limmatquai 112",
+          "8001 Zuerich"
+        ]
+      },
+      "expect": [
+        "unstructured-address",
+        "unstructured-address"
+      ]
+    },
+    {
+      "id": "unstructured-address.fail.unstructured.ultimate-debtor",
+      "rule": "unstructured-address",
+      "party": "ultimate_debtor",
+      "address": {
+        "name": "Alpenblick Treuhand AG",
+        "fields": {},
+        "adrLine": [
+          "Limmatquai 112",
+          "8001 Zuerich"
+        ]
+      },
+      "expect": [
+        "unstructured-address",
+        "unstructured-address"
+      ]
+    },
+    {
+      "id": "unstructured-address.pass.unstructured.debtor",
+      "rule": "unstructured-address",
+      "party": "debtor",
+      "address": {
+        "name": "Alpenblick Treuhand AG",
+        "fields": {},
+        "adrLine": [
+          "Limmatquai 112",
+          "8001 Zuerich"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "unstructured-address.pass.structured.creditor",
+      "rule": "unstructured-address",
+      "party": "creditor",
+      "address": {
+        "name": "Alpenblick Treuhand AG",
+        "fields": {
+          "StrtNm": "Limmatquai",
+          "BldgNb": "112",
+          "PstCd": "8001",
+          "TwnNm": "Zuerich",
+          "Ctry": "CH"
+        },
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "unstructured-address.pass.hybrid.creditor",
+      "rule": "unstructured-address",
+      "party": "creditor",
+      "address": {
+        "name": "Alpenblick Treuhand AG",
+        "fields": {
+          "PstCd": "8001",
+          "TwnNm": "Zuerich",
+          "Ctry": "CH"
+        },
+        "adrLine": [
+          "Limmatquai 112"
+        ]
+      },
+      "expect": []
+    }
+  ]
+}
