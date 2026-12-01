@@ -59,9 +59,11 @@ function packDatasetIds(): string[] {
   const ids: string[] = [];
   for (const pack of readdirSync(dir).sort()) {
     for (const f of readdirSync(join(dir, pack)).filter((n) => n.endsWith(".json"))) {
-      const sources = (JSON.parse(readFileSync(join(dir, pack, f), "utf8")) as {
-        sources?: PackSource[];
-      }).sources;
+      const sources = (
+        JSON.parse(readFileSync(join(dir, pack, f), "utf8")) as {
+          sources?: PackSource[];
+        }
+      ).sources;
       for (const s of sources ?? []) {
         const guide = s.evidence.startsWith("docs/evidence/sources.json#");
         if (!guide || findDataSource(s.id)) ids.push(s.id);

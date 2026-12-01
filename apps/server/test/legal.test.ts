@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { DATA_SOURCES, RETENTION_DAYS, SANDBOX_PROTECTED_UNTIL } from "@4x35/core";
 import { describe, expect, it } from "vitest";
 import { classify } from "../src/authz/matrix.js";
@@ -28,6 +30,16 @@ describe("GET /api/v1/legal", () => {
     const body = LegalSchema.parse(await (await app.request("/api/v1/legal")).json());
     expect(body.sources).toEqual(JSON.parse(JSON.stringify(DATA_SOURCES)));
     expect(body.sources.map((s) => s.id)).toEqual(DATA_SOURCES.map((s) => s.id));
+  });
+
+  it("matches the response the web tests replay (apps/web/test/fixtures/legal.json)", async () => {
+    const recorded = JSON.parse(
+      readFileSync(
+        join(import.meta.dirname, "..", "..", "web", "test", "fixtures", "legal.json"),
+        "utf8",
+      ),
+    ) as unknown;
+    expect(await (await app.request("/api/v1/legal")).json()).toEqual(recorded);
   });
 
   it("is in the OpenAPI document", () => {
