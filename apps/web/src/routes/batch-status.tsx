@@ -116,6 +116,8 @@ function BatchStatus({
     refetchInterval: (query) => {
       const s = query.state.data?.batch.status;
       if (!visible) return false;
+      // M2-05: a list waiting for its column map does not move until the mapping screen confirms it.
+      if (query.state.data?.batch.mapping === "pending") return false;
       if (s && !ACTIVE_STATES.includes(s)) return false;
       if (query.state.error instanceof ApiError && query.state.error.status === 404) return false;
       return failures.current >= 5 ? 10_000 : 2_000;
@@ -191,6 +193,24 @@ function BatchStatus({
 
   const { batch, progress } = data;
   const pollFailing = q.isError && !!data;
+  if (batch.status === "uploaded" && batch.mapping === "pending") {
+    return (
+      <div>
+        {heading}
+        <Meta batch={batch} />
+        <p className="mt-4 flex items-start gap-2 text-body">
+          <IconWarning aria-hidden="true" className="mt-1 shrink-0 text-st-warning" />
+          <span>{t("batchStatus.mapping.pending")}</span>
+        </p>
+        <a
+          href={`/w/${workspaceId}/batches/${batch.id}/mapping`}
+          className="focus-ring mt-4 inline-flex min-h-target items-center justify-center rounded-control bg-accent px-4 font-medium text-on-accent hover:bg-accent-hover lg:min-h-9"
+        >
+          {t("appShell.table.nextMapping")}
+        </a>
+      </div>
+    );
+  }
   return (
     <div>
       {heading}

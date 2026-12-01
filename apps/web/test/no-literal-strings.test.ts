@@ -7,9 +7,10 @@ import { describe, expect, it } from "vitest";
 // parses each .tsx file and fails on JSX text, string-literal children and string-literal values
 // of user-visible attributes. Class names, ids, data-* and ARIA state values are not copy.
 const SRC = join(import.meta.dirname, "..", "src");
-// M1-07: the screens (routes/), the app frame (app/) and the router are checked too.
+// M1-07: the screens (routes/), the app frame (app/) and the router are checked too. M2-05: and the
+// feature components (features/).
 const ROOT = SRC;
-const DIRS = ["components", "routes", "app"].map((d) => join(SRC, d));
+const DIRS = ["components", "routes", "app", "features"].map((d) => join(SRC, d));
 const VISIBLE_ATTRS = new Set([
   "aria-label",
   "aria-description",

@@ -214,9 +214,76 @@ ProgressPanel ("Structuring addresses: 120 of 500, step 2 of 4: splitting lines"
 | `upload.selected.summary` | {{file}} · {{size}} |
 | `upload.actions.uploadAndCheck` | Upload and check |
 | `upload.actions.uploading` | Uploading |
-| `upload.error.noFile` | Choose a CSV file first. |
+| `upload.error.noFile` | Choose a file first. |
 | `upload.error.notCsv` | This version reads CSV files only. Save the list as CSV UTF-8 and upload it again. |
 | `upload.error.notUtf8` | This file is not UTF-8 text. Save it as CSV UTF-8 and upload it again. |
+
+### Added for column mapping (M2-05)
+
+| Key | en |
+|---|---|
+| `upload.columns.review` | For a CSV or XLSX list, the next step shows which column holds what; you confirm it and choose the pack and the target form there. |
+| `upload.pack.paymentFiles` | Payment files (pain.001, MT101) are read by their format and checked against {{pack}}. |
+| `mapping.page.title` | Map columns |
+| `mapping.page.lead` | Check what each column holds, then choose the pack and the target form. Your file is not changed. |
+| `mapping.summary.title` | What we found |
+| `mapping.summary.file` | File |
+| `mapping.summary.format` | Format |
+| `mapping.summary.rows` | Rows |
+| `mapping.summary.formatCsv` | CSV |
+| `mapping.summary.formatXlsx` | Excel workbook (.xlsx) |
+| `mapping.summary.formatPain001` | pain.001 payment file |
+| `mapping.summary.formatMt101` | MT101 payment file |
+| `mapping.sheet.label` | Sheet |
+| `mapping.sheet.hint` | 4x35 reads one sheet. The first sheet with a header row is chosen for you. |
+| `mapping.table.caption` | The columns of your file and the 4x35 input each one fills |
+| `mapping.table.column` | Column in your file |
+| `mapping.table.samples` | Sample values |
+| `mapping.table.role` | 4x35 input |
+| `mapping.table.match` | Match |
+| `mapping.column.unnamed` | Column {{n}} (no name) |
+| `mapping.column.roleLabel` | 4x35 input for {{column}} |
+| `mapping.column.noSamples` | No values in the first rows |
+| `mapping.role.name` | Name |
+| `mapping.role.addressLine1` | Address line 1 |
+| `mapping.role.addressLine2` | Address line 2 |
+| `mapping.role.addressLine3` | Address line 3 |
+| `mapping.role.addressLine4` | Address line 4 |
+| `mapping.role.street` | Street |
+| `mapping.role.buildingNumber` | Building number |
+| `mapping.role.postcode` | Postcode |
+| `mapping.role.town` | Town |
+| `mapping.role.region` | Region or state |
+| `mapping.role.country` | Country |
+| `mapping.role.iban` | IBAN |
+| `mapping.role.account` | Account number |
+| `mapping.role.ignore` | Not read |
+| `mapping.reason.header` | The column name matches. |
+| `mapping.reason.ibanChecksum` | The values are IBANs with a valid checksum. |
+| `mapping.reason.countryCodes` | The values are two-letter country codes. |
+| `mapping.reason.position` | The column has no name, so 4x35 guessed from its position. |
+| `mapping.reason.noMatch` | 4x35 found no match for this column. |
+| `mapping.reason.taken` | Another column already fills this input. |
+| `mapping.reason.chosen` | You chose this input. |
+| `mapping.swapped` | {{first}} and {{second}} swapped inputs. |
+| `mapping.empty.title` | No columns found |
+| `mapping.empty.body` | 4x35 found no header row in this file. Put the column names in the first row and upload the file again. |
+| `mapping.pack.option` | {{title}} · {{effective}} |
+| `mapping.pack.hint` | Results say what was checked against {{pack}}. They are not a bank's decision. |
+| `mapping.form.notAllowed` | Not allowed by this pack |
+| `mapping.actions.shortcut` | Shortcut: Ctrl+Enter (⌘+Enter on macOS). |
+| `mapping.actions.checking` | Starting the check |
+| `mapping.error.addressOrder` | Number the address lines from 1 without a gap. |
+| `mapping.error.form` | This pack does not allow the chosen target form. Choose the other form or another pack. |
+| `mapping.error.pack` | This pack is no longer available. Choose another pack. |
+| `mapping.error.sheet` | This sheet has no header row 4x35 can read. Choose another sheet. |
+| `mapping.error.unreadable` | 4x35 could not read this file for a preview. Upload it again. |
+| `mapping.error.notAwaiting` | This batch is no longer waiting for its columns. Open its status to see where it is. |
+| `mapping.duplicate` | This file was already checked against the same pack and target form. |
+| `mapping.readOnly.confirmed` | These columns were confirmed. The batch is being checked with them. |
+| `mapping.readOnly.status` | Open the batch status |
+| `appShell.table.nextMapping` | Map the columns |
+| `batchStatus.mapping.pending` | This file is waiting for you to confirm its columns, pack and target form. |
 
 ## Accessibility
 
@@ -317,3 +384,75 @@ From "Upload a file" (top of the home) or the empty-state action, focus lands on
 - **768**: the panel in the 720px column; buttons at natural width, left aligned.
 - **1440**: the panel heads the right column (4/12) of the workspace home, above the invite panel;
   the radios stack; buttons full width of the column.
+
+## Column mapping (M2-05)
+
+What ticket M2-05 (issue #27) builds of the "Mapping and pack" step. Where this section and the
+sections above differ, this section wins until the deferred work lands.
+
+### Flow
+
+The upload panel on the workspace home stays (Thin slice above) and now takes CSV, XLSX, pain.001
+and MT101 files. A CSV or XLSX upload goes to `/w/:workspaceId/batches/:batchId/mapping`; a payment
+file goes straight to batch status (its format fixes the mapping). The upload panel's column hint
+becomes `upload.columns.review` and its pack line `upload.pack.paymentFiles`.
+
+### Layout
+
+One table row per **source column** (the ticket's model: each column of the file gets a 4x35
+input), not one row per 4x35 input. `h1` `mapping.page.title`, lead `mapping.page.lead`.
+
+- **Columns** (`mapping.table.caption`): Column in your file (the header, or
+  `mapping.column.unnamed`), Sample values (up to three, mono, `dir="auto"`, one per line, or
+  `mapping.column.noSamples`), 4x35 input (Select, accessible name `mapping.column.roleLabel`,
+  `data-testid="mapping-role-<column index>"`), Match (the confidence band `upload.mapping.high` /
+  `medium` / `low` as text plus the reason sentence `mapping.reason.*`; a low band adds the `review`
+  badge `upload.mapping.checkThis`; `Not read` rows show the reason only).
+- **Summary panel**: `mapping.summary.title` with file name, format and rows; the Sheet Select
+  (XLSX only, `mapping.sheet.hint`); the Pack Select (`data-testid="mapping-pack"`; option label
+  `<pack>@<version>` in mono, description `mapping.pack.option` with `upload.pack.effectiveFrom` /
+  `upload.pack.effectiveNotSet`; hint `mapping.pack.hint`); Target form radios
+  (`data-testid="mapping-form"` on the fieldset; a form the pack does not allow is disabled with
+  `mapping.form.notAllowed`); the primary button `upload.actions.check`
+  (`data-testid="mapping-confirm"`) and `mapping.actions.shortcut` under it.
+- **375**: one card per source column (header, samples, Select full width 48px, match line); the
+  summary panel follows the cards; the primary button is full width at the end (not sticky).
+- **768**: the table in the 720px column, samples in their own column; summary panel below.
+- **1440**: two columns: table 8/12, summary panel 4/12 on the right, sticky from 1024px up; DOM
+  order is table then panel.
+
+### Interactions
+
+- Choosing an input another column already fills gives that column this column's previous input
+  (a swap) and says `mapping.swapped` in a polite live region.
+- Changing the sheet reloads the columns and suggestions for that sheet.
+- `Ctrl+Enter` / `Cmd+Enter` anywhere on the page starts the check (same as the primary button).
+- Before sending, the page checks the map: no address part and no country gives
+  `upload.actions.mapRequired`; address lines with a gap give `mapping.error.addressOrder`; the
+  message is `role="alert"` under the button and focus moves to it.
+- Success (200): the batch status page with the Toast `upload.success.toast` (`pack` = the chosen
+  `<pack>@<version>`).
+
+### States
+
+- **Loading**: the table region `aria-busy`, four Skeleton rows and the caption
+  `upload.progress.matchingColumns`; the summary panel shows Skeleton lines.
+- **Empty** (no columns): EmptyState `mapping.empty.title` / `mapping.empty.body` with the action
+  `upload.actions.chooseAnother` (back to the workspace home's upload panel).
+- **Error** (GET fails): ErrorState with trace id and "Try again"; a 422 says
+  `mapping.error.sheet` (XLSX sheet without a header row; the Sheet Select stays usable) or
+  `mapping.error.unreadable`.
+- **Confirm errors**: 409 duplicate: `mapping.duplicate` with the link `upload.partial.openExisting`
+  to that batch; 409 otherwise: `mapping.error.notAwaiting` with `mapping.readOnly.status`; 422:
+  `mapping.error.form`, `mapping.error.pack` or `mapping.error.sheet`; other problems: ErrorState.
+- **Read-only** (the batch is past `uploaded`): the table shows the confirmed inputs as text,
+  `mapping.readOnly.confirmed`, and the link `mapping.readOnly.status`; payment files show
+  `upload.mapping.fixedByFormat`.
+- **Batch status** of a batch still waiting for its map: `batchStatus.mapping.pending` and the link
+  `appShell.table.nextMapping`; the batches table's next step is the same link.
+
+### Deferred
+
+- Detection summary details (encoding, delimiter, line ending, sha256 copy): M2-24 / later polish.
+- Span labeller status line: M2-14. Pack source tooltip with links: M2-06 follow-up.
+- Saved mapping templates: not planned (backlog).

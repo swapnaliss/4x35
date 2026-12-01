@@ -38,6 +38,10 @@ import { ACTIVE_STATES, ApiError, api, type Batch } from "../lib/api";
 
 export const PACK_REF = "core-minimal@0.1.0";
 const MAX_BYTES = 10 * 1024 * 1024;
+/** File types the upload takes (M2-05: CSV and XLSX lists, pain.001 XML and MT101 text). */
+const ACCEPTED = /\.(csv|xlsx|xml|txt)$/i;
+/** Lists whose columns are confirmed on the mapping screen before they are parsed. */
+const LISTS = /\.(csv|xlsx)$/i;
 
 export function badgeOf(status: Batch["status"]): Status {
   if (ACTIVE_STATES.includes(status)) return "running";
@@ -46,8 +50,13 @@ export function badgeOf(status: Batch["status"]): Status {
   return "approved";
 }
 
-/** The batch's one next step: progress while running or failed, else the report. */
-export function nextStepOf(b: Batch): { to: "status" | "report"; label: MessageKey } {
+/**
+ * The batch's one next step: the column mapping while it waits for one (M2-05), progress while
+ * running or failed, else the report.
+ */
+export function nextStepOf(b: Batch): { to: "mapping" | "status" | "report"; label: MessageKey } {
+  if (b.status === "uploaded" && b.mapping === "pending")
+    return { to: "mapping", label: "appShell.table.nextMapping" };
   if (ACTIVE_STATES.includes(b.status))
     return { to: "status", label: "appShell.table.nextProgress" };
   if (b.status === "failed") return { to: "status", label: "appShell.table.nextFailed" };
@@ -56,7 +65,8 @@ export function nextStepOf(b: Batch): { to: "status" | "report"; label: MessageK
 
 function batchHref(workspaceId: string, b: Batch): string {
   const next = nextStepOf(b);
-  return `/w/${workspaceId}/batches/${b.id}${next.to === "report" ? "/report" : ""}`;
+  const tail = next.to === "report" ? "/report" : next.to === "mapping" ? "/mapping" : "";
+  return `/w/${workspaceId}/batches/${b.id}${tail}`;
 }
 
 // ---- `/` -------------------------------------------------------------------------------------
@@ -401,9 +411,9 @@ function UploadPanel({
     setDuplicate(undefined);
     setProblem(undefined);
     if (!f) return;
-    if (!/\.csv$/i.test(f.name)) {
+    if (!ACCEPTED.test(f.name)) {
       setFile(undefined);
-      setError(t("upload.error.notCsv"));
+      setError(t("upload.error.unsupported"));
       return;
     }
     if (f.size > MAX_BYTES) {
@@ -426,9 +436,16 @@ function UploadPanel({
     }
     setBusy(true);
     try {
-      const r = await api.upload(workspaceId, file, form);
+      const review = LISTS.test(file.name);
+      const r = await api.upload(workspaceId, file, form, review ? "review" : "auto");
       await qc.invalidateQueries({ queryKey: ["batches", workspaceId] });
-      if (r.created) {
+      if (r.created && review) {
+        // M2-05: a list's columns, pack and form are confirmed on the mapping screen.
+        await navigate({
+          to: "/w/$workspaceId/batches/$batchId/mapping",
+          params: { workspaceId, batchId: r.batch.id },
+        });
+      } else if (r.created) {
         toast(t("upload.success.toast", { pack: PACK_REF }));
         await navigate({
           to: "/w/$workspaceId/batches/$batchId",
@@ -441,7 +458,7 @@ function UploadPanel({
       const status = err instanceof ApiError ? err.status : 0;
       if (status === 413) {
         setError(t("upload.error.tooLarge", formatSizeAgainst(file.size, MAX_BYTES)));
-      } else if (status === 415) setError(t("upload.error.notUtf8"));
+      } else if (status === 415) setError(t("upload.error.unsupported"));
       else setProblem(err instanceof ApiError ? err.problem : {});
     } finally {
       setBusy(false);
@@ -470,12 +487,12 @@ function UploadPanel({
         </div>
       ) : null}
       <p className="mt-2 text-dense">
-        {t("upload.dropZone.formatsCsv")} ·{" "}
+        {t("upload.dropZone.formats")} ·{" "}
         {t("upload.dropZone.limit", { limit: formatBytes(MAX_BYTES) })}
       </p>
-      <p className="mt-1 text-dense text-fg-muted">{t("upload.columns.hint")}</p>
+      <p className="mt-1 text-dense text-fg-muted">{t("upload.columns.review")}</p>
       <p className="mt-1 text-dense text-fg-muted">
-        <WithCode text={t("upload.pack.fixed", { pack: PACK_REF })} />
+        <WithCode text={t("upload.pack.paymentFiles", { pack: PACK_REF })} />
       </p>
       <form noValidate onSubmit={submit} className="mt-4 flex flex-col gap-4">
         <fieldset disabled={busy} className="flex flex-col gap-2">
@@ -511,7 +528,7 @@ function UploadPanel({
             id={fileId}
             ref={fileInput}
             type="file"
-            accept=".csv,text/csv"
+            accept=".csv,.xlsx,.xml,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/xml,text/xml,text/plain"
             className="sr-only"
             tabIndex={-1}
             aria-hidden="true"

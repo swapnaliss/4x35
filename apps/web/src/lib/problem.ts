@@ -16,6 +16,10 @@ export interface ProblemDetails {
   errors?: ProblemFieldError[];
   /** Seconds to wait, for 429 (from the body or the Retry-After header). */
   retryAfter?: number;
+  /** A machine reason code (M2-01 upload refusals, M2-05 mapping answers). */
+  reason?: string;
+  /** The batch a problem is about (M2-01 422, M2-05 duplicate 409). */
+  batchId?: string;
 }
 
 function str(v: unknown): string | undefined {
@@ -40,6 +44,10 @@ export function toProblem(input: unknown): ProblemDetails {
   if (instance) out.instance = instance;
   if (typeof o.status === "number" && Number.isInteger(o.status)) out.status = o.status;
   if (typeof o.retryAfter === "number" && o.retryAfter >= 0) out.retryAfter = o.retryAfter;
+  const reason = str(o.reason);
+  if (reason) out.reason = reason;
+  const batchId = str(o.batchId);
+  if (batchId) out.batchId = batchId;
   if (Array.isArray(o.errors)) {
     const errors: ProblemFieldError[] = [];
     for (const e of o.errors) {
