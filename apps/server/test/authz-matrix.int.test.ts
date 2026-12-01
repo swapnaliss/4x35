@@ -302,8 +302,11 @@ describe.skipIf(!hasDatabase)("authz matrix (M1-03, real Postgres)", () => {
   for (const [key, cls] of Object.entries(AUTHZ_MATRIX)) {
     it(`authz matrix · token column: ${key} (token ${cls.token ?? "none"}) for every scope set`, async () => {
       let permittedCells = 0;
+      // One prepared target per route (a processed batch costs a parse and a structuring run); only
+      // a multipart body is rebuilt, since a FormData is consumed by one request.
+      const prepared = await requestFor(key, a);
       for (const scopes of SCOPE_SETS) {
-        const r = await requestFor(key, a);
+        const r = prepared.body instanceof FormData ? await requestFor(key, a) : prepared;
         const token = await tokenFor(a, scopes);
         const res = await call(app, r.path, {
           method: r.method,
