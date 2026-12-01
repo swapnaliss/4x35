@@ -171,3 +171,44 @@ Planted bug: a checker that ignores `env` (it walks `command`, `args` and `url` 
 
 - The M3-02 packs loader walks up from its own file to find `dist/packs`. If `server/packs` is not found from `server/4x35-mcp.mjs`, the builder fails. The fix would be a change in `apps/mcp/src/packs.ts` (M3-02 owns it) or placing the packs at `<power>/dist/packs`. The builder step 5 and R6.2 follow whichever location the walk accepts; the choice is made when the build is first run.
 - The M0-02 recon fixtures were not re-read for this spec. The format rules in `validate.ts` come from the fixed decisions; the first task compares them to the fixtures.
+
+## As-built notes (M3-03)
+
+Review edits by Claude Code after the build and the real Kiro run. Where this section and the text above differ,
+this section is what shipped.
+
+- **Entry name `server/server.js`, not `server/4x35-mcp.mjs`.** The open question above resolved the other way. The
+  M3-02 loader (`apps/mcp/src/packs.ts`) accepts a directory only when it holds both `packs/` and `server.js`. With
+  `server/4x35-mcp.mjs`, the first test run returned `pack.not_found`. The bundle is now `server/server.js`, next to
+  `server/packs/`, and `apps/mcp` is unchanged. The ESM syntax is fine because the power's `package.json` declares
+  `"type": "module"`.
+- **`mcp.json` keeps `$schema`, and Kiro requires it.** At first the build dropped `$schema` so that the file would
+  hold no URL at all. With kiro-cli 3.8.0, the power then listed its three skills but no tools, and a wrapper script
+  logged that the server was never spawned. With the `$schema` line added back, the same power spawned its server
+  and answered `list_packs`. So `checkMcpJson` (as built: `mcpConfigProblems`) exempts only a top-level `$schema` equal
+  to `https://agent-plugins.org/schemas/1.0.0/mcp.schema.json`. Any other `$schema` value is a problem. `validatePower`
+  requires that exact value.
+- **`package.json` must ship with the power.** When `@4x35/rulepacks` loads, it walks up from the bundle to the
+  nearest `package.json`, and it throws `rulepacks: package root not found` when there is none. A power copy without
+  `package.json` exits with code 1 before the handshake. `validatePower` checks that the file is present. The fix in
+  the library is logged on BL-01.
+- **The bundle is minified** (940 KiB, 9 packages inlined). It has a `createRequire` banner, because `ajv` and
+  `zod-to-json-schema` are CommonJS. Every bundled licence is on the `scripts/licences.mjs` allow-list: MIT, ISC,
+  BSD-3-Clause and BlueOak-1.0.0. A test rebuilds into a temp directory and compares the result byte for byte with
+  the committed `server/`.
+- **P-PWR-1 runtime half uses `test/no-socket.mjs`, given through `NODE_OPTIONS`.** This starts the server with the
+  exact `command` and `args` from `mcp.json`. The preload blocks `connect`, `createConnection`,
+  `Socket.prototype.connect`, `createServer`, `Server.prototype.listen`, `dgram.createSocket`, `dns.lookup`,
+  `dns.resolve` and their promise forms. A positive-control test shows that it refuses `net.connect` and `listen`.
+- **Planted bugs, as run:**
+
+  | Plant | Result |
+  |---|---|
+  | Half a: `mcpConfigProblems` with the `env` branch disabled | `P-PWR-1 (checker)` failed after 4 runs, seed -1108617758. The shrunk counterexample was `[{"mcpServers":{"a":{"command":"node","args":[]}}},{"kind":"literal-env","name":"A","value":"A"}]` |
+  | Half b: `import dns; dns.lookup("example.invalid")` at the top of a copied `server/server.js` | Under the preload, the server stopped at load with `P-PWR-1: socket attempted (dns.lookup)` and never answered `initialize` |
+
+- **Test names.** There is one `describe` for P-PWR-1, with `P-PWR-1 (static)`, `P-PWR-1 (checker)` (fast-check, 300
+  runs), `P-PWR-1 (runtime)` ×2, and the error-shape test for BL-01 7308693400.
+- **Kiro run (task 9.1).** `docs/evidence/kiro-power/` holds the record. Headless use needs `--agent-engine v3` and
+  `--trust-tools='kiro_powers,@4x35*'`. Kiro's 30,000-character preview cut the `preflight_pain001` output for 495
+  transactions (217,948 characters), which is logged on BL-01.
