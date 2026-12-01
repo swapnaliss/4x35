@@ -141,6 +141,43 @@ describe("evaluate", () => {
   });
 });
 
+describe("evaluate: country and excluded service level conditions (M2-08)", () => {
+  const one = (when: ResolvedRule["when"]): EvaluablePack => ({
+    ...pack,
+    rules: [rule({ id: "r", check: "address-required-when", ...(when ? { when } : {}) })],
+  });
+  const none: RuleAddress = { fields: {}, adrLine: [] };
+  const fires = (p: EvaluablePack, ctx: Parameters<typeof evaluate>[4]) =>
+    evaluate(p, "pain.001.001.09", "creditor", none, ctx).length > 0;
+
+  it("debtorCountry: applies only when the debtor country is known and listed", () => {
+    const p = one({ debtorCountry: ["SE", "NO"] });
+    expect(fires(p, { debtorCountry: "SE" })).toBe(true);
+    expect(fires(p, { debtorCountry: "DE" })).toBe(false);
+    expect(fires(p, {})).toBe(false);
+  });
+
+  it("creditorCountry: applies only when the creditor country is known and listed", () => {
+    const p = one({ creditorCountry: ["RS"] });
+    expect(fires(p, { creditorCountry: "RS" })).toBe(true);
+    expect(fires(p, { creditorCountry: "SE", debtorCountry: "RS" })).toBe(false);
+    expect(fires(p, {})).toBe(false);
+  });
+
+  it("notServiceLevel: applies unless the service level is listed; unknown applies", () => {
+    const p = one({ notServiceLevel: ["SEPA"] });
+    expect(fires(p, { serviceLevel: "SEPA" })).toBe(false);
+    expect(fires(p, { serviceLevel: "URGP" })).toBe(true);
+    expect(fires(p, {})).toBe(true);
+  });
+
+  it("combines with the other conditions (all must hold)", () => {
+    const p = one({ crossBorder: false, debtorCountry: ["US"] });
+    expect(fires(p, { debtorCountry: "US", creditorCountry: "US" })).toBe(true);
+    expect(fires(p, { debtorCountry: "US", creditorCountry: "CA" })).toBe(false);
+  });
+});
+
 describe("checkedAgainst", () => {
   it("gives the label key and params, never an acceptance claim", () => {
     expect(checkedAgainst(pack)).toEqual({
