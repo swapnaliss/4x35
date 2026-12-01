@@ -120,10 +120,11 @@ export function locateLabels(
     if (!isLlmElement(label.element) || taken.has(label.element)) continue;
     if (typeof label.substring !== "string") continue;
     const needle = nfc(label.substring);
-    // A value never spans two lines: such a substring is not located.
-    const { count, first } = /[\n\r]/.test(needle)
-      ? { count: 0, first: -1 }
-      : unmaskedOccurrences(text, needle, masked);
+    // A value never spans two lines and is never blank: such a substring is not located.
+    const { count, first } =
+      /[\n\r]/.test(needle) || needle.trim() === ""
+        ? { count: 0, first: -1 }
+        : unmaskedOccurrences(text, needle, masked);
     if (count !== 1) {
       findings.push({
         ruleId: LLM_SUBSTRING_NOT_UNIQUE,

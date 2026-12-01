@@ -128,12 +128,12 @@ function p2(locate: Locate) {
     // The constructor accepts each located value unchanged (or empties a field two labels contest).
     const proposal = buildProposal({ id: "r", originalLines: lines }, PACK, out.candidates);
     for (const f of proposal.fields) {
-      const c = out.candidates.find((x) => x.element === f.element);
-      if (!c || c.value !== f.value || f.origin !== "llm") return false;
+      const ok = out.candidates.some((x) => x.element === f.element && x.value === f.value);
+      if (!ok || f.origin !== "llm") return false;
     }
-    return proposal.rejected.every(
-      (r) => r.reason === "field.conflict" || r.reason === "value.empty",
-    );
+    // Blank substrings are never candidates, so the only rejection left is two labels contesting
+    // one element.
+    return proposal.rejected.every((r) => r.reason === "field.conflict");
   });
 }
 
