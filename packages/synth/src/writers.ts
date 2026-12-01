@@ -47,7 +47,11 @@ function csvCell(v: string): string {
 }
 
 function csvText(rows: readonly string[][]): string {
+  // Raw `;` join, no escapeCell: these CSVs are synthetic *input* standing in for a customer's own
+  // master list, so cells must equal the gold exactly (escaping turns `'s-Gravenhage` into
+  // `''s-Gravenhage`). Dev-only; nothing shipped imports this package (synth-isolation.test.ts).
   return (
+    // escape-exempt: synthetic input (M2-24)
     [CSV_HEADER as readonly string[], ...rows].map((r) => r.map(csvCell).join(";")).join("\r\n") +
     "\r\n"
   );
@@ -63,6 +67,9 @@ export function win1252Rows(set: DemoSet): GoldRow[] {
 
 function xlsx(set: DemoSet): Uint8Array {
   const aoa = [CSV_HEADER as readonly string[], ...set.rows.map(csvRow)];
+  // Raw sheet build, no escapeCell: the workbook is synthetic input like the CSV above, and its
+  // cells must equal the gold lines exactly (outputs.test.ts checks them).
+  // escape-exempt: synthetic input (M2-24)
   const ws = XLSX.utils.aoa_to_sheet(
     aoa.map((r) => [...r]),
     { cellDates: false },
