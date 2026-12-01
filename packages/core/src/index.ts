@@ -122,6 +122,21 @@ export {
   townBase,
   townBaseRoman,
 } from "./structuring/datasets.js";
+export {
+  isLlmElement,
+  LLM_ELEMENTS,
+  LLM_SUBSTRING_NOT_UNIQUE,
+  LLM_UNAVAILABLE,
+  LLM_UNAVAILABLE_REASONS,
+  type LlmElement,
+  type LlmLabel,
+  type LlmUnavailableReason,
+  type Located,
+  llmUnavailableFinding,
+  locateLabels,
+  occurrences,
+  unmaskedOccurrences,
+} from "./structuring/locate.js";
 export { ASIA_MIDEAST_BRAZIL_PARSERS } from "./structuring/parsers/asia-mideast-brazil/index.js";
 export { EUROPE_US_PARSERS } from "./structuring/parsers/europe-us/index.js";
 export { PARSERS, parsersFor } from "./structuring/parsers/registry.js";
@@ -131,8 +146,11 @@ export {
   type DatasetOutcome,
   type DatasetPort,
   type DatasetRequest,
+  type LlmOutcome,
   type LlmPort,
   type LlmRequest,
+  llmInput,
+  llmMissing,
   missingRequired,
   NO_DATASET,
   NO_LLM,

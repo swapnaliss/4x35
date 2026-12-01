@@ -14,6 +14,12 @@
   "scripts": {
     "build": "tsc -b",
     "typecheck": "tsc -b test",
-    "test": "vitest run"
+    "test": "vitest run",
+    "llm:record": "tsc -b && node scripts/llm-record.ts"
+  },
+  "dependencies": {
+    "@4x35/core": "0.1.0",
+    "@anthropic-ai/sdk": "1.9.0",
+    "zod": "4.6.7"
   }
 }

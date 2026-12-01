@@ -7,6 +7,7 @@ export * from "./datasets.js";
 export * from "./export.js";
 export * from "./identity.js";
 export * from "./linking.js";
+export * from "./llm.js";
 export * from "./ops.js";
 export * from "./preflight.js";
 export * from "./review.js";

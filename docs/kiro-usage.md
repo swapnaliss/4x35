@@ -502,3 +502,12 @@ which answers Kiro's five trade-offs (kept and documented; the two BNP triggers 
 `sources.json` now names BNP's v3 row, which Kiro flagged. Tasks were marked `[x]` after the gate passed.
 
 **M2-09 total: 29.02 credits** (355.50 → 384.52). This is a pool delta and may include a concurrent worker (BL-01 7183592046).
+
+### M2-14 · llm-labeller spec
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-01 | M2-14 | Spec | One headless `--mode spec` turn (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`) created `.kiro/specs/llm-labeller/` from the ticket (scope and AC verbatim), ADRs 0008/0014, architecture §5 and §10, the steering, the `structuring-core` and `dataset-lookup` specs, `pipeline.ts`, `provenance.ts`, `proposal.ts`, the structuring job and the M0-03 recordings. The prompt supplied the decisions: the `LlmOutcome` port with locating in core, the trigger, the input guardrail, the `origin: "llm"` flag, the file layout of `packages/llm`, prompt version `labeller-v1`, the 20 s timeout and 2 jittered retries, the cache key, the caps, the two tables and their `fourx35_app` grants, the settings route and the fixture split (50 recorded, adversarial cases constructed). Output: EARS `requirements.md` (R1–R18, AC verbatim), `design.md` with P1–P4 each with a planted bug, `tasks.md` (10 task groups, 8 waves), `.config.kiro`. Kiro flagged two gap calls: both caps are required at startup when a labeller is configured (kept), and the P3 test placed in `apps/server/test/` | CLI 3.8.0 | 14.51 (pool delta, may include a concurrent worker) | 352.29 |
+
+Claude Code implements the code and tests from the spec's tasks; Kiro wrote the spec (it touched no other file).
+**M2-14 total so far: 14.51 credits** (337.78 → 352.29; a pool delta that may include a concurrent worker, BL-01 7183592046).

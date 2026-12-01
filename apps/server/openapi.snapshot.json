@@ -271,6 +271,20 @@
         },
         "required": ["scopes"]
       },
+      "WorkspaceSettings": {
+        "type": "object",
+        "properties": {
+          "llmOptIn": {
+            "type": "boolean"
+          },
+          "inferenceGeography": {
+            "type": "string",
+            "enum": ["global"],
+            "description": "Where address lines sent by the opt-in LLM step may be processed. \"global\": in any geography the provider uses (the Anthropic API has no EU-only option), so no EU-only processing is claimed."
+          }
+        },
+        "required": ["llmOptIn", "inferenceGeography"]
+      },
       "Batch": {
         "type": "object",
         "properties": {
@@ -1645,6 +1659,93 @@
         "responses": {
           "204": {
             "description": "Revoked"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{id}/settings": {
+      "patch": {
+        "operationId": "updateWorkspaceSettings",
+        "summary": "Turn the optional LLM step on or off for the workspace (owner)",
+        "description": "Off by default. When on, records the deterministic stages leave incomplete send their address lines (never party names) to the LLM, which returns labels and substrings only; every value is located in the input. Address lines may be processed in any geography.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "llmOptIn": {
+                    "type": "boolean"
+                  }
+                },
+                "required": ["llmOptIn"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Settings changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
           },
           "401": {
             "description": "Unauthorized",

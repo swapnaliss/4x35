@@ -8,6 +8,7 @@ import { registerLegalRoutes } from "./legal/routes.js";
 import { type IdempotencyEnv, idempotency, type OptOut } from "./middleware/idempotency.js";
 import { problem } from "./middleware/problem.js";
 import { type AuthConfig, type AuthEnv, session } from "./middleware/session.js";
+import { registerWorkspaceSettingsRoutes } from "./modules/identity/workspace-settings.js";
 import { type BuildInfo, type ReadinessProbe, registerHealth } from "./obs/health.js";
 import { type Logger, silentLogger } from "./obs/logger.js";
 import { type ObsEnv, requestLogging } from "./obs/request-id.js";
@@ -112,6 +113,7 @@ export function createApp(info: BuildInfo, deps: AppDeps = {}): App {
     const routeDeps = { ...identity, trustedProxyHops: deps.trustedProxyHops ?? 1 };
     registerIdentityRoutes(app, routeDeps);
     registerTokenRoutes(app, routeDeps);
+    registerWorkspaceSettingsRoutes(app, routeDeps);
     registerProductRoutes(app, routeDeps);
   }
   registerOpenApi(app);

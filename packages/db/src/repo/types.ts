@@ -39,4 +39,7 @@ export type PaymentFileLinkInsert = typeof schema.paymentFileLinks.$inferInsert;
 export type IdempotencyKeyRow = typeof schema.idempotencyKeys.$inferSelect;
 export type JobTimingRow = typeof schema.jobTimings.$inferSelect;
 export type JobTimingInsert = typeof schema.jobTimings.$inferInsert;
+export type LlmUsageRow = typeof schema.llmUsage.$inferSelect;
+/** One `llm_usage` row as the LLM stage records it (M2-14): ids and numbers only. */
+export type ScopedLlmUsageInsert = Omit<typeof schema.llmUsage.$inferInsert, "workspaceId" | "id">;
 export type { MembershipRole } from "@4x35/core";

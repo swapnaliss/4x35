@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Candidate } from "../proposal.js";
 import { nfc } from "../provenance.js";
 import { chromiumRecord, countryFormat } from "./chromium.js";
+import { LLM_UNAVAILABLE } from "./locate.js";
 import { ASIA_MIDEAST_BRAZIL_PARSERS } from "./parsers/asia-mideast-brazil/index.js";
 import { EUROPE_US_PARSERS } from "./parsers/europe-us/index.js";
 import { PARSERS, parsersFor } from "./parsers/registry.js";
@@ -165,7 +166,7 @@ describe("pipeline stages", () => {
     const llm: LlmPort = {
       label: async (req) => {
         calls.push([...req.missing]);
-        return [];
+        return { kind: "labels", labels: [] };
       },
     };
     await runPipeline(
@@ -187,6 +188,108 @@ describe("pipeline stages", () => {
     );
     expect(calls).toHaveLength(1);
     expect(r.llmCalled).toBe(false);
+  });
+
+  it("M2-14: LLM labels are located in the input; unavailability and option F names are handled", async () => {
+    const seen: string[][] = [];
+    const labels: LlmPort = {
+      label: async (req) => {
+        seen.push([...req.lines]);
+        return {
+          kind: "labels",
+          labels: [
+            { element: "TwnNm", substring: "Berlin" },
+            { element: "StrtNm", substring: "Musterweg" },
+            { element: "Ctry", substring: "DE" },
+          ],
+        };
+      },
+    };
+    const r = await runPipeline(
+      { id: "r-llm3", originalLines: ["Musterweg 4", "Berlin", "DE"] },
+      { pack: CBPR, charset: null, llm: labels },
+    );
+    const town = r.proposal.fields.find((f) => f.element === "TwnNm");
+    expect(town).toMatchObject({
+      value: "Berlin",
+      provenance: { kind: "span", span: { start: 12, end: 18 } },
+      origin: "llm",
+    });
+    // Ctry is never taken from the LLM; the country stage's field has no origin flag.
+    expect(r.proposal.fields.find((f) => f.element === "Ctry")?.origin).toBeUndefined();
+    expect(r.llm).toEqual({ located: 2, unavailable: null });
+
+    const down: LlmPort = { label: async () => ({ kind: "unavailable", reason: "timeout" }) };
+    const d = await runPipeline(
+      { id: "r-llm4", originalLines: ["Musterweg 4", "Berlin", "DE"] },
+      { pack: CBPR, charset: null, llm: down },
+    );
+    const base = await runPipeline(
+      { id: "r-llm4", originalLines: ["Musterweg 4", "Berlin", "DE"] },
+      { pack: CBPR, charset: null },
+    );
+    expect(d.proposal.fields).toEqual(base.proposal.fields);
+    expect(d.proposal.findings.map((f) => f.ruleId)).toContain(LLM_UNAVAILABLE);
+
+    await runPipeline(
+      {
+        id: "r-llm5",
+        originalLines: ["1/ACME TRADING GMBH", "2/MUSTERWEG 4", "3/DE/BERLIN"],
+        mtOptionF: true,
+      },
+      { pack: CBPR, charset: null, llm: labels },
+    );
+    expect(seen.at(-1)).toEqual(["2/MUSTERWEG 4", "3/DE/BERLIN"]);
+  });
+
+  it("M2-14: option F codes are masked and a line repeating the party name is never sent", async () => {
+    // As recorded in packages/llm/fixtures/v1/hw-mt-option-f-name.json: the model labelled the
+    // line codes "2" and "3". Each occurs once, but only inside a code, so neither is located.
+    const codes: LlmPort = {
+      label: async () => ({
+        kind: "labels",
+        labels: [
+          { element: "Flr", substring: "2" },
+          { element: "PstCd", substring: "3" },
+          { element: "StrtNm", substring: "MUSTERWEG" },
+        ],
+      }),
+    };
+    const f = await runPipeline(
+      {
+        id: "r-llm6",
+        originalLines: ["1/ORCHARDLY TRADING GMBH", "2/MUSTERWEG 4", "3/DE/BERLIN"],
+        mtOptionF: true,
+      },
+      { pack: CBPR, charset: null, llm: codes },
+    );
+    const els = f.proposal.fields.map((x) => x.element);
+    expect(els).not.toContain("Flr");
+    expect(els).not.toContain("PstCd");
+    expect(
+      f.proposal.findings
+        .filter((x) => x.ruleId === "llm.substring_not_unique")
+        .map((x) => x.target?.element),
+    ).toEqual(["Flr", "PstCd"]);
+
+    // As in packages/llm/fixtures/v1/demo-r0005.json: the synthetic record repeats the party name
+    // as its first line. That line is not sent.
+    const sent: string[][] = [];
+    const spy: LlmPort = {
+      label: async (req) => {
+        sent.push([...req.lines]);
+        return { kind: "labels", labels: [] };
+      },
+    };
+    await runPipeline(
+      {
+        id: "r-llm7",
+        originalLines: ["Sofia  Quillon", "231 Bedok Ria Crescent", "Singapore 489895"],
+        partyName: "SOFIA QUILLON",
+      },
+      { pack: CBPR, charset: null, llm: spy },
+    );
+    expect(sent).toEqual([["231 Bedok Ria Crescent", "Singapore 489895"]]);
   });
 
   it("a candidate without provenance from any stage is rejected by the constructor, never proposed", async () => {

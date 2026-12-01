@@ -28,6 +28,11 @@ export interface Candidate {
   readonly element: Element | ElementRef;
   readonly value: string;
   readonly provenance: Provenance;
+  /**
+   * Set only by the LLM stage (M2-14): the value is a span the optional LLM labelled. It never
+   * changes how the value is checked; M2-15 reads it on the stored field.
+   */
+  readonly origin?: "llm";
 }
 
 export type FindingSeverity = "reject" | "strip" | "warn";
@@ -42,6 +47,8 @@ export interface Finding {
 /** A field as stored in a Proposal. Confidence is scored by M2-15; until then it is null. */
 export interface ProposalField extends Field {
   readonly confidence: number | null;
+  /** Present only on a field the optional LLM labelled (M2-14); absent otherwise. */
+  readonly origin?: "llm";
 }
 
 export interface RejectedCandidate {
@@ -84,6 +91,10 @@ export function buildProposal(
   const rejected: RejectedCandidate[] = [];
   const direct: Field[] = [];
   const fromField: Array<{ field: Field; raw: unknown }> = [];
+  // Accepted fields (by stable JSON) and whether each came from the LLM stage or another stage (M2-14).
+  // A field keeps `origin: "llm"` only when no other stage offered the identical field, whatever the
+  // candidate order.
+  const sources = new Map<string, { llm: boolean; other: boolean }>();
 
   for (const raw of candidates as readonly unknown[]) {
     if (!isRecord(raw)) {
@@ -102,6 +113,13 @@ export function buildProposal(
       raw.value as string,
       raw.provenance as Provenance,
     );
+    if (result.ok) {
+      const k = stableStringify(result.field);
+      const seen = sources.get(k) ?? { llm: false, other: false };
+      if (raw.origin === "llm") seen.llm = true;
+      else seen.other = true;
+      sources.set(k, seen);
+    }
     if (!result.ok) {
       rejected.push({ candidate: toJsonValue(raw), reason: result.reason });
     } else if (
@@ -142,9 +160,12 @@ export function buildProposal(
     }
   }
 
-  const fields: ProposalField[] = [...all.values()]
-    .sort(compareRefs)
-    .map((f) => ({ ...f, confidence: null }));
+  const fields: ProposalField[] = [...all.values()].sort(compareRefs).map((f) => {
+    const seen = sources.get(stableStringify(f));
+    return seen?.llm && !seen.other
+      ? { ...f, confidence: null, origin: "llm" as const }
+      : { ...f, confidence: null };
+  });
 
   if (!Array.isArray(stageFindings)) {
     throw new TypeError("buildProposal: findings must be an array");

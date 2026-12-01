@@ -112,6 +112,10 @@ export const AUTHZ_MATRIX: Readonly<Record<string, RouteClass>> = {
     token: null,
   },
 
+  // Workspace settings (M2-14): the LLM opt-in, for the workspace's owners in a session; a token
+  // never changes it.
+  "PATCH /api/v1/workspaces/{id}/settings": { access: "owner", workspace: true, token: null },
+
   // Security baseline (M1-08): the workspace's dead-lettered jobs, for its owners only.
   "GET /api/v1/workspaces/{id}/admin/dead-letters": {
     access: "owner",

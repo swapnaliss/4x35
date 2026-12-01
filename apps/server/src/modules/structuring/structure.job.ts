@@ -3,8 +3,8 @@
 // `structuring.country` so jobs queued before a deploy keep running. The batch row is locked first,
 // so chunks of one batch run one at a time; only records still `pending` get a Proposal, so a replay
 // writes nothing. Each record runs core's structuring pipeline (country -> format -> parsers ->
-// dataset port (M2-11: GeoNames / Japan Post, one lookup query per chunk) -> LLM port, a no-op until
-// M2-14 -> transliteration -> Proposal constructor). The chunk's pipelines run together so their
+// dataset port (M2-11: GeoNames / Japan Post, one lookup query per chunk) -> LLM port (M2-14: only
+// for a workspace with `settings.llmOptIn`, `./llm.ts`) -> transliteration -> Proposal constructor). The chunk's pipelines run together so their
 // dataset lookups share that one query; Proposals are then written in record order. The chunk that
 // leaves no `pending` record moves the batch to `ready_for_review`.
 import { randomUUID } from "node:crypto";
@@ -24,6 +24,7 @@ import { z } from "zod";
 import { defineJob } from "../../jobs/registry.js";
 import type { Logger } from "../../obs/logger.js";
 import { chunkDatasetLookup } from "./datasets.js";
+import { chunkLlmPort, currentLlm, type LlmRuntime } from "./llm.js";
 
 export const STRUCTURE_COUNTRY_JOB = "structuring.country";
 export const STRUCTURE_STEP = "structure";
@@ -41,7 +42,13 @@ export type StructureChunk = z.infer<typeof StructureChunk>;
  * codes (`3/CC/...`).
  */
 export function structuringInput(
-  record: { id: string; originalLines: readonly string[]; location: RecordLocation },
+  record: {
+    id: string;
+    originalLines: readonly string[];
+    location: RecordLocation;
+    /** The party name stored apart from the lines: only keeps a repeated name line from the LLM. */
+    name?: string | null;
+  },
   columnMap: Readonly<Record<string, string>> | null,
 ): StructuringRecord {
   const loc = record.location;
@@ -58,6 +65,7 @@ export function structuringInput(
     originalLines: record.originalLines,
     countryLine,
     mtOptionF: loc.kind === "mt" && loc.option === "F",
+    ...(record.name ? { partyName: record.name } : {}),
   };
 }
 
@@ -73,6 +81,12 @@ export async function structureChunk(
   tx: Tx,
   chunk: StructureChunk,
   logger?: Logger,
+  options: {
+    /** The LLM runtime; default the one the worker configured at startup (M2-14). */
+    readonly llm?: LlmRuntime | null;
+    /** The job id, carried on every LLM log line. */
+    readonly correlationId?: string;
+  } = {},
 ): Promise<void> {
   const repos = forWorkspace({ workspaceId: chunk.workspaceId }, tx);
   const batch = await repos.batches.lock(chunk.batchId);
@@ -90,6 +104,15 @@ export async function structureChunk(
         ),
     }),
   );
+  // The optional LLM step (M2-14): only for a workspace that opted in; otherwise no port at all.
+  const settings = (await repos.workspace.get())?.settings;
+  const llm = chunkLlmPort(options.llm === undefined ? currentLlm() : options.llm, {
+    workspaceId: chunk.workspaceId,
+    batchId: chunk.batchId,
+    optIn: settings?.llmOptIn === true,
+    ...(options.correlationId ? { correlationId: options.correlationId } : {}),
+    ...(logger ? { logger } : {}),
+  });
   const results = await Promise.all(
     records.map((record) =>
       runPipeline(
@@ -98,11 +121,12 @@ export async function structureChunk(
             id: record.id,
             originalLines: record.originalLines,
             location: record.location as RecordLocation,
+            name: record.name,
           },
           batch.columnMap,
         ),
         // core-minimal declares no charset, so nothing is transliterated for it.
-        { pack: CORE_MINIMAL, charset: null, dataset },
+        { pack: CORE_MINIMAL, charset: null, dataset, ...(llm ? { llm } : {}) },
       ),
     ),
   );
@@ -123,6 +147,9 @@ export async function structureChunk(
       findings.length > 0 ||
       proposal.findings.length > 0 ||
       proposal.rejected.length > 0 ||
+      // An LLM-labelled field is never auto-approved here: M2-15 allows it only when the
+      // deterministic validators agree (ADR 0014). Until then it is reviewed.
+      proposal.fields.some((f) => f.origin === "llm") ||
       hasReaderFindings(record.location as RecordLocation)
         ? transitionRecord(proposed, "needs_review")
         : transitionRecord(proposed, "auto_approvable");
@@ -143,5 +170,6 @@ export async function structureChunk(
 export const structureJob = defineJob({
   kind: STRUCTURE_COUNTRY_JOB,
   schema: StructureChunk,
-  handler: ({ tx, payload, logger }) => structureChunk(tx, payload, logger),
+  handler: ({ tx, payload, logger, jobId }) =>
+    structureChunk(tx, payload, logger, { correlationId: jobId }),
 });

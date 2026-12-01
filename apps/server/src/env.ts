@@ -32,6 +32,16 @@ const EnvSchema = z.object({
    * is the entry this many places from the right. 0 ignores the header (the socket address).
    */
   TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
+  /**
+   * The optional LLM step (M2-14, ADR 0014). `LLM_PROVIDER` unset: off for every workspace.
+   * `anthropic`: needs the key, a priced model and both caps (checked by `labellerFromEnv` at
+   * startup). Any other provider fails at startup. Never logged.
+   */
+  LLM_PROVIDER: z.string().optional(),
+  LLM_MODEL: z.string().optional(),
+  ANTHROPIC_API_KEY: z.string().optional(),
+  LLM_DAILY_SPEND_CAP_USD: z.string().optional(),
+  LLM_BATCH_TOKEN_CAP: z.string().optional(),
 });
 
 export type Env = z.infer<typeof EnvSchema>;

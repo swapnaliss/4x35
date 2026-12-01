@@ -4,6 +4,12 @@
 // `systemRepository`.
 export { type IdentityRepository, identityRepository, type UserMembership } from "./identity.js";
 export {
+  type LlmCacheEntry,
+  type LlmCacheKey,
+  type LlmRepository,
+  llmRepository,
+} from "./llm.js";
+export {
   type PurgeCandidate,
   type RetentionPurge,
   type RetentionScan,
@@ -21,6 +27,7 @@ export type {
   InviteRow,
   JobTimingInsert,
   JobTimingRow,
+  LlmUsageRow,
   PasswordResetRow,
   PaymentFileLinkInsert,
   PaymentFileLinkRow,
@@ -28,6 +35,7 @@ export type {
   PreflightRunRow,
   ScopedAuditEventInsert,
   ScopedBatchInsert,
+  ScopedLlmUsageInsert,
   SessionRow,
   WorkspaceContext,
 } from "./types.js";
