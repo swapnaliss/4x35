@@ -35,6 +35,7 @@ import {
   validateSession,
 } from "../src/identity/sessions.js";
 import { issueToken } from "../src/identity/tokens.js";
+import { ingestUpload } from "../src/ingest/upload.js";
 import { type JobRuntime, startBoss } from "../src/jobs/boss.js";
 import { idempotency, REPLAYED_HEADER } from "../src/middleware/idempotency.js";
 import { problem } from "../src/middleware/problem.js";
@@ -505,7 +506,17 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
     const [method = "", template = ""] = key.split(" ");
     const target = await addMember(t.db, w.id, "csrf-target", "reviewer");
     let path = template.replace("{id}", w.id).replace("{userId}", target.id);
-    if (template.includes("{batchId}")) {
+    if (key === "PUT /api/v1/workspaces/{id}/batches/{batchId}/mapping") {
+      // A CSV batch of `w` waiting for its column map (M2-05).
+      const { batch } = await ingestUpload(t.db, {
+        workspaceId: w.id,
+        userId: w.owner.id,
+        bytes: syntheticCsv(),
+        form: "hybrid",
+        mapping: "review",
+      });
+      path = path.replace("{batchId}", batch.id);
+    } else if (template.includes("{batchId}")) {
       // A processed batch of `w` (M1-07 routes).
       const s = await uploadAndProcess(t.db, w.id, w.owner.id);
       path = path.replace("{batchId}", s.batchId);
@@ -528,6 +539,16 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
       "POST /api/v1/workspaces": () => ({ name: "Synthetic CSRF workspace" }),
       // A fresh multipart body per request: a FormData is consumed by one request.
       "POST /api/v1/workspaces/{id}/batches": () => csvForm(syntheticCsv()),
+      "PUT /api/v1/workspaces/{id}/batches/{batchId}/mapping": () => ({
+        columns: [
+          { column: 0, role: "name" },
+          { column: 1, role: "addressLine1" },
+          { column: 2, role: "addressLine2" },
+          { column: 3, role: "country" },
+        ],
+        pack: { id: "core-minimal", version: "0.1.0" },
+        form: "hybrid",
+      }),
     };
     return { method, path, body: bodies[key]?.() };
   };
@@ -595,6 +616,8 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
       "POST /api/v1/workspaces/{id}/invites",
       "POST /api/v1/workspaces/{id}/members/{userId}/reset-link",
       "POST /api/v1/workspaces/{id}/tokens",
+      // Column mapping (M2-05).
+      "PUT /api/v1/workspaces/{id}/batches/{batchId}/mapping",
     ]);
     await fc.assert(csrfProperty(app), { numRuns: P2_RUNS });
   });

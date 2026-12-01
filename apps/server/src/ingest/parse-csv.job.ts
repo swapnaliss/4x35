@@ -9,10 +9,11 @@
 // here (`quota.rows_per_day`), for uploads that raced each other past the upload-time check.
 import { CORE_MINIMAL_REF, transitionBatch } from "@4x35/core";
 import { forWorkspace, type RecordInsert, type Tx } from "@4x35/db";
-import { defaultColumnMap, extractRecords, LIST_PARTY_ROLE } from "@4x35/formats";
+import { extractRecords, LIST_PARTY_ROLE } from "@4x35/formats";
 import { z } from "zod";
 import { fanOut } from "../jobs/enqueue.js";
 import { defineJob } from "../jobs/registry.js";
+import { columnsFor, parseEntry } from "../modules/ingest/mapping/columns.js";
 import { STRUCTURE_COUNTRY_JOB, STRUCTURE_STEP } from "../modules/structuring/structure.job.js";
 import { currentContext } from "../obs/request-id.js";
 import { QUOTA_REASON, rowQuota } from "../security/quota.js";
@@ -44,8 +45,13 @@ export async function parseCsvBatch(tx: Tx, event: BatchUploaded): Promise<void>
   const { workspaceId, batchId } = event;
   const repos = forWorkspace({ workspaceId }, tx);
   const batch = await repos.batches.lock(batchId);
-  if (batch?.status !== "uploaded") return; // replay or gone: nothing to do
-  await repos.batches.transition(batchId, ["uploaded"], transitionBatch("uploaded", "parsing"));
+  // Replay, gone, or still awaiting its mapping: nothing to do. A confirmed mapping (M2-05) moved
+  // the batch to `parsing` in the PUT's transaction.
+  const entry = parseEntry(batch?.status, batch?.columnMap ?? null);
+  if (!batch || entry === "skip") return;
+  if (entry === "start") {
+    await repos.batches.transition(batchId, ["uploaded"], transitionBatch("uploaded", "parsing"));
+  }
 
   const check = await parseCsvInWorker(batch.original);
   if (!check.ok) return fail(tx, workspaceId, batchId, check.reason);
@@ -53,11 +59,11 @@ export async function parseCsvBatch(tx: Tx, event: BatchUploaded): Promise<void>
   if (quota.used + check.table.rows.length > quota.limit) {
     return fail(tx, workspaceId, batchId, QUOTA_REASON);
   }
-  const cols = defaultColumnMap(check.table.headers);
-  if (cols.address.length === 0) {
+  const { source, cols, stored: columnMap, readable } = columnsFor(batch.columnMap, check.table);
+  if (!readable) {
     return fail(tx, workspaceId, batchId, FAILURE_REASONS.noAddressColumns);
   }
-  const values: Omit<RecordInsert, "batchId">[] = extractRecords(check.table, cols).map((r) => ({
+  const values: Omit<RecordInsert, "batchId">[] = extractRecords(source, cols).map((r) => ({
     location: { ...r.location, columns: [...r.location.columns] },
     partyRole: r.partyRole,
     name: r.name,
@@ -70,11 +76,6 @@ export async function parseCsvBatch(tx: Tx, event: BatchUploaded): Promise<void>
   for (let i = 0; i < values.length; i += INSERT_SLICE) {
     ids.push(...(await repos.records.insertMany(batchId, values.slice(i, i + INSERT_SLICE))));
   }
-
-  const columnMap: Record<string, string> = {};
-  if (cols.name !== undefined) columnMap.name = cols.name;
-  for (const [n, header] of cols.address.entries()) columnMap[`address${n + 1}`] = header;
-  if (cols.country !== undefined) columnMap.country = cols.country;
 
   await repos.batches.transition(batchId, ["parsing"], transitionBatch("parsing", "parsed"), {
     columnMap,

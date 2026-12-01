@@ -25,6 +25,7 @@ import {
 } from "../src/authz/matrix.js";
 import { issueInvite, issueReset } from "../src/identity/invites.js";
 import { issueToken } from "../src/identity/tokens.js";
+import { ingestUpload } from "../src/ingest/upload.js";
 import { type JobRuntime, startBoss } from "../src/jobs/boss.js";
 import {
   addMember,
@@ -41,6 +42,7 @@ import { csvForm, syntheticCsv, uploadAndProcess } from "./slice-support.js";
 import { urlFor } from "./support.js";
 
 type Caller = "anonymous" | "other workspace owner" | "reviewer" | "owner";
+const PUT_MAPPING = "PUT /api/v1/workspaces/{id}/batches/{batchId}/mapping";
 const CALLERS: readonly Caller[] = ["anonymous", "other workspace owner", "reviewer", "owner"];
 
 /** Every route the app serves: the OpenAPI document and Hono's route table (plain app.get too). */
@@ -117,7 +119,27 @@ describe.skipIf(!hasDatabase)("authz matrix (M1-03, real Postgres)", () => {
       const target = await addMember(t.db, w.id, "matrix-target", "reviewer");
       path = path.replace("{userId}", target.id);
     }
-    if (template.includes("{batchId}")) {
+    if (key === PUT_MAPPING) {
+      // A CSV batch of `w` uploaded for review, waiting for its column map (M2-05).
+      const { batch } = await ingestUpload(t.db, {
+        workspaceId: w.id,
+        userId: w.owner.id,
+        bytes: syntheticCsv(),
+        form: "hybrid",
+        mapping: "review",
+      });
+      path = path.replace("{batchId}", batch.id);
+      body = {
+        columns: [
+          { column: 0, role: "name" },
+          { column: 1, role: "addressLine1" },
+          { column: 2, role: "addressLine2" },
+          { column: 3, role: "country" },
+        ],
+        pack: { id: "core-minimal", version: "0.1.0" },
+        form: "hybrid",
+      };
+    } else if (template.includes("{batchId}")) {
       // A processed batch of `w` with both export artefacts (M1-07).
       const s = await uploadAndProcess(t.db, w.id, w.owner.id);
       path = path.replace("{batchId}", s.batchId).replace("{exportId}", s.exportIds[0] ?? "");

@@ -292,6 +292,14 @@
               "purged"
             ]
           },
+          "format": {
+            "type": "string",
+            "enum": ["csv", "xlsx", "pain001", "mt101"]
+          },
+          "mapping": {
+            "type": "string",
+            "enum": ["auto", "pending", "confirmed"]
+          },
           "form": {
             "type": "string",
             "enum": ["structured", "hybrid"]
@@ -330,6 +338,8 @@
         "required": [
           "id",
           "status",
+          "format",
+          "mapping",
           "form",
           "pack",
           "sha256",
@@ -339,6 +349,283 @@
           "failureReason",
           "createdAt"
         ]
+      },
+      "ColumnMapping": {
+        "type": "object",
+        "properties": {
+          "batch": {
+            "$ref": "#/components/schemas/Batch"
+          },
+          "editable": {
+            "type": "boolean"
+          },
+          "sheets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sheet": {
+            "type": ["string", "null"]
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "integer"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "header": {
+                  "type": "string"
+                }
+              },
+              "required": ["column", "key", "header"]
+            }
+          },
+          "sampleRows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "rowCount": {
+            "type": "integer"
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "integer"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "name",
+                    "addressLine1",
+                    "addressLine2",
+                    "addressLine3",
+                    "addressLine4",
+                    "street",
+                    "buildingNumber",
+                    "postcode",
+                    "town",
+                    "region",
+                    "country",
+                    "iban",
+                    "account",
+                    "ignore"
+                  ]
+                },
+                "confidence": {
+                  "type": "string",
+                  "enum": ["high", "medium", "low"]
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": ["header", "ibanChecksum", "countryCodes", "position", "noMatch", "taken"]
+                }
+              },
+              "required": ["column", "role", "confidence", "reason"]
+            }
+          },
+          "confirmed": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "name",
+                    "addressLine1",
+                    "addressLine2",
+                    "addressLine3",
+                    "addressLine4",
+                    "street",
+                    "buildingNumber",
+                    "postcode",
+                    "town",
+                    "region",
+                    "country",
+                    "iban",
+                    "account",
+                    "ignore"
+                  ]
+                }
+              },
+              "required": ["column", "role"]
+            }
+          },
+          "packs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MappingPack"
+            }
+          }
+        },
+        "required": [
+          "batch",
+          "editable",
+          "sheets",
+          "sheet",
+          "columns",
+          "sampleRows",
+          "rowCount",
+          "suggestions",
+          "confirmed",
+          "packs"
+        ]
+      },
+      "MappingPack": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "effectiveFrom": {
+            "type": ["string", "null"]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "retrieved": {
+                  "type": "string"
+                }
+              },
+              "required": ["title", "url", "retrieved"]
+            }
+          },
+          "messageVersions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "string"
+                },
+                "forms": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": ["structured", "hybrid"]
+                  }
+                }
+              },
+              "required": ["version", "forms"]
+            }
+          },
+          "forms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["structured", "hybrid"]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "ref",
+          "title",
+          "effectiveFrom",
+          "sources",
+          "messageVersions",
+          "forms"
+        ]
+      },
+      "ConfirmMapping": {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "name",
+                    "addressLine1",
+                    "addressLine2",
+                    "addressLine3",
+                    "addressLine4",
+                    "street",
+                    "buildingNumber",
+                    "postcode",
+                    "town",
+                    "region",
+                    "country",
+                    "iban",
+                    "account",
+                    "ignore"
+                  ]
+                }
+              },
+              "required": ["column", "role"]
+            },
+            "maxItems": 1000
+          },
+          "sheet": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 31
+          },
+          "pack": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              }
+            },
+            "required": ["id", "version"]
+          },
+          "form": {
+            "type": "string",
+            "enum": ["structured", "hybrid"]
+          }
+        },
+        "required": ["columns", "pack", "form"]
       },
       "BatchProgress": {
         "type": "object",
@@ -1505,6 +1792,11 @@
                   "kind": {
                     "type": "string",
                     "enum": ["csv", "xlsx", "pain001", "mt101"]
+                  },
+                  "mapping": {
+                    "type": "string",
+                    "enum": ["auto", "review"],
+                    "description": "`review`: a CSV or XLSX batch waits in `uploaded` for `PUT …/mapping` (columns, pack, form). `auto` (default): parsed now with the header names name, address1..4, country"
                   }
                 }
               }
@@ -1731,6 +2023,302 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{id}/batches/{batchId}/mapping": {
+      "get": {
+        "operationId": "getBatchMapping",
+        "summary": "A CSV or XLSX batch's columns with five sample rows, suggested roles with reasons, the XLSX sheets, and the packs it can be checked against",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "batchId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 31
+            },
+            "required": false,
+            "name": "sheet",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Columns, suggestions and packs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ColumnMapping"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The file (or the chosen sheet) cannot be read for a preview",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": ["about:blank"]
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "number",
+                      "enum": [422]
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["type", "title", "status", "detail", "reason"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "confirmBatchMapping",
+        "summary": "Confirm a CSV or XLSX batch's column roles, sheet, pack and target form; the batch moves to parsing and its parse job is queued in the same transaction",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "batchId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmMapping"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Confirmed: the batch is parsing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "batch": {
+                      "$ref": "#/components/schemas/Batch"
+                    }
+                  },
+                  "required": ["batch"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The batch is past `uploaded` or not awaiting a mapping (payment files: the format fixes it), or another batch of the workspace has the same file, pack and form (`batchId`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": ["about:blank"]
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "number",
+                          "enum": [409]
+                        },
+                        "detail": {
+                          "type": "string"
+                        },
+                        "batchId": {
+                          "type": "string",
+                          "format": "uuid"
+                        }
+                      },
+                      "required": ["type", "title", "status", "detail"]
+                    },
+                    {
+                      "$ref": "#/components/schemas/Problem"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid map (`mapping.column_unknown`, `mapping.column_twice`, `mapping.role_twice`, `mapping.address_order`, `mapping.no_address`), unknown pack (`mapping.pack_unknown`), a form the pack does not allow (`mapping.form_not_allowed`) or an unknown sheet (`mapping.sheet_unknown`)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": ["about:blank"]
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "number",
+                      "enum": [422]
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["type", "title", "status", "detail", "reason"]
                 }
               }
             }

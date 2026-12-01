@@ -55,6 +55,10 @@ COPY --from=build /app/packages/db/package.json packages/db/
 COPY --from=build /app/packages/db/dist packages/db/dist
 COPY --from=build /app/packages/formats/package.json packages/formats/
 COPY --from=build /app/packages/formats/dist packages/formats/dist
+# The rule packs the mapping screen offers (M2-05): the loader and the pack JSON it reads.
+COPY --from=build /app/packages/rulepacks/package.json packages/rulepacks/
+COPY --from=build /app/packages/rulepacks/dist packages/rulepacks/dist
+COPY --from=build /app/packages/rulepacks/packs packages/rulepacks/packs
 # The built web app, served by the API process on the same origin (M1-07, src/web/static.ts).
 COPY --from=build /app/apps/web/dist apps/web/dist
 # SQL migrations for the Render pre-deploy step `node packages/db/dist/migrate.js` (M0-07): it

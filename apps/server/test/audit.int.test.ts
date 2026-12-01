@@ -248,6 +248,33 @@ describe.skipIf(!hasDatabase)("audit events (M1-08, real Postgres)", () => {
       expect(res.headers.get("content-disposition")).toMatch(/^attachment;/);
     });
 
+    // Column mapping (M2-05): a CSV uploaded for review, then its map confirmed.
+    const review = csvForm(syntheticCsv());
+    review.append("mapping", "review");
+    const uploaded = await call(app, `/api/v1/workspaces/${w.id}/batches`, {
+      method: "POST",
+      session: owner,
+      body: review,
+    });
+    const reviewId = ((await uploaded.json()) as { batch: { id: string } }).batch.id;
+    await expectOne("batch.mapping_confirmed", async () => {
+      const res = await call(app, `/api/v1/workspaces/${w.id}/batches/${reviewId}/mapping`, {
+        method: "PUT",
+        session: owner,
+        body: {
+          columns: [
+            { column: 0, role: "name" },
+            { column: 1, role: "addressLine1" },
+            { column: 2, role: "addressLine2" },
+            { column: 3, role: "country" },
+          ],
+          pack: { id: "core-minimal", version: "0.1.0" },
+          form: "hybrid",
+        },
+      });
+      expect(res.status).toBe(200);
+    });
+
     // API tokens (M3-01): issue and revoke by the owner's session, first use of the day by the token.
     let apiToken = "";
     let apiTokenId = "";

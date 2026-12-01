@@ -1,4 +1,5 @@
-// `Idempotency-Key` on POSTs (ADR 0005, M1-04). Applied to every POST by default (createApp).
+// `Idempotency-Key` on POSTs (ADR 0005, M1-04) and PUTs (M2-05: the mapping confirmation). Applied
+// to every POST and PUT by default (createApp).
 //   first request      runs the handler, stores (key, workspace, request hash, response) for 24 h
 //   same key and body  replays the stored status and body; the handler does not run again
 //   same key, new body 422 problem+json
@@ -81,7 +82,12 @@ export function idempotency(options: IdempotencyOptions): MiddlewareHandler<Idem
 
   return async (c, next) => {
     const key = c.req.header(IDEMPOTENCY_HEADER);
-    if (c.req.method !== "POST" || key === undefined || optedOut.some((m) => m(c.req.path))) {
+    const method = c.req.method;
+    if (
+      (method !== "POST" && method !== "PUT") ||
+      key === undefined ||
+      optedOut.some((m) => m(c.req.path))
+    ) {
       return next();
     }
     const workspaceId = workspaceOf(c);

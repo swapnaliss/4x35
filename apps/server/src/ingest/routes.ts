@@ -35,7 +35,7 @@ import { uploadRateLimit } from "../security/rate-limit.js";
 import { callerOf } from "../workspaces/caller.js";
 import { detailOf, MAX_UPLOAD_BYTES } from "./csv.js";
 import { PAIN001_DETAILS } from "./pain001.js";
-import { ingestUpload } from "./upload.js";
+import { ingestUpload, UPLOAD_MAPPINGS, type UploadMapping } from "./upload.js";
 import { XLSX_DETAILS } from "./xlsx.js";
 
 /** Fixed problem `detail` per MT101 reason (M2-04): never request content. */
@@ -85,6 +85,10 @@ const upload = createRoute({
             file: z.any().openapi({ type: "string", format: "binary" }),
             form: z.enum(TARGET_FORMS).optional(),
             kind: z.enum(UPLOAD_KINDS).optional(),
+            mapping: z.enum(UPLOAD_MAPPINGS).optional().openapi({
+              description:
+                "`review`: a CSV or XLSX batch waits in `uploaded` for `PUT …/mapping` (columns, pack, form). `auto` (default): parsed now with the header names name, address1..4, country",
+            }),
           }),
         },
       },
@@ -254,6 +258,10 @@ export function registerIngestRoutes(app: OpenAPIHono<AppEnv>, deps: { db: Datab
       if (formField !== undefined && !TARGET_FORMS.includes(formField as TargetForm)) {
         return problem(c, 400, "`form` is structured or hybrid.");
       }
+      const mappingField = body.mapping;
+      if (mappingField !== undefined && !UPLOAD_MAPPINGS.includes(mappingField as UploadMapping)) {
+        return problem(c, 400, "`mapping` is auto or review.");
+      }
       const bytes = new Uint8Array(await file.arrayBuffer());
       const kind = declaredKind(body.kind, file.name, bytes);
       if (kind === undefined) return problem(c, 400, "`kind` is csv, xlsx, pain001 or mt101.");
@@ -296,6 +304,7 @@ export function registerIngestRoutes(app: OpenAPIHono<AppEnv>, deps: { db: Datab
         form,
         fileName,
         format: guard.kind,
+        mapping: (mappingField as UploadMapping | undefined) ?? "auto",
       });
       if (r.rejected !== undefined) {
         const body = {
