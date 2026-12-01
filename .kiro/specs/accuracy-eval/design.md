@@ -413,7 +413,7 @@ Records are generated with `addressLine` for input lines and `lengthAround` valu
 |---|---|---|---|
 | P1 | `P1 P-GOLD-1 never invents a value` | 500 | The ticket gives no number. Pure and cheap, and the construction table has seven cases across two forms and 12 elements, so the most runs go here. |
 | P2 | `P2 drafting is deterministic and bounded` | 100 | Each run drafts 200 or more candidates twice. 100 is the floor for the steering and keeps the test fast. |
-| P3 | `P3 import round-trip` | 200 | Each run writes and reads an xlsx in memory. 200 covers the whitespace and script combinations at moderate cost. |
+| P3 | `P3 import round-trip (mapping)` and `P3 import round-trip (xlsx file layer)` | 200 and 10 × 20 sets | Split for cost after #110 (see As-built notes, "P3 cost"): 200 generated sets through the mapping and 200 through the real xlsx layer, batched 20 per workbook. |
 
 Each value is at least 100, as the steering requires. If the ticket later states a number, the larger of the two is used.
 
@@ -524,6 +524,15 @@ Planted bugs, each caught by its property and then removed:
 | P1 P-GOLD-1 | classifier returns `span` for every value | fails; kept as a test (`fc.check`, seed 20261201, counterexample is an `untraceable` construction) |
 | P2 | drafter uses `Math.random` instead of the seeded PRNG | fails after 1 run, seed 364437454, counterexample seed `0` |
 | P3 | importer collapses whitespace runs in values | fails after 1 run, seed -342275378, counterexample AdrLine `"一\tА"` |
+| P3 (after the split) | importer collapses whitespace runs in values | both P3 tests fail: mapping seed 1942072440, file layer seed -924454143 |
+| P3 (after the split) | sheet reader collapses whitespace in cell text | the file-layer test fails, seed 211741708 (the mapping test does not read files, by design) |
+
+**P3 cost (fix after #110; main a83601b was red).** As first built, P3 wrote and read one xlsx per run: about 13 ms each (SheetJS write and zip about 7 ms, read about 6 ms), so 200 runs took about 2.6 s alone and timed out (5.8 s over a 5 s limit) in the loaded full landing-checks run. The timeout was not widened and no run count was lowered. P3 is now two properties in `test/import.test.ts`:
+
+- `P3 import round-trip (mapping)`, 200 runs: records → `recordToSheetRow` → `importLabels` → the same records. This is the importer logic: blank cells, element lists, whitespace runs, tabs, NBSP, NFC/NFD, notes. Same generator and run count as before. About 0.2 s.
+- `P3 import round-trip (xlsx file layer)`, 10 runs of 20 record sets each: the rows of all 20 sets go through one real `workbookBytes` → `readLabelRows` round trip. The test asserts that every cell's text comes back exactly, and that `importLabels` on the rows read back returns the records. About 0.55 s alone, 1.3 s or less under the full suite.
+
+Why the strength holds: the old test was the composition *file layer ∘ mapping*. The mapping is now checked on 200 generated sets, as before. The file layer is checked on 200 generated sets too (10 × 20), now batched 20 per workbook, and with an exact-cell assertion the old test lacked. Batching sets into one sheet does not weaken the file check: SheetJS writes and reads each cell independently, and the batch only adds rows. The end-to-end composition is still asserted in every file-layer run. A planted bug in either layer still fails (table above).
 
 ## Scoring and report (M3-07)
 

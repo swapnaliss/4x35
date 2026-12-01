@@ -95,21 +95,43 @@ describe("import-labels (synthetic test labels)", () => {
     expect(reasons(6)).toContain('unknown candidate id "c-0000"');
   });
 
-  it("P3 import round-trip", () => {
+  // P3 is split into two properties that together cover the whole path at the same strength, at a
+  // fraction of the cost (design.md "As-built notes", P3 cost):
+  // - mapping: records -> sheet rows -> importer, 200 runs, pure;
+  // - file layer: every cell's text survives a real xlsx write and read, and the importer on the
+  //   rows read back returns the records; 10 runs of 20 record sets each, so 200 generated sets
+  //   cross the real file layer, in 10 writes instead of 200.
+  const labels = { labelledBy: "test", labelledAt: "2026-12-01" };
+
+  it("P3 import round-trip (mapping)", () => {
     fc.assert(
       fc.property(goldRecords, (records) => {
         const result = importLabels(
-          roundTrip(records.map(recordToSheetRow)),
+          records.map(recordToSheetRow),
           records.map(recordToCandidate),
-          {
-            labelledBy: "test",
-            labelledAt: "2026-12-01",
-          },
+          labels,
         );
         expect(result.errors).toEqual([]);
         expect(result.records).toEqual(records);
       }),
       { numRuns: 200 },
+    );
+  });
+
+  it("P3 import round-trip (xlsx file layer)", () => {
+    fc.assert(
+      fc.property(fc.array(goldRecords, { minLength: 20, maxLength: 20 }), (sets) => {
+        const records = sets
+          .flat()
+          .map((r, i) => ({ ...r, id: `c-${String(i + 1).padStart(4, "0")}` }));
+        const rows = records.map(recordToSheetRow);
+        const read = roundTrip(rows);
+        expect(read).toEqual(rows);
+        const result = importLabels(read, records.map(recordToCandidate), labels);
+        expect(result.errors).toEqual([]);
+        expect(result.records).toEqual(records);
+      }),
+      { numRuns: 10 },
     );
   });
 });
