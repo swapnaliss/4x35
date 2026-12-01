@@ -60,6 +60,10 @@ const USED_FOR_KEY: Record<string, MessageKey> = {
   rulePacks: "attributions.usedFor.rulePacks",
 };
 
+/** A row header cell: package or licence names as written (mono, no caps), wrapping anywhere. */
+const ROW_HEADER =
+  "px-3 py-2 text-left align-top font-code font-normal text-dense text-fg [overflow-wrap:anywhere]";
+
 const LINK =
   "focus-ring inline-flex min-h-target items-center rounded-control text-accent underline lg:min-h-6";
 
@@ -248,9 +252,9 @@ function Software() {
         <TableBody>
           {licenceSummary(PACKAGES).map(([licence, n]) => (
             <TableRow key={licence}>
-              <TableHead scope="row" className="font-code normal-case tracking-normal text-fg">
+              <th scope="row" className={ROW_HEADER}>
                 <span translate="no">{licence}</span>
-              </TableHead>
+              </th>
               <TableCell numeric>{n}</TableCell>
             </TableRow>
           ))}
@@ -273,12 +277,9 @@ function Software() {
               <TableBody>
                 {PACKAGES.map((p) => (
                   <TableRow key={`${p.name}@${p.version}`}>
-                    <TableHead
-                      scope="row"
-                      className="font-code font-normal normal-case tracking-normal text-fg [overflow-wrap:anywhere]"
-                    >
+                    <th scope="row" className={ROW_HEADER}>
                       <span translate="no">{p.name}</span>
-                    </TableHead>
+                    </th>
                     <TableCell className="font-code tabular">
                       <span translate="no">{p.version}</span>
                     </TableCell>

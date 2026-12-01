@@ -258,3 +258,18 @@ findings (the field is empty; review decides), the postcode-shape rules as built
 bugs as built, and the recorded planted-bug runs and seeds. **M2-10 total: 34.55 credits** (162.73 → 197.28; the pool
 is shared with concurrent workers, and this window overlaps the M2-02 and M2-23 specs above, so the M2-10
 share is lower and unknown; BL-01 7183592046).
+### M3-12 · privacy-attribution spec
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-01 | M3-12 | Spec | `--mode spec` (`--no-interactive --trust-all-tools --trust-workspace`) created `.kiro/specs/privacy-attribution/` from the ticket, PROJECT.md §1/§5/§9, ADRs 0014/0021/0023, the M0-03 and M0-04 evidence, NOTICE, `data/sources.json`, the rule pack sources, `eligible.ts`, the authz matrix and the runbook. The prompt supplied the implementation decisions: the core registry and its fields, P-ATTR-1 over seeds, fetch scripts, packs and NOTICE `[id: …]` markers, the public `GET /api/v1/legal` endpoint (the web app has no dependency on core), the P-RET-COPY divergence tests, `scripts/licences.mjs` with its allow-list, and the copy rules. Output: EARS `requirements.md` (R1–R12), `design.md` with P-ATTR-1 and P-RET-COPY and a planted bug each, `tasks.md` (11 tasks in waves, final gate task), `.config.kiro` | CLI 3.8.0 | 29.32 (pool delta, may include a concurrent worker) | 226.60 |
+
+Claude Code implemented the code and tests; Kiro wrote the spec. It saw the work in progress in the worktree and left it alone.
+
+Review edits to Kiro's spec (Claude Code):
+- The sandbox date: Kiro chose "until 30 January 2027" (the exclusive instant as a date); the screen spec, written in parallel, shows the last protected day ("until the end of 29 Jan 2027 (UTC)"). The code follows the screen spec; `design.md` "As-built notes (M3-12)" records why.
+- The planted-bug record was filled in from the runs (NOTICE without `geonames-postal`, the page skipping its card, a 31-day migration interval).
+- File layout differences (one `app/public.tsx`, the licence tests inside `apps/web/test/`) are in the as-built notes.
+- Tasks were ticked after the gate passed.
+
+**M3-12 total: 29.32 credits** (197.28 → 226.60). This is a pool delta and may include a concurrent worker (BL-01 7183592046).

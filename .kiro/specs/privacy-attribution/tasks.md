@@ -170,10 +170,10 @@ Fill in when tasks 8.1 to 8.4 run. Each entry has the planted change, the failin
 
 | Task | Property | Planted change | Counterexample | Seed | Restored |
 |---|---|---|---|---|---|
-| 8.1 | P-ATTR-1 | | | | |
-| 8.2 | P-ATTR-1 | | | | |
-| 8.3 | P-RET-COPY | | | | |
-| 8.4 | P-RET-COPY | | | | |
+| 8.1 | P-ATTR-1 | `[id: geonames-postal]` removed from `NOTICE` | `attribution.test.ts` "NOTICE names every registry id": missing `geonames-postal` | n/a (deterministic) | 2026-12-01 (`git checkout NOTICE`) |
+| 8.2 | P-ATTR-1 | `attributions.tsx` skips the `geonames-postal` card | `attributions.test.tsx` "renders every registry source": no h3 "GeoNames postal codes (allCountries.zip)" | n/a (deterministic) | 2026-12-01 (`git checkout`) |
+| 8.3 | P-RET-COPY | `drizzle/0001_schema.sql` default `interval '31 days'` | `retention-constants.test.ts`: expected [ 31 ] to deeply equal [ 30 ] | n/a (deterministic) | 2026-12-01 (`git checkout drizzle/0001_schema.sql`, empty diff) |
+| 8.4 | P-RET-COPY | page states days not taken from the response | `privacy.test.tsx` "states the server's retention days": a response with `days: 45` must read "45 days after upload" | n/a (deterministic) | covered by the test as written (it fails on any literal) |
 
 ## Notes
 

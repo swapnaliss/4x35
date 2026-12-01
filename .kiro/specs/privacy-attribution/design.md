@@ -393,3 +393,13 @@ criteria:
 - **`ui-reviewer` PASS** (Requirement 10.6): manual/agent review step per the project's existing
   `ui-reviewer` process, run against both pages' screenshots once built; not a vitest/Playwright
   test.
+
+## As-built notes (M3-12)
+
+Review edits by Claude Code after the spec was written; the code follows these where they differ from the sections above.
+
+- **Sandbox date.** The screen spec (`docs/design/screens/privacy-and-attributions.md`, written after this design) words the sentence "until the end of `{{date}}` (UTC)" and shows the **last protected day**: the client formats `SANDBOX_PROTECTED_UNTIL − 1 ms` (2027-01-30T00:00Z → 29 Jan 2027). Saying "until 30 January 2027" would read as inclusive of that day, which the exclusive bound in `eligible.ts` is not. After the instant has passed, `privacy.retention.sandboxEnded` is used. `sandboxSentence` in `privacy.tsx` is pinned by `privacy.test.tsx`.
+- **Files.** One shared module `apps/web/src/app/public.tsx` (frame, footer links, the legal query, "On this page", sections) instead of `PublicFrame.tsx` + `lib/legal.ts`; the client types live in `lib/api.ts`. The licence-script tests are `apps/web/test/attributions-licences.test.ts` (inside a workspace, so the gate's `attributions` filter runs them) instead of `scripts/licences.test.mjs`. The AC 5 wording checks are in `privacy.test.tsx` ("copy of the public pages") instead of a separate `wording.test.ts`.
+- **Recorded response.** The web tests replay `apps/web/test/fixtures/legal.json`, recorded from the real endpoint; `apps/server/test/legal.test.ts` fails if it drifts from the live response.
+- **Licence list.** 163 production packages (151 installed; 12 optional `@node-rs/argon2-*` binaries for other platforms take the lockfile's licence field, so the file is the same on every platform). `landing-checks.sh` runs `node scripts/licences.mjs --check`; the Dockerfile copies the script into the build stage because the web build runs it.
+- **Copy.** `privacy.ai.policyLink` names privacy.claude.com, where Anthropic's retention article is, not anthropic.com. The facts were re-read on 2026-12-01 (`docs/evidence/llm-providers.md`).
