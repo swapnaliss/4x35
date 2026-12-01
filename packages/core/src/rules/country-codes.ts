@@ -15,3 +15,14 @@ export const ISO_3166_ALPHA2: ReadonlySet<string> = new Set(
     "TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW"
   ).split(" "),
 );
+
+/**
+ * The European Economic Area: the 27 EU member states plus Iceland, Liechtenstein and Norway (the
+ * definition BNP Paribas's address guide gives). Read by the `creditorEea` and `debtorAgentEea`
+ * rule conditions. Data only.
+ */
+export const EEA_COUNTRIES: ReadonlySet<string> = new Set(
+  "AT BE BG CY CZ DE DK EE ES FI FR GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK IS LI NO".split(
+    " ",
+  ),
+);

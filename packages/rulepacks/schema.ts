@@ -66,11 +66,14 @@ export const conditionSchema = z.strictObject({
     .array(z.string().regex(/^[A-Z]{2}$/))
     .min(1)
     .optional(),
+  partyBic: z.boolean().optional(),
   creditorCountry: z
     .array(z.string().regex(/^[A-Z]{2}$/))
     .min(1)
     .optional(),
   notServiceLevel: z.array(z.string().min(1)).min(1).optional(),
+  creditorEea: z.boolean().optional(),
+  debtorAgentEea: z.boolean().optional(),
 });
 
 export const ruleSchema = z.strictObject({

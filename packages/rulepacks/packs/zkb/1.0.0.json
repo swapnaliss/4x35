@@ -1,0 +1,43 @@
+{
+  "id": "zkb",
+  "version": "1.0.0",
+  "title": "Zuercher Kantonalbank: pain.001 structured and hybrid addresses, on top of CBPR+ generic",
+  "extends": "cbpr-plus-generic@1.0.0",
+  "sources": [
+    {
+      "id": "zkb-structured-addresses-factsheet",
+      "url": "https://www.zkb.ch/media/zkb/dokumente/en/FS_Strukturierte_Adressen_EN.pdf",
+      "title": "Fact sheet: structured addresses",
+      "docVersion": "04/25",
+      "retrieved": "2026-11-24",
+      "evidence": "docs/evidence/sources.json#zkb-structured-addresses-factsheet"
+    }
+  ],
+  "effective_from": "not_set",
+  "stated_dates": [
+    {
+      "date": "2026-11-21",
+      "scope": "pain.001: unstructured addresses discontinued; payments with an execution date after 20 Nov 2026 rejected",
+      "sourceRef": "zkb-structured-addresses-factsheet#1.1",
+      "status": "predates_deferral"
+    }
+  ],
+  "messageVersions": {
+    "pain.001.001.03": { "forms": ["structured", "hybrid"], "adrLineOverflow": true },
+    "pain.001.001.09": { "forms": ["structured", "hybrid"], "adrLineOverflow": true },
+    "pain.001.001.12": { "forms": ["structured", "hybrid"], "adrLineOverflow": true }
+  },
+  "charset": "cbpr-plus",
+  "rules": [
+    {
+      "id": "unstructured-address",
+      "check": "required-elements",
+      "params": { "elements": ["TwnNm", "Ctry"] },
+      "parties": ["creditor", "ultimate_creditor", "ultimate_debtor"],
+      "when": { "form": ["unstructured"] },
+      "severity": "warn",
+      "sourceRef": "zkb-structured-addresses-factsheet#1",
+      "note": "Address lines only, with no town or country element, cannot be passed on by ZKB. Warn: the fact sheet says it may cause a rejection."
+    }
+  ]
+}

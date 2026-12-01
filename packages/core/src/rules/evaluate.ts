@@ -5,6 +5,7 @@
  * in fixed order, so object key order never changes the result.
  */
 import type { CharsetId } from "./charsets.js";
+import { EEA_COUNTRIES, ISO_3166_ALPHA2 } from "./country-codes.js";
 import type {
   MessageVersion,
   PlacementPack,
@@ -60,6 +61,12 @@ export interface RuleCondition {
   readonly creditorCountry?: readonly string[] | undefined;
   /** The context's service level is not listed; unknown: the rule applies. */
   readonly notServiceLevel?: readonly string[] | undefined;
+  /** The evaluated party (an agent) is identified by a BIC (`context.partyBic`). */
+  readonly partyBic?: boolean | undefined;
+  /** `context.creditorCountry` is (true) or is not (false) in the EEA (`EEA_COUNTRIES`). */
+  readonly creditorEea?: boolean | undefined;
+  /** `context.debtorAgentCountry` is (true) or is not (false) in the EEA. */
+  readonly debtorAgentEea?: boolean | undefined;
 }
 
 export interface ResolvedRule {
@@ -88,6 +95,10 @@ export interface EvaluationContext {
   readonly debtorCountry?: string;
   readonly creditorCountry?: string;
   readonly currency?: string | undefined;
+  /** The evaluated party (an agent) is identified by a BIC; unknown when absent. */
+  readonly partyBic?: boolean | undefined;
+  /** Country of the debtor's bank (e.g. from its BIC or the debtor IBAN). */
+  readonly debtorAgentCountry?: string | undefined;
 }
 
 export interface RuleFinding {
@@ -132,7 +143,22 @@ function applies(
     if (ctx.debtorCountry === undefined || ctx.creditorCountry === undefined) return false;
     if ((ctx.debtorCountry !== ctx.creditorCountry) !== w.crossBorder) return false;
   }
+  // The conditions below follow the same rule: an unknown context value means the condition cannot
+  // be shown to hold, so the rule does not apply.
+  if (w.partyBic !== undefined && ctx.partyBic !== w.partyBic) return false;
+  if (w.creditorEea !== undefined && !inEea(ctx.creditorCountry, w.creditorEea)) return false;
+  if (w.debtorAgentEea !== undefined && !inEea(ctx.debtorAgentCountry, w.debtorAgentEea))
+    return false;
   return true;
+}
+
+/**
+ * Whether a known country's EEA membership equals `want`. A country that is absent or not an ISO
+ * 3166-1 alpha-2 code is unknown: false either way.
+ */
+function inEea(country: string | undefined, want: boolean): boolean {
+  if (country === undefined || !ISO_3166_ALPHA2.has(country)) return false;
+  return EEA_COUNTRIES.has(country) === want;
 }
 
 /**

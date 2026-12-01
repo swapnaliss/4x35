@@ -6,6 +6,7 @@
  *
  * Fixtures: `packs/<id>/fixtures/*.json`, each `{ pack, cases: [...] }` (see `fixtureFileSchema`).
  * `expect` is the exact multiset of rule ids the whole pack yields for the case, on every version.
+ * `context` takes `partyBic` and `debtorAgentCountry` too (M2-09).
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -40,6 +41,8 @@ const fixtureCaseSchema = z.strictObject({
       debtorCountry: z.string().min(1).optional(),
       creditorCountry: z.string().min(1).optional(),
       currency: z.string().min(1).optional(),
+      partyBic: z.boolean().optional(),
+      debtorAgentCountry: z.string().min(1).optional(),
     })
     .optional(),
   address: z.strictObject({
@@ -107,6 +110,8 @@ export function caseContext(c: FixtureCase): EvaluationContext {
   if (x?.debtorCountry !== undefined) ctx.debtorCountry = x.debtorCountry;
   if (x?.creditorCountry !== undefined) ctx.creditorCountry = x.creditorCountry;
   if (x?.currency !== undefined) ctx.currency = x.currency;
+  if (x?.partyBic !== undefined) ctx.partyBic = x.partyBic;
+  if (x?.debtorAgentCountry !== undefined) ctx.debtorAgentCountry = x.debtorAgentCountry;
   return ctx;
 }
 

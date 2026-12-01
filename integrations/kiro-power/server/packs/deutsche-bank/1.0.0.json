@@ -1,0 +1,74 @@
+{
+  "id": "deutsche-bank",
+  "version": "1.0.0",
+  "title": "Deutsche Bank: address rules from its public payment address data page, on top of CBPR+ generic",
+  "extends": "cbpr-plus-generic@1.0.0",
+  "sources": [
+    {
+      "id": "deutsche-bank-address-requirements",
+      "url": "https://corporates.db.com/in-focus/Focus-topics/iso20022/implications-for-corporate-clients/payment-address-data-requirements?language_id=1",
+      "title": "Payment address data requirements",
+      "docVersion": "web page as retrieved",
+      "retrieved": "2026-11-24",
+      "evidence": "docs/evidence/sources.json#deutsche-bank-address-requirements"
+    }
+  ],
+  "effective_from": "not_set",
+  "stated_dates": [],
+  "messageVersions": {
+    "pain.001.001.03": { "forms": ["structured", "hybrid"], "adrLineOverflow": true },
+    "pain.001.001.09": { "forms": ["structured", "hybrid"], "adrLineOverflow": true }
+  },
+  "charset": "cbpr-plus",
+  "rules": [
+    {
+      "id": "hybrid-town-country",
+      "check": "required-elements",
+      "params": { "elements": ["TwnNm", "Ctry"] },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": { "form": ["hybrid"] },
+      "severity": "reject",
+      "sourceRef": "deutsche-bank-address-requirements#address-options",
+      "note": "Hybrid form keeps town and country in their own elements. Reject: Deutsche Bank calls both mandatory."
+    },
+    {
+      "id": "hybrid-max-two-lines",
+      "check": "max-adrline",
+      "params": { "max": 2 },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": { "form": ["hybrid"] },
+      "severity": "reject",
+      "sourceRef": "deutsche-bank-address-requirements#address-options",
+      "note": "Hybrid form carries two address lines at most. Reject: Deutsche Bank states that limit."
+    },
+    {
+      "id": "building-number-element",
+      "check": "building-number-in-street",
+      "params": {},
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "severity": "warn",
+      "sourceRef": "deutsche-bank-address-requirements#address-options",
+      "note": "A house number left in the street name or a line belongs in BldgNb. Warn: Deutsche Bank advises its own element."
+    },
+    {
+      "id": "ultimate-structured-or-hybrid",
+      "check": "required-elements",
+      "params": { "elements": ["TwnNm", "Ctry"] },
+      "parties": ["ultimate_debtor", "ultimate_creditor"],
+      "when": { "form": ["unstructured"] },
+      "severity": "warn",
+      "sourceRef": "deutsche-bank-address-requirements#requirements",
+      "note": "Ultimate parties need a structured or hybrid address with town and country. Warn: the page says this is no ground for refusal."
+    },
+    {
+      "id": "agent-town-country-without-bic",
+      "check": "required-elements",
+      "params": { "elements": ["TwnNm", "Ctry"] },
+      "parties": ["debtor_agent", "creditor_agent"],
+      "when": { "partyBic": false },
+      "severity": "reject",
+      "sourceRef": "deutsche-bank-address-requirements#data-processing",
+      "note": "A bank given without a BIC needs town and country. Reject: stated as required; with a BIC no address check runs."
+    }
+  ]
+}

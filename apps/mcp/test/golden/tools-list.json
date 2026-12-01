@@ -132,6 +132,9 @@
             "pattern": "^[A-Z]{2}$"
            }
           },
+          "partyBic": {
+           "type": "boolean"
+          },
           "creditorCountry": {
            "minItems": 1,
            "type": "array",
@@ -147,6 +150,12 @@
             "type": "string",
             "minLength": 1
            }
+          },
+          "creditorEea": {
+           "type": "boolean"
+          },
+          "debtorAgentEea": {
+           "type": "boolean"
           }
          },
          "additionalProperties": false

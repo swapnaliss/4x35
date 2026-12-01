@@ -266,7 +266,19 @@ describe("mcp-server contract (M3-02)", () => {
   });
 
   it("the startup line goes to stderr and names the bundled packs", () => {
-    const bundled = [PACK_AT, "danske@1.0.0", "handelsbanken@1.0.0", "nordea@1.0.0", "seb@1.0.0"];
+    // Every published pack (test packs `_…` excluded), sorted by reference: M2-07, M2-08, M2-09.
+    const bundled = [
+      "bnp-paribas@1.0.0",
+      "cbpr-plus-generic@1.0.0",
+      "danske@1.0.0",
+      "deutsche-bank@1.0.0",
+      "handelsbanken@1.0.0",
+      "ing@1.0.0",
+      "nordea@1.0.0",
+      "seb@1.0.0",
+      "zkb@1.0.0",
+    ];
+    expect(bundled).toContain(PACK_AT);
     expect(srv.stderr()).toContain(
       `4x35-mcp 0.1.0: ready on stdio, ${bundled.length} bundled pack(s): ${bundled.join(", ")}`,
     );

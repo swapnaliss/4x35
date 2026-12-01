@@ -488,3 +488,17 @@ requirement, the `package.json` fault, and the planted-bug result. In that resul
 after 4 runs, seed -1108617758, and the shrunk counterexample was a literal `env` value `"A"`. Tasks were ticked after
 the local gate passed. The Kiro IDE screenshot of the power is an owner step (P-10); see
 `docs/evidence/kiro-power/README.md`. **M3-03 total: 7.33 credits** (session usage).
+
+### M2-09 · packs-continental spec
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-01 | M2-09 | Spec | One headless `--mode spec` turn (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`) created `.kiro/specs/packs-continental/` as a child of `rule-packs`, from the ticket (scope and AC verbatim), the `rule-packs` spec (P6 = P-PACK-1, P7 = P-PACK-2), `cbpr-plus-generic@1.0.0`, `schema.ts`, `evaluate.ts`, the M2-07 helpers and the five `sources.json` entries. The prompt supplied the decisions: the `building-number-in-street` check, the `partyBic`/`debtorAgentCountry` context and the four condition keys with `EEA_COUNTRIES`, the rule table of each pack with source sections, stated dates and message versions, the fixture and test layout and the planted bugs. Output: EARS `requirements.md` (R1–R12, one requirement per bank rule with its source id and section), `design.md` (decisions, rule tables, context fields for M2-21, the pack → P-PACK-1/P-PACK-2 test-name table, planted bugs, demo-pack note), `tasks.md`, `.config.kiro`. Kiro flagged five source trade-offs (ZKB severity, BNP SDD in a pain.001 pack, BNP's non-EEA triggers, message versions, the Deutsche Bank no-BIC rule) | CLI 3.8.0 | 29.02 (pool delta, may include a concurrent worker) | 384.52 |
+
+Claude Code implemented the code, packs, fixtures and tests from the same decisions while Kiro wrote the spec (Kiro read
+the work in progress and wrote no file outside its folder). Claude Code's review edits are in `design.md`: the
+planted-bug table as built (four P-PACK-1 plants, plus the P-PACK-2 plants shared with M2-08 at seed 808), the demo-pack measurement, and "As-built notes (M2-09)",
+which answers Kiro's five trade-offs (kept and documented; the two BNP triggers that are not modelled are listed as accepted).
+`sources.json` now names BNP's v3 row, which Kiro flagged. Tasks were marked `[x]` after the gate passed.
+
+**M2-09 total: 29.02 credits** (355.50 → 384.52). This is a pool delta and may include a concurrent worker (BL-01 7183592046).

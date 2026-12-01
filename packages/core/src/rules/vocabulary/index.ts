@@ -2,6 +2,7 @@
 import { addressInName } from "./address-in-name.js";
 import { addressRequiredWhen } from "./address-required-when.js";
 import { adrLineLength } from "./adrline-length.js";
+import { buildingNumberInStreet } from "./building-number-in-street.js";
 import { charset } from "./charset.js";
 import { countryCodeValid } from "./country-code-valid.js";
 import { countryInTown } from "./country-in-town.js";
@@ -30,6 +31,7 @@ export const CHECK_IDS = [
   "address-in-name",
   "country-code-valid",
   "address-required-when",
+  "building-number-in-street",
 ] as const;
 export type CheckId = (typeof CHECK_IDS)[number];
 
@@ -48,6 +50,7 @@ export const VOCABULARY: Readonly<Record<CheckId, VocabularyCheck<unknown>>> = O
   "address-in-name": addressInName,
   "country-code-valid": countryCodeValid,
   "address-required-when": addressRequiredWhen,
+  "building-number-in-street": buildingNumberInStreet,
 } satisfies Record<CheckId, VocabularyCheck<unknown>>);
 
 export function isCheckId(value: unknown): value is CheckId {

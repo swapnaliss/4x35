@@ -394,10 +394,29 @@
     "local_file": "data/raw/evidence/bnp-paribas-structured-address.pdf",
     "reproduction": "No licence to reproduce stated; cite and paraphrase only, never copy text.",
     "supports": ["pack:bnp-paribas", "fact:stale-bank-dates"],
-    "message_versions": ["pain.001 V.2019 (named v9 = pain.001.001.09)"],
+    "message_versions": [
+      "pain.001 V.2019 (named v9 = pain.001.001.09)",
+      "ISO XML v3 / v9 (summary table, section 08)"
+    ],
     "forms": ["structured", "hybrid"],
     "effective_from": "2026-11-15",
     "effective_from_stated": "States 15 Nov 2026 (published Jul 2026, before Swift's 27 Aug 2026 deferral; date now stale, new date not set). Calls hybrid \"semi-structured\"."
+  },
+  {
+    "id": "bnp-paribas-beneficiary-address-countries",
+    "kind": "bank_guide",
+    "url": "https://cashmanagement.bnpparibas.com/sites/default/files/2026-02/Country%20list%20-%20Beneficiary%20address%20mandatory%20-%20Feb%202026_0.pdf",
+    "title": "Countries requiring the Beneficiary Address (February 2026)",
+    "publisher": "BNP Paribas Cash Management",
+    "retrieved": "2026-12-01",
+    "sha256": "fd969a375b8ff68cd542da3522121b8325af2fb8b6387c49a1c6e16f99db3137",
+    "local_file": "data/raw/evidence/bnp-paribas-beneficiary-address-countries.pdf",
+    "reproduction": "No licence to reproduce stated; cite only. A printed table with no text layer: 74 rows of ISO code and country name.",
+    "supports": ["pack:bnp-paribas"],
+    "message_versions": ["not stated (applies to the counterparty address)"],
+    "forms": ["structured", "hybrid"],
+    "effective_from": "not_set",
+    "effective_from_stated": "Says only that from November 2026 an address that is present must be structured or semi-structured (month only, published before Swift's 27 Aug 2026 deferral). Linked from https://cashmanagement.bnpparibas.com/our-solutions/paying-here-abroad/iso-20022-adoption-corporate-payments. The site sends the wrong intermediate certificate; fetched with TLS verified against the issuer's AIA certificate (Thawte EV RSA CA G2). The list gives Angola as AN; ISO 3166-1 assigns AO."
   },
   {
     "id": "ing-sct-inst-pain001-09",

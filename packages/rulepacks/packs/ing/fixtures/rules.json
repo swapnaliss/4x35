@@ -1,0 +1,138 @@
+{
+  "pack": "ing@1.0.0",
+  "cases": [
+    {
+      "id": "max-adrline.fail.hybrid.creditor-three-lines",
+      "rule": "max-adrline",
+      "party": "creditor",
+      "address": {
+        "name": "Tulpenveld Handel BV",
+        "fields": {
+          "PstCd": "1012 AB",
+          "TwnNm": "Amsterdam",
+          "Ctry": "NL"
+        },
+        "adrLine": [
+          "Damrak 1",
+          "Tweede verdieping",
+          "Achterhuis"
+        ]
+      },
+      "expect": [
+        "hybrid-max-two-lines",
+        "max-adrline"
+      ]
+    },
+    {
+      "id": "max-adrline.pass.hybrid.two-lines",
+      "rule": "max-adrline",
+      "party": "creditor",
+      "address": {
+        "name": "Tulpenveld Handel BV",
+        "fields": {
+          "PstCd": "1012 AB",
+          "TwnNm": "Amsterdam",
+          "Ctry": "NL"
+        },
+        "adrLine": [
+          "Damrak 1",
+          "Tweede verdieping"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "max-adrline.fail.hybrid.creditor-agent",
+      "rule": "max-adrline",
+      "party": "creditor_agent",
+      "address": {
+        "name": "Grachtenbank NV",
+        "fields": {
+          "PstCd": "1012 AB",
+          "TwnNm": "Amsterdam",
+          "Ctry": "NL"
+        },
+        "adrLine": [
+          "Damrak 1",
+          "Tweede verdieping",
+          "Achterhuis"
+        ]
+      },
+      "expect": [
+        "max-adrline"
+      ]
+    },
+    {
+      "id": "max-adrline.fail.structured.debtor",
+      "rule": "max-adrline",
+      "party": "debtor",
+      "form": "structured",
+      "address": {
+        "name": "Tulpenveld Handel BV",
+        "fields": {
+          "PstCd": "1012 AB",
+          "TwnNm": "Amsterdam",
+          "Ctry": "NL"
+        },
+        "adrLine": [
+          "Damrak 1",
+          "Tweede verdieping",
+          "Achterhuis"
+        ]
+      },
+      "expect": [
+        "max-adrline",
+        "structured-no-adrline"
+      ]
+    },
+    {
+      "id": "max-adrline.pass.structured.debtor",
+      "rule": "max-adrline",
+      "party": "debtor",
+      "address": {
+        "name": "Tulpenveld Handel BV",
+        "fields": {
+          "StrtNm": "Damrak",
+          "BldgNb": "1",
+          "PstCd": "1012 AB",
+          "TwnNm": "Amsterdam",
+          "Ctry": "NL"
+        },
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "max-adrline.fail.unstructured.creditor",
+      "rule": "max-adrline",
+      "party": "creditor",
+      "address": {
+        "name": "Tulpenveld Handel BV",
+        "fields": {},
+        "adrLine": [
+          "Damrak 1",
+          "Tweede verdieping",
+          "Achterhuis"
+        ]
+      },
+      "expect": [
+        "max-adrline"
+      ]
+    },
+    {
+      "id": "max-adrline.pass.unstructured.ultimate-creditor",
+      "rule": "max-adrline",
+      "party": "ultimate_creditor",
+      "address": {
+        "name": "Tulpenveld Handel BV",
+        "fields": {},
+        "adrLine": [
+          "Damrak 1",
+          "Tweede verdieping",
+          "Achterhuis"
+        ]
+      },
+      "expect": []
+    }
+  ]
+}

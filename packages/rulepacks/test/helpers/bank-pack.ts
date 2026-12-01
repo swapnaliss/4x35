@@ -2,12 +2,14 @@
  * Shared checks for a bank pack that extends `cbpr-plus-generic@1.0.0` (M2-08, `.kiro/specs/packs-nordic/`):
  * P1 = P-PACK-1 (fixture exactness and coverage of the pack's own rules), P2 = P-PACK-2 (exact
  * inheritance, fast-check), AC 2 (every source reference resolves to a cited, hashed capture) and
- * AC 6 (no date stated before Swift's 27 Aug 2026 deferral is presented as confirmed).
+ * AC 6 (no date stated before Swift's 27 Aug 2026 deferral is presented as confirmed). M2-09 adds
+ * `describeBankPackSeverities` and `datesOnlyAsStated` (`.kiro/specs/packs-continental/`).
  */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkedAgainst } from "@4x35/core";
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   loadPack,
@@ -20,8 +22,8 @@ import {
   resolvePack,
 } from "../../src/index.js";
 import { NUM_RUNS } from "../arbitraries.js";
-import { checkInheritance, type Resolver } from "./inheritance.js";
-import { checkPackFixtures } from "./pack-fixtures.js";
+import { checkInheritance, ownRules, type Resolver } from "./inheritance.js";
+import { caseVersions, checkPackFixtures, loadFixtures, ruleIdsFor } from "./pack-fixtures.js";
 
 export const REPO = join(PACKS_DIR, "..", "..", "..");
 /** Swift announced the deferral of the November 2026 cutover on this day. */
@@ -167,4 +169,78 @@ export function describeBankPack(ref: string): void {
       }
     });
   });
+}
+
+/**
+ * M2-09 additions to the shared checks: the severity of each own rule (named in its note), and a
+ * P1 (P-PACK-1) fast-check pass showing that no fixture's expectation rests on the service level or
+ * currency it leaves open (the parent spec's open-context pass; countries and BIC presence are
+ * stated by each fixture, because these packs' rules depend on them).
+ */
+export function describeBankPackSeverities(
+  ref: string,
+  severities: Record<string, "reject" | "warn">,
+): void {
+  const pack = loadPack(ref);
+  describe(`${labelOf(ref)}: severities and open context`, () => {
+    it("own rules carry the severity their source wording supports, named in the note", () => {
+      const own = ownRules(ref);
+      expect(Object.fromEntries(own.map((r) => [r.id, r.severity]))).toEqual(severities);
+      for (const r of own) expect(r.note.toLowerCase(), r.id).toContain(r.severity);
+    });
+
+    it("P1 (P-PACK-1): expectations do not rest on the service level or currency a fixture leaves open", () => {
+      const cases = loadFixtures(pack);
+      const open = fc.record({
+        serviceLevel: fc.constantFrom("SEPA", "URGP", "NURG", "SDVA", "INST"),
+        currency: fc.constantFrom("EUR", "USD", "GBP", "CHF", "SEK"),
+      });
+      fc.assert(
+        fc.property(fc.constantFrom(...cases), open, (c, extra) => {
+          const fill = {
+            ...(c.context?.serviceLevel === undefined ? { serviceLevel: extra.serviceLevel } : {}),
+            ...(c.context?.currency === undefined ? { currency: extra.currency } : {}),
+          };
+          return caseVersions(pack, c).every(
+            (v) => ruleIdsFor(pack, c, v, fill).join() === [...c.expect].sort().join(),
+          );
+        }),
+        { numRuns: NUM_RUNS },
+      );
+    });
+  });
+}
+
+/** The raw JSON of `packs/<id>/<version>.json` (not through the loader). */
+export function rawPack(ref: string): string {
+  const [id = "", version = ""] = ref.split("@");
+  return readFileSync(join(PACKS_DIR, id, `${version}.json`), "utf8");
+}
+
+/**
+ * AC 6 (M2-09): `effective_from` is `not_set`, the stated dates are exactly `guideDates`, each
+ * `predates_deferral`, and each guide date appears in the pack JSON only inside `stated_dates` (in
+ * ISO form, or in words: "15 Nov 2026", or "November 2026" for a month-only date).
+ */
+export function datesOnlyAsStated(ref: string, guideDates: readonly string[]): void {
+  const pack = loadPack(ref);
+  expect(pack.effective_from).toBe("not_set");
+  expect(pack.stated_dates.map((d) => d.date).sort()).toEqual([...guideDates].sort());
+  for (const d of pack.stated_dates) expect(d.status, d.date).toBe("predates_deferral");
+  const { stated_dates: _stated, ...rest } = JSON.parse(rawPack(ref)) as Record<string, unknown>;
+  const outside = JSON.stringify(rest);
+  for (const date of guideDates) {
+    const [y, mm, d] = date.split("-");
+    // A month-only date must not match the start of a full date such as a retrieval date.
+    expect(outside, date).not.toMatch(new RegExp(`${date}(?!-\\d)`));
+    const month = new Date(`${y}-${mm}-01T00:00:00Z`).toLocaleString("en", {
+      month: "short",
+      timeZone: "UTC",
+    });
+    const words =
+      d === undefined
+        ? new RegExp(`\\b${month}[a-z]* ${y}\\b`, "i")
+        : new RegExp(`\\b${Number(d)} ${month}[a-z]* ${y}\\b`, "i");
+    expect(outside, date).not.toMatch(words);
+  }
 }
