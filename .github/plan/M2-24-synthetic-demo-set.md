@@ -78,7 +78,7 @@ npm run synth -w packages/synth -- --seed 4035 --rows 500 --out "$TMPDIR/synth"
 diff -r "$TMPDIR/synth" data/demo --exclude=README.md
 wc -l < data/demo/gold.jsonl                              # 500
 npm run validate:xsd -w packages/synth -- data/demo/payroll.pain.001.001.09.xml data/demo/payroll.pain.001.001.03.xml
-npx gitleaks detect --no-git --source data/demo
+gitleaks detect --no-git --source data/demo                # installed binary (P-28); npx resolves an npm package with no bin (BL-01 7302823693)
 ```
 
 ## Handoff

@@ -10,6 +10,9 @@ COPY packages/rulepacks/package.json packages/rulepacks/
 COPY packages/db/package.json packages/db/
 COPY packages/formats/package.json packages/formats/
 COPY packages/llm/package.json packages/llm/
+# Dev-only workspace (M2-24 demo-set generator): the manifest keeps `npm ci` in step with the
+# lockfile; its build output is never copied into the runtime image.
+COPY packages/synth/package.json packages/synth/
 COPY apps/server/package.json apps/server/
 COPY apps/web/package.json apps/web/
 COPY apps/mcp/package.json apps/mcp/

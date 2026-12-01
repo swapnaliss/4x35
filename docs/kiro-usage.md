@@ -398,6 +398,19 @@ Worker tasks 1–10 are marked `[x]`; owner tasks 11 and the closing tasks 12–
 
 **M3-06 total: 10.00 credits** (288.87 → 298.87). This is a pool delta and may include a concurrent worker (BL-01 7183592046).
 
+### M2-24 · synthetic-data spec
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-01 | M2-24 | Spec | One headless `--mode spec` turn (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`) created `.kiro/specs/synthetic-data/` from the ticket, ADR 0020, PROJECT.md §9.1, `data/sources.json` and the specs and never-invent steering. The prompt supplied the decisions: the workspace layout, the seeded PRNG, the gold-first row shape, the extract from the pinned GeoNames and Japan Post files (the M2-11 loader has no file output yet), the AE/HK/TW handling (BL-01 7130373522), the noise ops, S1–S4 at ≥ 200 runs of 50-row sets, the outputs, the link cases and the CLI. Output: EARS `requirements.md`, `design.md` (module layout, row model, op order, surface forms, P1–P4 with a planted-bug table) and `tasks.md` (26 tasks) | CLI 3.8.0 | 11.13 (pool delta, may include a concurrent worker) | 272.56 |
+
+Claude Code implemented the generator, templates, writers, tests and `data/demo/` from the spec's tasks, and Kiro wrote the spec. Claude Code's review edits to the spec are in `design.md`:
+- The planted-bug table holds the four plants as built, with their seeds (2401–2404) and counterexamples.
+- "As-built notes (M2-24)" covers the TypeScript extracts and their filters, `nameParts`, the name-only `ru` script and all-Hangul KR, the ambiguous-name variant (case and a doubled space), the CSV header names, the draft redraw fallback, the arbitraries as built and the MT101 subset.
+- Tasks were marked `[x]` after the gate passed.
+
+**M2-24 total: 11.13 credits** (261.43 → 272.56). This is a pool delta and may include a concurrent worker (BL-01 7183592046).
+
 ### M2-11 · dataset-lookup spec
 
 | Date | Ticket | Surface | What ran | Kiro | Credits | Balance |

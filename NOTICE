@@ -17,15 +17,18 @@ This product uses the following third-party data (attribution is also shown in t
   in packages/core/data/chromium-i18n/countries.json (scripts/fetch-chromium-i18n.ts).
 - [id: geonames-postal] Postal code data from GeoNames (https://www.geonames.org), licensed
   CC-BY 4.0 (https://download.geonames.org/export/zip/readme.txt). allCountries.zip retrieved
-  2026-11-24; fetched at seed time. A 220-row extract, rows unmodified, is committed as a test
+  2026-11-24; fetched at seed time. A small extract (32 postcode/place pairs per country, runs of
+  spaces collapsed) is committed in packages/synth/lists/geonames.ts and appears in the synthetic
+  demo set data/demo/ (M2-24), and a 220-row extract, rows unmodified, is committed as a test
   fixture in fixtures/datasets/geonames-sample.tsv (M2-11). The data is provided by GeoNames
   "as is".
 - [id: japanpost-roman] [id: japanpost-kana] Postal code data from Japan Post (日本郵便株式会社):
   KEN_ALL_ROME.zip (romanised) and utf_ken_all.zip, retrieved 2026-11-24. Japan Post claims no
   copyright on postcode data and permits free redistribution
   (https://www.post.japanpost.jp/service/search/zipcode/download/readme_ro.html). Fetched at seed
-  time; a 32-row extract of KEN_ALL_ROME (decoded to UTF-8) is committed as a test fixture in
-  fixtures/datasets/jp-post-sample.csv (M2-11).
+  time; a 32-record extract of KEN_ALL_ROME is committed in packages/synth/lists/japan-post.ts and
+  appears in the synthetic demo set data/demo/ (M2-24), and a 32-row extract (decoded to UTF-8) is
+  committed as a test fixture in fixtures/datasets/jp-post-sample.csv (M2-11).
 - [id: iso20022-xsd] ISO 20022 XML schemas pain.001.001.03, pain.001.001.09 and pain.001.001.12
   (ISO 20022 message catalogue, https://www.iso20022.org/iso-20022-message-definitions). Their
   licence terms could not be read when retrieved (2026-11-24; docs/evidence/xsd-licence.md), so the
