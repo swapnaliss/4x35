@@ -1,0 +1,26 @@
+{
+  "constructed": true,
+  "note": "Constructed, not recorded (AC 4): the output is not JSON.",
+  "case": "malformed-json",
+  "input": {
+    "lines": [
+      "Musterweg 4",
+      "Berlin",
+      "GERMANY"
+    ],
+    "countryHint": "DE"
+  },
+  "response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"fields\":[{\"label\":\"TwnNm\",\"substring\":\"Berlin\""
+      }
+    ],
+    "stop_reason": "end_turn",
+    "usage": {
+      "input_tokens": 800,
+      "output_tokens": 40
+    }
+  }
+}

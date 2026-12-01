@@ -1,0 +1,26 @@
+{
+  "constructed": true,
+  "note": "Constructed, not recorded (AC 4): JSON, but Ctry is not an allowed label and a key is extra.",
+  "case": "schema-invalid",
+  "input": {
+    "lines": [
+      "Musterweg 4",
+      "Berlin",
+      "GERMANY"
+    ],
+    "countryHint": "DE"
+  },
+  "response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"fields\": [{\"label\": \"Ctry\", \"substring\": \"GERMANY\"}], \"value\": \"DE\"}"
+      }
+    ],
+    "stop_reason": "end_turn",
+    "usage": {
+      "input_tokens": 800,
+      "output_tokens": 40
+    }
+  }
+}

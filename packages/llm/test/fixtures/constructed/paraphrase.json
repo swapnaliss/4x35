@@ -1,0 +1,26 @@
+{
+  "constructed": true,
+  "note": "Constructed, not recorded (AC 3): the model expands the abbreviation STR. to STRASSE.",
+  "case": "paraphrase",
+  "input": {
+    "lines": [
+      "HAUPTSTR. 5",
+      "WIEN",
+      "AUSTRIA"
+    ],
+    "countryHint": "AT"
+  },
+  "response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"fields\": [{\"label\": \"StrtNm\", \"substring\": \"HAUPTSTRASSE\"}, {\"label\": \"BldgNb\", \"substring\": \"5\"}]}"
+      }
+    ],
+    "stop_reason": "end_turn",
+    "usage": {
+      "input_tokens": 800,
+      "output_tokens": 40
+    }
+  }
+}

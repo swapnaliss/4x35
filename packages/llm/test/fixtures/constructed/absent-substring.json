@@ -1,0 +1,26 @@
+{
+  "constructed": true,
+  "note": "Constructed, not recorded (AC 3): the model returns a postcode that is not in the input.",
+  "case": "absent-substring",
+  "input": {
+    "lines": [
+      "Musterweg 4",
+      "Berlin",
+      "GERMANY"
+    ],
+    "countryHint": "DE"
+  },
+  "response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"fields\": [{\"label\": \"StrtNm\", \"substring\": \"Musterweg\"}, {\"label\": \"PstCd\", \"substring\": \"10115\"}]}"
+      }
+    ],
+    "stop_reason": "end_turn",
+    "usage": {
+      "input_tokens": 800,
+      "output_tokens": 40
+    }
+  }
+}
