@@ -1107,7 +1107,8 @@
       "town_is_postcode": "The town name looks like a postcode or a street, not a town ({{reason}}).",
       "address_in_name": "The party name carries the {{element}} value.",
       "country_code_valid": "{{value}} is not an ISO 3166-1 country code.",
-      "address_required_when": "This payment needs an address for this party."
+      "address_required_when": "This payment needs an address for this party.",
+      "building_number_in_street": "{{element}} holds a building number; this rule pack expects it in BldgNb."
     },
     "placement": {
       "length_exceeded": "{{element}} is {{length}} characters; the limit is {{max}}. It was left out, not shortened.",

@@ -128,6 +128,45 @@ describe("evaluate", () => {
     expect(ids({ form: "hybrid" })).toEqual([]);
   });
 
+  it("applies partyBic, creditorCountry, creditorEea and debtorAgentEea; unknown means no (M2-09)", () => {
+    const one = (when: ResolvedRule["when"]): EvaluablePack => ({
+      ...pack,
+      rules: [
+        rule({
+          id: "r",
+          check: "required-elements",
+          params: { elements: ["TwnNm"] },
+          parties: ["debtor", "creditor", "debtor_agent"],
+          ...(when === undefined ? {} : { when }),
+        }),
+      ],
+    });
+    const empty: RuleAddress = { fields: {}, adrLine: [] };
+    const fires = (when: ResolvedRule["when"], ctx: Parameters<typeof evaluate>[4]) =>
+      evaluate(one(when), "pain.001.001.09", "debtor_agent", empty, ctx).length > 0;
+
+    expect(fires({ partyBic: false }, { partyBic: false })).toBe(true);
+    expect(fires({ partyBic: false }, { partyBic: true })).toBe(false);
+    expect(fires({ partyBic: false }, {})).toBe(false);
+
+    expect(fires({ creditorCountry: ["CA", "SG"] }, { creditorCountry: "SG" })).toBe(true);
+    expect(fires({ creditorCountry: ["CA", "SG"] }, { creditorCountry: "DE" })).toBe(false);
+    expect(fires({ creditorCountry: ["CA", "SG"] }, {})).toBe(false);
+
+    expect(fires({ creditorEea: false }, { creditorCountry: "CH" })).toBe(true);
+    expect(fires({ creditorEea: false }, { creditorCountry: "NO" })).toBe(false);
+    expect(fires({ creditorEea: true }, { creditorCountry: "NO" })).toBe(true);
+    for (const unknown of [undefined, "UK", "de", ""]) {
+      const ctx = unknown === undefined ? {} : { creditorCountry: unknown };
+      expect(fires({ creditorEea: false }, ctx), String(unknown)).toBe(false);
+      expect(fires({ creditorEea: true }, ctx), String(unknown)).toBe(false);
+    }
+
+    expect(fires({ debtorAgentEea: false }, { debtorAgentCountry: "GB" })).toBe(true);
+    expect(fires({ debtorAgentEea: false }, { debtorAgentCountry: "IT" })).toBe(false);
+    expect(fires({ debtorAgentEea: false }, {})).toBe(false);
+  });
+
   it("throws for a message version the pack does not declare", () => {
     expect(() => evaluate(pack, "pain.001.001.03", "debtor", empty, {})).toThrow(TypeError);
   });

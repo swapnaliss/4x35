@@ -124,6 +124,12 @@ const CASES: Record<
     fail: addr({ StrtNm: "  " }, [""]),
     expect: { params: {} },
   },
+  "building-number-in-street": {
+    params: {},
+    pass: berlin,
+    fail: addr({ StrtNm: "Wacholderweg 52a", PstCd: "80331", TwnNm: "Munich", Ctry: "DE" }),
+    expect: { element: "StrtNm", params: { element: "StrtNm" } },
+  },
 };
 
 describe("rule vocabulary", () => {
@@ -195,6 +201,28 @@ describe("vocabulary edge cases", () => {
   it("country-code-valid accepts a pack's extra code", () => {
     expect(run("country-code-valid", addr({ Ctry: "XK" }), { extra: ["XK"] })).toEqual([]);
   });
+  it("building-number-in-street: number shapes, postcode tokens, lines and an empty BldgNb only (M2-09)", () => {
+    const ids = (a: RuleAddress, params: unknown = {}) =>
+      run("building-number-in-street", a, params).map((v) => `${v.element}:${v.params.line ?? ""}`);
+    for (const street of ["Wacholderweg 52a", "Lindenallee 12-14", "Am Hang 7/2", "5 Rue Neuve"]) {
+      expect(ids(addr({ StrtNm: street })), street).toEqual(["StrtNm:"]);
+    }
+    for (const street of ["Hauptstrasse", "Strasse des 17. Juni", "Route 66666", "B12 Ring"]) {
+      expect(ids(addr({ StrtNm: street })), street).toEqual([]);
+    }
+    expect(ids(addr({ StrtNm: "Wacholderweg 52a", BldgNb: "52a" }))).toEqual([]);
+    expect(ids(addr({ StrtNm: "Wacholderweg 52a", BldgNb: "  " }))).toEqual(["StrtNm:"]);
+    // A postcode token is not a building number, in StrtNm or in a line.
+    expect(ids(addr({ PstCd: "1012 AB", TwnNm: "Amsterdam" }, ["Damrak 1012"]))).toEqual([]);
+    expect(ids(addr({ TwnNm: "Berlin" }, ["Hauptstrasse 5", "Hinterhaus", "Etage 3"]))).toEqual([
+      "AdrLine:1",
+      "AdrLine:3",
+    ]);
+    expect(ids(addr({ StrtNm: "Weg 1" }, ["Weg 1"]), { elements: ["AdrLine"] })).toEqual([
+      "AdrLine:1",
+    ]);
+  });
+
   it("rejects params a check does not define", () => {
     expect(VOCABULARY["max-adrline"].params.safeParse({ max: 2, extra: 1 }).success).toBe(false);
     expect(VOCABULARY["required-elements"].params.safeParse({ elements: ["Nope"] }).success).toBe(

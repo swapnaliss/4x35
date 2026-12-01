@@ -7,7 +7,7 @@ export {
   charactersOutside,
   isCharsetId,
 } from "./charsets.js";
-export { ISO_3166_ALPHA2 } from "./country-codes.js";
+export { EEA_COUNTRIES, ISO_3166_ALPHA2 } from "./country-codes.js";
 export {
   ADDRESS_FORMS,
   type AddressForm,
