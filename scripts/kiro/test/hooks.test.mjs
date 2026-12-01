@@ -113,17 +113,15 @@ describe("core-saved", () => {
     assert.match(r.out, /skipped/);
   });
 
-  it("exits 0 on the current tree, from a shell and from a hook event", () => {
+  // The core property suite is the slow part, so each test runs it once: the current tree from a
+  // shell here, the planted copy from a hook event below.
+  it("exits 0 on the current tree from a shell", () => {
     const shell = runScript("core-saved.mjs");
     assert.equal(shell.status, 0, shell.out);
-    const hook = runScript("core-saved.mjs", ["--event-stdin"], {
-      input: event(join(REPO_ROOT, "packages/core/src/provenance.ts")),
-    });
-    assert.equal(hook.status, 0, hook.out);
-    assert.match(hook.out, /core-saved: PASS/);
+    assert.match(shell.out, /core-saved: PASS/);
   });
 
-  it("exits non-zero on a failing property in a temp copy of a core test", () => {
+  it("exits non-zero on a failing property in a temp copy of a core test (hook event)", () => {
     const root = repoCopy(["core"]);
     copies.push(root);
     appendFileSync(
@@ -136,7 +134,9 @@ describe("planted failure (M3-05 hook test)", () => {
 });
 `,
     );
-    const r = runScript("core-saved.mjs", ["packages/core/src/provenance.ts", "--root", root]);
+    const r = runScript("core-saved.mjs", ["--event-stdin", "--root", root], {
+      input: event(join(root, "packages/core/src/provenance.ts")),
+    });
     assert.notEqual(r.status, 0, r.out);
     assert.match(r.out, /core-saved: FAIL/);
     assert.match(r.out, /planted failure/);
