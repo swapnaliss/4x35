@@ -75,10 +75,14 @@ export class LlmError extends Error {
 
 /** MT101 option F codes the name `1/`: such lines never reach the model. */
 const OPTION_F_NAME = /^1\//;
+/** Same comparison as core's `llmInput`: NFC, trimmed, spaces collapsed, upper case. */
+const nameKey = (s: string) =>
+  s.normalize("NFC").trim().replace(/\s+/g, " ").toLocaleUpperCase("en");
 
 /**
- * The labeller input for a stored record: its address lines only. `name` is accepted so callers
- * can pass a whole record, and is dropped; option F name lines are dropped too.
+ * The labeller input for a stored record: its address lines only. `name` is never sent: a line
+ * that repeats it is dropped, and so are option F name lines (`1/`). Core's pipeline applies the
+ * same rule (`llmInput`) before it calls the LLM port.
  */
 export function labellerInput(record: {
   readonly name?: string | null;
@@ -86,8 +90,10 @@ export function labellerInput(record: {
   readonly mtOptionF?: boolean;
   readonly countryHint?: string | null;
 }): LabelInput {
-  const lines = (
-    record.mtOptionF === true ? record.lines.filter((l) => !OPTION_F_NAME.test(l)) : record.lines
-  ).map((l) => l.normalize("NFC"));
+  const name = record.name ? nameKey(record.name) : "";
+  const lines = record.lines
+    .map((l) => l.normalize("NFC"))
+    .filter((l) => !(record.mtOptionF === true && OPTION_F_NAME.test(l)))
+    .filter((l) => name === "" || nameKey(record.mtOptionF ? l.replace(/^\d\//, "") : l) !== name);
   return record.countryHint ? { lines, countryHint: record.countryHint } : { lines };
 }

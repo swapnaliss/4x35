@@ -36,6 +36,11 @@ export interface CountryInput {
   readonly countryLine?: number | null | undefined;
   /** MT101 option F: lines carry `1/`, `2/`, `3/` codes and `3/CC/` names the country. */
   readonly mtOptionF?: boolean | undefined;
+  /**
+   * The record's party name, stored apart from its lines (M2-14). Used only to keep a line that
+   * repeats the name out of the LLM request; never proposed.
+   */
+  readonly partyName?: string | null | undefined;
 }
 
 export type CountrySignalSource = "mapped" | "line" | "postcode";

@@ -15,7 +15,7 @@
  */
 import type { Element } from "../elements.js";
 import type { Candidate, Finding } from "../proposal.js";
-import { nfc } from "../provenance.js";
+import { nfc, type Span } from "../provenance.js";
 
 /** The PostalAddress24 elements the LLM may label (closed). Ctry belongs to country detection. */
 export const LLM_ELEMENTS = [
@@ -81,14 +81,36 @@ function elementOf(c: Candidate): Element {
   return typeof c.element === "string" ? c.element : c.element.element;
 }
 
+/** Occurrences of `needle` in `text` that overlap no masked range (overlapping ones count). */
+export function unmaskedOccurrences(
+  text: string,
+  needle: string,
+  masked: readonly Span[],
+): { count: number; first: number } {
+  if (needle.length === 0) return { count: 0, first: -1 };
+  let count = 0;
+  let first = -1;
+  for (let at = text.indexOf(needle); at >= 0; at = text.indexOf(needle, at + 1)) {
+    const end = at + needle.length;
+    if (masked.some((m) => at < m.end && m.start < end)) continue;
+    if (first < 0) first = at;
+    count += 1;
+  }
+  return { count, first };
+}
+
 /**
  * Turn LLM labels into span candidates (exactly one occurrence) or findings. `originalLines` are
  * the record's lines as stored; `existing` are the candidates the deterministic stages produced.
+ * `masked` are ranges of the NFC input the model never saw as address text (lines not sent, MT101
+ * option F codes such as `2/` and `3/DE/`): an occurrence touching one is not counted, so a label
+ * can only bind to text that was sent as address data.
  */
 export function locateLabels(
   originalLines: readonly string[],
   labels: readonly LlmLabel[],
   existing: readonly Candidate[],
+  masked: readonly Span[] = [],
 ): Located {
   const text = nfc(originalLines.join("\n"));
   const taken = new Set<Element>(existing.map(elementOf));
@@ -101,7 +123,7 @@ export function locateLabels(
     // A value never spans two lines: such a substring is not located.
     const { count, first } = /[\n\r]/.test(needle)
       ? { count: 0, first: -1 }
-      : occurrences(text, needle);
+      : unmaskedOccurrences(text, needle, masked);
     if (count !== 1) {
       findings.push({
         ruleId: LLM_SUBSTRING_NOT_UNIQUE,

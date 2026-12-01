@@ -192,6 +192,38 @@ export function llmMissing(
 
 /** MT101 option F codes its name lines `1/`: they never reach the LLM. */
 const OPTION_F_NAME = /^1\//;
+/** An option F line code (`2/`), and on a `3/` line the country code after it (`3/DE/`). */
+const OPTION_F_CODE = /^(?:3\/[A-Z]{2}\/|3\/[A-Z]{2}$|\d\/)/;
+
+const nameKey = (s: string) => nfc(s).trim().replace(/\s+/g, " ").toLocaleUpperCase("en");
+
+/**
+ * The input guardrail (ADR 0014): which lines reach the LLM, and which ranges of the NFC input it
+ * never saw as address text. Option F name lines (`1/`) and any line that repeats the party name
+ * are not sent; option F codes stay in the sent lines but are masked, so a label cannot bind to them.
+ */
+export function llmInput(
+  record: Pick<StructuringRecord, "mtOptionF" | "partyName">,
+  lines: readonly ParserLine[],
+): { lines: string[]; masked: { start: number; end: number }[] } {
+  const name = record.partyName ? nameKey(record.partyName) : "";
+  const sent: string[] = [];
+  const masked: { start: number; end: number }[] = [];
+  for (const line of lines) {
+    const body = record.mtOptionF === true ? line.text.replace(/^\d\//, "") : line.text;
+    const isName =
+      (record.mtOptionF === true && OPTION_F_NAME.test(line.text)) ||
+      (name !== "" && nameKey(body) === name);
+    if (isName) {
+      masked.push({ start: line.start, end: line.start + line.text.length });
+      continue;
+    }
+    sent.push(line.text);
+    const code = record.mtOptionF === true ? OPTION_F_CODE.exec(line.text) : null;
+    if (code) masked.push({ start: line.start, end: line.start + code[0].length });
+  }
+  return { lines: sent, masked };
+}
 
 /**
  * Bring one candidate inside the charset through the transform table, or drop it with a finding.
@@ -303,17 +335,23 @@ export async function runPipeline(
   let llm: PipelineResult["llm"] = null;
   if (missing.length > 0 && ctx.llm) {
     llmCalled = true;
+    const guarded = llmInput(record, lines);
     const outcome = await ctx.llm.label({
       country: country.country,
       candidates: [...candidates],
-      lines: record.mtOptionF === true ? nfcLines.filter((l) => !OPTION_F_NAME.test(l)) : nfcLines,
+      lines: guarded.lines,
       missing,
     });
     if (outcome.kind === "unavailable") {
       findings.push(llmUnavailableFinding(outcome.reason));
       llm = { located: 0, unavailable: outcome.reason };
     } else {
-      const located = locateLabels(record.originalLines, outcome.labels, candidates);
+      const located = locateLabels(
+        record.originalLines,
+        outcome.labels,
+        candidates,
+        guarded.masked,
+      );
       candidates.push(...located.candidates);
       findings.push(...located.findings);
       llm = { located: located.candidates.length, unavailable: null };

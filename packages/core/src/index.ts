@@ -135,6 +135,7 @@ export {
   llmUnavailableFinding,
   locateLabels,
   occurrences,
+  unmaskedOccurrences,
 } from "./structuring/locate.js";
 export { ASIA_MIDEAST_BRAZIL_PARSERS } from "./structuring/parsers/asia-mideast-brazil/index.js";
 export { EUROPE_US_PARSERS } from "./structuring/parsers/europe-us/index.js";
@@ -148,6 +149,7 @@ export {
   type LlmOutcome,
   type LlmPort,
   type LlmRequest,
+  llmInput,
   llmMissing,
   missingRequired,
   NO_DATASET,
