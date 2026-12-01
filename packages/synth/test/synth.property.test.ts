@@ -13,7 +13,8 @@ const seed = fc.oneof(
   fc.integer({ min: 0, max: 0xffffffff }),
 );
 
-describe("synthetic demo set properties (50-row sets, 200 runs each)", () => {
+// Explicit timeouts: the root `npx vitest run packages/synth` does not load this package's config.
+describe("synthetic demo set properties (50-row sets, 200 runs each)", { timeout: 300_000 }, () => {
   it("P1 S1: the same seed gives byte-identical files, also after an unrelated generation", () => {
     fc.assert(
       fc.property(seed, seed, (s, other) => {
@@ -86,10 +87,11 @@ const ibanOffByOne = (a: string): string =>
     ? `${a.slice(0, 2)}${String(Number(a.slice(2, 4)) - 1).padStart(2, "0")}${a.slice(4)}`
     : a;
 
-describe("planted bugs", () => {
+describe("planted bugs", { timeout: 300_000 }, () => {
   const failsOn = (p: fc.IRawProperty<[number]>, fcSeed: number) => {
     const r = fc.check(p, { numRuns: RUNS, seed: fcSeed });
-    expect(r.failed).toBe(true);    return r;
+    expect(r.failed).toBe(true);
+    return r;
   };
   it("P1 catches planted bug: a module-level counter in the pain.001 writer", () => {
     failsOn(

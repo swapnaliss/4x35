@@ -15,7 +15,7 @@ const gold: GoldRow[] = text("gold.jsonl")
   .split("\n")
   .map((l) => JSON.parse(l) as GoldRow);
 
-describe("data/demo (seed 4035, 500 rows)", () => {
+describe("data/demo (seed 4035, 500 rows)", { timeout: 120_000 }, () => {
   it("AC 2: a fresh run with seed 4035 reproduces every file byte for byte", () => {
     const fresh = writeDemoSet(generate(4035, 500));
     expect(readdirSync(DEMO).sort()).toEqual([...FILES].sort());

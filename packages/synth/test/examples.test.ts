@@ -48,7 +48,7 @@ describe("iban", () => {
   });
 });
 
-describe("dataset extracts and postcodes", () => {
+describe("dataset extracts and postcodes", { timeout: 120_000 }, () => {
   it("every country has a template, and an extract unless BL-01 7130373522 says it has none", () => {
     expect([...TEMPLATES.keys()].sort()).toEqual(COUNTRIES.map((c) => c.code).sort());
     const missing = COUNTRIES.map((c) => c.code).filter((cc) => cc !== "JP" && !GEONAMES[cc]);
