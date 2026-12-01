@@ -383,3 +383,17 @@ property test, and all 67 tests passed after the revert. Tasks were ticked after
 
 **M3-04 total: 16.31 credits** (272.56 → 288.87). This is a pool delta and may include a concurrent
 worker (BL-01 7183592046).
+
+### M3-06 · accuracy-eval spec (dataset part)
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-01 | M3-06 | Spec | One headless `--mode spec` turn (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`) created `.kiro/specs/accuracy-eval/` from the ticket (scope and AC verbatim), the specs, never-invent and ISO 20022 steering, the capability index, ADRs 0009/0020, `element-map.ts`, `text.ts`, the transform table and PROJECT.md §2/§9.1. The prompt supplied the decisions: file layout, PostalAddress24 label lengths, the trace classes, flag codes and ids, the review-log resolution rule, `--stats`, test fixtures marked as test data, and properties P1 = P-GOLD-1, P2 (drafting deterministic and bounded), P3 (import round trip). Output: EARS `requirements.md` (R1–R12, M3-07 section reserved), `design.md` with P1–P3, oracles and a planted bug each, `tasks.md` (13 task groups, owner tasks separate), `.config.kiro`; Kiro raised three open points and five notes | CLI 3.8.0 | 10.00 (pool delta, may include a concurrent worker) | 298.87 |
+
+Claude Code implemented the scripts and tests from the spec's tasks (groups 1–10); Kiro wrote the spec. Review edits
+to Kiro's spec (Claude Code) are in `design.md` "As-built notes (M3-06, worker half)": the three open points
+answered (AdrLine cap 7, form in the `v03.unavailable` id, R12.4 now credits chromium-i18n and Japan Post), untrimmed
+labels rejected rather than imported, test files as built, the vitest/tsconfig wiring, and the planted bugs with seeds.
+Worker tasks 1–10 are marked `[x]`; owner tasks 11 and the closing tasks 12–13 stay open until the owner labels.
+
+**M3-06 total: 10.00 credits** (288.87 → 298.87). This is a pool delta and may include a concurrent worker (BL-01 7183592046).
