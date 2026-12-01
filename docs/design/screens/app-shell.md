@@ -260,6 +260,7 @@ differ, this section wins until the deferred work lands.
 | `/` | Redirect to the last-used workspace, else the first by name; with no membership, the "Create a workspace" page | [`workspace-admin.md`](workspace-admin.md) |
 | `/workspaces/new` | Create a workspace (users who already have one) | [`workspace-admin.md`](workspace-admin.md) |
 | `/w/:workspaceId` | Workspace home: batches list, upload form, invite panel (owners) | this file, [`upload-and-mapping.md`](upload-and-mapping.md#thin-slice-m1-07), [`workspace-admin.md`](workspace-admin.md) |
+| `/w/:workspaceId/settings/tokens` | API tokens (owners only; linked from the workspace home), M3-01 | [`api-tokens.md`](api-tokens.md) |
 | `/w/:workspaceId/batches/:batchId` | Batch status | [`batch-status.md`](batch-status.md) |
 | `/w/:workspaceId/batches/:batchId/report` | Health report with the export section (`#export`) | [`health-report.md`](health-report.md#thin-slice-m1-07), [`export.md`](export.md#thin-slice-m1-07) |
 | anything else | Not found: `appShell.notFound.*` with a link to `/` | this file |
