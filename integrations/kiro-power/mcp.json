@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "4x35": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["server/server.js"]
+    }
+  }
+}
