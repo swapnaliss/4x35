@@ -22,6 +22,10 @@ export const AUDIT_ACTIONS = [
   "batch.uploaded",
   "export.created",
   "export.downloaded",
+  // API tokens (M3-01): issue and revoke by an owner's session; use (first per UTC day) by the token.
+  "token.created",
+  "token.used",
+  "token.revoked",
 ] as const;
 /** Actions the server takes itself, with actor kind `system` and no actor id (M2-23). */
 export const SYSTEM_AUDIT_ACTIONS = ["batch.purged"] as const;
@@ -46,7 +50,7 @@ export interface AuditInput {
 }
 
 /** The subject forms the audit log accepts: a kind and a UUID, or a fixed word. */
-const SUBJECT = /^((user|invite|reset|batch|export|workspace):[0-9a-f-]{36}|login)$/;
+const SUBJECT = /^((user|invite|reset|batch|export|workspace|token):[0-9a-f-]{36}|login)$/;
 
 /** SHA-256 hex of the canonical JSON (keys sorted at every level) of `data`. */
 export function auditHash(

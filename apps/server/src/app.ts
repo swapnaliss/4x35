@@ -2,6 +2,8 @@ import type { Database } from "@4x35/db";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { authorize } from "./authz/enforce.js";
 import { registerIdentityRoutes } from "./identity/routes.js";
+import { tokenInRequestGuard } from "./identity/token-auth.js";
+import { registerTokenRoutes, TOKEN_IDEMPOTENCY_OPT_OUT } from "./identity/tokens.js";
 import { registerLegalRoutes } from "./legal/routes.js";
 import { type IdempotencyEnv, idempotency, type OptOut } from "./middleware/idempotency.js";
 import { problem } from "./middleware/problem.js";
@@ -9,6 +11,7 @@ import { type AuthConfig, type AuthEnv, session } from "./middleware/session.js"
 import { type BuildInfo, type ReadinessProbe, registerHealth } from "./obs/health.js";
 import { type Logger, silentLogger } from "./obs/logger.js";
 import { type ObsEnv, requestLogging } from "./obs/request-id.js";
+import { registerOpenApi } from "./openapi.js";
 import { registerProductRoutes } from "./product.js";
 import { securityHeaders } from "./security/headers.js";
 import { apiRateLimit } from "./security/rate-limit.js";
@@ -34,6 +37,7 @@ export const IDENTITY_IDEMPOTENCY_OPT_OUT: readonly OptOut[] = [
     path: "/api/v1/workspaces/{id}/members/{userId}/reset-link",
     reason: "the response carries the one-time reset token, which is stored only hashed",
   },
+  TOKEN_IDEMPOTENCY_OPT_OUT,
 ];
 
 export interface AppDeps {
@@ -59,7 +63,8 @@ export type App = OpenAPIHono<AppEnv>;
 
 /**
  * The HTTP app. Middleware order: request id and log → security headers (set on the way out) →
- * session → authz matrix (session, CSRF, workspace, role) → per-user API rate limit (M1-08) →
+ * token-in-URL-or-body guard (M3-01) → session → authz matrix (bearer token, or session, CSRF,
+ * workspace, role) → per-user / per-token API rate limit (M1-08, M3-01) →
  * `Idempotency-Key` (keyed by the workspace authz resolved) → route.
  */
 export function createApp(info: BuildInfo, deps: AppDeps = {}): App {
@@ -72,6 +77,7 @@ export function createApp(info: BuildInfo, deps: AppDeps = {}): App {
   });
   app.use("*", requestLogging(deps.logger ?? silentLogger()));
   app.use("*", securityHeaders({ production: deps.production ?? false }));
+  app.use("*", tokenInRequestGuard());
   // Hono's default error handler prints the error (message and stack) to stderr, and a message can
   // carry request content: log the class only, answer a generic 500.
   app.onError((err, c) => {
@@ -105,7 +111,9 @@ export function createApp(info: BuildInfo, deps: AppDeps = {}): App {
   if (identity) {
     const routeDeps = { ...identity, trustedProxyHops: deps.trustedProxyHops ?? 1 };
     registerIdentityRoutes(app, routeDeps);
+    registerTokenRoutes(app, routeDeps);
     registerProductRoutes(app, routeDeps);
   }
+  registerOpenApi(app);
   return app;
 }

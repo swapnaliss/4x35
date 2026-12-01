@@ -96,6 +96,7 @@ export const json = <T extends z.ZodType>(schema: T) => ({
 const login = createRoute({
   method: "post",
   path: `${API_PREFIX}/auth/login`,
+  operationId: "login",
   summary: "Sign in with email and password; sets the session cookie",
   request: { body: json(z.object({ email: Email, password: Password })) },
   responses: {
@@ -107,6 +108,7 @@ const login = createRoute({
 const logout = createRoute({
   method: "post",
   path: `${API_PREFIX}/auth/logout`,
+  operationId: "logout",
   summary: "End this session",
   responses: { 204: { description: "Signed out" }, ...problems(401, 403) },
 });
@@ -114,6 +116,7 @@ const logout = createRoute({
 const me = createRoute({
   method: "get",
   path: `${API_PREFIX}/me`,
+  operationId: "getMe",
   summary: "The signed-in user, memberships and the CSRF token",
   responses: {
     200: { description: "Me", content: { "application/json": { schema: MeSchema } } },
@@ -124,6 +127,7 @@ const me = createRoute({
 const createInvite = createRoute({
   method: "post",
   path: `${API_PREFIX}/workspaces/{id}/invites`,
+  operationId: "createInvite",
   summary: "Invite someone to the workspace (owner); returns the one-time token, valid 72 h",
   request: {
     params: z.object({ id: Uuid }),
@@ -141,6 +145,7 @@ const createInvite = createRoute({
 const accept = createRoute({
   method: "post",
   path: `${API_PREFIX}/invites/accept`,
+  operationId: "acceptInvite",
   summary: "Use an invite token: set a password (new user) or prove it (existing user)",
   request: { body: json(z.object({ token: Token, password: Password })) },
   responses: {
@@ -157,6 +162,7 @@ const accept = createRoute({
 const resetLink = createRoute({
   method: "post",
   path: `${API_PREFIX}/workspaces/{id}/members/{userId}/reset-link`,
+  operationId: "issueResetLink",
   summary: "Issue a one-time password reset link for a member (owner), valid 1 h",
   request: { params: z.object({ id: Uuid, userId: Uuid }) },
   responses: {
@@ -171,6 +177,7 @@ const resetLink = createRoute({
 const passwordReset = createRoute({
   method: "post",
   path: `${API_PREFIX}/password-reset`,
+  operationId: "resetPassword",
   summary: "Use a reset token: set a new password and end every session of the user",
   request: { body: json(z.object({ token: Token, password: Password })) },
   responses: { 204: { description: "Password changed" }, ...problems(400, 410, 422) },
@@ -179,6 +186,7 @@ const passwordReset = createRoute({
 const setRole = createRoute({
   method: "patch",
   path: `${API_PREFIX}/workspaces/{id}/members/{userId}`,
+  operationId: "setMemberRole",
   summary: "Change a member's role (owner)",
   request: {
     params: z.object({ id: Uuid, userId: Uuid }),

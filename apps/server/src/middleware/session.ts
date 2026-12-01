@@ -2,7 +2,7 @@
 //   session(deps)   reads `__Host-4x35_session`, sets `session` and `userId` for a live session
 //   requireSession  401 without a session; 403 on a non-GET request without a valid X-CSRF-Token
 import type { MembershipRole } from "@4x35/core";
-import type { Database, SessionRow } from "@4x35/db";
+import type { ApiTokenRow, Database, SessionRow } from "@4x35/db";
 import type { MiddlewareHandler } from "hono";
 import { CSRF_HEADER, csrfValid, SAFE_METHODS } from "../identity/csrf.js";
 import { readSessionCookie, type SessionConfig, validateSession } from "../identity/sessions.js";
@@ -15,6 +15,8 @@ export interface AuthEnv {
     userId?: string;
     workspaceId?: string;
     role?: MembershipRole;
+    /** The API token of a bearer request (M3-01); a token request has no session or user. */
+    token?: ApiTokenRow;
   };
 }
 

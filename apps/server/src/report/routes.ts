@@ -35,6 +35,7 @@ export const HealthReportSchema = z
 const report = createRoute({
   method: "get",
   path: `${API_PREFIX}/workspaces/{id}/batches/{batchId}/report`,
+  operationId: "getHealthReport",
   summary: "Health report: the batch checked against core-minimal@0.1.0",
   request: { params: BatchParams },
   responses: {

@@ -9,6 +9,7 @@ import { AttributionsPage } from "./routes/attributions";
 import { BatchStatusPage } from "./routes/batch-status";
 import { HealthReportPage } from "./routes/health-report";
 import { PrivacyPage } from "./routes/privacy";
+import { TokensPage } from "./routes/settings/tokens";
 import { SignInPage } from "./routes/sign-in";
 import { CreateWorkspacePage, HomeRedirect, WorkspacePage } from "./routes/workspace";
 
@@ -79,7 +80,15 @@ const report = createRoute({
   component: HealthReportPage,
 });
 
+// M3-01: the workspace's API tokens (owners), docs/design/screens/api-tokens.md.
+const tokens = createRoute({
+  getParentRoute: () => root,
+  path: "/w/$workspaceId/settings/tokens",
+  component: TokensPage,
+});
+
 const routeTree = root.addChildren([
+  tokens,
   signIn,
   invite,
   privacy,

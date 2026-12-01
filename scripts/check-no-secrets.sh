@@ -23,6 +23,7 @@ patterns=(
   '1//[0-9A-Za-z_-]{30,}'                      # Google OAuth refresh token
   'sk-[A-Za-z0-9_-]{32,}'                      # generic provider keys
   'xox[baprs]-[0-9A-Za-z-]{10,}'               # Slack
+  '4x35_[A-Za-z0-9]{32}'                       # 4x35 API token (M3-01)
 )
 targets=$(git ls-files; git diff --cached --name-only --diff-filter=AM)
 [ -f .dev-refs.md ] && targets=$(printf '%s\n%s' "$targets" ".dev-refs.md")

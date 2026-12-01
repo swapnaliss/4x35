@@ -447,6 +447,7 @@ Product name and the document title pattern (M1-07; the placeholder keys were re
 | Pre-flight | [`screens/preflight.md`](screens/preflight.md) | M2 |
 | Export | [`screens/export.md`](screens/export.md) | M1-07, M2 |
 | Privacy and attributions (public) | [`screens/privacy-and-attributions.md`](screens/privacy-and-attributions.md) | M3-12 |
+| API tokens (owners: create, copy once, revoke) | [`screens/api-tokens.md`](screens/api-tokens.md) | M3-01 |
 
 Specs built in part by M1-07 end with a `## Thin slice (M1-07)` section: what is built now,
 what is deferred and to which ticket, the thin states, keyboard path and widths. That section wins

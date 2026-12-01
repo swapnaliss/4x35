@@ -10,6 +10,7 @@ import { API_PREFIX, json, problems } from "../identity/routes.js";
 const create = createRoute({
   method: "post",
   path: `${API_PREFIX}/workspaces`,
+  operationId: "createWorkspace",
   summary: "Create a workspace; the caller becomes its owner",
   request: { body: json(z.object({ name: z.string().trim().min(1).max(100) })) },
   responses: {

@@ -233,7 +233,9 @@ export function lastWorkspace(): string | undefined {
 }
 
 /** Codes in running text (pack ids, ISO element names) set in mono and never broken across lines. */
-const CODE_TOKENS = /(core-minimal@\d+\.\d+\.\d+|\bTwnNm\b|\bCtry\b)/;
+// M3-01: the API tokens screen adds the header name, the scheme and the scope codes.
+const CODE_TOKENS =
+  /(core-minimal@\d+\.\d+\.\d+|\bTwnNm\b|\bCtry\b|\bAuthorization\b|\bBearer\b|\b(?:batches|records):[a-z_]+)/;
 export function WithCode({ text }: { text: string }) {
   return (
     <>

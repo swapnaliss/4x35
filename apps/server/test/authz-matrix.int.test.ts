@@ -6,9 +6,13 @@
  *      cell answers 2xx; a forbidden cell answers 401, 403 or 404, never 200.
  *   3. P-cross-workspace-denied at the API: workspace routes called by workspace A's owner with
  *      workspace B's ids in the path, the query and body arrays never touch or return B's rows.
+ *   4. The token column (M3-01): each route runs with a bearer token for every non-empty scope set; a
+ *      cell is permitted exactly when the route names a scope the token holds (P-TOK-2), and every
+ *      served route states its token cell. Cross-workspace ids reach no token request either.
  * Later tickets add their routes to the matrix; this test then covers them.
  */
 import { randomUUID } from "node:crypto";
+import { TOKEN_SCOPES, type TokenScope } from "@4x35/core";
 import { forWorkspace } from "@4x35/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestDatabase, hasDatabase, type TestDb } from "../../../packages/db/test/harness.js";
@@ -20,6 +24,7 @@ import {
   routeKey,
 } from "../src/authz/matrix.js";
 import { issueInvite, issueReset } from "../src/identity/invites.js";
+import { issueToken } from "../src/identity/tokens.js";
 import { type JobRuntime, startBoss } from "../src/jobs/boss.js";
 import {
   addMember,
@@ -117,7 +122,18 @@ describe.skipIf(!hasDatabase)("authz matrix (M1-03, real Postgres)", () => {
       const s = await uploadAndProcess(t.db, w.id, w.owner.id);
       path = path.replace("{batchId}", s.batchId).replace("{exportId}", s.exportIds[0] ?? "");
     }
+    if (template.includes("{tokenId}")) {
+      // A live token of `w` (M3-01), revoked by the DELETE cell.
+      const { row } = await issueToken(t.db, w.id, w.owner.id, {
+        scopes: ["records:read"],
+        expiresInDays: 1,
+      });
+      path = path.replace("{tokenId}", row.id);
+    }
     switch (key) {
+      case "POST /api/v1/workspaces/{id}/tokens":
+        body = { scopes: ["batches:read_summary"], expiresInDays: 7 };
+        break;
       case "POST /api/v1/auth/login":
         body = { email: w.owner.email, password: PASSWORD };
         break;
@@ -200,8 +216,24 @@ describe.skipIf(!hasDatabase)("authz matrix (M1-03, real Postgres)", () => {
     expect(served.filter((k) => AUTHZ_MATRIX[k] === undefined)).toEqual([]);
     expect(Object.keys(AUTHZ_MATRIX).filter((k) => !served.includes(k))).toEqual([]);
     expect(inconsistentEntries()).toEqual([]);
-    expect(AUTHZ_MATRIX["GET /healthz"]).toEqual({ access: "public", workspace: false });
-    expect(AUTHZ_MATRIX["GET /readyz"]).toEqual({ access: "public", workspace: false });
+    expect(AUTHZ_MATRIX["GET /healthz"]).toEqual({
+      access: "public",
+      workspace: false,
+      token: null,
+    });
+    expect(AUTHZ_MATRIX["GET /readyz"]).toEqual({
+      access: "public",
+      workspace: false,
+      token: null,
+    });
+    // The token column (M3-01): every served route states its cell, a scope from the closed list
+    // or null.
+    for (const k of served) {
+      const cell = AUTHZ_MATRIX[k]?.token;
+      expect(cell === null || TOKEN_SCOPES.includes(cell as TokenScope), `${k} token cell`).toBe(
+        true,
+      );
+    }
   });
 
   it("authz matrix: an unclassified route is detected by the enumeration and refused at request time (fail closed)", async () => {
@@ -240,7 +272,93 @@ describe.skipIf(!hasDatabase)("authz matrix (M1-03, real Postgres)", () => {
     });
   }
 
+  /** Every non-empty scope set of the closed list (15). */
+  const SCOPE_SETS = TOKEN_SCOPES.reduce<TokenScope[][]>(
+    (acc, s) => acc.concat(acc.map((x) => [...x, s])),
+    [[]],
+  ).filter((x) => x.length > 0);
+
+  /** One token of workspace `w` per scope set, issued once (straight through `issueToken`). */
+  const tokenCache = new Map<string, string>();
+  async function tokenFor(w: SeededWorkspace, scopes: readonly TokenScope[]): Promise<string> {
+    const key = `${w.id}:${scopes.join(",")}`;
+    const hit = tokenCache.get(key);
+    if (hit !== undefined) return hit;
+    const { token } = await issueToken(t.db, w.id, w.owner.id, {
+      scopes: [...scopes],
+      expiresInDays: 1,
+    });
+    tokenCache.set(key, token);
+    return token;
+  }
+
+  it("authz matrix · token column: a route missing from the matrix has no token cell and is caught", () => {
+    const extra = testApp(t.db, t.pool);
+    extra.get("/api/v1/workspaces/:id/unclassified", (c) => c.json({}, 200));
+    const missing = servedRoutes(extra).filter((k) => AUTHZ_MATRIX[k]?.token === undefined);
+    expect(missing).toEqual(["GET /api/v1/workspaces/{id}/unclassified"]);
+  });
+
+  for (const [key, cls] of Object.entries(AUTHZ_MATRIX)) {
+    it(`authz matrix · token column: ${key} (token ${cls.token ?? "none"}) for every scope set`, async () => {
+      let permittedCells = 0;
+      // One prepared target per route (a processed batch costs a parse and a structuring run); only
+      // a multipart body is rebuilt, since a FormData is consumed by one request.
+      const prepared = await requestFor(key, a);
+      for (const scopes of SCOPE_SETS) {
+        const r = prepared.body instanceof FormData ? await requestFor(key, a) : prepared;
+        const token = await tokenFor(a, scopes);
+        const res = await call(app, r.path, {
+          method: r.method,
+          headers: { authorization: `Bearer ${token}` },
+          ...(r.body === undefined ? {} : { body: r.body }),
+        });
+        const allow = cls.token !== null && scopes.includes(cls.token);
+        if (allow) {
+          permittedCells += 1;
+          expect(res.status, `${key} with [${scopes}] (permitted)`).toBeGreaterThanOrEqual(200);
+          expect(res.status, `${key} with [${scopes}] (permitted)`).toBeLessThan(300);
+        } else {
+          expect(res.status, `${key} with [${scopes}] (forbidden)`).toBe(403);
+          expect(res.headers.get("content-type")).toBe("application/problem+json");
+        }
+      }
+      console.log(`authz matrix token ${key}: ${permittedCells} of ${SCOPE_SETS.length} permitted`);
+    });
+  }
+
   const workspaceRoutes = Object.entries(AUTHZ_MATRIX).filter(([, cls]) => cls.workspace);
+
+  it("authz matrix · token column · P-cross-workspace-denied: an all-scope token of A never touches or returns B's rows (path, query, body arrays)", async () => {
+    const token = await tokenFor(a, [...TOKEN_SCOPES]);
+    const auth = { authorization: `Bearer ${token}` };
+    const bIds = [b.id, b.owner.id, b.reviewer.id, randomUUID()];
+    const query = `?workspaceId=${b.id}&ids=${bIds.join(",")}&userId=${b.owner.id}`;
+    for (const [key] of workspaceRoutes) {
+      // B's workspace in the path: 404 (a token only reaches its own workspace) or 403 (no token).
+      const rb = await requestFor(key, b);
+      const beforePath = await snapshotB();
+      const inB = await call(app, rb.path, {
+        method: rb.method,
+        headers: auth,
+        ...(rb.body === undefined ? {} : { body: rb.body }),
+      });
+      expect([403, 404], key).toContain(inB.status);
+      expect(await snapshotB(), key).toBe(beforePath);
+      // A's path with B's ids in the query and in body arrays.
+      const r = await requestFor(key, a);
+      const before = await snapshotB();
+      const res = await call(app, `${r.path}${query}`, {
+        method: r.method,
+        headers: auth,
+        ...(r.method === "GET" ? {} : { body: withForeignIds(r.body, bIds, b) }),
+      });
+      const text = await res.text();
+      expect([200, 201, 204, 400, 403, 404], key).toContain(res.status);
+      for (const id of bIds) expect(text.includes(id), `${key} response holds ${id}`).toBe(false);
+      expect(await snapshotB(), key).toBe(before);
+    }
+  });
 
   it("authz matrix · P-cross-workspace-denied: workspace B's id in the path answers 404 and changes nothing in B", async () => {
     expect(workspaceRoutes.length).toBeGreaterThan(0);

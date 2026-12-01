@@ -43,7 +43,10 @@ export type IngestFormat = "csv" | "pain001" | "mt101" | "xlsx";
 
 export interface UploadInput {
   readonly workspaceId: string;
+  /** The batch's creator: the session's user, or the issuer of the token that uploads (M3-01). */
   readonly userId: string;
+  /** Who the audit event names (M3-01). Default: the session user `userId`. */
+  readonly actor?: { readonly kind: "session" | "token"; readonly id: string };
   readonly bytes: Uint8Array;
   readonly form: TargetForm;
   /** The client's file name (multipart `filename`), stored as sent; purged with the batch. */
@@ -167,8 +170,8 @@ export async function ingestUpload(
     // hash and the size only, never the file name or its content.
     await recordAudit(tx, {
       workspaceId: input.workspaceId,
-      actor: input.userId,
-      actorKind: "session",
+      actor: input.actor?.id ?? input.userId,
+      actorKind: input.actor?.kind ?? "session",
       action: "batch.uploaded",
       subject: `batch:${row.id}`,
       data: {

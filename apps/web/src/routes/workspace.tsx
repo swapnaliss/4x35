@@ -203,6 +203,7 @@ function WorkspaceHome({ workspaceId }: { workspaceId: string }) {
         <div className="flex flex-col gap-6 lg:col-span-4">
           <UploadPanel workspaceId={workspaceId} firstControl={uploadStart} />
           {membership?.role === "owner" ? <InvitePanel workspaceId={workspaceId} /> : null}
+          {membership?.role === "owner" ? <TokensEntry workspaceId={workspaceId} /> : null}
         </div>
       </div>
     </div>
@@ -568,6 +569,27 @@ function UploadPanel({
         </div>
       ) : null}
     </Panel>
+  );
+}
+
+// ---- API tokens entry (owners, M3-01: api-tokens.md) ----------------------------------------
+
+function TokensEntry({ workspaceId }: { workspaceId: string }) {
+  const t = useT();
+  const hintId = useId();
+  return (
+    <p className="text-dense">
+      <a
+        href={`/w/${workspaceId}/settings/tokens`}
+        aria-describedby={hintId}
+        className="focus-ring inline-flex min-h-target items-center rounded-control text-accent underline lg:min-h-7"
+      >
+        {t("apiTokens.entry.link")}
+      </a>
+      <span id={hintId} className="block text-fg-muted">
+        {t("apiTokens.entry.hint")}
+      </span>
+    </p>
   );
 }
 

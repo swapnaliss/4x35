@@ -2,13 +2,23 @@
 // the route: it finds the route Hono matched, looks it up in AUTHZ_MATRIX, and applies
 // requireSession → workspaceContext → requireRole as the class demands. Fail closed: a matched
 // route with no matrix entry answers 404 (and the matrix test fails).
+import { tokenAllows } from "@4x35/core";
 import type { Database } from "@4x35/db";
 import type { Context, MiddlewareHandler } from "hono";
 import { matchedRoutes } from "hono/route";
+import { readSessionCookie } from "../identity/sessions.js";
+import {
+  authenticateBearer,
+  BEARER_CHALLENGE,
+  noteTokenUse,
+  TOKEN_AND_SESSION,
+  TOKEN_FORBIDDEN,
+  TOKEN_INVALID,
+} from "../identity/token-auth.js";
 import { problem } from "../middleware/problem.js";
 import { requireRole } from "../middleware/role.js";
 import { type AuthConfig, type AuthEnv, requireSession } from "../middleware/session.js";
-import { workspaceContext } from "../middleware/workspace.js";
+import { workspaceContext, workspaceIdFromPath } from "../middleware/workspace.js";
 import { AUTHZ_MATRIX, type RouteClass, routeKey } from "./matrix.js";
 
 export interface AuthorizeDeps {
@@ -41,6 +51,24 @@ export function authorize(
     if (route === undefined) return next(); // no such route: Hono's 404
     const cls = matrix[routeKey(c.req.method === "HEAD" ? "GET" : c.req.method, route.path)];
     if (cls === undefined) return problem(c, 404);
+
+    // A bearer request (M3-01): the token alone decides, never a role. Unknown, malformed, expired
+    // or revoked → 401; the route takes no token or needs a scope the token lacks → 403 (P-TOK-2);
+    // another workspace's path → 404, like a non-member. No CSRF: the request has no cookie.
+    const authorization = c.req.header("authorization");
+    if (authorization !== undefined) {
+      if (readSessionCookie(c) !== undefined) return problem(c, 400, TOKEN_AND_SESSION);
+      const token = await authenticateBearer(deps.db, authorization);
+      if (!token) return problem(c, 401, TOKEN_INVALID, BEARER_CHALLENGE);
+      if (!tokenAllows(cls.token, token.scopes)) return problem(c, 403, TOKEN_FORBIDDEN);
+      const workspaceId = workspaceIdFromPath(c.req.path)?.toLowerCase();
+      if (workspaceId !== token.workspaceId) return problem(c, 404, "No such workspace.");
+      c.set("token", token);
+      c.set("workspaceId", token.workspaceId);
+      await noteTokenUse(deps.db, token);
+      return next();
+    }
+
     if (cls.access === "public") return next();
 
     // Each step either answers (401/403/404) or lets the next one run; the first answer wins.

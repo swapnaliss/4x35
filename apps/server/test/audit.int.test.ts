@@ -248,6 +248,35 @@ describe.skipIf(!hasDatabase)("audit events (M1-08, real Postgres)", () => {
       expect(res.headers.get("content-disposition")).toMatch(/^attachment;/);
     });
 
+    // API tokens (M3-01): issue and revoke by the owner's session, first use of the day by the token.
+    let apiToken = "";
+    let apiTokenId = "";
+    const issued = await expectOne("token.created", async () => {
+      const res = await call(app, `/api/v1/workspaces/${w.id}/tokens`, {
+        method: "POST",
+        session: owner,
+        body: { scopes: ["batches:read_summary"] },
+      });
+      expect(res.status).toBe(201);
+      ({ token: apiToken, id: apiTokenId } = (await res.json()) as { token: string; id: string });
+    });
+    expect(issued).toMatchObject({ actor_id: w.owner.id, actor_kind: "session" });
+    const used = await expectOne("token.used", async () => {
+      const res = await call(app, `/api/v1/workspaces/${w.id}/batches`, {
+        headers: { authorization: `Bearer ${apiToken}` },
+      });
+      expect(res.status).toBe(200);
+    });
+    expect(used).toMatchObject({ actor_id: apiTokenId, actor_kind: "token" });
+    expect(used?.subject).toBe(`token:${apiTokenId}`);
+    await expectOne("token.revoked", async () => {
+      const res = await call(app, `/api/v1/workspaces/${w.id}/tokens/${apiTokenId}`, {
+        method: "DELETE",
+        session: owner,
+      });
+      expect(res.status).toBe(204);
+    });
+
     expect(Object.keys(seen).sort()).toEqual([...AUDIT_ACTIONS].sort());
     console.log(
       `AC 5: one row each for ${Object.keys(seen).length} actions: ${Object.keys(seen).join(", ")}`,
@@ -295,7 +324,7 @@ describe.skipIf(!hasDatabase)("audit events (M1-08, real Postgres)", () => {
     }
     for (const r of rows) {
       expect(r.subject).toMatch(
-        /^((user|invite|reset|batch|export|workspace):[0-9a-f-]{36}|login)$/,
+        /^((user|invite|reset|batch|export|workspace|token):[0-9a-f-]{36}|login)$/,
       );
       expect(r.data_hash).toMatch(/^[0-9a-f]{64}$/);
     }

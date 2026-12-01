@@ -12,7 +12,11 @@ describe("GET /api/v1/legal", () => {
   const app = createApp({ version: "0.1.0", commit: "abc1234" });
 
   it("is public: no session, no workspace", () => {
-    expect(classify("GET", "/api/v1/legal")).toEqual({ access: "public", workspace: false });
+    expect(classify("GET", "/api/v1/legal")).toEqual({
+      access: "public",
+      workspace: false,
+      token: null,
+    });
   });
 
   it("answers the retention constants the purge job uses, unrestated", async () => {
