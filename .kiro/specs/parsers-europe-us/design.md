@@ -377,17 +377,56 @@ Library: **fast-check** (pinned at 4.10.2), run under **vitest**, in `parsers.pr
 
 Per steering, each property keeps a permanent test named `<property id> catches planted bug: <bug>`, asserting `fc.check` against a deliberately wrong implementation fails, with the actual counterexample and seed recorded once the task runs.
 
-| Property | Planted bug | Runs to failure | Seed | Counterexample |
+| Property | Planted bug (as built) | Runs to failure | Seed | Counterexample |
 |---|---|---|---|---|
-| P-PAR-1 | candidate value built by concatenating the matched span with the next line's first word | _TBD_ | _TBD_ | _TBD_ |
-| P-PAR-2 | `StrtNm`/`TwnNm` values sliced to 35 characters instead of emitted whole | _TBD_ | _TBD_ | _TBD_ |
-| P-PAR-3 | segment order taken from `Object.keys` over a plain object keyed by element, not stably sorted | _TBD_ | _TBD_ | _TBD_ |
-| P-PAR-4 | an unbounded backtracking regex used for the street/number split instead of the bounded one | _TBD_ | _TBD_ | _TBD_ |
-| P-PAR-5 | the street span extended to include the postcode's leading characters when they are adjacent with no separator | _TBD_ | _TBD_ | _TBD_ |
-| P-PAR-6 | `settleOrNothing` keeps the first candidate of a multi-candidate element instead of dropping the element | _TBD_ | _TBD_ | _TBD_ |
+| P-PAR-1 | every candidate's value runs two characters past its span (`input.text.slice(start, end + 2)`) | 1 (all seven parsers) | 2101 | the first messy record: a candidate value no longer equals its span (`span.mismatch`) |
+| P-PAR-2 | a `StrtNm` span longer than 35 characters is cut to 35 (value and span end) | 2 (all seven) | 2102 | the first generated street of 36+ characters is emitted as its first 35 |
+| P-PAR-3 | the candidate array is reversed on every other call | 1 (all seven) | 2103 | any record with two or more candidates |
+| P-PAR-4 | the parser throws on a four-line input | 9 (DE GB US FR NL ES), 6 (IT) | 2104 | the first generated four-line input |
+| P-PAR-5 | the `TwnNm` candidate is also emitted as `AdrLine` over the same span | 1 (all seven) | 2105 | any record with a settled town |
+| P-PAR-6 | a second `TwnNm` (the first non-empty line) is kept beside the settled one | 1 (DE US FR NL ES IT), 3 (GB) | 2106 | any record with a non-empty line |
 
-The `_TBD_` cells are filled in by the task that implements each property test, which records the actual fast-check counterexample and seed before restoring the correct implementation (per `.kiro/steering/specs.md`: "a property that never failed proves nothing").
+Each row is a permanent test named `P-PAR-<n> catches planted bug: <bug> (<CC>)` in `parsers.property.test.ts`, run for each of the seven parsers with `fc.check` (1,000 runs, fixed seed) and asserting `failed`; the runs and seed are printed (`planted <CC> P-PAR-<n> {...}`). Kiro's planned bugs (span concatenated with the next word, `Object.keys` ordering, an unbounded backtracking regex, a street span swallowing an adjacent postcode, `settleOrNothing` keeping the first) were replaced by these wrappers, which plant the same class of fault without editing the parser modules.
 
 ### Running the suite
 
 `npm run test -w packages/core` runs `fixtures.test.ts`, `examples.test.ts` and `parsers.property.test.ts` under vitest. The ticket's Validation Gate additionally checks `$TMPDIR/parsers-europe-us.json` is non-empty, runs `tsc -b`, `biome check` over `parsers/europe-us` and the fixtures folder, diffs `packages/core/src/structuring` against `origin/main` to confirm only `parsers/europe-us/` changed, and runs `./scripts/landing-checks.sh --fast`.
+
+## As-built notes (M2-13)
+
+Review edits by Claude Code after implementation; the requirements (R1-R16) are unchanged.
+
+- **Helpers as built.** `common.ts` exposes `addressLines` (the Excluded_Line rules and option F content, one
+  `AddressLine` with comma segments per kept line), `splitSegments`, `tokens`, `withoutTrailingCountry`,
+  `namesCountry` (a two- or three-letter code counts only in capitals, so `de`/`it`/`es` stay words), `spanOf`,
+  `postcodeOf`, `findPoBoxes`, `townSeg`, `parserInputFor` (the pipeline's `ParserInput` for a record, used by tests
+  and the fixture report) and a `Collector` that does `settleOrNothing` and `noOverlap` in one `emit()`. The candidate
+  is built directly as a `Candidate` (no `RawCandidate` step). `postcode-first.ts` holds the shared anchor engine
+  for the `%Z %C` countries (DE, FR, NL, ES, IT) and `streetThenNumber`; GB and US have their own anchor code.
+  The parser constants are `DE_PARSER` … `IT_PARSER`, re-exported from `index.ts`.
+- **Postcode rule order (R3.2-R3.4).** `postcodeOf` tries `postcode-format.<cc>@1` first and keeps it when it changes
+  the text into a form the case-sensitive chromium `zip` accepts; otherwise the span as written when the pattern
+  accepts it; otherwise nothing. So `1012AB` → `1012 AB` (transform, R11.2) although the NL pattern also accepts
+  `1012AB`, and `DE-10115` gives no `PstCd` (R7.3).
+- **US state (R9.2).** A state is an anchor only when written in capitals as a chromium `sub_key`; `Burlington, vt
+  05401` settles nothing (fixture `us-11`). US `Fl 12` / `Floor 12` on the street line or its own line → `Flr`
+  (USPS Pub. 28 secondary unit designator), next to the `Room` units the ticket names.
+- **GB lists as built.** Counties: the former postal counties of England, Wales and Scotland plus the six Northern
+  Irish counties (`County …` and `Co …`), 78 entries in `GB_COUNTIES`; a county at the end of the town text
+  (`READING BERKSHIRE RG1 2AB`) is split off as well as one on its own line. Street types: `STREET ST ST. ROAD RD
+  RD. LANE LN AVENUE AVE DRIVE DR CLOSE WAY GARDENS PLACE CRESCENT TERRACE SQUARE GROVE ROW WALK MEWS HILL PARADE
+  GREEN VIEW RISE` (`COURT` is a building word only). The street is searched within two lines above the post
+  town; flat and building-name lines are read at most one line above the street, so a party name further up is
+  never a building.
+- **IT province.** A trailing two-capital token that is not an IT `sub_key` (`24121 BERGAMO XX`) leaves both
+  `TwnNm` and `CtrySubDvsn` empty (unsettled) rather than folding the token into the town.
+- **ES floor and door.** `3º B`, `2º Izda`, `4º 2ª`, `BAJO`; a floor and door written together without a separator
+  (`3ºB`) is not split and both stay empty (fixture `es-14`), so no span ever ends inside a token (P-PAR-2).
+- **Tests as built.** `examples.test.ts` (AC 4, AC 5, registry and `runPipeline` wiring, three `common.ts` helper
+  tests), `fixtures.test.ts` (114 fixtures, report), `parsers.property.test.ts` (6 properties + 6 planted-bug tests
+  per parser = 84 tests). The arbitraries live in the property file: a per-country well-formed generator (street
+  lengths 4/8/12/20/34/35/36/69/70/71, towns up to 33, letters without K/F/V plus diacritics so no county or
+  country name is spelt by accident) and a messy variant (account, `C/O`, country lines labelled or not, option F
+  codes, free `addressLine` lines from `packages/core/test/arbitraries.ts`, whitespace runs with tabs and NBSP,
+  upper case, NFD). P-PAR-1 also asserts coverage: over 1,000 messy DE records it saw `StrtNm` 913, `TwnNm` 1,000,
+  `PstCd` 508 span + 492 transform.

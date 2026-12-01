@@ -258,3 +258,18 @@ findings (the field is empty; review decides), the postcode-shape rules as built
 bugs as built, and the recorded planted-bug runs and seeds. **M2-10 total: 34.55 credits** (162.73 → 197.28; the pool
 is shared with concurrent workers, and this window overlaps the M2-02 and M2-23 specs above, so the M2-10
 share is lower and unknown; BL-01 7183592046).
+
+### M2-13 · parsers-europe-us spec
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-01 | M2-13 | Spec | One headless `--mode spec` turn (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`) created `.kiro/specs/parsers-europe-us/` from the ticket, the `structuring-core` spec, the never-invent and ISO 20022 steering, ADR 0007, the parser interface, `postcode-format.ts`, `proposal.ts`, `elements.ts` and the chromium-i18n records of DE GB US FR NL ES IT. The prompt supplied the implementation decisions: files and registration order, the common skip and segment rules, span or `postcode-format.<cc>@1` only, no `Ctry`, "settled or nothing" anchors, identifiers without keywords, the per-country mapping (DE `DE-` left empty, FR CEDEX kept in the town, ES floor/door, IT province only from `sub_keys`), P-PAR-1..6 with run counts, the fixture and report shape. Output: EARS `requirements.md` (R1–R16), `design.md` with a mapping table per country (UPU guide and chromium `fmt`/`zip` per row), P-PAR-1..P-PAR-6 and a planted-bug table, `tasks.md` (21 tasks), `.config.kiro`; each file says the spec is a child of `structuring-core` | CLI 3.8.0 | 21.86 (pool delta, may include a concurrent worker) | 250.32 |
+
+Claude Code implemented the parsers, fixtures and tests from the spec's tasks; Kiro wrote the spec. Review edits to
+Kiro's spec (Claude Code) are in `design.md`:
+- The planted-bug table holds the bugs as built (wrappers around each parser) with their runs and seeds (2101–2106, all seven parsers).
+- "As-built notes (M2-13)" covers the helpers as built (`addressLines`, `Collector`, `postcode-first.ts`), the postcode rule order, the US capital-state rule, the GB county, street-type and building lists, the IT unknown-province case, ES `3ºB`, and the tests and arbitraries as built.
+- The implementation was changed to follow two of Kiro's requirements: R11.2 (`1012AB` becomes a transform even though the NL pattern accepts it) and R9.2 (a lower-case state is no anchor).
+- Tasks were marked `[x]` after the gate passed.
+
+**M2-13 total: 21.86 credits** (228.46 → 250.32). This is a pool delta and may include a concurrent worker (M2-12 ran its spec in the same window; BL-01 7183592046).
