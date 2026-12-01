@@ -46,6 +46,7 @@ The steering in this folder applies to every spec: never-invent, ISO 20022 addre
 
 ## Running Kiro headless
 - `kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec "<prompt>"` creates a spec, refines it, or runs its tasks ("Run all tasks in the <slug> spec in order").
+- When `--trust-all-tools` is not allowed, for example for a `/start-milestone` worker (BL-01 7311506873), use narrow trust instead. To write a spec, use `kiro-cli chat --no-interactive --agent-engine v3 --trust-workspace --trust-tools='read,write,glob,grep' --mode spec "<prompt>"`. To use a power, use `--trust-tools='kiro_powers,@<power>*,read,glob'`. Read a session's exact credits from the `usage_summary` events in `~/.kiro/sessions/<id>/sess_*/messages.jsonl`.
 - Kiro's refinement pass can add requirements nobody asked for, and a task can be marked `[x]` before its tests pass. Review both before accepting them.
 
 ## Logging

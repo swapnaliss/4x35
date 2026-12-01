@@ -187,12 +187,18 @@ export function resolvePack(ref: PackRef, read: PackReader): ResolvedPack {
   });
 }
 
-/** The package root (works from `src/` under vitest and from `dist/src/` when built). */
+/**
+ * The package root (works from `src/` under vitest and from `dist/src/` when built). Inside a bundle
+ * with no `package.json` above it (the MCP server copied on its own), there is no package root: the
+ * module's own directory is used instead, so loading the module never throws. Such a caller passes its
+ * own `packsDir` (BL-01 7311504602).
+ */
 function packageRoot(): string {
-  let dir = dirname(fileURLToPath(import.meta.url));
+  const here = dirname(fileURLToPath(import.meta.url));
+  let dir = here;
   while (!existsSync(join(dir, "package.json"))) {
     const up = dirname(dir);
-    if (up === dir) throw new Error("rulepacks: package root not found");
+    if (up === dir) return here;
     dir = up;
   }
   return dir;

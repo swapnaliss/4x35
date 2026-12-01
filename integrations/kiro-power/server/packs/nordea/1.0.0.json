@@ -1,0 +1,97 @@
+{
+  "id": "nordea",
+  "version": "1.0.0",
+  "title": "Nordea Corporate Access Payables: pain.001.001.09 address differences from CBPR+ generic",
+  "extends": "cbpr-plus-generic@1.0.0",
+  "sources": [
+    {
+      "id": "nordea-mig-pain001-09",
+      "url": "https://www.nordea.com/en/doc/nordea-message-implementation-guide-pain-001-001-09-payments.pdf",
+      "title": "Corporate Access Payables Message Implementation Guidelines pain.001.001.09",
+      "docVersion": "MIG version 1.4 (2026-09-16)",
+      "retrieved": "2026-11-24",
+      "evidence": "docs/evidence/sources.json#nordea-mig-pain001-09"
+    },
+    {
+      "id": "nordea-mig-pain001-09-version-description",
+      "url": "https://www.nordea.com/en/doc/mig-cap-pain-001.001.09-version-description.pdf",
+      "title": "Corporate Access Payables MIG pain.001.001.09 version description",
+      "docVersion": "MIG version 1.1 (25-04-2025)",
+      "retrieved": "2026-11-24",
+      "evidence": "docs/evidence/sources.json#nordea-mig-pain001-09-version-description"
+    }
+  ],
+  "effective_from": "not_set",
+  "stated_dates": [
+    {
+      "date": "2026-11",
+      "scope": "Nordea: planned end of fully unstructured addresses for cross-border and SEPA payments",
+      "sourceRef": "nordea-mig-pain001-09-version-description#2.3",
+      "status": "predates_deferral"
+    }
+  ],
+  "messageVersions": {
+    "pain.001.001.09": {
+      "forms": ["structured", "hybrid"],
+      "adrLineOverflow": true
+    }
+  },
+  "charset": "cbpr-plus",
+  "rules": [
+    {
+      "id": "ultimate-unstructured-cross-border",
+      "check": "required-elements",
+      "params": {
+        "elements": ["TwnNm", "Ctry"]
+      },
+      "parties": ["ultimate_debtor", "ultimate_creditor"],
+      "when": {
+        "form": ["unstructured"],
+        "crossBorder": true
+      },
+      "severity": "reject",
+      "sourceRef": "nordea-mig-pain001-09-version-description#2.3",
+      "note": "Cross-border: an ultimate party's address must be structured or hybrid, so lines without town and country are out."
+    },
+    {
+      "id": "creditor-unstructured-cross-border",
+      "check": "required-elements",
+      "params": {
+        "elements": ["TwnNm", "Ctry"]
+      },
+      "parties": ["creditor"],
+      "when": {
+        "form": ["unstructured"],
+        "crossBorder": true
+      },
+      "severity": "reject",
+      "sourceRef": "nordea-mig-pain001-09#Cdtr/PstlAdr",
+      "note": "International payments: the creditor address is structured or hybrid; address lines alone do not qualify."
+    },
+    {
+      "id": "creditor-town-cross-border",
+      "check": "required-elements",
+      "params": {
+        "elements": ["TwnNm"]
+      },
+      "parties": ["creditor"],
+      "when": {
+        "crossBorder": true
+      },
+      "severity": "reject",
+      "sourceRef": "nordea-mig-pain001-09#Cdtr/PstlAdr/TwnNm",
+      "note": "Creditor town is conditional at Nordea: needed for international payments, not for every domestic one."
+    },
+    {
+      "id": "creditor-country-required",
+      "check": "required-elements",
+      "params": {
+        "elements": ["Ctry"]
+      },
+      "parties": ["creditor"],
+      "severity": "reject",
+      "sourceRef": "nordea-mig-pain001-09#Cdtr/PstlAdr/Ctry",
+      "note": "The creditor address always carries a country code, whatever the payment type."
+    }
+  ]
+}
