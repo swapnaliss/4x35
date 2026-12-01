@@ -2,6 +2,7 @@ import type { Database } from "@4x35/db";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { authorize } from "./authz/enforce.js";
 import { registerIdentityRoutes } from "./identity/routes.js";
+import { registerLegalRoutes } from "./legal/routes.js";
 import { type IdempotencyEnv, idempotency, type OptOut } from "./middleware/idempotency.js";
 import { problem } from "./middleware/problem.js";
 import { type AuthConfig, type AuthEnv, session } from "./middleware/session.js";
@@ -99,6 +100,8 @@ export function createApp(info: BuildInfo, deps: AppDeps = {}): App {
     );
   }
   registerHealth(app, info, deps.readiness);
+  // Public facts for the privacy and attributions pages (M3-12): no database, no session.
+  registerLegalRoutes(app);
   if (identity) {
     const routeDeps = { ...identity, trustedProxyHops: deps.trustedProxyHops ?? 1 };
     registerIdentityRoutes(app, routeDeps);

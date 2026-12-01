@@ -6,7 +6,7 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "build": "tsc -b && vite build",
+    "build": "node ../../scripts/licences.mjs && tsc -b && vite build",
     "typecheck": "tsc -b test",
     "lint": "biome check .",
     "test": "vitest run",
