@@ -237,3 +237,22 @@ Retry attempts count as one call for the usage row (tokens and cost of the final
 
 - The ticket and ADR give no values for `LLM_BATCH_TOKEN_CAP` and `LLM_DAILY_SPEND_CAP_USD`. This design assumes both are required when a labeller is configured, and `createLabellerFromEnv` fails at startup if either is missing or not a positive number. `fixtures/llm/SUMMARY.md` recommends a starting point of 0.32 USD per day and says M2-14 re-measures with its own prompt.
 - The Recorder's $0.10 stop is the approved amount for this run, lower than the ticket's $1 ceiling.
+
+## As-built notes (M2-14)
+
+Review edits by Claude Code after implementation. Kiro wrote the sections above.
+
+- **Names and option F codes (found reviewing the recordings).**
+  - `demo-r0005` is a synthetic record that repeats the party name as its first address line, so the recording sent that line.
+  - In `hw-mt-option-f-name`, the model labelled the line codes `2` and `3` as Flr and PstCd.
+  - Fix: core's `llmInput` and `labellerInput` now drop any line that equals the record's party name (`StructuringRecord.partyName`, compared NFC, trimmed, spaces collapsed, upper case), as well as option F `1/` lines.
+  - `locateLabels` takes `masked` ranges: lines that were not sent, and option F codes (`2/`, `3/CC/`). An occurrence touching a masked range does not count.
+  - The fixtures stay exactly as recorded. The AC 7 test proves today's builder drops the name. The other 49 recorded requests equal what the builder makes today.
+- **Review rule.** Until M2-15's validator rule exists, the structuring job sends every record that has an `origin: "llm"` field to `needs_review`. Without this, an obeyed injection (verbatim text, `injection-london`) could be auto-approved.
+- **`usage_unavailable`** is a seventh unavailable reason. The usage store did not answer, so spend could not be checked and no call is made.
+- **Logs.** The stage logs one line per record under an `llm` key. The server logger allow-lists exactly the fields in `LLM_FIELDS`, which never include text.
+- **Test placement.**
+  - P3 and P4 run in `packages/llm/test/stage.property.test.ts` (200 runs each, planted-bug seeds 1403 and 1404), so the gate's `npx vitest run packages/llm` covers them. The job's status rule is proven in `llm-structuring.test.ts`.
+  - P1 and P2 run in `packages/core/test/locate.property.test.ts` (500 runs each, seeds 1401 and 1402).
+- **The `llm_cache` prune** is tested against the real table in `apps/server/test/integration/purge.test.ts` (BL-01 7274811630).
+- **Recording.** The owner ran `npm run llm:record -w packages/llm -- run`: 50 calls, $0.006548 (#36 comment 7315021451). Replay through `locateLabels`: 213 labels, 211 located exactly once, 2 not unique.
