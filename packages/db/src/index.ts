@@ -16,4 +16,18 @@ export {
 export * from "./mappers/index.js";
 export { journal, MIGRATIONS_FOLDER, runMigrations } from "./migrate.js";
 export * from "./repo/index.js";
+export {
+  DATASET_LOOKUP_TIMEOUT_MS,
+  type DatasetChunkKeys,
+  type DatasetChunkRows,
+  type DatasetLoader,
+  type DatasetRepository,
+  type DatasetVersionInsert,
+  type DatasetVersionRow,
+  datasetLoader,
+  datasetRepository,
+  type GeonamesInsert,
+  type JpPostInsert,
+} from "./repos/datasets.js";
+export { decodeLines, detectEncoding, parseCsvLine } from "./seed/datasets.js";
 export { seed } from "./seed.js";

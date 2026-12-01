@@ -469,11 +469,14 @@ describe.skipIf(!hasDatabase)("M1-02 schema on Postgres 17", () => {
       "api_tokens",
       "audit_events",
       "batches",
+      "dataset_versions", // M2-11
       "decisions",
       "exports",
+      "geonames_postal", // M2-11
       "idempotency_keys",
       "invites",
       "job_timings",
+      "jp_post", // M2-11
       "memberships",
       "password_resets",
       "payment_file_links",

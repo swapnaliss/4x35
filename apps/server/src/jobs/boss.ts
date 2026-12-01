@@ -163,7 +163,7 @@ async function runJob(
     async () => {
       const data = JobData.parse(job.data);
       const payload = def.schema.parse(data.payload);
-      await withTx(db, (tx) => def.handler({ tx, payload, jobId: job.id, key: data.key }));
+      await withTx(db, (tx) => def.handler({ tx, payload, jobId: job.id, key: data.key, logger }));
     },
   );
 }

@@ -20,6 +20,11 @@ const ALLOWED: readonly {
   readonly why: string;
 }[] = [
   { path: "packages/db/src/repo/", typeOnly: false, why: "the repository layer itself" },
+  {
+    path: "packages/db/src/repos/datasets.ts",
+    typeOnly: false,
+    why: "the global read-only dataset repository and its seed-only loader (M2-11)",
+  },
   { path: SCHEMA_DIR, typeOnly: false, why: "the table definitions" },
   { path: "packages/db/src/client.ts", typeOnly: false, why: "registers the tables with Drizzle" },
   { path: "packages/db/src/mappers/", typeOnly: true, why: "row types only, no queries" },

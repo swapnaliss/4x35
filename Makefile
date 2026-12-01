@@ -5,6 +5,8 @@
 #   make reset     drop the stack and its volume, then `make up` (the clean-state recipe for gates)
 #   make migrate   apply pending migrations (a no-op when none are pending)
 #   make seed      run the idempotent seed
+#   make seed-datasets  load GeoNames postal codes and Japan Post (M2-11), idempotent per version;
+#                  SEED_ARGS=--from-fixtures loads the committed extracts, --fresh re-downloads
 #   make psql      psql inside the container
 #   make logs      the last Postgres log lines
 #
@@ -29,7 +31,7 @@ export DATABASE_URL
 
 COMPOSE := docker compose
 
-.PHONY: up down reset migrate seed psql logs db-guard
+.PHONY: up down reset migrate seed seed-datasets psql logs db-guard
 
 # migrate and seed write to DATABASE_URL: refuse a non-local one (an exported Render URL) unless
 # ALLOW_REMOTE_DATABASE=1. The value is matched in the shell and never printed (BL-01 7130276627).
@@ -58,6 +60,10 @@ migrate: db-guard
 
 seed: db-guard
 	npm run --silent db:seed
+
+seed-datasets: db-guard
+	npx tsc -b packages/db
+	node packages/db/seed/datasets/cli.ts $(SEED_ARGS)
 
 psql:
 	$(COMPOSE) exec postgres psql -U postgres -d postgres
