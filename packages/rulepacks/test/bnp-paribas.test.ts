@@ -7,20 +7,26 @@
 import { EEA_COUNTRIES, evaluate, ISO_3166_ALPHA2 } from "@4x35/core";
 import { describe, expect, it } from "vitest";
 import { loadPack, type ResolvedPack } from "../src/index.js";
-import { bankPackSuite, datesOnlyAsStated, labelOf } from "./helpers/bank-pack.js";
+import {
+  datesOnlyAsStated,
+  describeBankPack,
+  describeBankPackSeverities,
+  labelOf,
+} from "./helpers/bank-pack.js";
 import { checkPackFixtures } from "./helpers/pack-fixtures.js";
 
 const REF = "bnp-paribas@1.0.0";
 const pack = loadPack(REF);
 
-bankPackSuite(REF, {
+describeBankPack(REF);
+describeBankPackSeverities(REF, {
   "unstructured-town-country": "reject",
   "debtor-address-non-eea-creditor": "warn",
   "sdd-debtor-address-non-eea-bank": "reject",
   "beneficiary-address-country": "reject",
 });
 
-describe(labelOf(pack), () => {
+describe(labelOf(REF), () => {
   it("AC 6: effective_from not_set; 15 Nov 2026 only as a stated date that predates the deferral", () => {
     datesOnlyAsStated(REF, ["2026-11-15"]);
     expect(pack.stated_dates[0]?.sourceRef).toBe("bnp-paribas-structured-address#3");
@@ -75,7 +81,7 @@ describe(labelOf(pack), () => {
     expect(own({ creditorCountry: "FR", debtorAgentCountry: "IT" })).toEqual([]);
   });
 
-  it("P6 (P-PACK-1) catches a planted bug: a country dropped from the list", () => {
+  it("P1 (P-PACK-1) catches a planted bug: a country dropped from the list", () => {
     const altered: ResolvedPack = {
       ...pack,
       rules: pack.rules.map((r) =>

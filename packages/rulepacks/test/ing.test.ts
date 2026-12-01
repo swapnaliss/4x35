@@ -6,21 +6,27 @@
 import { evaluate } from "@4x35/core";
 import { describe, expect, it } from "vitest";
 import { loadPack, type ResolvedPack } from "../src/index.js";
-import { bankPackSuite, datesOnlyAsStated, labelOf } from "./helpers/bank-pack.js";
+import {
+  datesOnlyAsStated,
+  describeBankPack,
+  describeBankPackSeverities,
+  labelOf,
+} from "./helpers/bank-pack.js";
 import { checkPackFixtures } from "./helpers/pack-fixtures.js";
 
 const REF = "ing@1.0.0";
 const pack = loadPack(REF);
 
-bankPackSuite(REF, { "max-adrline": "reject" });
+describeBankPack(REF);
+describeBankPackSeverities(REF, { "max-adrline": "reject" });
 
-describe(labelOf(pack), () => {
+describe(labelOf(REF), () => {
   it("declares pain.001.001.09 only, the version of the usage guideline", () => {
     expect(Object.keys(pack.messageVersions)).toEqual(["pain.001.001.09"]);
   });
 
-  it("records no stated date (the guideline states a month only)", () => {
-    datesOnlyAsStated(REF, []);
+  it("records the guideline's month-only date as a stated date that predates the deferral", () => {
+    datesOnlyAsStated(REF, ["2026-11"]);
   });
 
   it("AC 5: three AdrLine on a named party yield max-adrline; an unnamed party does not", () => {
@@ -49,7 +55,7 @@ describe(labelOf(pack), () => {
     ).toEqual([]);
   });
 
-  it("P6 (P-PACK-1) catches a planted bug: the limit raised to 3", () => {
+  it("P1 (P-PACK-1) catches a planted bug: the limit raised to 3", () => {
     const altered: ResolvedPack = {
       ...pack,
       rules: pack.rules.map((r) => (r.id === "max-adrline" ? { ...r, params: { max: 3 } } : r)),

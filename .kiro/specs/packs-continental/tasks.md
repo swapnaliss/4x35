@@ -57,8 +57,8 @@ The language is TypeScript (design uses TypeScript, strict, ESM, no `any`). All 
   - Ensure all tests pass, ask the user if questions arise.
 
 - [x] 3. Shared bank-pack test helper (M2-09)
-  - Create `packages/rulepacks/test/helpers/bank-pack.ts` exporting `bankPackSuite(ref, severities)`, `labelOf(pack)`, `rawPack(ref)` and `datesOnlyAsStated(ref, guideDates)`
-  - `bankPackSuite` runs `checkPackFixtures` (P-PACK-1 test `P6 (P-PACK-1): every fixture yields exactly its expected findings, and every own rule is covered`, plus the fixture-driven pass `P6 (P-PACK-1): expectations do not rest on the service level or currency a fixture leaves open`) and `checkInheritance` (P-PACK-2 test `P7 (P-PACK-2): exact inheritance over generated input (500 runs)`)
+  - Create `packages/rulepacks/test/helpers/bank-pack.ts` exporting `describeBankPack(ref, severities)`, `labelOf(pack)`, `rawPack(ref)` and `datesOnlyAsStated(ref, guideDates)`
+  - `describeBankPack` + `describeBankPackSeverities` runs `checkPackFixtures` (P-PACK-1 test `P6 (P-PACK-1): every fixture yields exactly its expected findings, and every own rule is covered`, plus the fixture-driven pass `P6 (P-PACK-1): expectations do not rest on the service level or currency a fixture leaves open`) and `checkInheritance` (P-PACK-2 test `P7 (P-PACK-2): exact inheritance over generated input (500 runs)`)
   - Use `NUM_RUNS = max(500, FC_NUM_RUNS)` for every fast-check run, at least 500, above the ticket's 300
   - Assert the severity map against `ownRules(ref)` and that each Rule's `note` contains its severity word; wrap the suite in a `describe` titled `checked against <pack>@<version>: shared bank-pack checks`
   - `datesOnlyAsStated` asserts that a guide date appears only in `stated_dates` with `status: predates_deferral`, in no other place in the pack JSON, and in no written-out form
@@ -82,7 +82,7 @@ The language is TypeScript (design uses TypeScript, strict, ESM, no `any`). All 
     - _Requirements: R9.1, R9.2, R9.3, R9.4_
 
   - [x] 4.3 Write `packages/rulepacks/test/deutsche-bank.test.ts` (M2-09)
-    - Call `bankPackSuite("deutsche-bank@1.0.0", severities)` for P-PACK-1 and P-PACK-2 (`checkPackFixtures`, `checkInheritance` with `numRuns` at least 500) and the severity table
+    - Call `describeBankPack("deutsche-bank@1.0.0", severities)` for P-PACK-1 and P-PACK-2 (`checkPackFixtures`, `checkInheritance` with `numRuns` at least 500) and the severity table
     - `AC 4: named examples`: "Wacholderweg 52a" without `BldgNb` yields `building-number-element`; an agent with a BIC and no town yields no town Finding
     - Assert `effective_from` is `not_set` and that the pack has no `stated_dates`
     - Header tags `**Feature: packs-continental, Property P-PACK-1 (P6): ...**` and `**Feature: packs-continental, Property P-PACK-2 (P7): ...**`
@@ -117,7 +117,7 @@ The language is TypeScript (design uses TypeScript, strict, ESM, no `any`). All 
     - _Requirements: R9.1, R9.2, R9.3, R9.4, R9.5_
 
   - [x] 5.3 Write `packages/rulepacks/test/bnp-paribas.test.ts` (M2-09)
-    - Call `bankPackSuite("bnp-paribas@1.0.0", severities)` for P-PACK-1, P-PACK-2 (`numRuns` at least 500) and the severity table
+    - Call `describeBankPack("bnp-paribas@1.0.0", severities)` for P-PACK-1, P-PACK-2 (`numRuns` at least 500) and the severity table
     - Country-list shape test: 74 distinct ISO codes, none in `EEA_COUNTRIES`, `AO` present and `AN` absent
     - `AC 6: effective_from not_set; ... only as a stated date...` using `datesOnlyAsStated` for `2026-11-15`
     - **Validates: P-PACK-1, P-PACK-2**
@@ -135,7 +135,7 @@ The language is TypeScript (design uses TypeScript, strict, ESM, no `any`). All 
     - _Requirements: R9.1, R9.2, R9.3, R7.5_
 
   - [x] 6.3 Write `packages/rulepacks/test/ing.test.ts` (M2-09)
-    - Call `bankPackSuite("ing@1.0.0", severities)` for P-PACK-1, P-PACK-2 (`numRuns` at least 500) and the severity table
+    - Call `describeBankPack("ing@1.0.0", severities)` for P-PACK-1, P-PACK-2 (`numRuns` at least 500) and the severity table
     - `AC 5: three AdrLine on a named party...`: 3 lines yield `max-adrline`; an unnamed party or 2 lines do not
     - Assert `effective_from` is `not_set` and no `stated_dates`
     - **Validates: P-PACK-1, P-PACK-2**
@@ -160,7 +160,7 @@ The language is TypeScript (design uses TypeScript, strict, ESM, no `any`). All 
     - _Requirements: R9.1, R9.2, R9.3_
 
   - [x] 7.3 Write `packages/rulepacks/test/zkb.test.ts` (M2-09)
-    - Call `bankPackSuite("zkb@1.0.0", severities)` for P-PACK-1, P-PACK-2 (`numRuns` at least 500) and the severity table
+    - Call `describeBankPack("zkb@1.0.0", severities)` for P-PACK-1, P-PACK-2 (`numRuns` at least 500) and the severity table
     - `AC 6: effective_from not_set; ... only as a stated date...` using `datesOnlyAsStated` for `2026-11-21`; assert hybrid is declared for all three versions
     - **Validates: P-PACK-1, P-PACK-2**
     - _Requirements: R8.3, R8.4, R10.1, R10.2, R10.4, R10.5, R11.3, R11.7_
@@ -204,7 +204,7 @@ The language is TypeScript (design uses TypeScript, strict, ESM, no `any`). All 
 - Tasks marked with `*` are optional; none are marked here because the ticket requires every test.
 - Each task references specific requirements for traceability.
 - Checkpoints ensure incremental validation.
-- P-PACK-1 and P-PACK-2 are defined in the parent `rule-packs` design (as P6 and P7). Each is one fast-check test per pack, run through `bankPackSuite`, with `numRuns` of at least 500.
+- P-PACK-1 and P-PACK-2 are defined in the parent `rule-packs` design (as P6 and P7). Each is one fast-check test per pack, run through `describeBankPack` + `describeBankPackSeverities`, with `numRuns` of at least 500.
 - Every property must have a recorded planted bug (tasks 4.4, 4.5, 6.4) with counterexample and seed before the real code is restored.
 - Use synthetic, fictional parties only. Never write wording that says a bank will accept or reject a file, and never present a guide date as the Swift cutover.
 

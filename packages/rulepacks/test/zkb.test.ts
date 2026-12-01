@@ -6,15 +6,21 @@
 import { evaluate, MESSAGE_VERSIONS } from "@4x35/core";
 import { describe, expect, it } from "vitest";
 import { loadPack, type ResolvedPack } from "../src/index.js";
-import { bankPackSuite, datesOnlyAsStated, labelOf } from "./helpers/bank-pack.js";
+import {
+  datesOnlyAsStated,
+  describeBankPack,
+  describeBankPackSeverities,
+  labelOf,
+} from "./helpers/bank-pack.js";
 import { checkPackFixtures } from "./helpers/pack-fixtures.js";
 
 const REF = "zkb@1.0.0";
 const pack = loadPack(REF);
 
-bankPackSuite(REF, { "unstructured-address": "warn" });
+describeBankPack(REF);
+describeBankPackSeverities(REF, { "unstructured-address": "warn" });
 
-describe(labelOf(pack), () => {
+describe(labelOf(REF), () => {
   it("AC 6: effective_from not_set; 21 Nov 2026 only as a stated date that predates the deferral", () => {
     datesOnlyAsStated(REF, ["2026-11-21"]);
     expect(pack.stated_dates[0]?.sourceRef).toBe("zkb-structured-addresses-factsheet#1.1");
@@ -41,7 +47,7 @@ describe(labelOf(pack), () => {
     ]);
   });
 
-  it("P6 (P-PACK-1) catches a planted bug: the rule narrowed to the creditor only", () => {
+  it("P1 (P-PACK-1) catches a planted bug: the rule narrowed to the creditor only", () => {
     const altered: ResolvedPack = {
       ...pack,
       rules: pack.rules.map((r) =>

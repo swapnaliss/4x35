@@ -198,6 +198,16 @@ describe("vocabulary edge cases", () => {
     const town = addr({ StrtNm: "Harbour Road", TwnNm: "Harbourtown" });
     expect(run("town-is-postcode", town, { compareWith: ["StrtNm"] })).toEqual([]);
   });
+  it("required-elements with ifAddressPresent skips an address with no value (M2-08)", () => {
+    const params = { elements: ["TwnNm", "Ctry"], ifAddressPresent: true };
+    expect(run("required-elements", addr({}), params)).toEqual([]);
+    expect(run("required-elements", addr({ TwnNm: "  " }, ["   "]), params)).toEqual([]);
+    expect(run("required-elements", addr({}, ["Harbour Road 12"]), params)).toHaveLength(2);
+    expect(run("required-elements", addr({ TwnNm: "Oslo" }), params)).toEqual([
+      { element: "Ctry", params: { element: "Ctry" } },
+    ]);
+    expect(run("required-elements", addr({}), { elements: ["TwnNm"] })).toHaveLength(1);
+  });
   it("country-code-valid accepts a pack's extra code", () => {
     expect(run("country-code-valid", addr({ Ctry: "XK" }), { extra: ["XK"] })).toEqual([]);
   });

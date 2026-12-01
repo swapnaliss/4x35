@@ -86,11 +86,31 @@ export const party = fc.constantFrom(...PARTY_ROLES);
 export const messageVersion = fc.constantFrom(...MESSAGE_VERSIONS);
 export const form = fc.constantFrom("structured" as const, "hybrid" as const);
 
+/**
+ * Countries the packs' `when` conditions name (M2-08 adds SE, NO, GB, LU, CN, RS; M2-09 adds CA, SG,
+ * CH for the BNP list and the EEA conditions), plus others.
+ */
+const contextCountry = fc.constantFrom(
+  "DE",
+  "FR",
+  "US",
+  "JP",
+  "SE",
+  "NO",
+  "GB",
+  "LU",
+  "CN",
+  "RS",
+  "CA",
+  "SG",
+  "CH",
+);
+
 export const context: fc.Arbitrary<EvaluationContext> = fc.record(
   {
     serviceLevel: fc.constantFrom("URGP", "SEPA", "NURG"),
-    debtorCountry: fc.constantFrom("DE", "FR", "US", "JP"),
-    creditorCountry: fc.constantFrom("DE", "FR", "US", "JP", "CA", "SG", "NO", "CH"),
+    debtorCountry: contextCountry,
+    creditorCountry: contextCountry,
     currency: fc.constantFrom("EUR", "USD", "JPY"),
     // M2-09: the bank packs' conditions (agent BIC, EEA membership, creditor country lists).
     partyBic: fc.boolean(),

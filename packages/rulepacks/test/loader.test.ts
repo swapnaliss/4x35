@@ -71,6 +71,19 @@ describe("loader: AC 4, each fault has its own error code", () => {
     expect(resolveOne(p)).toBe("pack.stated_date_status_missing");
   });
 
+  it("a stated date may name a month without a day (M2-08), never an impossible one", () => {
+    const dated = (date: string) => {
+      const p = testPack();
+      ((p.stated_dates as Json[])[0] as Json).date = date;
+      return resolveOne(p);
+    };
+    expect(dated("2027-02")).toBeUndefined();
+    expect(dated("2027-02-28")).toBeUndefined();
+    for (const bad of ["2027-13", "2027-02-30", "2027", "Feb 2027"]) {
+      expect(dated(bad), bad).toBe("pack.schema_invalid");
+    }
+  });
+
   it("an extends cycle → pack.extends_cycle", () => {
     const a = { ...testPack(), id: "_a", extends: "_b@0.0.1" };
     const b = { ...testPack(), id: "_b", extends: "_a@0.0.1" };
@@ -123,8 +136,12 @@ describe("loader: extends resolution", () => {
       "_test@0.0.1",
       "bnp-paribas@1.0.0",
       "cbpr-plus-generic@1.0.0",
+      "danske@1.0.0",
       "deutsche-bank@1.0.0",
+      "handelsbanken@1.0.0",
       "ing@1.0.0",
+      "nordea@1.0.0",
+      "seb@1.0.0",
       "zkb@1.0.0",
     ]);
   });

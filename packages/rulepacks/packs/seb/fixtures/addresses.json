@@ -1,0 +1,130 @@
+{
+  "pack": "seb@1.0.0",
+  "cases": [
+    {
+      "id": "structured-town-country.pass.no-address",
+      "rule": "structured-town-country",
+      "party": "creditor",
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {},
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "structured-town-country.pass",
+      "rule": "structured-town-country",
+      "party": "creditor",
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "StrtNm": "Harbour Road",
+          "BldgNb": "12",
+          "PstCd": "411 06",
+          "TwnNm": "Goteborg",
+          "Ctry": "SE"
+        },
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "structured-town-country.fail.no-country",
+      "rule": "structured-town-country",
+      "party": "debtor",
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "StrtNm": "Harbour Road",
+          "BldgNb": "12",
+          "PstCd": "411 06",
+          "TwnNm": "Goteborg"
+        },
+        "adrLine": []
+      },
+      "expect": [
+        "structured-town-country"
+      ]
+    },
+    {
+      "id": "unstructured-town-country.fail",
+      "rule": "unstructured-town-country",
+      "party": "creditor",
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {},
+        "adrLine": [
+          "Harbour Road 12",
+          "411 06 Goteborg"
+        ]
+      },
+      "expect": [
+        "unstructured-town-country",
+        "unstructured-town-country"
+      ]
+    },
+    {
+      "id": "unstructured-town-country.pass.town-and-country",
+      "rule": "unstructured-town-country",
+      "party": "creditor",
+      "form": "unstructured",
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "PstCd": "411 06",
+          "TwnNm": "Goteborg",
+          "Ctry": "SE"
+        },
+        "adrLine": [
+          "Harbour Road 12"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "unstructured-max-three-lines.fail.eight-lines",
+      "rule": "unstructured-max-three-lines",
+      "party": "creditor",
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {},
+        "adrLine": [
+          "Harbour Road 12",
+          "Building C",
+          "Floor 3",
+          "Room 301",
+          "Dock Area",
+          "North Quay",
+          "Gate 4",
+          "411 06 Goteborg"
+        ]
+      },
+      "expect": [
+        "unstructured-town-country",
+        "unstructured-town-country",
+        "unstructured-max-three-lines"
+      ]
+    },
+    {
+      "id": "unstructured-max-three-lines.pass.five-lines",
+      "rule": "unstructured-max-three-lines",
+      "party": "creditor",
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {},
+        "adrLine": [
+          "Harbour Road 12",
+          "Building C",
+          "Floor 3",
+          "Room 301",
+          "411 06 Goteborg"
+        ]
+      },
+      "expect": [
+        "unstructured-town-country",
+        "unstructured-town-country"
+      ]
+    }
+  ]
+}

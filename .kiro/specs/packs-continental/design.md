@@ -42,7 +42,7 @@ flowchart LR
     ZKB[zkb] -->|extends| GEN
   end
   subgraph test["packages/rulepacks/test"]
-    BPS[helpers/bank-pack.ts: bankPackSuite] --> PF[helpers/pack-fixtures.ts: P-PACK-1]
+    BPS[helpers/bank-pack.ts: describeBankPack] --> PF[helpers/pack-fixtures.ts: P-PACK-1]
     BPS --> IH[helpers/inheritance.ts: P-PACK-2]
     DBT[deutsche-bank.test.ts] --> BPS
     BNPT[bnp-paribas.test.ts] --> BPS
@@ -75,7 +75,7 @@ This ticket touches five existing components from the parent spec and adds no ne
 - **`packages/rulepacks/packs/{deutsche-bank,bnp-paribas,ing,zkb}/1.0.0.json`** (new data files): each
   conforms to the existing `packSchema` and `ruleSchema`; no schema change was needed beyond Decision
   A.3 to express any of the four packs' rules.
-- **`packages/rulepacks/test/helpers/bank-pack.ts`** (new file): exports `bankPackSuite(ref,
+- **`packages/rulepacks/test/helpers/bank-pack.ts`** (new file): exports `describeBankPack(ref)` (M2-08) and `describeBankPackSeverities(ref,
   severities)`, `labelOf(pack)`, `rawPack(ref)` and `datesOnlyAsStated(ref, guideDates)`. It is the
   single place that wires a Continental_Pack to P-PACK-1 (`checkPackFixtures`) and P-PACK-2
   (`checkInheritance`) from the parent spec's helpers, so each per-pack test file only adds its own
@@ -330,8 +330,8 @@ P-PACK-2's inheritance property exercises the new conditions.
 ### Severity table
 
 Each pack test (`packages/rulepacks/test/{deutsche-bank,bnp-paribas,ing,zkb}.test.ts`) calls
-`bankPackSuite(ref, severities)` (`packages/rulepacks/test/helpers/bank-pack.ts`) with the severity
-map of its own rules (from the tables above). `bankPackSuite` asserts the map against
+`describeBankPack(ref) + describeBankPackSeverities(ref, severities)` (`packages/rulepacks/test/helpers/bank-pack.ts`) with the severity
+map of its own rules (from the tables above). `describeBankPackSeverities` asserts the map against
 `ownRules(ref)` and that each Rule's `note` contains its severity word.
 
 ### Named AC examples
@@ -357,22 +357,22 @@ map of its own rules (from the tables above). `bankPackSuite` asserts the map ag
 
 ## Table: pack → P-PACK-1 test name, P-PACK-2 test name
 
-Both names are produced once by the shared helper `bankPackSuite` (`packages/rulepacks/test/helpers/bank-pack.ts`)
+Both names are produced once by the shared helper `describeBankPack` (M2-08, `packages/rulepacks/test/helpers/bank-pack.ts`)
 and apply verbatim to all four packs, since each pack's `describe` block is titled with its own
 `checked against <pack>@<version>` label; the `it` names below are identical across packs.
 
 | Pack | P-PACK-1 test name | P-PACK-2 test name |
 |---|---|---|
-| `deutsche-bank@1.0.0` | `checked against deutsche-bank@1.0.0: shared bank-pack checks > P6 (P-PACK-1): every fixture yields exactly its expected findings, and every own rule is covered` | `checked against deutsche-bank@1.0.0: shared bank-pack checks > P7 (P-PACK-2): exact inheritance over generated input (500 runs)` |
-| `bnp-paribas@1.0.0` | `checked against bnp-paribas@1.0.0: shared bank-pack checks > P6 (P-PACK-1): every fixture yields exactly its expected findings, and every own rule is covered` | `checked against bnp-paribas@1.0.0: shared bank-pack checks > P7 (P-PACK-2): exact inheritance over generated input (500 runs)` |
-| `ing@1.0.0` | `checked against ing@1.0.0: shared bank-pack checks > P6 (P-PACK-1): every fixture yields exactly its expected findings, and every own rule is covered` | `checked against ing@1.0.0: shared bank-pack checks > P7 (P-PACK-2): exact inheritance over generated input (500 runs)` |
-| `zkb@1.0.0` | `checked against zkb@1.0.0: shared bank-pack checks > P6 (P-PACK-1): every fixture yields exactly its expected findings, and every own rule is covered` | `checked against zkb@1.0.0: shared bank-pack checks > P7 (P-PACK-2): exact inheritance over generated input (500 runs)` |
+| `deutsche-bank@1.0.0` | `checked against deutsche-bank@1.0.0: shared bank-pack checks > P1 (P-PACK-1): every fixture yields exactly its expected findings, and every own rule is covered` | `checked against deutsche-bank@1.0.0: shared bank-pack checks > P2 (P-PACK-2): exact inheritance from cbpr-plus-generic@1.0.0, 500 runs` |
+| `bnp-paribas@1.0.0` | `checked against bnp-paribas@1.0.0: shared bank-pack checks > P1 (P-PACK-1): every fixture yields exactly its expected findings, and every own rule is covered` | `checked against bnp-paribas@1.0.0: shared bank-pack checks > P2 (P-PACK-2): exact inheritance from cbpr-plus-generic@1.0.0, 500 runs` |
+| `ing@1.0.0` | `checked against ing@1.0.0: shared bank-pack checks > P1 (P-PACK-1): every fixture yields exactly its expected findings, and every own rule is covered` | `checked against ing@1.0.0: shared bank-pack checks > P2 (P-PACK-2): exact inheritance from cbpr-plus-generic@1.0.0, 500 runs` |
+| `zkb@1.0.0` | `checked against zkb@1.0.0: shared bank-pack checks > P1 (P-PACK-1): every fixture yields exactly its expected findings, and every own rule is covered` | `checked against zkb@1.0.0: shared bank-pack checks > P2 (P-PACK-2): exact inheritance from cbpr-plus-generic@1.0.0, 500 runs` |
 
 Each pack also runs a second, fixture-driven P-PACK-1 fast-check pass —
-`P6 (P-PACK-1): expectations do not rest on the service level or currency a fixture leaves open` —
+`P1 (P-PACK-1): expectations do not rest on the service level or currency a fixture leaves open` (from `describeBankPackSeverities`, added by M2-09) —
 with `numRuns: NUM_RUNS` (`NUM_RUNS = max(500, FC_NUM_RUNS)`, so at least 500, above the ticket's
 300-run minimum), and each pack test additionally plants its own bug directly against
-`checkPackFixtures` (see Planted bugs below), named `P6 (P-PACK-1) catches a planted bug: ...`.
+`checkPackFixtures` (see Planted bugs below), named `P1 (P-PACK-1) catches a planted bug: ...`.
 
 ## Correctness properties
 
@@ -399,7 +399,7 @@ Recorded as built (M2-09). Each row is a passing test that asserts the plant is 
 | P-PACK-1 | `bnp-paribas@1.0.0` | Remove `SG` from the `beneficiary-address-country` list | Mismatch on `beneficiary-address-country.fail.hybrid.singapore`; deterministic |
 | P-PACK-1 | `ing@1.0.0` | Change `max-adrline`'s `params.max` from `2` to `3` | Mismatch on `max-adrline.fail.hybrid.creditor-three-lines`; deterministic |
 | P-PACK-1 | `zkb@1.0.0` | Narrow `unstructured-address` to the creditor only | Mismatch on `unstructured-address.fail.unstructured.ultimate-debtor`; deterministic |
-| P-PACK-2 | `deutsche-bank@1.0.0` | A resolver that keeps the parent's `hybrid-max-two-lines` and appends the override | `fc.assert` fails ("Property failed") at seed 2091: a hybrid address with three or more lines yields the finding twice |
+| P-PACK-2 | all four | M2-08's shared `appendingResolver` (parent rules plus own rules appended) and `droppingResolver` (loses `charset`), seed 808 | The appending plant fails for `deutsche-bank` ("Property failed after 5 tests": it overrides two rules) and correctly holds for BNP, ING and ZKB, which override nothing. The dropping plant fails for all four (after 1 to 4 tests) |
 
 ## Error Handling
 
@@ -422,7 +422,7 @@ Recorded as built (M2-09). Each row is a passing test that asserts the plant is 
 ## Testing Strategy
 
 - **Property tests**: P-PACK-1 and P-PACK-2, one fast-check test each per pack (`numRuns: NUM_RUNS`,
-  at least 500, above the ticket's 300-run minimum), run through the shared `bankPackSuite` helper.
+  at least 500, above the ticket's 300-run minimum), run through the shared `describeBankPack` helper (M2-08).
   Each test name carries its property id, per the table above. Each test tag follows
   `**Feature: packs-continental, Property P-PACK-1 (P6): ...**` / `**Feature: packs-continental,
   Property P-PACK-2 (P7): ...**` in the per-pack test file headers.
@@ -481,8 +481,12 @@ Where the two differ, the code is as below.
   context arbitrary (`test/arbitraries.ts`) generates `partyBic`, `debtorAgentCountry` (including an
   invalid `uk`) and creditor countries `CA`, `SG`, `NO` and `CH`, so the property exercises every new
   condition both ways.
-- **Shared suite.** `test/helpers/bank-pack.ts` (`bankPackSuite`, `datesOnlyAsStated`) runs the
-  checks shared by every bank pack, so M2-08 can reuse it. The open-context fast-check pass varies only
+- **Shared suite.** After M2-08 (#117) landed, the packs use its `describeBankPack` (P1/P2, AC 2, AC 6,
+  and the planted resolvers). M2-09 adds `describeBankPackSeverities` and `datesOnlyAsStated` to the same
+  file. M2-08's `when.creditorCountry` (with the same semantics) is reused; M2-09 adds only `partyBic`,
+  `creditorEea` and `debtorAgentEea`. Since `stated_dates` accepts `YYYY-MM` (M2-08), ING records its
+  month-only date (`2026-11`, `predates_deferral`). Deutsche Bank's "since November 2025" is a past
+  fact, not a coming date, so it is not recorded. The open-context fast-check pass varies only
   `serviceLevel` and `currency`, because these packs' expectations do depend on countries and BIC
   presence, and each fixture states those.
 - **Not modelled, and accepted.** BNP's "currency outside the EEA" trigger for the debtor address on

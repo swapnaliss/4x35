@@ -14,7 +14,14 @@
     }
   ],
   "effective_from": "not_set",
-  "stated_dates": [],
+  "stated_dates": [
+    {
+      "date": "2026-11",
+      "scope": "Initiating party postal address, if used, must be structured or hybrid (month only, no day stated)",
+      "sourceRef": "ing-sct-inst-pain001-09#5.51.2",
+      "status": "predates_deferral"
+    }
+  ],
   "messageVersions": {
     "pain.001.001.09": { "forms": ["structured", "hybrid"], "adrLineOverflow": true }
   },

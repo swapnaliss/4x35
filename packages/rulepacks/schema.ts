@@ -20,6 +20,8 @@ const PACK_ID = /^_?[a-z0-9]+(-[a-z0-9]+)*$/;
 const ISO_DATE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const isRealDate = (s: string) =>
   ISO_DATE.test(s) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
+/** Month precision, for a source that names a month and no day (a day is never invented). */
+const ISO_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 export const packIdSchema = z.string().regex(PACK_ID);
 export const semverSchema = z.string().regex(SEMVER);
@@ -43,7 +45,8 @@ export const sourceSchema = z.strictObject({
 });
 
 export const statedDateSchema = z.strictObject({
-  date: isoDateSchema,
+  /** `YYYY-MM-DD`, or `YYYY-MM` when the source gives no day. */
+  date: z.union([isoDateSchema, z.string().regex(ISO_MONTH)]),
   scope: z.string().min(1),
   sourceRef: z.string().min(1),
   /** `predates_deferral`: stated before Swift's 27 Aug 2026 deferral, so possibly stale. */
@@ -59,11 +62,16 @@ export const conditionSchema = z.strictObject({
     .array(z.string().regex(/^[A-Z]{3}$/))
     .min(1)
     .optional(),
+  debtorCountry: z
+    .array(z.string().regex(/^[A-Z]{2}$/))
+    .min(1)
+    .optional(),
   partyBic: z.boolean().optional(),
   creditorCountry: z
     .array(z.string().regex(/^[A-Z]{2}$/))
     .min(1)
     .optional(),
+  notServiceLevel: z.array(z.string().min(1)).min(1).optional(),
   creditorEea: z.boolean().optional(),
   debtorAgentEea: z.boolean().optional(),
 });

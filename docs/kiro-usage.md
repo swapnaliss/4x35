@@ -447,6 +447,28 @@ test files as built. Tasks were marked `[x]` after the gate passed.
 
 **M2-05 total: 23.04 credits** (314.51 → 337.55). This is a pool delta and may include a concurrent worker (BL-01 7183592046).
 
+### M2-08 · packs-nordic spec
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-01 | M2-08 | Spec | One headless `--mode spec` turn (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`) created `.kiro/specs/packs-nordic/` from the ticket, the M2-07 "CBPR+ generic pack" section of `rule-packs/design.md`, `schema.ts`, the generic pack, `evaluate.ts` and the five Nordic entries of `docs/evidence/sources.json`. The prompt supplied the decisions: the vocabulary additions (`debtorCountry`, `creditorCountry`, `notServiceLevel`, `ifAddressPresent`, month dates), every rule of the four packs with check, params, condition, severity and source section, the stated dates, the message versions per guide, P1 = P-PACK-1 and P2 = P-PACK-2 for each pack, and the M2-21 context fields. Output: EARS `requirements.md` (R1–R19, one requirement per bank rule with its source id and section), `design.md` (one section per pack, Properties 1–8 = P-PACK-1/P-PACK-2 per pack, planted bugs, the M2-21 handoff table) and `tasks.md` (13 tasks, the dependency graph), plus `.config.kiro` | CLI 3.8.0 | 24.14 (pool delta, may include a concurrent worker) | 378.51 |
+
+Kiro wrote the spec while Claude Code built the vocabulary additions and the packs from the same
+decisions. Kiro read some of that work in progress and describes the new conditions as already
+present. Claude Code then wrote the fixtures and tests from the tasks. Its review edits are in
+`design.md`, "As-built notes (M2-08)":
+- the vocabulary change as built (the conditions are new);
+- R15.5 reworded;
+- the shared `bank-pack.ts` helper instead of two extra test files;
+- fixture counts;
+- the downstream golden and integration updates;
+- the planted bugs, with their seeds;
+- what is not encoded.
+
+Tasks were marked `[x]` after the gate passed.
+
+**M2-08 total: 24.14 credits** (354.37 → 378.51). This is a pool delta and may include a concurrent worker (BL-01 7183592046).
+
 ### M2-09 · packs-continental spec
 
 | Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
@@ -455,7 +477,7 @@ test files as built. Tasks were marked `[x]` after the gate passed.
 
 Claude Code implemented the code, packs, fixtures and tests from the same decisions while Kiro wrote the spec (Kiro read
 the work in progress and wrote no file outside its folder). Claude Code's review edits are in `design.md`: the
-planted-bug table as built (five plants; P-PACK-2 seed 2091), the demo-pack measurement, and "As-built notes (M2-09)",
+planted-bug table as built (four P-PACK-1 plants, plus the P-PACK-2 plants shared with M2-08 at seed 808), the demo-pack measurement, and "As-built notes (M2-09)",
 which answers Kiro's five trade-offs (kept and documented; the two BNP triggers that are not modelled are listed as accepted).
 `sources.json` now names BNP's v3 row, which Kiro flagged. Tasks were marked `[x]` after the gate passed.
 

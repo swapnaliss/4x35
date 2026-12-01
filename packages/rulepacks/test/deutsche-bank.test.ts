@@ -1,20 +1,25 @@
 /**
  * deutsche-bank@1.0.0 (M2-09): the shared bank-pack checks (P-PACK-1, P-PACK-2, severities,
- * evidence), the ticket's named examples (AC 4), the inherited rules the page restates, and the
- * planted bugs that P-PACK-1 and P-PACK-2 must catch.
+ * evidence; the shared P-PACK-2 planted resolvers), the ticket's named examples (AC 4), the
+ * inherited rules the page restates, and a P-PACK-1 planted bug.
  * **Feature: packs-continental, Property P-PACK-1 and P-PACK-2 for deutsche-bank**
  */
 import { evaluate, type RuleAddress } from "@4x35/core";
 import { describe, expect, it } from "vitest";
-import { loadPack, type ResolvedPack, resolvePack } from "../src/index.js";
-import { bankPackSuite, datesOnlyAsStated, labelOf } from "./helpers/bank-pack.js";
-import { checkInheritance } from "./helpers/inheritance.js";
+import { loadPack, type ResolvedPack } from "../src/index.js";
+import {
+  datesOnlyAsStated,
+  describeBankPack,
+  describeBankPackSeverities,
+  labelOf,
+} from "./helpers/bank-pack.js";
 import { checkPackFixtures } from "./helpers/pack-fixtures.js";
 
 const REF = "deutsche-bank@1.0.0";
 const pack = loadPack(REF);
 
-bankPackSuite(REF, {
+describeBankPack(REF);
+describeBankPackSeverities(REF, {
   "hybrid-town-country": "reject",
   "hybrid-max-two-lines": "reject",
   "building-number-element": "warn",
@@ -22,7 +27,7 @@ bankPackSuite(REF, {
   "agent-town-country-without-bic": "reject",
 });
 
-describe(labelOf(pack), () => {
+describe(labelOf(REF), () => {
   it("declares pain.001.001.03 and .09 only, the versions the page names", () => {
     expect(Object.keys(pack.messageVersions).sort()).toEqual([
       "pain.001.001.03",
@@ -78,7 +83,7 @@ describe(labelOf(pack), () => {
   });
 
   describe("planted bugs", () => {
-    it("P6 (P-PACK-1) catches a dropped building-number rule", () => {
+    it("P1 (P-PACK-1) catches a dropped building-number rule", () => {
       const dropped: ResolvedPack = {
         ...pack,
         rules: pack.rules.filter((r) => r.id !== "building-number-element"),
@@ -86,21 +91,6 @@ describe(labelOf(pack), () => {
       const report = checkPackFixtures(REF, { pack: dropped });
       expect(report.mismatches.map((m) => m.caseId)).toContain(
         "building-number-element.fail.structured.wacholderweg",
-      );
-    });
-
-    it("P7 (P-PACK-2) catches a resolver that appends an override instead of replacing it", () => {
-      const appending: typeof resolvePack = (ref, read) => {
-        const real = resolvePack(ref, read);
-        const own = real.rules.filter((r) => r.origin === REF && r.id === "hybrid-max-two-lines");
-        const parent = loadPack("cbpr-plus-generic@1.0.0").rules.find(
-          (r) => r.id === "hybrid-max-two-lines",
-        );
-        if (parent === undefined) throw new Error("parent rule missing");
-        return { ...real, rules: [...real.rules.filter((r) => !own.includes(r)), parent, ...own] };
-      };
-      expect(() => checkInheritance(REF, { resolve: appending, seed: 2091 })).toThrow(
-        /Property failed/,
       );
     });
   });
