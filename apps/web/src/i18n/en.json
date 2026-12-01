@@ -1342,7 +1342,10 @@
   "mapping": {
     "page": {
       "title": "Map columns",
-      "lead": "Check what each column holds, then choose the pack and the target form. Your file is not changed."
+      "lead": "Check what each column holds, then choose the pack and the target form. Your file is not changed.",
+      "titleFixed": "How this file is read",
+      "leadFixed": "A payment file has no columns to map: 4x35 reads the debtor and creditor addresses from the elements its format defines.",
+      "leadConfirmed": "The columns 4x35 reads from your file, as they were confirmed."
     },
     "summary": {
       "title": "What we found",
@@ -1422,7 +1425,8 @@
     "duplicate": "This file was already checked against the same pack and target form.",
     "readOnly": {
       "confirmed": "These columns were confirmed. The batch is being checked with them.",
-      "status": "Open the batch status"
+      "status": "Open the batch status",
+      "fixed": "Nothing to confirm here. The file is checked against {{pack}}."
     }
   }
 }

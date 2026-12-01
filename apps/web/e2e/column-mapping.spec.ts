@@ -372,14 +372,23 @@ test.describe("mapping more states", () => {
         await expect(page.getByText("These columns were confirmed.")).toBeVisible();
         await check(page, at("read-only"));
         await page.goto(url(s.payment));
-        await expect(page.getByText(/The format fixes these fields/)).toBeVisible();
+        await expect(
+          page.getByRole("heading", { level: 1, name: "How this file is read" }),
+        ).toBeVisible();
+        await expect(page.getByText(/Nothing to confirm here/)).toBeVisible();
         await check(page, at("payment-file"));
 
         // The pack list open.
         await page.goto(url(s.german));
-        await page.getByTestId("mapping-pack").getByRole("combobox").click();
-        await expect(page.getByRole("option", { name: /cbpr-plus-generic@1\.0\.0/ })).toBeVisible();
-        await page.screenshot({ path: join(OUT, `${at("pack-open")}.png`), fullPage: true });
+        const packTrigger = page.getByTestId("mapping-pack").getByRole("combobox");
+        await expect(packTrigger).toBeVisible();
+        await packTrigger.focus();
+        await page.keyboard.press("Space");
+        await expect(page.getByRole("listbox")).toBeVisible();
+        await expect(
+          page.getByRole("option", { name: /Effective from: not set/ }).first(),
+        ).toBeVisible();
+        await check(page, at("pack-open"));
         await page.keyboard.press("Escape");
 
         // Confirm answers: duplicate 409, not awaiting 409, form 422.

@@ -282,6 +282,10 @@ ProgressPanel ("Structuring addresses: 120 of 500, step 2 of 4: splitting lines"
 | `mapping.duplicate` | This file was already checked against the same pack and target form. |
 | `mapping.readOnly.confirmed` | These columns were confirmed. The batch is being checked with them. |
 | `mapping.readOnly.status` | Open the batch status |
+| `mapping.page.titleFixed` | How this file is read |
+| `mapping.page.leadFixed` | A payment file has no columns to map: 4x35 reads the debtor and creditor addresses from the elements its format defines. |
+| `mapping.page.leadConfirmed` | The columns 4x35 reads from your file, as they were confirmed. |
+| `mapping.readOnly.fixed` | Nothing to confirm here. The file is checked against {{pack}}. |
 | `appShell.table.nextMapping` | Map the columns |
 | `batchStatus.mapping.pending` | This file is waiting for you to confirm its columns, pack and target form. |
 
@@ -446,8 +450,10 @@ input), not one row per 4x35 input. `h1` `mapping.page.title`, lead `mapping.pag
   to that batch; 409 otherwise: `mapping.error.notAwaiting` with `mapping.readOnly.status`; 422:
   `mapping.error.form`, `mapping.error.pack` or `mapping.error.sheet`; other problems: ErrorState.
 - **Read-only** (the batch is past `uploaded`): the table shows the confirmed inputs as text,
-  `mapping.readOnly.confirmed`, and the link `mapping.readOnly.status`; payment files show
-  `upload.mapping.fixedByFormat`.
+  `mapping.readOnly.confirmed`, and the link `mapping.readOnly.status`, under the lead
+  `mapping.page.leadConfirmed`. A payment file has no columns: `h1` `mapping.page.titleFixed`, lead
+  `mapping.page.leadFixed`, the notice `mapping.readOnly.fixed` (neutral info icon) and the link
+  `mapping.readOnly.status`; its summary panel shows the file and `upload.pack.fixed`.
 - **Batch status** of a batch still waiting for its map: `batchStatus.mapping.pending` and the link
   `appShell.table.nextMapping`; the batches table's next step is the same link.
 

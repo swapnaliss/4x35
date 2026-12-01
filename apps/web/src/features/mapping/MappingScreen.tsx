@@ -8,7 +8,7 @@ import { useEndOnUnauthorized } from "../../app/session";
 import { Announce, formatNumber, PageHeading, Panel, useToast, WithCode } from "../../app/ui";
 import { EmptyState } from "../../components/EmptyState";
 import { ErrorState } from "../../components/ErrorState";
-import { IconFail, IconReview } from "../../components/icons";
+import { IconFail, IconInfo } from "../../components/icons";
 import { Button } from "../../components/ui/Button";
 import { Select } from "../../components/ui/Select";
 import { Skeleton } from "../../components/ui/Skeleton";
@@ -102,6 +102,12 @@ export function MappingScreen({ workspaceId, batchId }: { workspaceId: string; b
           {unreadable && sheets.length > 0 ? (
             <SheetSelect sheets={sheets} value={sheet} onChange={setSheet} />
           ) : null}
+          <a
+            href={`/w/${workspaceId}#upload`}
+            className="focus-ring w-fit rounded-control text-accent underline"
+          >
+            {t("upload.actions.chooseAnother")}
+          </a>
         </div>
       </>
     );
@@ -109,8 +115,19 @@ export function MappingScreen({ workspaceId, batchId }: { workspaceId: string; b
 
   return (
     <>
-      {heading}
-      {lead}
+      {q.data.batch.format === "csv" || q.data.batch.format === "xlsx" ? (
+        <>
+          {heading}
+          <p className="mt-2 text-body text-fg-muted">
+            {t(q.data.editable ? "mapping.page.lead" : "mapping.page.leadConfirmed")}
+          </p>
+        </>
+      ) : (
+        <>
+          <PageHeading>{t("mapping.page.titleFixed")}</PageHeading>
+          <p className="mt-2 text-body text-fg-muted">{t("mapping.page.leadFixed")}</p>
+        </>
+      )}
       <MappingForm
         key={`${q.data.sheet ?? ""}|${q.dataUpdatedAt}`}
         workspaceId={workspaceId}
@@ -314,10 +331,18 @@ function MappingForm({
       <div className="flex min-w-0 flex-col gap-3 lg:col-span-8">
         {!data.editable ? (
           <p className="flex items-start gap-2 rounded-control border border-line bg-panel-raised p-3 text-dense">
-            <IconReview aria-hidden="true" className="mt-0.5 shrink-0 text-st-review" />
+            <IconInfo aria-hidden="true" className="mt-0.5 shrink-0 text-fg-muted" />
             <span className="flex flex-col gap-1">
               <span>
-                {t(isList ? "mapping.readOnly.confirmed" : "upload.mapping.fixedByFormat")}
+                {isList ? (
+                  t("mapping.readOnly.confirmed")
+                ) : (
+                  <WithCode
+                    text={t("mapping.readOnly.fixed", {
+                      pack: `${batch.pack.id}@${batch.pack.version}`,
+                    })}
+                  />
+                )}
               </span>
               <a
                 href={statusHref}
@@ -428,9 +453,11 @@ function MappingForm({
                 {busy ? (
                   t("mapping.actions.checking")
                 ) : (
-                  <WithCode
-                    text={t("upload.actions.check", { count: records, pack: pack?.ref ?? "" })}
-                  />
+                  <span className="text-center">
+                    <WithCode
+                      text={t("upload.actions.check", { count: records, pack: pack?.ref ?? "" })}
+                    />
+                  </span>
                 )}
               </Button>
               <p className="text-cap text-fg-muted">{t("mapping.actions.shortcut")}</p>
