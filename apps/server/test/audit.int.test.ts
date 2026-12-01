@@ -303,6 +303,17 @@ describe.skipIf(!hasDatabase)("audit events (M1-08, real Postgres)", () => {
       });
       expect(res.status).toBe(204);
     });
+    // M2-14: the owner turns the optional LLM step on.
+    const optIn = await expectOne("workspace.llm_opt_in_changed", async () => {
+      const res = await call(app, `/api/v1/workspaces/${w.id}/settings`, {
+        method: "PATCH",
+        session: owner,
+        body: { llmOptIn: true },
+      });
+      expect(res.status).toBe(200);
+    });
+    expect(optIn).toMatchObject({ actor_id: w.owner.id, actor_kind: "session" });
+    expect(optIn?.subject).toBe(`workspace:${w.id}`);
 
     expect(Object.keys(seen).sort()).toEqual([...AUDIT_ACTIONS].sort());
     console.log(
