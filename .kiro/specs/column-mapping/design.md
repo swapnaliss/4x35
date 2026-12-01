@@ -325,10 +325,74 @@ FOR ALL generated column maps (`ColumnAssignment[]` over a generated `columnCoun
 | R21 (screen e2e proof) | Testing Strategy — Playwright spec |
 | R22 (traceability) | This table; `docs/kiro-usage.md`; `ui-reviewer` gate (web, out of this design's test scope) |
 
-## As-built notes
+## As-built notes (M2-05)
 
-Where this section and the text above differ, this section is right — it describes code already in the repository at the time this design was written, ahead of the routes and screen this design still has to add.
+Where this section and the text above differ, this section is right. Kiro wrote the text above while
+the pure modules were being written; Claude Code finished the rest from the tasks and recorded here
+what was built.
 
-- `detect.ts`, `aliases.ts`, `confirm.ts` and `columns.ts` exist exactly as described in Components; `mapping.property.test.ts` already holds both P-MAP-1 and P-MAP-2 at 300 runs with seed `20261205`, and `detect.test.ts` already covers the M2-01/M2-02 fixtures plus `fixtures/ingest/mapping/german-headers.csv` and `unnamed-address.csv` (both present).
-- `apps/server/src/modules/ingest/mapping/routes.ts`, the upload route's `mapping` field, the `batches.column_map` `"@mapping":"pending"` write path, the `BatchSchema.mapping` field, and everything under `apps/web/src/features/mapping/` and the `/mapping` web route do not exist yet. This design's Components and Testing Strategy sections above are the plan for building them; they are not yet "as-built".
-- `apps/server` does not yet declare `@4x35/rulepacks` in its own `package.json` (PRP M2-05 assumption 4); `Mapping_Get`'s pack list depends on that dependency being added, which is a `package-lock.json`/workspace-manifest change this ticket must coordinate as a hot file, not silently work around with a relative import.
+**Kiro's five points, answered**
+- Problem types: `about:blank` with a `reason` field (as M2-01's 422), no new URNs. The web app maps
+  `reason` to copy (`CONFIRM_REASONS` in `features/mapping/MappingScreen.tsx`).
+- R11.3 (`mapping=review` on a payment file): not a 422. A payment file is always parsed at upload
+  (`review` applies to `master_list` batches only); its `GET …/mapping` answers `editable: false` and
+  its `PUT` answers 409. The integration test "a payment file's mapping is fixed by its format"
+  proves it.
+- The swap: choosing an input another column holds gives that column this column's previous input
+  (`assignRole`, web), announced in a polite live region. `Not read` is never swapped.
+- Web-side validator: not a copy of `validateMap`. The screen cannot produce a column with two roles
+  or a role on two columns (one Select per column plus the swap), so it checks only what the person
+  can still get wrong: no address part and no country (`mapRequired`) and address lines with a gap
+  (`addressOrder`) (`checkRoles`, `apps/web/test/mapping.test.ts`). The server validates everything
+  again (P-MAP-2).
+- `@4x35/rulepacks`: this ticket does not hold the lock on `package-lock.json`, so `apps/server`
+  does not declare the dependency. It imports the workspace package through the npm workspace link
+  (`node_modules/@4x35/rulepacks`), with a TypeScript project reference in
+  `apps/server/tsconfig.json`, and the Dockerfile's runtime stage copies `packages/rulepacks`
+  (`package.json`, `dist`, `packs`). BL-01 logs the declaration for the lock holder. Task 2 is done
+  that way.
+
+**As built**
+- Endpoints follow the existing API: `GET|PUT /api/v1/workspaces/{id}/batches/{batchId}/mapping`
+  (the authZ middleware takes the workspace from `/workspaces/{id}`). Both are `reviewer`,
+  workspace-scoped, token `null` in `authz/matrix.ts`.
+- `GET` works in every state except `purged` (409). It previews in the parse worker
+  (`previewTableInWorker`, mode `preview`: headers, the first 50 rows, the row count, the sheets) and
+  answers 422 with the reader's `reason` when the file or the sheet cannot be read
+  (`xlsx.no_header` for a sheet without a header row).
+- `PUT`: pack, form, sheet and map are checked before the transaction (the preview must not hold the
+  row lock); inside it the batch is locked, its state and the dedup key are checked, then the
+  transition with `column_map`, pack and form, the audit event `batch.mapping_confirmed` (roles,
+  pack, form; never a header or a cell) and the parse job, keyed `(batch, <pack ref>, parse, 0)`.
+  A failing enqueue rolls everything back (integration test "same transaction").
+- `Idempotency-Key` handling (`middleware/idempotency.ts`) now covers PUT as well as POST.
+- Parse jobs: `parseEntry` lets a job start on `uploaded` (not pending) or continue on `parsing` with a
+  confirmed map; `columnsFor` reads by column key for a confirmed map (so `location.columns` holds
+  keys such as `#2`) and keeps M1-07's header names otherwise. Structuring still runs
+  `core-minimal@0.1.0` whatever pack the batch names: evaluating a rule pack is later work.
+- The batch resource gains `format` and `mapping` (`auto | pending | confirmed`).
+- The web upload sends `mapping=review` for `.csv` and `.xlsx` and opens the mapping screen; it now
+  takes `.csv`, `.xlsx`, `.xml` and `.txt`.
+
+**Properties and planted bugs** (`mapping.property.test.ts`, 300 runs each)
+- P-MAP-1, seed 20261205. Besides determinism, it appends 20 rows of a strong shape (`DE`, `NL` or an
+  IBAN) after the first 50 and expects the same result. Planted bug: detection reads 60 rows
+  (`rows.slice(0, SAMPLE_ROWS + 10)`). Caught at seed 20261205, counterexample headers
+  `["name","name","name","","","name"]`, no rows, tail cell `DE`.
+- P-MAP-2, seed 20261206. Planted bug: `validateMap` accepts a role on two columns. Caught at seed
+  20261206, counterexample `[{column 1, account}, {column 0, account}, {column 2, buildingNumber}]`.
+
+**Tests as built**
+- `apps/server/src/modules/ingest/mapping/{detect,columns}.test.ts`, `mapping.property.test.ts`
+- `apps/server/test/integration/mapping.test.ts` (AC 3), `apps/server/test/integration/authz-matrix.test.ts`
+  (AC 4 cells), plus the mapping routes in `test/authz-matrix.int.test.ts`, the PUT in
+  `test/identity.int.test.ts` (P-csrf-required) and `batch.mapping_confirmed` in `test/audit.int.test.ts`
+- `apps/web/test/mapping.test.ts` (roles, copy keys), `no-literal-strings.test.ts` now covers `features/`
+- `apps/web/e2e/column-mapping.spec.ts` (AC 5–7); the root `playwright.config.ts` re-roots the web
+  config so the gate runs from the repository root
+- Where `tasks.md` names a test file that was not written: `confirm.test.ts` (each `MapProblem` is
+  proved through the API in `mapping.test.ts`, and `storedMap`, `mappingState` and `extractionMap` in
+  `columns.test.ts` and `detect.test.ts`); `rulepacks-dep.test.ts` (the dependency is not declared,
+  see above); `purity.test.ts` (the pure modules import only `@4x35/core`, the pure `@4x35/formats`
+  codecs and each other; `routes.ts` and `packs.ts` are the I/O side). Tasks 17 (design review) and
+  18 (final gate) are ticked in the PR, not here.

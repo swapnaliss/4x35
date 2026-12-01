@@ -264,17 +264,19 @@ function MappingForm({
     navigate,
   ]);
 
-  // Ctrl+Enter / Cmd+Enter starts the check from anywhere on the page (keyboard map).
+  // Ctrl+Enter / Cmd+Enter starts the check from anywhere on the page (keyboard map). Captured on
+  // the window first, so a focused Select does not also open on the same Enter.
   useEffect(() => {
     if (!data.editable) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
         e.preventDefault();
+        e.stopPropagation();
         void submit();
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [data.editable, submit]);
 
   const statusHref = `/w/${workspaceId}/batches/${batch.id}`;

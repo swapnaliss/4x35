@@ -27,13 +27,24 @@ test("thin slice: sign in → upload → ready → health report → export, bot
   await expect(page.getByText("m1-slice-50.csv")).toBeVisible();
   await page.getByRole("button", { name: "Upload and check" }).click();
 
-  // New batch → status page; the same file before → the duplicate note and "Open that batch".
+  // New batch → the column mapping (M2-05), confirmed as suggested (core-minimal@0.1.0, Hybrid),
+  // then batch status; the same file before → the duplicate note and "Open that batch".
   const duplicate = page.getByRole("link", { name: "Open that batch" });
+  const mapping = page.getByRole("heading", { level: 1, name: "Map columns" });
   await expect(
-    page.getByRole("heading", { level: 1, name: "Batch status" }).or(duplicate),
+    page.getByRole("heading", { level: 1, name: "Batch status" }).or(duplicate).or(mapping),
   ).toBeVisible({
     timeout: 30_000,
   });
+  if (await mapping.isVisible()) {
+    await expect(page.getByTestId("mapping-confirm")).toHaveText(
+      "Check 50 records against core-minimal@0.1.0",
+    );
+    await page.getByTestId("mapping-confirm").click();
+    await expect(page.getByRole("heading", { level: 1, name: "Batch status" })).toBeVisible({
+      timeout: 30_000,
+    });
+  }
   if (await duplicate.isVisible()) {
     await duplicate.click();
   }

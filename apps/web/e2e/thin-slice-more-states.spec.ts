@@ -244,14 +244,15 @@ for (const theme of ["light", "dark"] as const) {
 
       // ---- upload --------------------------------------------------------------------------
       await page.getByRole("button", { name: "Upload and check" }).click();
-      await expect(page.getByText("Choose a CSV file first.")).toBeVisible();
+      await expect(page.getByText("Choose a file first.")).toBeVisible();
       await check(page, at("upload-no-file"));
+      // M2-05: CSV, XLSX, pain.001 (.xml) and MT101 (.txt) are taken; anything else is refused.
       await page.getByTestId("upload-file").setInputFiles({
-        name: "list.txt",
-        mimeType: "text/plain",
+        name: "list.pdf",
+        mimeType: "application/pdf",
         buffer: Buffer.from("x"),
       });
-      await expect(page.getByText(/reads CSV files only/)).toBeVisible();
+      await expect(page.getByText(/This file type is not supported/)).toBeVisible();
       await check(page, at("upload-not-csv"));
       await page.getByTestId("upload-file").setInputFiles({
         name: "big.csv",

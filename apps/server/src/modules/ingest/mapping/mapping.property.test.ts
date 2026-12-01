@@ -42,6 +42,9 @@ const table = fc.integer({ min: 1, max: 8 }).chain((n) =>
   }),
 );
 
+/** A cell with a strong value shape (country code or IBAN), for rows past the sample. */
+const strongTail = fc.constantFrom("DE", "NL", "DE89370400440532013000");
+
 /** The invariant P-MAP-2 states, checked directly (not through `validateMap`). */
 function wellFormed(map: readonly ColumnAssignment[]): boolean {
   const cols = map.map((a) => a.column);
@@ -55,7 +58,7 @@ function wellFormed(map: readonly ColumnAssignment[]): boolean {
 describe("column mapping properties", () => {
   it(`P-MAP-1 holds (${RUNS} runs): detection is deterministic and reads only the first ${SAMPLE_ROWS} rows`, () => {
     fc.assert(
-      fc.property(table, ({ headers, rows }) => {
+      fc.property(table, strongTail, ({ headers, rows }, tailCell) => {
         const a = detectColumns(headers, rows);
         const b = detectColumns(
           [...headers],
@@ -64,6 +67,13 @@ describe("column mapping properties", () => {
         expect(b).toEqual(a);
         expect(detectColumns(headers, rows.slice(0, SAMPLE_ROWS))).toEqual(a);
         expect(a.map((s) => s.column)).toEqual(headers.map((_, i) => i));
+        // Rows after the first 50 never matter, even rows whose cells all carry a strong shape.
+        const first = Array.from(
+          { length: SAMPLE_ROWS },
+          (_, i) => rows[i] ?? headers.map(() => ""),
+        );
+        const tail = Array.from({ length: 20 }, () => headers.map(() => tailCell));
+        expect(detectColumns(headers, [...first, ...tail])).toEqual(detectColumns(headers, first));
       }),
       { numRuns: RUNS, seed: SEED },
     );
