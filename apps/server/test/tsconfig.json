@@ -5,7 +5,7 @@
     "allowImportingTsExtensions": true,
     "types": ["node"]
   },
-  "include": [".", "../scripts"],
+  "include": [".", "../scripts", "../src/**/*.test.ts"],
   "references": [
     {
       "path": ".."

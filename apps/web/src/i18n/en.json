@@ -204,7 +204,8 @@
       "recordsCounting": "Counting",
       "recordsCount": "Records: {{count}}",
       "nextProgress": "View progress",
-      "nextFailed": "See why it stopped"
+      "nextFailed": "See why it stopped",
+      "nextMapping": "Map the columns"
     },
     "empty": {
       "title": "No batches yet",
@@ -900,7 +901,8 @@
       "effectiveFrom": "Effective from: {{date}}",
       "effectiveNotSet": "Effective from: not set",
       "sourceLink": "Open the source (opens in a new tab)",
-      "fixed": "Checked against {{pack}}: structural checks only; no bank rules."
+      "fixed": "Checked against {{pack}}: structural checks only; no bank rules.",
+      "paymentFiles": "Payment files (pain.001, MT101) are read by their format and checked against {{pack}}."
     },
     "form": {
       "label": "Target form",
@@ -929,9 +931,10 @@
       "tooLarge": "This file is {{size}}. The limit is {{limit}}.",
       "doctype": "This XML file declares a DOCTYPE, which 4x35 does not read for safety. Export the file again without it.",
       "encoding": "4x35 could not tell how this file's text is encoded. Save it as UTF-8 and upload again.",
-      "noFile": "Choose a CSV file first.",
+      "noFile": "Choose a file first.",
       "notCsv": "This version reads CSV files only. Save the list as CSV UTF-8 and upload it again.",
-      "notUtf8": "This file is not UTF-8 text. Save it as CSV UTF-8 and upload it again."
+      "notUtf8": "This file is not UTF-8 text. Save it as CSV UTF-8 and upload it again.",
+      "workbook": "{{format}} files are not accepted. Save the file as .xlsx (Excel Workbook) and upload it again."
     },
     "partial": {
       "unreadableRows": "{{count}} rows could not be read and are listed in the health report. The other rows can be checked.",
@@ -943,7 +946,8 @@
       "toast": "Upload saved. Checking against {{pack}}."
     },
     "columns": {
-      "hint": "4x35 reads the columns named name, address1 to address4 and country. At least one address column is needed. Other columns stay in your file and are not read."
+      "hint": "4x35 reads the columns named name, address1 to address4 and country. At least one address column is needed. Other columns stay in your file and are not read.",
+      "review": "For a CSV or XLSX list, the next step shows which column holds what; you confirm it and choose the pack and the target form there."
     },
     "selected": {
       "label": "Chosen file",
@@ -1011,11 +1015,40 @@
     "reason": {
       "noAddressColumns": "The file has no address columns. 4x35 looks for columns named address1 to address4 in the header row, and found none. Rename the columns and upload the file again.",
       "notUtf8": "The file is not UTF-8 text. Save it as CSV UTF-8 and upload it again.",
-      "unknown": "The server did not record why. Upload the file again; if it stops again, ask your workspace owner to look at batch {{batchId}}."
+      "unknown": "The server did not record why. Upload the file again; if it stops again, ask your workspace owner to look at batch {{batchId}}.",
+      "csvDecodeError": "4x35 could not read this file's text in any supported encoding. Save it as CSV UTF-8 and upload it again.",
+      "csvEncodingAmbiguous": "4x35 could not tell how this file's text is encoded. Save it as CSV UTF-8 and upload it again.",
+      "csvDelimiterAmbiguous": "4x35 could not tell which character separates the columns. Save the file with commas or semicolons and upload it again.",
+      "csvQuoteAmbiguous": "4x35 could not tell which quote character the file uses. Save it with double quotes and upload it again.",
+      "csvEolMixed": "The file mixes line endings. Save it again from your spreadsheet program and upload it again.",
+      "csvNulCharacter": "The file contains a NUL character, so it is not plain text. Export the list as CSV and upload it again.",
+      "csvUnpairedSurrogate": "The file contains a broken character. Save it as CSV UTF-8 and upload it again.",
+      "csvMalformedQuotes": "A quoted cell in the file is never closed. Fix the quotes or export the list again, then upload it.",
+      "csvEmpty": "The file has no rows. Upload a file with a header row and at least one data row.",
+      "rowsLimit": "The file has more than 20,000 rows or parties. Split it and upload each part.",
+      "parseTimeout": "Reading the file took too long and was stopped. Split it into smaller files and upload them.",
+      "parseCrashed": "Reading the file failed. Upload it again; if it fails again, split it into smaller files.",
+      "quotaRowsPerDay": "The workspace reached its daily row limit. Upload the file again after 00:00 UTC.",
+      "xlsxUnreadable": "The workbook could not be read. Open it in a spreadsheet program, save it as .xlsx and upload it again.",
+      "xlsxNoHeader": "No sheet starts with a header row. Put the column names in the first filled row and upload the file again.",
+      "xlsxFormatUnsupported": "The file is not an .xlsx workbook. Save it as .xlsx (Excel Workbook) and upload it again.",
+      "xlsxNoAddressColumns": "The sheet has no address columns. Upload the file again and map its columns on the next step.",
+      "mt101Malformed": "The file is not a complete MT101 message: each message needs a text block that starts with {4: and ends with -}.",
+      "mt101DecodeError": "The file is not valid text. An MT101 file holds SWIFT characters only; check the export.",
+      "pain001DoctypeForbidden": "This XML file declares a DOCTYPE, which 4x35 does not read for safety. Export the file again without it.",
+      "pain001EncodingUnsupported": "The file declares an encoding other than UTF-8. Save it as UTF-8 and upload it again.",
+      "pain001DecodeError": "The file is not valid UTF-8. Save it as UTF-8 and upload it again.",
+      "pain001NotWellFormed": "The file is not well-formed XML. Export it again and upload it.",
+      "pain001NotPain001": "The XML file is not a pain.001 customer credit transfer.",
+      "pain001UnsupportedVersion": "This pain.001 version is not read. Use pain.001.001.03, .09 or .12.",
+      "pain001NoParties": "The file has no party with a postal address (PstlAdr)."
     },
     "notFound": {
       "title": "This batch does not exist in this workspace.",
       "back": "Back to batches"
+    },
+    "mapping": {
+      "pending": "This file is waiting for you to confirm its columns, pack and target form."
     }
   },
   "workspaceAdmin": {
@@ -1331,6 +1364,96 @@
       "failed": "Could not revoke the token. It still works. Try again.",
       "success": "Token {{prefix}}… revoked. Apps using it stop working on their next request.",
       "alreadyGone": "Token {{prefix}}… was already revoked or removed. The list is up to date."
+    }
+  },
+  "mapping": {
+    "page": {
+      "title": "Map columns",
+      "lead": "Check what each column holds, then choose the pack and the target form. Your file is not changed.",
+      "titleFixed": "How this file is read",
+      "leadFixed": "A payment file has no columns to map: 4x35 reads the debtor and creditor addresses from the elements its format defines.",
+      "leadConfirmed": "The columns 4x35 reads from your file, as they were confirmed."
+    },
+    "summary": {
+      "title": "What we found",
+      "file": "File",
+      "format": "Format",
+      "rows": "Rows",
+      "formatCsv": "CSV",
+      "formatXlsx": "Excel workbook (.xlsx)",
+      "formatPain001": "pain.001 payment file",
+      "formatMt101": "MT101 payment file"
+    },
+    "sheet": {
+      "label": "Sheet",
+      "hint": "4x35 reads one sheet. The first sheet with a header row is chosen for you."
+    },
+    "table": {
+      "caption": "The columns of your file and the 4x35 input each one fills",
+      "column": "Column in your file",
+      "samples": "Sample values",
+      "role": "4x35 input",
+      "match": "Match"
+    },
+    "column": {
+      "unnamed": "Column {{n}} (no name)",
+      "roleLabel": "4x35 input for {{column}}",
+      "noSamples": "No values in the first rows"
+    },
+    "role": {
+      "name": "Name",
+      "addressLine1": "Address line 1",
+      "addressLine2": "Address line 2",
+      "addressLine3": "Address line 3",
+      "addressLine4": "Address line 4",
+      "street": "Street",
+      "buildingNumber": "Building number",
+      "postcode": "Postcode",
+      "town": "Town",
+      "region": "Region or state",
+      "country": "Country",
+      "iban": "IBAN",
+      "account": "Account number",
+      "ignore": "Not read"
+    },
+    "reason": {
+      "header": "The column name matches.",
+      "ibanChecksum": "The values are IBANs with a valid checksum.",
+      "countryCodes": "The values are two-letter country codes.",
+      "position": "The column has no name, so 4x35 guessed from its position.",
+      "noMatch": "4x35 found no match for this column.",
+      "taken": "Another column already fills this input.",
+      "chosen": "You chose this input."
+    },
+    "swapped": "{{first}} and {{second}} swapped inputs.",
+    "empty": {
+      "title": "No columns found",
+      "body": "4x35 found no header row in this file. Put the column names in the first row and upload the file again."
+    },
+    "pack": {
+      "option": "{{title}} · {{effective}}",
+      "hint": "Results say what was checked against {{pack}}. They are not a bank's decision."
+    },
+    "form": {
+      "notAllowed": "Not allowed by this pack"
+    },
+    "actions": {
+      "shortcut": "Shortcut: Ctrl+Enter (⌘+Enter on macOS).",
+      "checking": "Starting the check"
+    },
+    "error": {
+      "addressOrder": "Number the address lines from 1 without a gap.",
+      "form": "This pack does not allow the chosen target form. Choose the other form or another pack.",
+      "pack": "This pack is no longer available. Choose another pack.",
+      "sheet": "This sheet has no header row 4x35 can read. Choose another sheet.",
+      "unreadable": "4x35 could not read this file for a preview. Upload it again.",
+      "notAwaiting": "This batch is no longer waiting for its columns. Open its status to see where it is."
+    },
+    "duplicate": "This file was already checked against the same pack and target form.",
+    "readOnly": {
+      "confirmed": "These columns were confirmed. The batch is being checked with them.",
+      "status": "Open the batch status",
+      "fixed": "Nothing to confirm here. The file is checked against {{pack}}."
     }
   }
 }

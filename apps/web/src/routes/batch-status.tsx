@@ -31,6 +31,7 @@ import {
 } from "../components/ui/Table";
 import { type MessageKey, useT } from "../i18n";
 import { ACTIVE_STATES, ApiError, api, type Batch, type BatchProgress } from "../lib/api";
+import { reasonCopy } from "../lib/reasons";
 import { badgeOf, PACK_REF } from "./workspace";
 
 const RECORD_LABELS: Record<string, MessageKey> = {
@@ -46,10 +47,8 @@ const RECORD_LABELS: Record<string, MessageKey> = {
 
 /** Stored failure codes → copy (docs/design/screens/batch-status.md). */
 export function reasonKey(code: string | null): { key: MessageKey; step: number | undefined } {
-  if (code === "csv.no_address_columns")
-    return { key: "batchStatus.reason.noAddressColumns", step: 1 };
-  if (code === "csv.not_utf8") return { key: "batchStatus.reason.notUtf8", step: 1 };
-  return { key: "batchStatus.reason.unknown", step: undefined };
+  const key = reasonCopy(code);
+  return key ? { key, step: 1 } : { key: "batchStatus.reason.unknown", step: undefined };
 }
 
 export function BatchStatusPage() {
@@ -116,6 +115,8 @@ function BatchStatus({
     refetchInterval: (query) => {
       const s = query.state.data?.batch.status;
       if (!visible) return false;
+      // M2-05: a list waiting for its column map does not move until the mapping screen confirms it.
+      if (query.state.data?.batch.mapping === "pending") return false;
       if (s && !ACTIVE_STATES.includes(s)) return false;
       if (query.state.error instanceof ApiError && query.state.error.status === 404) return false;
       return failures.current >= 5 ? 10_000 : 2_000;
@@ -191,6 +192,24 @@ function BatchStatus({
 
   const { batch, progress } = data;
   const pollFailing = q.isError && !!data;
+  if (batch.status === "uploaded" && batch.mapping === "pending") {
+    return (
+      <div>
+        {heading}
+        <Meta batch={batch} />
+        <p className="mt-4 flex items-start gap-2 text-body">
+          <IconWarning aria-hidden="true" className="mt-1 shrink-0 text-st-warning" />
+          <span>{t("batchStatus.mapping.pending")}</span>
+        </p>
+        <a
+          href={`/w/${workspaceId}/batches/${batch.id}/mapping`}
+          className="focus-ring mt-4 inline-flex min-h-target items-center justify-center rounded-control bg-accent px-4 font-medium text-on-accent hover:bg-accent-hover lg:min-h-9"
+        >
+          {t("appShell.table.nextMapping")}
+        </a>
+      </div>
+    );
+  }
   return (
     <div>
       {heading}

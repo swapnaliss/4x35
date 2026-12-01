@@ -12,6 +12,7 @@ import { parseMt101Job } from "./ingest/parse-mt101.job.js";
 import { parsePain001Job } from "./ingest/parse-pain001.job.js";
 import { parseXlsxJob } from "./ingest/parse-xlsx.job.js";
 import { registerIngestRoutes } from "./ingest/routes.js";
+import { registerMappingRoutes } from "./modules/ingest/mapping/index.js";
 import { retentionPurgeJob, retentionSweepJob } from "./modules/retention/purge-job.js";
 import { structureJob } from "./modules/structuring/structure.job.js";
 import { registerReportRoutes } from "./report/routes.js";
@@ -32,6 +33,7 @@ export const PRODUCT_JOBS = [
 export function registerProductRoutes(app: OpenAPIHono<AppEnv>, deps: { db: Database }): void {
   registerWorkspaceRoutes(app, deps);
   registerIngestRoutes(app, deps);
+  registerMappingRoutes(app, deps);
   registerStatusRoute(app, deps);
   registerReportRoutes(app, deps);
   registerExportRoutes(app, deps);

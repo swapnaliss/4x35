@@ -45,13 +45,82 @@ export type BatchStatus =
 export interface Batch {
   id: string;
   status: BatchStatus;
+  /** M2-05: the file format; CSV and XLSX lists have a column mapping. */
+  format: "csv" | "xlsx" | "pain001" | "mt101";
+  /** M2-05: `pending` waits for the mapping screen. */
+  mapping: "auto" | "pending" | "confirmed";
   form: "structured" | "hybrid";
   pack: { id: string; version: string };
   sha256: string;
+  /** The uploaded file's name as sent, or null. */
+  fileName: string | null;
   size: number;
   recordCount: number;
   failureReason: string | null;
   createdAt: string;
+}
+
+/** Target roles of a source column (M2-05, server `mapping/aliases.ts`). */
+export const TARGET_ROLES = [
+  "name",
+  "addressLine1",
+  "addressLine2",
+  "addressLine3",
+  "addressLine4",
+  "street",
+  "buildingNumber",
+  "postcode",
+  "town",
+  "region",
+  "country",
+  "iban",
+  "account",
+  "ignore",
+] as const;
+export type TargetRole = (typeof TARGET_ROLES)[number];
+export type MappingReason =
+  | "header"
+  | "ibanChecksum"
+  | "countryCodes"
+  | "position"
+  | "noMatch"
+  | "taken";
+
+export interface MappingPack {
+  id: string;
+  version: string;
+  ref: string;
+  title: string;
+  effectiveFrom: string | null;
+  sources: { title: string; url: string; retrieved: string }[];
+  messageVersions: { version: string; forms: ("structured" | "hybrid")[] }[];
+  forms: ("structured" | "hybrid")[];
+}
+
+/** `GET …/batches/{batchId}/mapping` (M2-05). */
+export interface ColumnMapping {
+  batch: Batch;
+  editable: boolean;
+  sheets: string[];
+  sheet: string | null;
+  columns: { column: number; key: string; header: string }[];
+  sampleRows: string[][];
+  rowCount: number;
+  suggestions: {
+    column: number;
+    role: TargetRole;
+    confidence: "high" | "medium" | "low";
+    reason: MappingReason;
+  }[];
+  confirmed: { column: number; role: TargetRole }[] | null;
+  packs: MappingPack[];
+}
+
+export interface ConfirmMapping {
+  columns: { column: number; role: TargetRole }[];
+  sheet?: string;
+  pack: { id: string; version: string };
+  form: "structured" | "hybrid";
 }
 
 export interface BatchProgress {
@@ -201,10 +270,16 @@ export const api = {
     sendJson<void>(`/api/v1/workspaces/${workspaceId}/tokens/${tokenId}`, undefined, "DELETE"),
   batches: (workspaceId: string) =>
     getJson<{ batches: Batch[] }>(`/api/v1/workspaces/${workspaceId}/batches`),
-  upload: async (workspaceId: string, file: File, form: "structured" | "hybrid") => {
+  upload: async (
+    workspaceId: string,
+    file: File,
+    form: "structured" | "hybrid",
+    mapping: "auto" | "review" = "auto",
+  ) => {
     const body = new FormData();
     body.append("file", file);
     body.append("form", form);
+    body.append("mapping", mapping);
     const res = await request(`/api/v1/workspaces/${workspaceId}/batches`, {
       method: "POST",
       body,
@@ -216,6 +291,20 @@ export const api = {
     getJson<{ batch: Batch; progress: BatchProgress }>(
       `/api/v1/workspaces/${workspaceId}/batches/${batchId}/status`,
     ),
+  mapping: (workspaceId: string, batchId: string, sheet?: string) =>
+    getJson<ColumnMapping>(
+      `/api/v1/workspaces/${workspaceId}/batches/${batchId}/mapping${
+        sheet === undefined ? "" : `?sheet=${encodeURIComponent(sheet)}`
+      }`,
+    ),
+  confirmMapping: async (workspaceId: string, batchId: string, body: ConfirmMapping) => {
+    const res = await request(`/api/v1/workspaces/${workspaceId}/batches/${batchId}/mapping`, {
+      method: "PUT",
+      headers: { "idempotency-key": crypto.randomUUID() },
+      body: JSON.stringify(body),
+    });
+    return (await res.json()) as { batch: Batch };
+  },
   report: (workspaceId: string, batchId: string) =>
     getJson<HealthReport>(`/api/v1/workspaces/${workspaceId}/batches/${batchId}/report`),
   createExports: (workspaceId: string, batchId: string) =>

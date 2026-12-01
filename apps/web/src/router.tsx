@@ -7,6 +7,7 @@ import { useT } from "./i18n";
 import { AcceptInvitePage } from "./routes/accept-invite";
 import { AttributionsPage } from "./routes/attributions";
 import { BatchStatusPage } from "./routes/batch-status";
+import { MappingPage } from "./routes/batches/$batchId/mapping";
 import { HealthReportPage } from "./routes/health-report";
 import { PrivacyPage } from "./routes/privacy";
 import { TokensPage } from "./routes/settings/tokens";
@@ -74,6 +75,12 @@ const batchStatus = createRoute({
   path: "/w/$workspaceId/batches/$batchId",
   component: BatchStatusPage,
 });
+// M2-05: the column mapping of a CSV or XLSX batch, before it is parsed.
+const mapping = createRoute({
+  getParentRoute: () => root,
+  path: "/w/$workspaceId/batches/$batchId/mapping",
+  component: MappingPage,
+});
 const report = createRoute({
   getParentRoute: () => root,
   path: "/w/$workspaceId/batches/$batchId/report",
@@ -97,6 +104,7 @@ const routeTree = root.addChildren([
   newWorkspace,
   workspace,
   batchStatus,
+  mapping,
   report,
 ]);
 

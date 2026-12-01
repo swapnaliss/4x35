@@ -69,12 +69,32 @@ export type XlsxVerdict =
   | { readonly ok: true; readonly sheet: string; readonly rows: number }
   | { readonly ok: false; readonly reason: string };
 
-type Mode = "check" | "parse";
+/**
+ * The mapping screen's preview (M2-05): headers, the first rows' cells and the row count of a CSV
+ * or of one XLSX sheet (with the workbook's sheet names). Only these cross back from the worker.
+ */
+export type TablePreview =
+  | {
+      readonly ok: true;
+      readonly headers: readonly string[];
+      readonly rows: readonly (readonly string[])[];
+      readonly rowCount: number;
+      readonly sheets?: readonly string[];
+      readonly sheet?: string;
+    }
+  | { readonly ok: false; readonly reason: string };
+
+/** Rows a preview carries back (detection reads 50; the screen shows 5). */
+export const PREVIEW_ROWS = 50;
+
+type Mode = "check" | "parse" | "preview";
 type Format = "csv" | "pain001" | "mt101" | "xlsx";
 interface Job {
   readonly format: Format;
   readonly mode: Mode;
   readonly bytes: Uint8Array;
+  /** XLSX only: the sheet to read instead of the default one (M2-05). */
+  readonly sheet?: string;
 }
 
 // ---- worker side ----------------------------------------------------------------------------------
@@ -90,14 +110,26 @@ async function runInWorker(
   | Mt101Verdict
   | XlsxCheck
   | XlsxVerdict
+  | TablePreview
 > {
   const ext = extname(new URL(import.meta.url).pathname) || ".js";
   if (job.format === "xlsx") {
     const xlsx = (await import(
       new URL(`./xlsx${ext}`, import.meta.url).href
     )) as typeof import("./xlsx.js");
-    const check = xlsx.checkXlsx(job.bytes);
+    const check = xlsx.checkXlsx(job.bytes, job.sheet);
     if (job.mode === "parse") return check;
+    if (job.mode === "preview") {
+      if (!check.ok) return { ok: false, reason: check.reason };
+      return {
+        ok: true,
+        headers: check.table.headers,
+        rows: check.table.rows.slice(0, PREVIEW_ROWS).map((r) => r.cells),
+        rowCount: check.table.rows.length,
+        sheets: check.sheets,
+        sheet: check.table.sheet,
+      };
+    }
     return check.ok
       ? { ok: true, sheet: check.table.sheet, rows: check.table.rows.length }
       : { ok: false, reason: check.reason };
@@ -125,6 +157,15 @@ async function runInWorker(
   )) as typeof import("./csv.js");
   const check = csv.checkCsv(job.bytes);
   if (job.mode === "parse") return check;
+  if (job.mode === "preview") {
+    if (!check.ok) return { ok: false, reason: check.reason };
+    return {
+      ok: true,
+      headers: check.table.headers,
+      rows: check.table.rows.slice(0, PREVIEW_ROWS).map((r) => r.cells),
+      rowCount: check.table.rows.length,
+    };
+  }
   if (!check.ok) {
     return { ok: false, reason: check.reason, ...(check.format ? { format: check.format } : {}) };
   }
@@ -235,9 +276,17 @@ export async function checkXlsxInWorker(bytes: Uint8Array): Promise<XlsxVerdict>
   return enqueue<XlsxVerdict>({ format: "xlsx", mode: "check", bytes });
 }
 
-/** The XLSX parse job's check and table in a resource-limited worker; never rejects. */
-export async function parseXlsxInWorker(bytes: Uint8Array): Promise<XlsxCheck> {
-  const r = await enqueue<XlsxCheck>({ format: "xlsx", mode: "parse", bytes });
+/**
+ * The XLSX parse job's check and table in a resource-limited worker (the default sheet, or the one
+ * a confirmed mapping chose); never rejects.
+ */
+export async function parseXlsxInWorker(bytes: Uint8Array, sheet?: string): Promise<XlsxCheck> {
+  const r = await enqueue<XlsxCheck>({
+    format: "xlsx",
+    mode: "parse",
+    bytes,
+    ...(sheet === undefined ? {} : { sheet }),
+  });
   if (r.ok) return r;
   return "findings" in r ? r : { ok: false, reason: r.reason, findings: [] };
 }
@@ -250,4 +299,19 @@ export async function checkPain001InWorker(bytes: Uint8Array): Promise<Pain001Ve
 /** The pain.001 parse job's check and Record values in a resource-limited worker; never rejects. */
 export async function parsePain001InWorker(bytes: Uint8Array): Promise<Pain001Check> {
   return enqueue<Pain001Check>({ format: "pain001", mode: "parse", bytes });
+}
+
+/** The mapping screen's preview of a CSV or an XLSX sheet in a resource-limited worker (M2-05). */
+export async function previewTableInWorker(
+  bytes: Uint8Array,
+  format: "csv" | "xlsx",
+  sheet?: string,
+): Promise<TablePreview> {
+  const r = await enqueue<TablePreview>({
+    format,
+    mode: "preview",
+    bytes,
+    ...(sheet === undefined ? {} : { sheet }),
+  });
+  return r.ok ? r : { ok: false, reason: r.reason };
 }

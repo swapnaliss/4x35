@@ -8,9 +8,10 @@
 // findings on that row (`ingest.xlsx.leading_zero_lost`), never a changed value.
 import { CORE_MINIMAL_REF, transitionBatch } from "@4x35/core";
 import { forWorkspace, type RecordInsert, type Tx } from "@4x35/db";
-import { defaultColumnMap, extractRecords, type XlsxFinding } from "@4x35/formats";
+import { extractRecords, type XlsxFinding } from "@4x35/formats";
 import { fanOut } from "../jobs/enqueue.js";
 import { defineJob } from "../jobs/registry.js";
+import { columnsFor, parseEntry, sheetOf } from "../modules/ingest/mapping/columns.js";
 import { STRUCTURE_COUNTRY_JOB, STRUCTURE_STEP } from "../modules/structuring/structure.job.js";
 import { currentContext } from "../obs/request-id.js";
 import { QUOTA_REASON, rowQuota } from "../security/quota.js";
@@ -53,22 +54,27 @@ export async function parseXlsxBatch(tx: Tx, event: BatchUploaded): Promise<void
   const { workspaceId, batchId } = event;
   const repos = forWorkspace({ workspaceId }, tx);
   const batch = await repos.batches.lock(batchId);
-  if (batch?.status !== "uploaded") return; // replay or gone: nothing to do
-  await repos.batches.transition(batchId, ["uploaded"], transitionBatch("uploaded", "parsing"));
+  // Replay, gone, or still awaiting its mapping: nothing to do. A confirmed mapping (M2-05) moved
+  // the batch to `parsing` in the PUT's transaction.
+  const entry = parseEntry(batch?.status, batch?.columnMap ?? null);
+  if (!batch || entry === "skip") return;
+  if (entry === "start") {
+    await repos.batches.transition(batchId, ["uploaded"], transitionBatch("uploaded", "parsing"));
+  }
 
-  const check = await parseXlsxInWorker(batch.original);
+  const check = await parseXlsxInWorker(batch.original, sheetOf(batch.columnMap));
   if (!check.ok) return fail(tx, workspaceId, batchId, check.reason);
   const { table } = check;
   const quota = await rowQuota(tx, workspaceId);
   if (quota.used + table.rows.length > quota.limit) {
     return fail(tx, workspaceId, batchId, QUOTA_REASON);
   }
-  const cols = defaultColumnMap(table.headers);
-  if (cols.address.length === 0) {
+  const { source, cols, stored: columnMap, readable } = columnsFor(batch.columnMap, table);
+  if (!readable) {
     return fail(tx, workspaceId, batchId, XLSX_REASONS.noAddressColumns);
   }
   const byRow = findingsByRow(table.findings);
-  const values: Omit<RecordInsert, "batchId">[] = extractRecords(table, cols, table.sheet).map(
+  const values: Omit<RecordInsert, "batchId">[] = extractRecords(source, cols, table.sheet).map(
     (r) => {
       const findings = byRow.get(r.location.row);
       return {
@@ -90,11 +96,6 @@ export async function parseXlsxBatch(tx: Tx, event: BatchUploaded): Promise<void
   for (let i = 0; i < values.length; i += INSERT_SLICE) {
     ids.push(...(await repos.records.insertMany(batchId, values.slice(i, i + INSERT_SLICE))));
   }
-
-  const columnMap: Record<string, string> = {};
-  if (cols.name !== undefined) columnMap.name = cols.name;
-  for (const [n, header] of cols.address.entries()) columnMap[`address${n + 1}`] = header;
-  if (cols.country !== undefined) columnMap.country = cols.country;
 
   await repos.batches.transition(batchId, ["parsing"], transitionBatch("parsing", "parsed"), {
     columnMap,

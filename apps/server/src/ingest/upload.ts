@@ -18,11 +18,14 @@
 // `rows.limit` failure) whose parse job is `ingest.parse-mt101`; the same reject path applies.
 // M2-02: an XLSX upload (`format: "xlsx"`) reads the default sheet in the same worker and becomes a
 // `master_list` batch (encoding `utf-8`, no delimiter or EOL) whose parse job is `ingest.parse-xlsx`.
+// M2-05: `mapping: "review"` keeps a CSV or XLSX batch `uploaded` (column_map `{"@mapping":
+// "pending"}`, no parse job) until the mapping screen confirms its columns, pack and form.
 import { createHash } from "node:crypto";
 import { CORE_MINIMAL, type TargetForm, transitionBatch } from "@4x35/core";
 import { type BatchRow, type Database, forWorkspace, type Tx, withTx } from "@4x35/db";
 import { recordAudit } from "../audit/record.js";
 import { enqueueInTx } from "../jobs/enqueue.js";
+import { MAPPING_KEY } from "../modules/ingest/mapping/confirm.js";
 import { QUOTA_REASON, rowQuota } from "../security/quota.js";
 import { formatColumns } from "./csv.js";
 import { eolColumn, MT101_ENCODING } from "./mt101.js";
@@ -53,7 +56,16 @@ export interface UploadInput {
   readonly fileName?: string | null;
   /** The guard's sniffed kind (M2-03, M2-04); CSV when absent. */
   readonly format?: IngestFormat;
+  /**
+   * M2-05: `review` keeps a CSV or XLSX batch `uploaded` with no parse job until its column map is
+   * confirmed (`PUT …/mapping`); `auto` (default) enqueues the parse job now with the M1-07 header
+   * map. Payment files are always `auto`: the format fixes their mapping.
+   */
+  readonly mapping?: UploadMapping;
 }
+
+export const UPLOAD_MAPPINGS = ["auto", "review"] as const;
+export type UploadMapping = (typeof UPLOAD_MAPPINGS)[number];
 
 export interface UploadResult {
   readonly batch: BatchRow;
@@ -146,6 +158,7 @@ export async function ingestUpload(
 ): Promise<UploadResult> {
   const format = input.format ?? "csv";
   const spec = FORMATS[format];
+  const review = input.mapping === "review" && spec.kind === "master_list";
   const { verdict, columns } = await spec.check(input.bytes);
   return withTx(db, async (tx) => {
     const repos = forWorkspace({ workspaceId: input.workspaceId }, tx);
@@ -164,6 +177,7 @@ export async function ingestUpload(
       packId: CORE_MINIMAL.id,
       packVersion: CORE_MINIMAL.version,
       form: input.form,
+      ...(review ? { columnMap: { [MAPPING_KEY]: "pending" } } : {}),
       createdBy: input.userId,
     });
     // One audit event per upload, new, duplicate or rejected, in the upload's transaction: ids, the
@@ -194,7 +208,10 @@ export async function ingestUpload(
       await hooks.afterInsert?.(tx, batch);
       return { batch, created, rejected: check.reason };
     }
-    if (created) {
+    if (created && review) {
+      // Awaiting its column map: the mapping PUT enqueues the parse job (M2-05).
+      await hooks.afterInsert?.(tx, row);
+    } else if (created) {
       const event: BatchUploaded = {
         type: "BatchUploaded",
         workspaceId: input.workspaceId,

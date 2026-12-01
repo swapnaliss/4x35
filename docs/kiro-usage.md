@@ -432,3 +432,17 @@ the seed runtime and fixtures, and the tests with their planted-bug seeds. Tasks
 Claude Code implemented the workspace, tools, bundle and tests from the spec's tasks; Kiro wrote the spec. Claude Code's review edits are in `design.md` under "As-built notes (M3-02)": the file layout, the bundle, the error codes as built, the output shapes, the goldens, and the preload's `syncBuiltinESMExports()`, which the first P-MCP-3 plant showed was missing. The planted-bug table records the three plants: P-MCP-1 (seed 2094958223), P-MCP-2 (seed -1158923762), and P-MCP-3, which is deterministic. Tasks were marked `[x]` after the local gate passed.
 
 **M3-02 total: 7.84 credits** (311.89 → 319.73). This is a pool delta and may include a concurrent worker (BL-01 7183592046).
+
+### M2-05 · column-mapping spec
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-01 | M2-05 | Spec | One headless `--mode spec` turn (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`) created `.kiro/specs/column-mapping/` from the ticket (scope and AC verbatim), the screen spec `upload-and-mapping.md`, ADRs 0005/0006/0012 and the `ingest-csv`/`ingest-xlsx` specs. The prompt supplied the decisions: the detection signals and their order, the 14 target roles, column keys (`#<n>` for blank or repeated headers), P-MAP-1 and P-MAP-2, the GET/PUT contract and problem reasons, the `column_map` storage (no migration), the upload `mapping` field and the screen's test ids. Output: EARS `requirements.md` (R1–R22), `design.md` (components, P-MAP-1/2 with a planted bug each, error handling, traceability) and `tasks.md` (18 tasks); Kiro raised five points (problem types, review on a payment file, the swap, a web-side validator, the `@4x35/rulepacks` dependency) | CLI 3.8.0 | 23.04 (pool delta, may include a concurrent worker) | 337.55 |
+
+Kiro wrote the spec while Claude Code wrote detection and the API in parallel from the same decisions
+(Kiro read the work in progress and wrote its tasks to verify and finish those files). Claude Code
+then built the rest from the tasks. Its review edits to the spec are in `design.md` "As-built notes
+(M2-05)": Kiro's five points answered, the dependency handling, the planted bugs with seeds, and the
+test files as built. Tasks were marked `[x]` after the gate passed.
+
+**M2-05 total: 23.04 credits** (314.51 → 337.55). This is a pool delta and may include a concurrent worker (BL-01 7183592046).

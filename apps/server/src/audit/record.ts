@@ -20,6 +20,8 @@ export const AUDIT_ACTIONS = [
   "reset_link.used",
   "member.role_changed",
   "batch.uploaded",
+  // Column mapping (M2-05): roles, pack and form confirmed; the batch starts parsing.
+  "batch.mapping_confirmed",
   "export.created",
   "export.downloaded",
   // API tokens (M3-01): issue and revoke by an owner's session; use (first per UTC day) by the token.

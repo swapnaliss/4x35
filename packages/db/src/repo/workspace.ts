@@ -177,7 +177,22 @@ export interface WorkspaceRepositories {
       id: string,
       from: readonly string[],
       to: string,
-      patch?: { failureReason?: string | null; columnMap?: Record<string, string> | null },
+      patch?: {
+        failureReason?: string | null;
+        columnMap?: Record<string, string> | null;
+        /** M2-05: the pack and form a confirmed mapping chose (part of the dedup key). */
+        packId?: string;
+        packVersion?: string;
+        form?: string;
+      },
+    ): Promise<BatchRow | undefined>;
+    /**
+     * Another live batch of the workspace with this dedup key (sha256, pack id, pack version, form),
+     * other than `exceptId` (M2-05: a mapping that would collide answers 409 with its id).
+     */
+    findByDedupKey(
+      key: { sha256: string; packId: string; packVersion: string; form: string },
+      exceptId: string,
     ): Promise<BatchRow | undefined>;
   };
   readonly records: {
@@ -548,6 +563,23 @@ export function forWorkspace(ctx: WorkspaceContext, db: Executor): WorkspaceRepo
                 .for("update"),
             )
           : undefined,
+      findByDedupKey: async (key, exceptId) =>
+        first(
+          await db
+            .select()
+            .from(batches)
+            .where(
+              and(
+                eq(batches.workspaceId, ws),
+                eq(batches.sha256, key.sha256),
+                eq(batches.packId, key.packId),
+                eq(batches.packVersion, key.packVersion),
+                eq(batches.form, key.form),
+                ne(batches.status, "purged"),
+                ne(batches.id, exceptId),
+              ),
+            ),
+        ),
       transition: async (id, from, to, patch = {}) =>
         isUuid(id) && from.length > 0
           ? first(

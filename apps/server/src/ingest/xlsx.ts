@@ -28,9 +28,12 @@ const reasonOf = (f: XlsxFinding | undefined): string =>
       ? ROWS_LIMIT_REASON
       : f.code.replace(/^ingest\./, "");
 
-/** Read the default sheet (the first with a header row) and check the limits. */
-export function checkXlsx(bytes: Uint8Array): XlsxCheck {
-  const r = parseXlsx(bytes);
+/**
+ * Read the default sheet (the first with a header row), or the named one (M2-05: the sheet a
+ * confirmed mapping chose), and check the limits.
+ */
+export function checkXlsx(bytes: Uint8Array, sheet?: string): XlsxCheck {
+  const r = parseXlsx(bytes, sheet === undefined ? {} : { sheet });
   if (r.ok) return { ok: true, sheets: r.sheets, table: r.table };
   return { ok: false, reason: reasonOf(r.findings[0]), findings: r.findings };
 }
