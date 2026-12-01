@@ -19,6 +19,7 @@ import { Select } from "../components/ui/Select";
 import { Skeleton } from "../components/ui/Skeleton";
 import { useT } from "../i18n";
 import { ApiError, api, type Me, type Membership } from "../lib/api";
+import { LegalLinks } from "./public";
 import { useMe, useSignInRedirect } from "./session";
 import { PageHeading, rememberWorkspace, useRoleWord } from "./ui";
 
@@ -156,6 +157,7 @@ function Footer() {
   return (
     <footer className="mx-auto w-full max-w-7xl px-4 py-6 text-cap text-fg-muted md:px-6">
       <p>{t("appShell.footer.retention")}</p>
+      <LegalLinks className="mt-1" />
       {health.data && health.data.commit !== "unknown" ? (
         <p className="mt-1">
           {t("appShell.footer.version", {

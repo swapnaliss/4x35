@@ -2,6 +2,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { LegalLinks } from "../app/public";
 import { ME_KEY, safeNext } from "../app/session";
 import { PageHeading } from "../app/ui";
 import { ErrorState } from "../components/ErrorState";
@@ -27,6 +28,7 @@ export function AuthLayout({ title, children }: { title: string; children: React
       </div>
       <p className="mt-4 text-dense text-fg-muted">{t("signIn.page.inviteOnly")}</p>
       <p className="mt-1 text-dense text-fg-muted">{t("signIn.page.retention")}</p>
+      <LegalLinks className="mt-4 flex justify-center text-dense" />
     </main>
   );
 }

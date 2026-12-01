@@ -1,0 +1,86 @@
+{
+  "retention": {
+    "days": 30,
+    "sandboxProtectedUntil": "2027-01-30T00:00:00.000Z",
+    "auditKeepsHashesOnly": true
+  },
+  "sources": [
+    {
+      "id": "chromium-i18n",
+      "aliases": [],
+      "name": "chromium-i18n address metadata (libaddressinput Address Data Service)",
+      "publisher": "Google",
+      "url": "https://chromium-i18n.appspot.com/ssl-address/data",
+      "licence": "CC-BY-4.0",
+      "licenceUrl": "https://github.com/google/libaddressinput/blob/81eb9628382b07d371d8ea0b11badf7de3857fd5/README.md#license",
+      "distribution": "committed",
+      "retrieved": "2026-11-24",
+      "usedBy": [
+        "countryDetection"
+      ]
+    },
+    {
+      "id": "geonames-postal",
+      "aliases": [
+        "geonames-postal-codes"
+      ],
+      "name": "GeoNames postal codes (allCountries.zip)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org",
+      "licence": "CC-BY-4.0",
+      "licenceUrl": "https://download.geonames.org/export/zip/readme.txt",
+      "distribution": "fetched-at-seed",
+      "retrieved": "2026-11-24",
+      "usedBy": [
+        "postcodeLookup",
+        "rulePacks"
+      ]
+    },
+    {
+      "id": "japanpost-roman",
+      "aliases": [],
+      "name": "Japan Post postcode data, romanised (KEN_ALL_ROME.zip)",
+      "publisher": "Japan Post",
+      "url": "https://www.post.japanpost.jp/service/search/zipcode/download/roman/KEN_ALL_ROME.zip",
+      "licence": "japan-post-terms",
+      "licenceUrl": "https://www.post.japanpost.jp/service/search/zipcode/download/readme_ro.html",
+      "distribution": "fetched-at-seed",
+      "retrieved": "2026-11-24",
+      "usedBy": [
+        "japanAddresses"
+      ]
+    },
+    {
+      "id": "japanpost-kana",
+      "aliases": [],
+      "name": "Japan Post postcode data, UTF-8 (utf_ken_all.zip)",
+      "publisher": "Japan Post",
+      "url": "https://www.post.japanpost.jp/service/search/zipcode/download/utf/zip/utf_ken_all.zip",
+      "licence": "japan-post-terms",
+      "licenceUrl": "https://www.post.japanpost.jp/service/search/zipcode/download/utf-readme.html",
+      "distribution": "fetched-at-seed",
+      "retrieved": "2026-11-24",
+      "usedBy": [
+        "japanAddresses"
+      ]
+    },
+    {
+      "id": "iso20022-xsd",
+      "aliases": [
+        "iso-xsd-pain-001-001-03",
+        "iso-xsd-pain-001-001-09",
+        "iso-xsd-pain-001-001-12"
+      ],
+      "name": "ISO 20022 XML schemas: pain.001.001.03, pain.001.001.09, pain.001.001.12",
+      "publisher": "iso20022.org",
+      "url": "https://www.iso20022.org/iso-20022-message-definitions",
+      "licence": "iso20022-unstated",
+      "licenceUrl": "https://www.iso20022.org/terms-use",
+      "distribution": "fetched-at-build",
+      "retrieved": "2026-11-24",
+      "usedBy": [
+        "schemaValidation"
+      ]
+    }
+  ]
+}

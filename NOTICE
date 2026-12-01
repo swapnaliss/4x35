@@ -3,23 +3,38 @@ Copyright 2026 swapnaliss
 
 Licensed under the Apache License, Version 2.0 (see LICENSE).
 
-This product uses the following third-party data (attribution is also shown in the app):
-- Address metadata from Google's chromium-i18n libaddressinput project (Address Data Service,
-  https://chromium-i18n.appspot.com/ssl-address/data), licensed CC-BY 4.0
+This product uses the following third-party data (attribution is also shown in the app at
+/attributions). Each entry names its id in the data-source registry
+(packages/core/src/attribution/sources.ts); a test checks that every registry id has an entry here.
+
+- [id: chromium-i18n] Address metadata from Google's chromium-i18n libaddressinput project
+  (Address Data Service, https://chromium-i18n.appspot.com/ssl-address/data), licensed CC-BY 4.0
   (https://creativecommons.org/licenses/by/4.0/; licence stated in
   https://github.com/google/libaddressinput#license). Snapshot of 30 countries retrieved
   2026-11-24, committed unmodified in data/chromium-i18n/; snapshot of every country in the
   service's index plus its ZZ defaults record retrieved 2026-11-30, the fields key, name, fmt,
   lfmt, require, upper, zip, zipex, sub_keys, sub_names, sub_lnames and sub_isoids kept as served,
   in packages/core/data/chromium-i18n/countries.json (scripts/fetch-chromium-i18n.ts).
-- Postal code data from GeoNames (https://www.geonames.org), licensed CC-BY 4.0
-  (https://download.geonames.org/export/zip/readme.txt). allCountries.zip retrieved 2026-11-24;
-  fetched at seed time, not redistributed in this repository. The data is provided by GeoNames
-  "as is".
-- Postal code data from Japan Post (日本郵便株式会社): KEN_ALL_ROME.zip (romanised) and
-  utf_ken_all.zip, retrieved 2026-11-24. Japan Post claims no copyright on postcode data and
-  permits free redistribution
+- [id: geonames-postal] Postal code data from GeoNames (https://www.geonames.org), licensed
+  CC-BY 4.0 (https://download.geonames.org/export/zip/readme.txt). allCountries.zip retrieved
+  2026-11-24; fetched at seed time, not redistributed in this repository. The data is provided by
+  GeoNames "as is".
+- [id: japanpost-roman] [id: japanpost-kana] Postal code data from Japan Post (日本郵便株式会社):
+  KEN_ALL_ROME.zip (romanised) and utf_ken_all.zip, retrieved 2026-11-24. Japan Post claims no
+  copyright on postcode data and permits free redistribution
   (https://www.post.japanpost.jp/service/search/zipcode/download/readme_ro.html). Fetched at seed
   time, not redistributed in this repository.
-Exact URLs, sha256 and retrieval dates: data/sources.json. Measurements: docs/evidence/datasets.md.
-Bank names are used as text only to identify which public usage guide a rule pack encodes.
+- [id: iso20022-xsd] ISO 20022 XML schemas pain.001.001.03, pain.001.001.09 and pain.001.001.12
+  (ISO 20022 message catalogue, https://www.iso20022.org/iso-20022-message-definitions). Their
+  licence terms could not be read when retrieved (2026-11-24; docs/evidence/xsd-licence.md), so the
+  schemas are downloaded at build time by scripts/fetch-xsd.sh, verified by sha256, and not
+  redistributed in this repository.
+Exact URLs, sha256 and retrieval dates: data/sources.json and schemas/xsd.lock.json.
+Measurements: docs/evidence/datasets.md.
+
+Bank and scheme names are used as text only, to identify which public usage guide a rule pack
+encodes. No logos are used. Rules are encoded from public guides; no guide text is copied.
+
+The open-source licences of the production dependencies are listed in the app at /attributions
+(generated from the installed packages by scripts/licences.mjs into
+apps/web/src/generated/licences.json).
