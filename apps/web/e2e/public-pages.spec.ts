@@ -176,6 +176,7 @@ test.describe("public pages", () => {
               await expect(region.getByRole("button", { name: /Try again/ })).toBeVisible();
             if (route === "/attributions" && state === "success" && width === 1440) {
               await page.getByText(/^Show all \d+ packages$/).click();
+              await page.evaluate(() => window.scrollTo(0, 0));
             }
             await check(page, `${route.slice(1)}-${state}-${width}-${theme}`, capture);
             await page.context().close();

@@ -39,7 +39,7 @@ describe("P-RET-COPY: the retention facts on the privacy page are the purge's co
   it("a batch becomes purge-eligible exactly RETENTION_DAYS after upload", () => {
     const uploaded = new Date("2026-12-01T10:00:00Z");
     const purgeAfter = new Date(uploaded.getTime() + RETENTION_DAYS * DAY);
-    const batch = { status: "ready" as const, locked: false, purgeAfter };
+    const batch = { status: "ready_for_review" as const, locked: false, purgeAfter };
     const ws = { isSandbox: false };
     expect(isPurgeEligible(batch, ws, purgeAfter)).toBe(false);
     expect(isPurgeEligible(batch, ws, new Date(purgeAfter.getTime() + 1))).toBe(true);
@@ -47,7 +47,7 @@ describe("P-RET-COPY: the retention facts on the privacy page are the purge's co
   });
 
   it("judge sandboxes are exempt until SANDBOX_PROTECTED_UNTIL, then purged like the rest", () => {
-    const batch = { status: "ready" as const, locked: false, purgeAfter: new Date(0) };
+    const batch = { status: "ready_for_review" as const, locked: false, purgeAfter: new Date(0) };
     const sandbox = { isSandbox: true };
     const until = SANDBOX_PROTECTED_UNTIL.getTime();
     expect(isPurgeEligible(batch, sandbox, new Date(until - 1))).toBe(false);

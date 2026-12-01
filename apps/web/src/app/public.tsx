@@ -173,9 +173,11 @@ export function PublicFrame({
           {children}
         </main>
       </div>
-      <footer className="mx-auto w-full max-w-7xl border-t border-line px-4 py-6 text-cap text-fg-muted md:px-6">
-        <LegalLinks current={current} />
-        <Version />
+      <footer className="border-t border-line">
+        <div className="mx-auto w-full max-w-7xl px-4 py-6 text-cap text-fg-muted md:px-6">
+          <LegalLinks current={current} />
+          <Version />
+        </div>
       </footer>
     </>
   );

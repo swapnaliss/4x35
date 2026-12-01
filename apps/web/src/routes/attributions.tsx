@@ -261,7 +261,7 @@ function Software() {
         </TableBody>
       </Table>
       <details className="rounded-panel border border-line">
-        <summary className="focus-ring flex min-h-target cursor-pointer items-center rounded-panel px-3 lg:min-h-8">
+        <summary className="focus-ring min-h-target cursor-pointer rounded-panel px-3 py-2.5 lg:min-h-8 lg:py-1.5">
           {t("attributions.software.showAll", { count })}
         </summary>
         <div className="border-t border-line p-3">
