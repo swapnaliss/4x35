@@ -355,3 +355,31 @@ Review edits to Kiro's spec (Claude Code):
 - Tasks were marked `[x]` after the gate passed. Task 7 (P-TOK-3) is proven on the pure core write path: the HTTP `records:edit` route belongs to M2-17 (#39).
 
 **M3-01 total: 30.55 credits** (197.28 → 227.83). This is a pool delta and may include a concurrent worker (BL-01 7183592046).
+
+### M3-04 · crew-app spec (in swapnaliss/4x35-crew)
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-01 | M3-04 | Spec, Steering | Three headless `--mode spec` turns (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`, then `--resume` twice) in the separate public repo [swapnaliss/4x35-crew](https://github.com/swapnaliss/4x35-crew), with its `.kiro/steering/product.md` (counts only, two scopes, wording, no secrets) in context. The first turn read the Crew 0.15.0 fixtures from M0-02 and the API responses recorded from a real server run, and wrote `requirements.md` (EARS, R1 to R21). It returned six questions: unrecorded 413/415/422/429, the PDF 201, manifest field survival, the token request body, the tool-call timeout and file path trust. The second turn took the answers and wrote `design.md`, with P-CREW-1 to P-CREW-4 named, P-CREW-5 to P-CREW-14 as secondary properties, and a planted bug for each. It then stopped to ask whether to keep the code Claude Code had written in parallel. The third turn wrote `tasks.md` (16 tasks) as a checklist for that code | CLI 3.8.0 | 16.31 (pool delta, may include a concurrent worker) | 288.87 |
+
+Kiro wrote the spec, and Claude Code wrote the code and tests in parallel from the same decisions.
+Claude Code then checked every task against the requirements and changed the code where Kiro's text
+asked for more:
+- `unknown country` for a country value that is not a code
+- the first-problem order for an unresolved `secret://` reference
+- "no reason code was given"
+- a corrupt settings file is kept under a new name
+- `settings.json`
+- an unknown-command sentence
+- the error class only on stderr
+- P-CREW-5 to P-CREW-14 in `test/secondary.property.test.ts`
+- a hygiene test
+
+Where the code keeps a different choice, `design.md` explains it under "As-built notes (M3-04)": the
+stricter reason-code pattern (P-CREW-1), the reply sentences, pack ids, the replay helper and the
+planted-bug results. Five planted bugs ran: failureReason unfiltered, any scope overlap, a 401 sentence
+promising a rejection, the budget checked after the sleep, and no Idempotency-Key. Each one failed its
+property test, and all 67 tests passed after the revert. Tasks were ticked after the local gate passed.
+
+**M3-04 total: 16.31 credits** (272.56 → 288.87). This is a pool delta and may include a concurrent
+worker (BL-01 7183592046).
