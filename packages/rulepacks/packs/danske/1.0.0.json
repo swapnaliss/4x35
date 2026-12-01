@@ -1,0 +1,275 @@
+{
+  "id": "danske",
+  "version": "1.0.0",
+  "title": "Danske Bank: postal address requirements, differences from CBPR+ generic",
+  "extends": "cbpr-plus-generic@1.0.0",
+  "sources": [
+    {
+      "id": "danske-postal-address",
+      "url": "https://danskeci.com/ci/transaction-banking/instructions/integration-services/postal-address",
+      "title": "Payments: changes to postal address requirements",
+      "docVersion": "web page, last updated 17 November 2026",
+      "retrieved": "2026-11-24",
+      "evidence": "docs/evidence/sources.json#danske-postal-address"
+    }
+  ],
+  "effective_from": "not_set",
+  "stated_dates": [
+    {
+      "date": "2026-10-05",
+      "scope": "Taiwan (FISC): end of support for fully unstructured postal addresses",
+      "sourceRef": "danske-postal-address#current-status",
+      "status": "confirmed"
+    },
+    {
+      "date": "2026-11-14",
+      "scope": "Korea (BOK-Wire+): end of support for fully unstructured postal addresses",
+      "sourceRef": "danske-postal-address#current-status",
+      "status": "confirmed"
+    },
+    {
+      "date": "2026-11-14",
+      "scope": "Philippines (PhilPaSSplus): end of support for fully unstructured postal addresses",
+      "sourceRef": "danske-postal-address#current-status",
+      "status": "confirmed"
+    },
+    {
+      "date": "2027-02",
+      "scope": "Malaysia (RENTAS): end of support for fully unstructured postal addresses",
+      "sourceRef": "danske-postal-address#current-status",
+      "status": "confirmed"
+    }
+  ],
+  "messageVersions": {
+    "pain.001.001.03": {
+      "forms": ["structured", "hybrid"],
+      "adrLineOverflow": true
+    }
+  },
+  "charset": "cbpr-plus",
+  "rules": [
+    {
+      "id": "structured-town-country",
+      "check": "required-elements",
+      "params": {
+        "elements": ["TwnNm", "Ctry"],
+        "ifAddressPresent": true
+      },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": {
+        "form": ["structured"],
+        "notServiceLevel": ["SEPA"]
+      },
+      "severity": "reject",
+      "sourceRef": "danske-postal-address#faq-structured-hybrid",
+      "note": "An address is optional; one that is given in structured form names town and country. Outside SEPA."
+    },
+    {
+      "id": "structured-no-adrline",
+      "check": "forbidden-elements",
+      "params": {
+        "elements": ["AdrLine"]
+      },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": {
+        "form": ["structured"],
+        "notServiceLevel": ["SEPA"]
+      },
+      "severity": "reject",
+      "sourceRef": "danske-postal-address#faq-structured-hybrid",
+      "note": "Structured form carries no address lines. Outside SEPA."
+    },
+    {
+      "id": "hybrid-town-country",
+      "check": "required-elements",
+      "params": {
+        "elements": ["TwnNm", "Ctry"]
+      },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": {
+        "form": ["hybrid"],
+        "notServiceLevel": ["SEPA"]
+      },
+      "severity": "reject",
+      "sourceRef": "danske-postal-address#faq-structured-hybrid",
+      "note": "Hybrid form names town and country in their own elements. Outside SEPA."
+    },
+    {
+      "id": "hybrid-max-two-lines",
+      "check": "max-adrline",
+      "params": {
+        "max": 2
+      },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": {
+        "form": ["hybrid"],
+        "notServiceLevel": ["SEPA"]
+      },
+      "severity": "reject",
+      "sourceRef": "danske-postal-address#faq-structured-hybrid",
+      "note": "Hybrid form uses two address lines at most. Outside SEPA."
+    },
+    {
+      "id": "no-duplication",
+      "check": "no-duplication",
+      "params": {},
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": {
+        "form": ["hybrid"],
+        "notServiceLevel": ["SEPA"]
+      },
+      "severity": "reject",
+      "sourceRef": "danske-postal-address#faq-structured-hybrid",
+      "note": "Hybrid lines do not repeat a structured element. Outside SEPA."
+    },
+    {
+      "id": "hybrid-min-adrline",
+      "check": "min-adrline",
+      "params": {
+        "min": 1
+      },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": {
+        "form": ["hybrid"],
+        "notServiceLevel": ["SEPA"]
+      },
+      "severity": "reject",
+      "sourceRef": "danske-postal-address#faq-structured-hybrid",
+      "note": "Danske asks for at least one address line in hybrid form. Outside SEPA."
+    },
+    {
+      "id": "sepa-structured-town-country",
+      "check": "required-elements",
+      "params": {
+        "elements": ["TwnNm", "Ctry"],
+        "ifAddressPresent": true
+      },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": {
+        "form": ["structured"],
+        "serviceLevel": ["SEPA"]
+      },
+      "severity": "strip",
+      "sourceRef": "danske-postal-address#sepa-payments",
+      "note": "SEPA: a given structured address without town and country is removed and the payment goes without it."
+    },
+    {
+      "id": "sepa-structured-no-adrline",
+      "check": "forbidden-elements",
+      "params": {
+        "elements": ["AdrLine"]
+      },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": {
+        "form": ["structured"],
+        "serviceLevel": ["SEPA"]
+      },
+      "severity": "strip",
+      "sourceRef": "danske-postal-address#sepa-payments",
+      "note": "SEPA: a structured address with address lines is removed, not the payment."
+    },
+    {
+      "id": "sepa-hybrid-town-country",
+      "check": "required-elements",
+      "params": {
+        "elements": ["TwnNm", "Ctry"]
+      },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": {
+        "form": ["hybrid"],
+        "serviceLevel": ["SEPA"]
+      },
+      "severity": "strip",
+      "sourceRef": "danske-postal-address#sepa-payments",
+      "note": "SEPA: a hybrid address without its own town and country is removed, not the payment."
+    },
+    {
+      "id": "sepa-hybrid-max-two-lines",
+      "check": "max-adrline",
+      "params": {
+        "max": 2
+      },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": {
+        "form": ["hybrid"],
+        "serviceLevel": ["SEPA"]
+      },
+      "severity": "strip",
+      "sourceRef": "danske-postal-address#sepa-payments",
+      "note": "SEPA: a hybrid address with more than two lines is removed, not the payment."
+    },
+    {
+      "id": "sepa-no-duplication",
+      "check": "no-duplication",
+      "params": {},
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": {
+        "form": ["hybrid"],
+        "serviceLevel": ["SEPA"]
+      },
+      "severity": "strip",
+      "sourceRef": "danske-postal-address#sepa-payments",
+      "note": "SEPA: a hybrid address whose lines repeat a structured element is removed, not the payment."
+    },
+    {
+      "id": "sepa-hybrid-min-adrline",
+      "check": "min-adrline",
+      "params": {
+        "min": 1
+      },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": {
+        "form": ["hybrid"],
+        "serviceLevel": ["SEPA"]
+      },
+      "severity": "strip",
+      "sourceRef": "danske-postal-address#faq-structured-hybrid",
+      "note": "SEPA: a hybrid address with no address line breaks the one-line minimum, so it is removed."
+    },
+    {
+      "id": "sepa-unstructured",
+      "check": "required-elements",
+      "params": {
+        "elements": ["TwnNm", "Ctry"]
+      },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": {
+        "form": ["unstructured"],
+        "serviceLevel": ["SEPA"]
+      },
+      "severity": "strip",
+      "sourceRef": "danske-postal-address#sepa-payments",
+      "note": "SEPA: address lines alone do not follow the structured or hybrid rules, so the address is removed."
+    },
+    {
+      "id": "beneficiary-address-required",
+      "check": "address-required-when",
+      "params": {},
+      "parties": ["creditor"],
+      "when": {
+        "creditorCountry": [
+          "AE",
+          "AU",
+          "BH",
+          "BW",
+          "CA",
+          "CN",
+          "EG",
+          "IN",
+          "JO",
+          "LB",
+          "MK",
+          "PH",
+          "PK",
+          "RS",
+          "SA",
+          "SB",
+          "XK"
+        ]
+      },
+      "severity": "reject",
+      "sourceRef": "danske-postal-address#faq-mandatory-countries",
+      "note": "Danske lists beneficiary countries where the payment must carry the beneficiary address."
+    }
+  ]
+}

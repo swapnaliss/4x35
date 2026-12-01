@@ -154,7 +154,14 @@ describe.skipIf(!hasDatabase)("column mapping (M2-05, real Postgres + pg-boss)",
     expect(m.sampleRows).toHaveLength(4);
     expect(m.rowCount).toBe(4);
     expect(m.confirmed).toBeNull();
-    expect(m.packs.map((p) => p.ref)).toEqual(["core-minimal@0.1.0", "cbpr-plus-generic@1.0.0"]);
+    expect(m.packs.map((p) => p.ref)).toEqual([
+      "core-minimal@0.1.0",
+      "cbpr-plus-generic@1.0.0",
+      "danske@1.0.0",
+      "handelsbanken@1.0.0",
+      "nordea@1.0.0",
+      "seb@1.0.0",
+    ]);
     expect(m.packs.every((p) => p.forms.includes("hybrid") && p.forms.includes("structured"))).toBe(
       true,
     );

@@ -123,6 +123,30 @@
             "type": "string",
             "pattern": "^[A-Z]{3}$"
            }
+          },
+          "debtorCountry": {
+           "minItems": 1,
+           "type": "array",
+           "items": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+           }
+          },
+          "creditorCountry": {
+           "minItems": 1,
+           "type": "array",
+           "items": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+           }
+          },
+          "notServiceLevel": {
+           "minItems": 1,
+           "type": "array",
+           "items": {
+            "type": "string",
+            "minLength": 1
+           }
           }
          },
          "additionalProperties": false

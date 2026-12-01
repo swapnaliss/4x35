@@ -54,6 +54,12 @@ export interface RuleCondition {
   readonly crossBorder?: boolean | undefined;
   readonly party?: readonly PartyRole[] | undefined;
   readonly currency?: readonly string[] | undefined;
+  /** The context's debtor country is listed; unknown: the rule does not apply. */
+  readonly debtorCountry?: readonly string[] | undefined;
+  /** The context's creditor country is listed; unknown: the rule does not apply. */
+  readonly creditorCountry?: readonly string[] | undefined;
+  /** The context's service level is not listed; unknown: the rule applies. */
+  readonly notServiceLevel?: readonly string[] | undefined;
 }
 
 export interface ResolvedRule {
@@ -109,6 +115,17 @@ function applies(
   }
   if (w.currency !== undefined) {
     if (ctx.currency === undefined || !w.currency.includes(ctx.currency)) return false;
+  }
+  if (w.notServiceLevel !== undefined && ctx.serviceLevel !== undefined) {
+    if (w.notServiceLevel.includes(ctx.serviceLevel)) return false;
+  }
+  if (w.debtorCountry !== undefined) {
+    if (ctx.debtorCountry === undefined || !w.debtorCountry.includes(ctx.debtorCountry))
+      return false;
+  }
+  if (w.creditorCountry !== undefined) {
+    if (ctx.creditorCountry === undefined || !w.creditorCountry.includes(ctx.creditorCountry))
+      return false;
   }
   if (w.crossBorder !== undefined) {
     // Unknown countries: the condition cannot be shown to hold, so the rule does not apply.
