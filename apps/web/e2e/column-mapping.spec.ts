@@ -247,18 +247,19 @@ test.describe("mapping states", () => {
         const held = new Promise<void>((r) => {
           release = r;
         });
-        await page.route(`**/batches/${s.german}/mapping`, async (route) => {
+        await page.route(`**/api/v1/workspaces/*/batches/${s.german}/mapping`, async (route) => {
           await held;
-          await route.continue();
+          await route.continue().catch(() => undefined);
         });
         await page.goto(url(s.german));
         await expect(page.getByText("Matching columns")).toBeVisible();
         await check(page, at("loading"));
         release();
-        await page.unroute(`**/batches/${s.german}/mapping`);
+        await expect(page.getByTestId("mapping-confirm")).toBeVisible();
+        await page.unroute(`**/api/v1/workspaces/*/batches/${s.german}/mapping`);
 
         // Empty: a file with no columns (the answer rewritten).
-        await page.route(`**/batches/${s.german}/mapping`, async (route) => {
+        await page.route(`**/api/v1/workspaces/*/batches/${s.german}/mapping`, async (route) => {
           const res = await route.fetch();
           const body = (await res.json()) as Record<string, unknown>;
           await route.fulfill({
@@ -269,10 +270,10 @@ test.describe("mapping states", () => {
         await page.goto(url(s.german));
         await expect(page.getByRole("heading", { name: "No columns found" })).toBeVisible();
         await check(page, at("empty"));
-        await page.unroute(`**/batches/${s.german}/mapping`);
+        await page.unroute(`**/api/v1/workspaces/*/batches/${s.german}/mapping`);
 
         // Error: the API fails.
-        await page.route(`**/batches/${s.german}/mapping`, (route) =>
+        await page.route(`**/api/v1/workspaces/*/batches/${s.german}/mapping`, (route) =>
           route.fulfill({
             status: 500,
             contentType: "application/problem+json",
@@ -287,7 +288,7 @@ test.describe("mapping states", () => {
         await page.goto(url(s.german));
         await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
         await check(page, at("error"));
-        await page.unroute(`**/batches/${s.german}/mapping`);
+        await page.unroute(`**/api/v1/workspaces/*/batches/${s.german}/mapping`);
       });
     }
   }
