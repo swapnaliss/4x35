@@ -120,16 +120,47 @@ function leadingText(bytes: Uint8Array, max = 64): string {
   return out.slice(i);
 }
 
+/**
+ * Leading signatures of binary formats the product does not take (BL-01 7303302592). Some of them
+ * (a PDF with no compressed stream, PostScript) are plain ASCII, so the control-byte check below
+ * cannot tell them from text; the signature does. OLE2 (.xls) stays unknown here so the route can
+ * still answer its own problem type.
+ */
+const BINARY_SIGNATURES: readonly (readonly number[])[] = [
+  ascii("%PDF-"),
+  ascii("%!PS"),
+  [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], // PNG
+  [0xff, 0xd8, 0xff], // JPEG
+  ascii("GIF87a"),
+  ascii("GIF89a"),
+  [0x1f, 0x8b], // gzip
+  [0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c], // 7z
+  [...ascii("Rar!"), 0x1a, 0x07], // RAR
+  [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1], // OLE2
+];
+
+/**
+ * True when single-byte text holds a C0 control other than TAB, LF, VT, FF and CR (or a NUL): no
+ * supported CSV encoding (UTF-8, Windows-1252, ISO-8859-1, Shift_JIS) puts one in a text file.
+ */
+function hasControlByte(bytes: Uint8Array): boolean {
+  for (const b of bytes) {
+    if (b < 0x20 && (b < 0x09 || b > 0x0d)) return true;
+  }
+  return false;
+}
+
 /** The format the bytes are, by content alone. */
 export function sniffKind(bytes: Uint8Array): UploadKind | undefined {
   if (startsWith(bytes, [0x50, 0x4b, 0x03, 0x04]) || startsWith(bytes, [0x50, 0x4b, 0x05, 0x06])) {
     return "xlsx";
   }
+  if (BINARY_SIGNATURES.some((sig) => startsWith(bytes, sig))) return undefined;
   const head = leadingText(bytes);
   if (head.startsWith("<?xml") || head.startsWith("<Document")) return "pain001";
   if (head.startsWith("{1:")) return "mt101";
-  // Text: a NUL byte outside a UTF-16 file means binary content, not a CSV.
-  if (!utf16Bom(bytes) && bytes.includes(0)) return undefined;
+  // Text: a NUL or other C0 control byte outside a UTF-16 file means binary content, not a CSV.
+  if (!utf16Bom(bytes) && hasControlByte(bytes)) return undefined;
   return "csv";
 }
 

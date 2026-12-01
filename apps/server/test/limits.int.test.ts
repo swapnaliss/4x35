@@ -305,6 +305,27 @@ describe.skipIf(!hasDatabase)("upload hardening and parse limits (M1-08)", () =>
     ]);
   });
 
+  // BL-01 7303302592: `invoice.pdf` with no `kind` was declared CSV and answered 201.
+  it("the guard at the route: a PDF (unknown extension, or named .csv) and PNG bytes → 415 unknown format, no batch written", async () => {
+    const s = await uploader(a);
+    const before = (await forWorkspace({ workspaceId: a.id }, t.db).batches.list()).length;
+    const pdf = enc.encode("%PDF-1.7\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n%%EOF\n");
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d]);
+    for (const [bytes, name] of [
+      [pdf, "invoice.pdf"],
+      [pdf, "invoice.csv"],
+      [png, "scan.png"],
+    ] as const) {
+      const res = await upload(a, s, namedForm(bytes, name));
+      expect(res.status, name).toBe(415);
+      expect(res.headers.get("content-type"), name).toBe("application/problem+json");
+      expect(((await res.json()) as { detail: string }).detail, name).toBe(
+        "The file is not a CSV, XLSX, pain.001 or MT101 file.",
+      );
+    }
+    expect((await forWorkspace({ workspaceId: a.id }, t.db).batches.list()).length).toBe(before);
+  });
+
   it("the daily row quota: the batch that passes it fails with quota.rows_per_day, then uploads answer 429", async () => {
     const q = await seedWorkspace(t.db, "limits-quota");
     await t.pool.query(
