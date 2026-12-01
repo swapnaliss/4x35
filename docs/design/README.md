@@ -446,12 +446,14 @@ Product name and the document title pattern (M1-07; the placeholder keys were re
 | Record detail | [`screens/record-detail.md`](screens/record-detail.md) | M2 |
 | Pre-flight | [`screens/preflight.md`](screens/preflight.md) | M2 |
 | Export | [`screens/export.md`](screens/export.md) | M1-07, M2 |
+| Privacy and attributions (public) | [`screens/privacy-and-attributions.md`](screens/privacy-and-attributions.md) | M3-12 |
 
 Specs built in part by M1-07 end with a `## Thin slice (M1-07)` section: what is built now,
 what is deferred and to which ticket, the thin states, keyboard path and widths. That section wins
 over the rest of its spec until the deferred work lands.
 
-Later screens (accuracy, attributions, privacy) get specs in their own tickets. Every spec has the
+Later screens (accuracy) get specs in their own tickets; privacy and attributions are specified in
+[`screens/privacy-and-attributions.md`](screens/privacy-and-attributions.md) (M3-12). Every spec has the
 same sections: Purpose, Layout (375 / 768 / 1440), Components, States (Empty, Loading, Error,
 Partial, Success), Interactions, Keyboard map, Copy (i18n keys), Accessibility.
 
