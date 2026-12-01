@@ -118,10 +118,6 @@ describe("AC 1: npm run validate", () => {
     writeFileSync(join(noSchema, "mcp.json"), JSON.stringify(mcp));
     expect(validatePower(noSchema).join("\n")).toMatch(/Kiro starts no server without it/);
 
-    const noManifest = copyPower();
-    rmSync(join(noManifest, "package.json"));
-    expect(validatePower(noManifest).join("\n")).toMatch(/package\.json: missing/);
-
     const badSkill = copyPower();
     const skill = join(badSkill, "skills", "structure-address", "SKILL.md");
     writeFileSync(skill, readFileSync(skill, "utf8").replace(/^name: .*$/m, "name: other"));
@@ -138,6 +134,21 @@ describe("AC 2: the exact mcp.json command, from a clean temp copy", () => {
     try {
       const { tools } = await client.listTools();
       expect(tools.map((t) => t.name).sort()).toEqual(M3_02_TOOLS);
+    } finally {
+      await client.close();
+    }
+  });
+
+  it("starts without the power's package.json too (BL-01 7311504602)", async () => {
+    const dir = copyPower();
+    rmSync(join(dir, "package.json"));
+    const { client } = await connect(serverOf(join(dir, "mcp.json")), dir);
+    try {
+      const r = await client.callTool({
+        name: "preflight_pain001",
+        arguments: { path: DEMO_PAIN001, packId: "cbpr-plus-generic" },
+      });
+      expect(r.isError ?? false, JSON.stringify(r.content)).toBe(false);
     } finally {
       await client.close();
     }

@@ -199,10 +199,6 @@ export function validatePower(dir: string): string[] {
       problems.push(`mcp.json: $schema must be ${MCP_SCHEMA} (Kiro starts no server without it)`);
     problems.push(...mcpConfigProblems(mcp), ...mcpServerProblems(mcp, "mcp.json", dir));
   }
-  // The bundled rule-pack module looks for a package.json above the bundle when it loads, so the
-  // server exits at start without one (measured in M3-03, BL-01).
-  if (!existsSync(join(dir, "package.json")))
-    problems.push("package.json: missing (the bundled server needs one above server/)");
   return problems;
 }
 

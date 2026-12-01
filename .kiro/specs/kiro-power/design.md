@@ -188,10 +188,11 @@ this section is what shipped.
   and answered `list_packs`. So `checkMcpJson` (as built: `mcpConfigProblems`) exempts only a top-level `$schema` equal
   to `https://agent-plugins.org/schemas/1.0.0/mcp.schema.json`. Any other `$schema` value is a problem. `validatePower`
   requires that exact value.
-- **`package.json` must ship with the power.** When `@4x35/rulepacks` loads, it walks up from the bundle to the
-  nearest `package.json`, and it throws `rulepacks: package root not found` when there is none. A power copy without
-  `package.json` exits with code 1 before the handshake. `validatePower` checks that the file is present. The fix in
-  the library is logged on BL-01.
+- **A bundle without a `package.json` above it.** When `@4x35/rulepacks` loaded, it walked up to the nearest
+  `package.json` and threw `rulepacks: package root not found` when there was none. So a power copy without
+  `package.json` exited before the handshake. The backlog pass fixed this in `packages/rulepacks/src/index.ts`
+  (BL-01 7311504602): the walk now falls back to the module's own directory. A test starts the power with its
+  `package.json` deleted and runs `preflight_pain001`.
 - **The bundle is minified** (940 KiB, 9 packages inlined). It has a `createRequire` banner, because `ajv` and
   `zod-to-json-schema` are CommonJS. Every bundled licence is on the `scripts/licences.mjs` allow-list: MIT, ISC,
   BSD-3-Clause and BlueOak-1.0.0. A test rebuilds into a temp directory and compares the result byte for byte with
