@@ -1,0 +1,123 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+AGENT=rulepack-author
+
+I'll start by reading the inputs and the vocabulary files.
+[tool] Read File
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] Read File
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: Failed: Read File
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run P-AUTH-1 copied-text check on both files
+[tool] status: InProgress
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] status: InProgress
+[tool] status: Completed
+AGENT=rulepack-author
+
+Both P-AUTH-1 checks print `ok`. I did not run the pack or its fixtures through the project's tests. I also couldn't confirm the expected results against the evaluator, so please run the fixtures before review.
+
+**Files written** (in `docs/evidence/kiro-agent/draft/`)
+- `pmpg-hybrid-draft@0.1.0.json`
+- `pmpg-hybrid-draft@0.1.0.fixtures.json` (26 cases, at least one passing and one failing per rule)
+
+Every rule's `sourceRef` uses the source id `pmpg-hybrid-grace-period-guide`. Every rule applies to `debtor`, `creditor`, `ultimate_debtor` and `ultimate_creditor`.
+
+**Rules drafted**
+
+| id | check | severity | sourceRef | applies to |
+|---|---|---|---|---|
+| `hybrid-town-country` | `required-elements` (TwnNm, Ctry) | reject | `#section-2` | hybrid |
+| `hybrid-max-two-lines` | `max-adrline` (2) | reject | `#section-2` | hybrid |
+| `hybrid-line-length` | `adrline-length` (70) | reject | `#section-2` | hybrid |
+| `unstructured-line-length` | `adrline-length` (35) | reject | `#section-3` | unstructured |
+| `no-duplication` | `no-duplication` | reject | `#section-3` | hybrid |
+| `no-placeholder-values` | `placeholder-value` (N/A, NOTPROVIDED) | reject | `#section-2` | structured, hybrid |
+| `town-not-country` | `country-in-town` (FR: France) | reject | `#section-2` | structured, hybrid |
+| `town-not-other-data` | `town-is-postcode` (PstCd, StrtNm) | reject | `#section-3` | structured, hybrid |
+| `name-no-address` | `address-in-name` | warn | `#section-3` | structured, hybrid |
+| `country-code-iso` | `country-code-valid` | reject | `#section-2` | structured, hybrid |
+
+**Guide rules not expressible**
+- Section 2: "structured data takes precedence" and "no unrelated information in structured elements". Only the TwnNm cases have a check.
+- Section 7B: deterministic truncation rules, schema alignment, and the character safety check. The guide gives no character list, so no `charset` rule is drafted.
+- Sections 4 to 6, 8, 9 and 11: what infrastructures validate, cover-payment limits, correspondent routing, downgrade logic and bank self-checks. These are process or infrastructure matters, not address rules.
+- Section 3, issue 2: a town embedded in AdrLine while TwnNm is empty is only caught indirectly, through `hybrid-town-country`.
+
+**Unsure about**
+- **Dates:** the guide gives only "November 2026" as the end of the grace period, with no day and no date for when the rules take effect. So `effective_from` is `"not_set"` and `stated_dates` is empty. I would not invent a day, and the month predates Swift's 27 Aug 2026 deferral anyway.
+- **Message versions and charset:** the guide is not version-specific, so I declared all three pain.001 versions with `structured` and `hybrid` and `adrLineOverflow: false`. I picked charset `cbpr-plus` because the guide is about CBPR+. Please confirm both.
+- **Parties:** I left out `debtor_agent` and `creditor_agent` because the guide does not mention them.
+- **Severities:** the guide's "non-negotiable" wording led me to `reject` for the clear rules. `name-no-address` is `warn` because matching a town or street inside a name is only a hint.
+- **Broader than the guide:** `no-duplication` also flags other structured values repeated in AdrLine, not only town and country. The guide's section 7A supports this in general terms.
+- **Placeholder list:** `placeholder-value` also flags blank values and values with no letter or digit.
+- **Name list:** the `country-in-town` name list has only one example, FR: France. It needs a proper list.
+- **Unstructured lines:** the guide does not state a maximum number of lines for a fully unstructured address, so I drafted no rule for it.
+- **Placeholder fixtures:** the fixture addresses use invented streets and towns with real ISO country codes (FR for most cases). The placeholder fail cases use the guide's two example values, N/A and NOTPROVIDED.
+exit=0

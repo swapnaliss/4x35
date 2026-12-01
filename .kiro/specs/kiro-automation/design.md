@@ -303,4 +303,12 @@ above, and why. The requirements are unchanged.
   | Property | Planted bug | Caught | Seed | Counterexample |
   |---|---|---|---|---|
   | P1 | validator accepts any string `trigger` | yes | -1568068645 | one hook with `trigger: "NotATrigger"` |
+  | P2 | tokenizer splits on whitespace (`/\s+/`) | yes | -585793178 | `"No."` gave `["no."]`, the contract `["no"]` |
+  | P2 | tokenizer drops the NFKC step (the bug the design planned for P-AUTH-1) | yes | -1960975388 | `"é"` (NFD) |
+  | P-AUTH-1 | off-by-one: runs of 13 words compared, so an exact 12-word copy is missed | yes | 1651576383 | 12 copied words, nothing around them |
+  | P-AUTH-1 | NFKC step dropped | **no** | n/a | P-AUTH-1's generator uses an ASCII word pool, so normalisation is P2's job (P2 above catches it) |
   | P4 | repeat detection compares the whole rendered row, not (spec, task) | yes | 1508203172 | row `(a, 1, A, done)`, then `(a, 1, 0, done)` appended a duplicate |
+
+  P4's first generator rarely repeated an existing (spec, task) pair, and the P4 plant was **not** caught on the
+  first try; the generator now reuses an existing pair in about half of the runs, and the plant is caught.
+  P2 and P-AUTH-1 plants ran in a scratch copy of `scripts/kiro/` (the agent run was using the real files).

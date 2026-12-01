@@ -1,0 +1,295 @@
+{
+  "pack": "pmpg-hybrid-draft@0.1.0",
+  "cases": [
+    {
+      "id": "hybrid-town-country.pass",
+      "rule": "hybrid-town-country",
+      "party": "creditor",
+      "form": "hybrid",
+      "address": {
+        "name": "Velmora Trading Ltd",
+        "fields": { "PstCd": "40871", "TwnNm": "Brindlemoor", "Ctry": "FR" },
+        "adrLine": ["Quillon Lane 7", "Block C"]
+      },
+      "expect": []
+    },
+    {
+      "id": "hybrid-town-country.fail.no-town",
+      "rule": "hybrid-town-country",
+      "party": "debtor",
+      "form": "hybrid",
+      "address": {
+        "fields": { "PstCd": "40871", "Ctry": "FR" },
+        "adrLine": ["Quillon Lane 7", "Brindlemoor"]
+      },
+      "expect": ["hybrid-town-country"]
+    },
+    {
+      "id": "hybrid-town-country.fail.no-country",
+      "rule": "hybrid-town-country",
+      "party": "ultimate_creditor",
+      "form": "hybrid",
+      "address": {
+        "fields": { "PstCd": "40871", "TwnNm": "Brindlemoor" },
+        "adrLine": ["Quillon Lane 7", "Block C"]
+      },
+      "expect": ["hybrid-town-country"]
+    },
+    {
+      "id": "hybrid-max-two-lines.pass",
+      "rule": "hybrid-max-two-lines",
+      "party": "debtor",
+      "form": "hybrid",
+      "address": {
+        "fields": { "PstCd": "40871", "TwnNm": "Brindlemoor", "Ctry": "FR" },
+        "adrLine": ["Quillon Lane 7", "Block C"]
+      },
+      "expect": []
+    },
+    {
+      "id": "hybrid-max-two-lines.fail.three-lines",
+      "rule": "hybrid-max-two-lines",
+      "party": "creditor",
+      "form": "hybrid",
+      "address": {
+        "fields": { "PstCd": "40871", "TwnNm": "Brindlemoor", "Ctry": "FR" },
+        "adrLine": ["Quillon Lane 7", "Block C", "Rear gate"]
+      },
+      "expect": ["hybrid-max-two-lines"]
+    },
+    {
+      "id": "hybrid-line-length.pass.exactly-70",
+      "rule": "hybrid-line-length",
+      "party": "creditor",
+      "form": "hybrid",
+      "address": {
+        "fields": { "PstCd": "40871", "TwnNm": "Brindlemoor", "Ctry": "FR" },
+        "adrLine": ["abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghij"]
+      },
+      "expect": []
+    },
+    {
+      "id": "hybrid-line-length.fail.71",
+      "rule": "hybrid-line-length",
+      "party": "ultimate_debtor",
+      "form": "hybrid",
+      "address": {
+        "fields": { "PstCd": "40871", "TwnNm": "Brindlemoor", "Ctry": "FR" },
+        "adrLine": ["abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghi abcdefghijk"]
+      },
+      "expect": ["hybrid-line-length"]
+    },
+    {
+      "id": "unstructured-line-length.pass.exactly-35",
+      "rule": "unstructured-line-length",
+      "party": "debtor",
+      "form": "unstructured",
+      "address": {
+        "fields": {},
+        "adrLine": ["abcdefghi abcdefghi abcdefghi abcde", "40871 Brindlemoor"]
+      },
+      "expect": []
+    },
+    {
+      "id": "unstructured-line-length.fail.36",
+      "rule": "unstructured-line-length",
+      "party": "creditor",
+      "form": "unstructured",
+      "address": {
+        "fields": {},
+        "adrLine": ["abcdefghi abcdefghi abcdefghi abcdef", "40871 Brindlemoor"]
+      },
+      "expect": ["unstructured-line-length"]
+    },
+    {
+      "id": "no-duplication.pass",
+      "rule": "no-duplication",
+      "party": "creditor",
+      "form": "hybrid",
+      "address": {
+        "fields": { "PstCd": "40871", "TwnNm": "Brindlemoor", "Ctry": "FR" },
+        "adrLine": ["Quillon Lane 7", "Block C"]
+      },
+      "expect": []
+    },
+    {
+      "id": "no-duplication.fail.town-in-line",
+      "rule": "no-duplication",
+      "party": "debtor",
+      "form": "hybrid",
+      "address": {
+        "fields": { "PstCd": "40871", "TwnNm": "Brindlemoor", "Ctry": "FR" },
+        "adrLine": ["Quillon Lane 7 Brindlemoor"]
+      },
+      "expect": ["no-duplication"]
+    },
+    {
+      "id": "no-duplication.fail.country-in-line",
+      "rule": "no-duplication",
+      "party": "ultimate_creditor",
+      "form": "hybrid",
+      "address": {
+        "fields": { "PstCd": "40871", "TwnNm": "Brindlemoor", "Ctry": "FR" },
+        "adrLine": ["Quillon Lane 7", "FR"]
+      },
+      "expect": ["no-duplication"]
+    },
+    {
+      "id": "no-placeholder-values.pass",
+      "rule": "no-placeholder-values",
+      "party": "creditor",
+      "form": "hybrid",
+      "address": {
+        "fields": { "PstCd": "40871", "TwnNm": "Brindlemoor", "Ctry": "FR" },
+        "adrLine": ["Quillon Lane 7", "Block C"]
+      },
+      "expect": []
+    },
+    {
+      "id": "no-placeholder-values.fail.town-notprovided",
+      "rule": "no-placeholder-values",
+      "party": "debtor",
+      "form": "hybrid",
+      "address": {
+        "fields": { "PstCd": "40871", "TwnNm": "NOTPROVIDED", "Ctry": "FR" },
+        "adrLine": ["Quillon Lane 7", "Block C"]
+      },
+      "expect": ["no-placeholder-values"]
+    },
+    {
+      "id": "no-placeholder-values.fail.line-na",
+      "rule": "no-placeholder-values",
+      "party": "creditor",
+      "form": "hybrid",
+      "address": {
+        "fields": { "PstCd": "40871", "TwnNm": "Brindlemoor", "Ctry": "FR" },
+        "adrLine": ["N/A", "Block C"]
+      },
+      "expect": ["no-placeholder-values"]
+    },
+    {
+      "id": "town-not-country.pass",
+      "rule": "town-not-country",
+      "party": "creditor",
+      "form": "hybrid",
+      "address": {
+        "fields": { "PstCd": "40871", "TwnNm": "Brindlemoor", "Ctry": "FR" },
+        "adrLine": ["Quillon Lane 7", "Block C"]
+      },
+      "expect": []
+    },
+    {
+      "id": "town-not-country.fail.country-name",
+      "rule": "town-not-country",
+      "party": "debtor",
+      "form": "hybrid",
+      "address": {
+        "fields": { "PstCd": "40871", "TwnNm": "France", "Ctry": "FR" },
+        "adrLine": ["Quillon Lane 7", "Block C"]
+      },
+      "expect": ["town-not-country"]
+    },
+    {
+      "id": "town-not-country.fail.country-code",
+      "rule": "town-not-country",
+      "party": "ultimate_debtor",
+      "form": "hybrid",
+      "address": {
+        "fields": { "PstCd": "40871", "TwnNm": "Brindlemoor FR", "Ctry": "FR" },
+        "adrLine": ["Quillon Lane 7", "Block C"]
+      },
+      "expect": ["town-not-country"]
+    },
+    {
+      "id": "town-not-other-data.pass",
+      "rule": "town-not-other-data",
+      "party": "creditor",
+      "form": "hybrid",
+      "address": {
+        "fields": { "PstCd": "40871", "TwnNm": "Brindlemoor", "Ctry": "FR" },
+        "adrLine": ["Quillon Lane 7", "Block C"]
+      },
+      "expect": []
+    },
+    {
+      "id": "town-not-other-data.fail.postcode-as-town",
+      "rule": "town-not-other-data",
+      "party": "debtor",
+      "form": "hybrid",
+      "address": {
+        "fields": { "PstCd": "40871", "TwnNm": "40871", "Ctry": "FR" },
+        "adrLine": ["Quillon Lane 7", "Block C"]
+      },
+      "expect": ["town-not-other-data"]
+    },
+    {
+      "id": "town-not-other-data.fail.street-as-town",
+      "rule": "town-not-other-data",
+      "party": "creditor",
+      "form": "hybrid",
+      "address": {
+        "fields": { "StrtNm": "Quillon Lane", "PstCd": "40871", "TwnNm": "Quillon Lane", "Ctry": "FR" },
+        "adrLine": ["Block C"]
+      },
+      "expect": ["town-not-other-data"]
+    },
+    {
+      "id": "name-no-address.pass",
+      "rule": "name-no-address",
+      "party": "creditor",
+      "form": "hybrid",
+      "address": {
+        "name": "Velmora Trading Ltd",
+        "fields": { "PstCd": "40871", "TwnNm": "Brindlemoor", "Ctry": "FR" },
+        "adrLine": ["Quillon Lane 7", "Block C"]
+      },
+      "expect": []
+    },
+    {
+      "id": "name-no-address.fail.town-in-name",
+      "rule": "name-no-address",
+      "party": "debtor",
+      "form": "hybrid",
+      "address": {
+        "name": "Velmora Trading Brindlemoor",
+        "fields": { "PstCd": "40871", "TwnNm": "Brindlemoor", "Ctry": "FR" },
+        "adrLine": ["Quillon Lane 7", "Block C"]
+      },
+      "expect": ["name-no-address"]
+    },
+    {
+      "id": "name-no-address.fail.postcode-in-name",
+      "rule": "name-no-address",
+      "party": "ultimate_creditor",
+      "form": "hybrid",
+      "address": {
+        "name": "Velmora Trading 40871",
+        "fields": { "PstCd": "40871", "TwnNm": "Brindlemoor", "Ctry": "FR" },
+        "adrLine": ["Quillon Lane 7", "Block C"]
+      },
+      "expect": ["name-no-address"]
+    },
+    {
+      "id": "country-code-iso.pass",
+      "rule": "country-code-iso",
+      "party": "creditor",
+      "form": "hybrid",
+      "address": {
+        "fields": { "PstCd": "40871", "TwnNm": "Brindlemoor", "Ctry": "FR" },
+        "adrLine": ["Quillon Lane 7", "Block C"]
+      },
+      "expect": []
+    },
+    {
+      "id": "country-code-iso.fail.unassigned-code",
+      "rule": "country-code-iso",
+      "party": "debtor",
+      "form": "hybrid",
+      "address": {
+        "fields": { "PstCd": "40871", "TwnNm": "Brindlemoor", "Ctry": "XX" },
+        "adrLine": ["Quillon Lane 7", "Block C"]
+      },
+      "expect": ["country-code-iso"]
+    }
+  ]
+}
