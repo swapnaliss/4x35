@@ -14,6 +14,12 @@ const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const SOURCES = ["apps", "packages", "integrations"];
 /** The module that defines the escape itself. */
 const ESCAPE_MODULE = "packages/core/src/export/escape-cell.ts";
+/**
+ * Not product code: the M2-24 demo-set generator writes synthetic *input* files that stand in for a
+ * customer's own master list (it is not in the image). Escaping would change the input itself, e.g.
+ * the GeoNames town `'s-Gravenhage` would become `''s-Gravenhage`.
+ */
+const NOT_PRODUCT = /^packages\/synth\//;
 
 const XLSX_WRITE =
   /\b(aoa_to_sheet|json_to_sheet|sheet_add_aoa|sheet_add_json|writeFile|XLSX\.write|utils\.book_new)\b/;
@@ -49,7 +55,8 @@ function productSources(): { path: string; source: string }[] {
       if (statSync(full).isDirectory()) walk(full);
       else if (/\.tsx?$/.test(name) && !/\.(test|spec)\.tsx?$/.test(name)) {
         const path = relative(ROOT, full).replaceAll("\\", "/");
-        if (/\/src\//.test(path)) out.push({ path, source: readFileSync(full, "utf8") });
+        if (/\/src\//.test(path) && !NOT_PRODUCT.test(path))
+          out.push({ path, source: readFileSync(full, "utf8") });
       }
     }
   };
