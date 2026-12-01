@@ -86,6 +86,16 @@ describe("/privacy", () => {
   });
 });
 
+describe("the static retention lines elsewhere (BL-01 7300838810)", () => {
+  // The footer and sign-in say the period in fixed copy; the recorded response is tied to the live
+  // endpoint (apps/server/test/legal.test.ts), so a change to RETENTION_DAYS fails here.
+  it("state the same number of days as the purge's constant", () => {
+    const days = `after ${LEGAL.retention.days} days`;
+    expect(en.appShell.footer.retention).toContain(days);
+    expect(en.signIn.page.retention).toContain(days);
+  });
+});
+
 describe("copy of the public pages (AC 5)", () => {
   const strings = JSON.stringify([en.privacy, en.attributions, en.publicPage]);
   it("never says a bank will accept or reject anything", () => {
