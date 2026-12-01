@@ -220,18 +220,18 @@ Every task stays under `evals/hand-labelled/` (plus this spec directory). Hot fi
 - [ ] 11. Label drafting (Claude, owner decision 7315889692) and owner review
   Decision of 2026-12-01 on issue #55: Claude drafts the labels. Tasks 11.1 to 11.3 are worker tasks. Task 11.4 is the Owner's.
 
-  - [ ] 11.1 Claude drafts labels
+  - [x] 11.1 Claude drafts labels
     - Export the sheet with `export-sheet.ts` to `$TMPDIR/labelling-sheet.xlsx` (outside git). Label from `v1/candidates.csv` and the written rules only: the sheet's Instructions and Columns sheets, `evals/hand-labelled/README.md`, `schema.ts`, ADR 0008, ADR 0009 and the pain.001.001.09 lengths.
     - Independence rule: never run or read the 4x35 structuring pipeline, its parsers (`packages/core`, the address code in `packages/formats`), its datasets (GeoNames, Japan Post), the MCP `structure_address` tool, or any of their outputs or test goldens.
     - `dataset_elements` stays empty. Copy values as written. The only transforms are country name to alpha-2, upper case, postcode normalisation and Latin-ASCII folding. Use `must_stay_empty` where a value would have to be invented. Drop ambiguous rows with a note.
     - Write the labels as hand-written per-country label data, placed into the sheet by a script that only copies values. Label at least 150 records so that coverage holds (at least 6 per Parser_Country, at least 5 Other_Countries).
     - _Requirements: R5.1, R5.2, R10.1, R10.2_
 
-  - [ ] 11.2 Import the labels as `claude-draft`
+  - [x] 11.2 Import the labels as `claude-draft`
     - Run `import-labels` with `--labelled-by claude-draft` (never `owner`) on the filled sheet to produce `v1/gold.jsonl`. Fix any rejected row (row number and reason are printed), then commit `v1/gold.jsonl`.
     - _Requirements: R6.1, R6.2, R10.1_
 
-  - [ ] 11.3 Resolve every flag in `review-log.md`
+  - [x] 11.3 Resolve every flag in `review-log.md`
     - Run `check-gold --write-log` to append unresolved flags. For each flag, either fix the label and re-import, or write a resolution that states the rule. Use a `*` glob only for a genuine class of cases. Repeat until `check-gold --stats` prints `coverage: met` and `open flags: 0`.
     - _Requirements: R9.1, R9.2, R9.3, R9.4, R9.7, R10.3_
 
@@ -239,13 +239,13 @@ Every task stays under `evals/hand-labelled/` (plus this spec directory). Hot fi
     - Review the draft (all rows, or a stated sample) and post a comment on issue #55 confirming the review and naming the scope reviewed. Reviewed rows may become `labelledBy: claude-draft+owner-reviewed`. That is a re-import, recorded in `review-log.md`.
     - _Requirements: R10.6 (amended 2026-12-01)_
 
-- [ ] 12. Worker closing steps after the Owner is done (M3-06)
-  - [ ] 12.1 Fill the README n-per-country table and disclose the labelling
+- [x] 12. Worker closing steps after the Owner is done (M3-06)
+  - [x] 12.1 Fill the README n-per-country table and disclose the labelling
     - Update the README "Who labels it" section to disclose that the set is Claude-drafted (Opus 5.5) from the written rules. State the known limit: the M2-14 LLM labeller is also a Claude model, so accuracy for LLM-assisted structuring on this set is agreement with a Claude-drafted reference, not human ground truth. The deterministic pipeline is unaffected. Also state the Owner's review scope once task 11.4 is done.
     - Run `check-gold --stats` on `gold.jsonl` and copy the per-country table into `README.md` verbatim. Do not edit labels or the review log. Run the full `evals/hand-labelled` test suite, including `gold-file.test.ts`, and report the result.
     - _Requirements: R10.4, R12.3_
 
-- [ ] 13. Final checkpoint - ensure all tests pass
+- [x] 13. Final checkpoint - ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: R10.1, R10.2, R10.3, R10.4_
 
