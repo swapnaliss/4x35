@@ -348,8 +348,6 @@ function MappingForm({
           {t("mapping.summary.title")}
         </h2>
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-dense">
-          <dt className="text-fg-muted">{t("mapping.summary.format")}</dt>
-          <dd>{t(FORMAT_LABEL[batch.format])}</dd>
           {batch.fileName ? (
             <>
               <dt className="text-fg-muted">{t("mapping.summary.file")}</dt>
@@ -358,6 +356,8 @@ function MappingForm({
               </dd>
             </>
           ) : null}
+          <dt className="text-fg-muted">{t("mapping.summary.format")}</dt>
+          <dd>{t(FORMAT_LABEL[batch.format])}</dd>
           <dt className="text-fg-muted">{t("mapping.summary.rows")}</dt>
           <dd>{records}</dd>
         </dl>
@@ -425,9 +425,13 @@ function MappingForm({
             </fieldset>
             <div className="flex flex-col gap-2">
               <Button type="submit" loading={busy} data-testid="mapping-confirm" className="w-full">
-                {busy
-                  ? t("mapping.actions.checking")
-                  : t("upload.actions.check", { count: records, pack: pack?.ref ?? "" })}
+                {busy ? (
+                  t("mapping.actions.checking")
+                ) : (
+                  <WithCode
+                    text={t("upload.actions.check", { count: records, pack: pack?.ref ?? "" })}
+                  />
+                )}
               </Button>
               <p className="text-cap text-fg-muted">{t("mapping.actions.shortcut")}</p>
             </div>

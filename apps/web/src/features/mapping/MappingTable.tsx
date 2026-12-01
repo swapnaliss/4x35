@@ -84,7 +84,9 @@ export function MappingTable({ data, roles, touched, onRole, editable }: Mapping
         {ignored ? null : <span className="font-medium">{t(CONFIDENCE_LABEL[s.confidence])}</span>}
         <span className="text-fg-muted">{t(REASON_LABEL[s.reason])}</span>
         {!ignored && s.confidence === "low" ? (
-          <StatusBadge status="review" size="sm" label={t("upload.mapping.checkThis")} />
+          <span className="inline-flex w-fit">
+            <StatusBadge status="review" size="sm" label={t("upload.mapping.checkThis")} />
+          </span>
         ) : null}
       </span>
     );
@@ -94,10 +96,10 @@ export function MappingTable({ data, roles, touched, onRole, editable }: Mapping
     r.samples.length === 0 ? (
       <span className="text-fg-muted">{t("mapping.column.noSamples")}</span>
     ) : (
-      <ul className="flex flex-col gap-0.5">
+      <ul className="flex flex-col gap-1.5">
         {r.samples.map((v, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: samples are positional and may repeat
-          <li key={i} dir="auto" className="font-code break-all">
+          <li key={i} dir="auto" className="font-code [overflow-wrap:anywhere] pl-3 -indent-3">
             {v}
           </li>
         ))}
@@ -133,16 +135,16 @@ export function MappingTable({ data, roles, touched, onRole, editable }: Mapping
       <TableHeader>
         <TableRow>
           <TableHead>{t("mapping.table.column")}</TableHead>
-          <TableHead>{t("mapping.table.samples")}</TableHead>
-          <TableHead className="min-w-48">{t("mapping.table.role")}</TableHead>
+          <TableHead className="min-w-56">{t("mapping.table.samples")}</TableHead>
+          <TableHead className="min-w-52">{t("mapping.table.role")}</TableHead>
           <TableHead>{t("mapping.table.match")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {rows.map((r) => (
           <TableRow key={r.column}>
-            <TableCell className="align-top">{columnName(r)}</TableCell>
-            <TableCell className="max-w-56 align-top">{sampleList(r)}</TableCell>
+            <TableCell className="align-top lg:whitespace-nowrap">{columnName(r)}</TableCell>
+            <TableCell className="min-w-56 align-top">{sampleList(r)}</TableCell>
             <TableCell className="align-top">{roleControl(r)}</TableCell>
             <TableCell className="align-top">{match(r)}</TableCell>
           </TableRow>
