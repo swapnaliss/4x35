@@ -14,7 +14,7 @@ import {
 } from "@4x35/core";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import type { AppEnv } from "../app.js";
-import { API_PREFIX } from "../identity/routes.js";
+import { API_PREFIX, ProblemSchema } from "../identity/routes.js";
 
 const DataSourceSchema = z
   .object({
@@ -62,11 +62,17 @@ export function legalFacts(): Legal {
 const legal = createRoute({
   method: "get",
   path: `${API_PREFIX}/legal`,
+  operationId: "getLegalFacts",
   summary: "Retention facts and the data-source registry for the privacy and attributions pages",
   responses: {
     200: {
       description: "Facts",
       content: { "application/json": { schema: LegalSchema } },
+    },
+    // The app's error handler (M3-01 contract: every operation names its problem+json answer).
+    500: {
+      description: "Internal Server Error",
+      content: { "application/problem+json": { schema: ProblemSchema } },
     },
   },
 });

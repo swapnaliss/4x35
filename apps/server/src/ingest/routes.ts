@@ -72,6 +72,7 @@ const RejectedProblem = z.object({
 const upload = createRoute({
   method: "post",
   path: `${API_PREFIX}/workspaces/{id}/batches`,
+  operationId: "uploadBatch",
   summary:
     "Upload a CSV (≤ 10 MB, ≤ 20,000 data rows; UTF-8, UTF-16 with BOM, Windows-1252, ISO-8859-1 or Shift_JIS) or an .xlsx workbook (its first sheet with a header row; .xls, .xlsb, .xlsm and .ods answer 415 with a problem type each) as a master-list batch, or a UTF-8 pain.001.001.03/.09/.12 file or an MT101 file (fields 50a/59a, ≤ 20,000 parties) as a payment-file batch, checked against core-minimal@0.1.0",
   request: {
@@ -116,6 +117,7 @@ const upload = createRoute({
 const list = createRoute({
   method: "get",
   path: `${API_PREFIX}/workspaces/{id}/batches`,
+  operationId: "listBatches",
   summary: "The workspace's batches, newest first",
   request: { params: Params },
   responses: {
@@ -239,7 +241,7 @@ export function registerIngestRoutes(app: OpenAPIHono<AppEnv>, deps: { db: Datab
       ] as const,
     },
     async (c) => {
-      const { workspaceId, userId } = callerOf(c);
+      const { workspaceId, userId, actor } = callerOf(c);
       const contentType = c.req.header("content-type") ?? "";
       if (!contentType.startsWith("multipart/form-data")) {
         return problem(c, 415, "Send the file as multipart/form-data in the field `file`.");
@@ -289,6 +291,7 @@ export function registerIngestRoutes(app: OpenAPIHono<AppEnv>, deps: { db: Datab
       const r = await ingestUpload(db, {
         workspaceId,
         userId,
+        actor,
         bytes,
         form,
         fileName,

@@ -145,25 +145,36 @@ export function clientIp(c: Context, hops: number): string {
 }
 
 /**
- * Per-user limit on every authenticated API request (300/min). Runs after `authorize`, so
- * `c.var.userId` is the session's user; public routes (no user) pass through.
+ * Who a limit counts against (ADR 0005: per user and per token): `token:<id>` for a bearer request
+ * (M3-01), `user:<id>` for a session; undefined when the request has neither.
+ */
+export function limitSubject(c: Context): string | undefined {
+  const v = c.var as { userId?: string; token?: { id: string } };
+  if (v.token !== undefined) return `token:${v.token.id}`;
+  if (v.userId !== undefined) return `user:${v.userId}`;
+  return undefined;
+}
+
+/**
+ * Per-user and per-token limit on every authenticated API request (300/min). Runs after
+ * `authorize`, so the caller is resolved; public routes (no caller) pass through.
  */
 export function apiRateLimit(db: Database): MiddlewareHandler {
   return async (c, next) => {
-    const userId = (c.var as { userId?: string }).userId;
-    if (userId === undefined || !c.req.path.startsWith("/api/")) return next();
-    const refused = await enforce(c, db, [{ limit: LIMITS.api, subject: `user:${userId}` }]);
+    const subject = limitSubject(c);
+    if (subject === undefined || !c.req.path.startsWith("/api/")) return next();
+    const refused = await enforce(c, db, [{ limit: LIMITS.api, subject }]);
     if (refused) return refused;
     await next();
   };
 }
 
-/** Per-user upload limit (10/min), as route middleware on the upload route. */
+/** Per-user and per-token upload limit (10/min), as route middleware on the upload route. */
 export function uploadRateLimit(db: Database): MiddlewareHandler {
   return async (c, next) => {
-    const userId = (c.var as { userId?: string }).userId;
-    if (userId === undefined) return problem(c, 401, "Sign in to continue.");
-    const refused = await enforce(c, db, [{ limit: LIMITS.upload, subject: `user:${userId}` }]);
+    const subject = limitSubject(c);
+    if (subject === undefined) return problem(c, 401, "Sign in to continue.");
+    const refused = await enforce(c, db, [{ limit: LIMITS.upload, subject }]);
     if (refused) return refused;
     await next();
   };

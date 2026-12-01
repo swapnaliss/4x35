@@ -24,6 +24,7 @@ const ExportSchema = z
 const create = createRoute({
   method: "post",
   path: `${API_PREFIX}/workspaces/{id}/batches/{batchId}/exports`,
+  operationId: "createExports",
   summary: "Export the original file (unchanged) and the findings CSV",
   request: { params: BatchParams },
   responses: {
@@ -38,6 +39,7 @@ const create = createRoute({
 const download = createRoute({
   method: "get",
   path: `${API_PREFIX}/workspaces/{id}/batches/{batchId}/exports/{exportId}`,
+  operationId: "downloadExport",
   summary: "Download one export's bytes",
   request: { params: BatchParams.extend({ exportId: z.uuid() }) },
   responses: {

@@ -23,6 +23,7 @@ const DeadLetterSchema = z
 const route = createRoute({
   method: "get",
   path: `${API_PREFIX}/workspaces/{id}/admin/dead-letters`,
+  operationId: "listDeadLetters",
   summary: "Dead-lettered jobs of this workspace's batches, newest first (owner)",
   request: {
     params: z.object({ id: z.uuid() }),

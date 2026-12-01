@@ -135,10 +135,16 @@ export interface WorkspaceRepositories {
       prefix: string;
       tokenHash: string;
       scopes?: string[];
+      expiresAt?: Date | null;
       createdBy?: string | null;
     }): Promise<ApiTokenRow>;
     get(id: string): Promise<ApiTokenRow | undefined>;
     list(): Promise<ApiTokenRow[]>;
+    /**
+     * Sets `revoked_at` on a token of this workspace that is not revoked yet (M3-01). Returns the
+     * revoked row, or undefined (not here, or already revoked).
+     */
+    revoke(id: string, at: Date): Promise<ApiTokenRow | undefined>;
   };
   readonly batches: {
     insert(v: ScopedBatchInsert): Promise<BatchRow>;
@@ -434,6 +440,22 @@ export function forWorkspace(ctx: WorkspaceContext, db: Executor): WorkspaceRepo
           .from(apiTokens)
           .where(eq(apiTokens.workspaceId, ws))
           .orderBy(desc(apiTokens.createdAt)),
+      revoke: async (id, at) =>
+        isUuid(id)
+          ? first(
+              await db
+                .update(apiTokens)
+                .set({ revokedAt: at })
+                .where(
+                  and(
+                    eq(apiTokens.id, id),
+                    eq(apiTokens.workspaceId, ws),
+                    isNull(apiTokens.revokedAt),
+                  ),
+                )
+                .returning(),
+            )
+          : undefined,
     },
 
     batches: {

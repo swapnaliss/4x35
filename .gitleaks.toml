@@ -4,9 +4,10 @@ title = "4x35 gitleaks config"
 [extend]
 useDefault = true
 
-# API tokens issued by 4x35 carry the `4x35_` prefix (ADR 0013).
+# API tokens issued by 4x35 carry the `4x35_` prefix (ADR 0013): `4x35_` + 43 base62 characters
+# (M3-01). 32 characters after the prefix are enough to flag one, unanchored.
 [[rules]]
 id = "4x35-api-token"
 description = "4x35 API token"
-regex = '''\b4x35_[A-Za-z0-9_-]{16,}'''
+regex = '''4x35_[A-Za-z0-9]{32}'''
 keywords = ["4x35_"]

@@ -637,7 +637,7 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
     const key = "POST /api/v1/workspaces/{id}/echo";
     const matrix: Record<string, RouteClass> = {
       ...AUTHZ_MATRIX,
-      [key]: { access: "owner", workspace: true },
+      [key]: { access: "owner", workspace: true, token: null },
     };
     const echo = new OpenAPIHono<AppEnv>();
     echo.use("*", requestLogging(silentLogger()));

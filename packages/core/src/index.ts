@@ -15,6 +15,7 @@ export {
   quoteCsv,
   unescapeCell,
 } from "./export/escape-cell.js";
+export * from "./identity/scopes.js";
 export * from "./ingest/guard.js";
 export { CHUNK_SIZE, chunk } from "./jobs/chunk.js";
 export { type JsonValue, stableStringify } from "./json.js";

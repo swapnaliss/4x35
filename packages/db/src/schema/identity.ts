@@ -98,6 +98,8 @@ export const apiTokens = pgTable(
     scopes: text("scopes").array().notNull().default(sql`'{}'::text[]`),
     expiresAt: timestamptz("expires_at"),
     revokedAt: timestamptz("revoked_at"),
+    /** The last request authenticated by the token (M3-01): set at most once per UTC day. */
+    lastUsedAt: timestamptz("last_used_at"),
     createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamptz("created_at").notNull().defaultNow(),
   },

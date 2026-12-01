@@ -1,8 +1,9 @@
 // The unscoped identity lookups (ADR 0013, M1-03): what sign-in, session checks, invite accept and
-// password reset need before any workspace is known. These are the only unscoped reads of the
+// password reset need before any workspace is known, and (M3-01) the bearer-token lookup by hash. These are the only unscoped reads of the
 // identity tables; everything that belongs to a workspace goes through `forWorkspace`.
-import { and, asc, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, gt, isNull, lt, or, sql } from "drizzle-orm";
 import {
+  apiTokens,
   invites,
   memberships,
   passwordResets,
@@ -11,6 +12,7 @@ import {
   workspaces,
 } from "../schema/index.js";
 import type {
+  ApiTokenRow,
   Executor,
   InviteRow,
   MembershipRole,
@@ -69,6 +71,17 @@ export interface IdentityRepository {
   lockUsableReset(tokenHash: string): Promise<PasswordResetRow | undefined>;
   markResetUsed(id: string): Promise<void>;
 
+  /**
+   * The API token with this SHA-256 hash, whatever its state (M3-01): the caller checks expiry and
+   * revocation, so a dead token answers 401 like an unknown one.
+   */
+  findApiTokenByHash(tokenHash: string): Promise<ApiTokenRow | undefined>;
+  /**
+   * Sets `last_used_at = now` when it is null or before `dayStart` (compare-and-set). True only for
+   * the one request that moved it: the token's first use of the day.
+   */
+  markApiTokenUsed(id: string, now: Date, dayStart: Date): Promise<boolean>;
+
   /** For `bootstrap:admin`: the oldest non-sandbox workspace, if any. */
   firstWorkspace(): Promise<WorkspaceRow | undefined>;
   createWorkspace(name: string): Promise<WorkspaceRow>;
@@ -115,6 +128,22 @@ export function identityRepository(db: Executor): IdentityRepository {
     touchSession: async (idHash, expiresAt) => {
       await db.update(sessions).set({ expiresAt }).where(eq(sessions.idHash, idHash));
     },
+    findApiTokenByHash: async (tokenHash) =>
+      first(await db.select().from(apiTokens).where(eq(apiTokens.tokenHash, tokenHash))),
+    markApiTokenUsed: async (id, now, dayStart) =>
+      UUID.test(id) &&
+      (
+        await db
+          .update(apiTokens)
+          .set({ lastUsedAt: now })
+          .where(
+            and(
+              eq(apiTokens.id, id),
+              or(isNull(apiTokens.lastUsedAt), lt(apiTokens.lastUsedAt, dayStart)),
+            ),
+          )
+          .returning({ id: apiTokens.id })
+      ).length === 1,
     deleteSession: async (idHash) => {
       await db.delete(sessions).where(eq(sessions.idHash, idHash));
     },

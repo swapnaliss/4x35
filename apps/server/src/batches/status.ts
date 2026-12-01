@@ -35,6 +35,7 @@ const ProgressSchema = z
 const status = createRoute({
   method: "get",
   path: `${API_PREFIX}/workspaces/{id}/batches/{batchId}/status`,
+  operationId: "getBatchStatus",
   summary: "Batch state, record counts by status and job counts",
   request: { params: BatchParams },
   responses: {
