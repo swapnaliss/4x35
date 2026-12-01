@@ -308,6 +308,22 @@ to Kiro's spec (Claude Code), all in `design.md` § As-built notes:
 Unrelated to the hooks, the balance moved by 1.23 between the spec and the agent run (226.60 → 227.83).
 **M3-05 total: within 62.07 credits** (197.28 → 259.35). This is a pool delta and may include a concurrent worker: M3-12 logged the same 197.28 → 226.60 window for its spec, so the two specs shared it and the split is unknown (BL-01 7183592046).
 
+
+### M2-12 · parsers-asia-mideast-brazil spec
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-01 | M2-12 | Spec | One headless `--mode spec` turn (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`) created `.kiro/specs/parsers-asia-mideast-brazil/` from the ticket, ADRs 0007/0008, the never-invent and ISO 20022 steering, the `structuring-core` spec, `parsers/types.ts`, `pipeline.ts`, `chromium.ts`, `proposal.ts`, `elements.ts`, the transform table and the chromium-i18n records for JP IN CN SG HK AE BR. The prompt supplied the implementation decisions: the `GroupParser`/`analyse` shape and why `types.ts` stays unchanged (AC 7), span/transform-only values, the claim set, the shared pre-processing and recognisers, the per-country element mapping with its chromium-i18n and UPU sources (JP ward/city/prefecture/town area and kanji spans, IN PIN/city/state/landmarks, CN district/province/municipality and Han spans, SG `SINGAPORE %Z`/Blk/`#05-12`, HK no postcode and `999077`, AE PO box/emirate, BR CEP transform/`CIDADE - UF`/street/bairro), P-PAR-1..6 with run counts, and the fixture format. Output: EARS `requirements.md` (R1–R16), `design.md` with one mapping table per country and P-PAR-1..P-PAR-6 each with a planted bug, `tasks.md` (24 tasks), `.config.kiro` | CLI 3.8.0 | 32.97 (pool delta, may include a concurrent worker) | 261.43 |
+
+Claude Code implemented the code and tests from the spec's tasks; Kiro wrote the spec. Claude Code drafted `common.ts`
+and the parsers from the same decisions while the Kiro turn was running, so Kiro read some of those files mid-write
+and describes them as existing. Review edits to Kiro's spec (Claude Code) are in `design.md`, "As-built notes
+(M2-12)": the rule ids as built, the JP whole-piece prefecture rule, the IN house-number and qualifier rules, the HK
+locality list and end-of-piece matching, one property file instead of seven, the P-PAR-4 warm-up and single
+re-measure, the planted bugs with their seeds, and the one test edited outside the parser folder. Tasks were ticked
+after the gate passed. **M2-12 total: 32.97 credits** (228.46 → 261.43; a pool delta that may include a concurrent
+worker, BL-01 7183592046).
+
 ### M2-13 · parsers-europe-us spec
 
 | Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
