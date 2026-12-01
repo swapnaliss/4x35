@@ -48,3 +48,16 @@ Recorded so M3-11 and M3-12 have the comparison if the Bedrock route is reopened
 Fact checked against the page text on 2026-11-24: "Because the model providers don't have access
 to those accounts, they don't have access to Amazon Bedrock logs or to customer prompts and
 completions" (Bedrock data protection page).
+
+## Re-read for the privacy notice (M3-12, 2026-12-01)
+
+Before `/privacy` was published, the pages its facts rest on were fetched again with `curl -sSL`
+(not committed) and the quoted text was found in each:
+
+| Page | Retrieved | HTTP | SHA-256 | Text found |
+|---|---|---|---|---|
+| https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data | 2026-12-01 | 200 | `b26c1d9869932287a6adf1c6313fd538844d2335a5aa63d72c087a02addc8277` | "within 30 days of receipt or generation" |
+| https://platform.claude.com/docs/en/manage-claude/data-residency | 2026-12-01 | 200 | `4c8e26ab948a0cbe0d3ce8064a6bc1e9d7ad6b97ae7c039ec5564d0f52787c1e` | `inference_geo` `"global"`: "Default. Inference may run in any available geography for optimal performance and availability." |
+| https://render.com/docs/postgresql-backups | 2026-12-01 | 200 | `2f588cdd81c2c8ef8e603b5a471103532eaf811ab2226e6e1f29ae46107e3780` | point-in-time recovery window: Hobby "Past 3 days", Pro or higher "Past 7 days" |
+
+The 4x35 Render workspace is on Hobby (`docs/runbook.md`), so the notice states a 3-day backup window.

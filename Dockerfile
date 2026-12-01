@@ -22,6 +22,8 @@ COPY tsconfig.base.json tsconfig.json ./
 COPY packages/ packages/
 COPY apps/ apps/
 COPY integrations/ integrations/
+# The web build regenerates the dependency licence list and fails on a non-permissive licence (M3-12).
+COPY scripts/licences.mjs scripts/
 RUN npm run build
 
 # ---- production dependencies only

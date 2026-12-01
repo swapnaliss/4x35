@@ -1084,5 +1084,147 @@
       "adrline_duplicates_structured": "This address line repeats a structured value and was left out.",
       "form_not_allowed_by_pack": "{{pack}} does not list {{form}} form for {{version}}."
     }
+  },
+  "publicPage": {
+    "header": {
+      "home": "4x35, go to sign in"
+    },
+    "footer": {
+      "label": "About this service"
+    },
+    "onThisPage": "On this page",
+    "loading": {
+      "slow": "Still loading. The server is slow to answer."
+    }
+  },
+  "privacy": {
+    "page": {
+      "title": "Privacy",
+      "lastUpdated": "Last updated {{date}}",
+      "intro": "This page explains in plain English what the hosted 4x35 service does with data. It is not legal advice and it is not a contract."
+    },
+    "synthetic": {
+      "title": "Synthetic data only",
+      "body": "The hosted demo holds synthetic data only: made-up suppliers, employees and payments. Do not upload real personal data to it."
+    },
+    "operator": {
+      "title": "Who runs this service",
+      "body": "4x35 is an entry in the Kiroween 2026 hackathon. The developer of 4x35 runs this hosted service and decides how its data is used."
+    },
+    "processed": {
+      "title": "What 4x35 processes",
+      "intro": "4x35 processes two kinds of data:",
+      "uploads": "Files you upload: supplier and employee lists and payment files. They contain names and addresses, which are personal data under the EU GDPR and India's Digital Personal Data Protection (DPDP) Act.",
+      "accounts": "Accounts: your email address, a hash of your password (never the password itself) and your sign-in sessions. These are kept while the account exists."
+    },
+    "purpose": {
+      "title": "Why 4x35 uses it",
+      "body": "4x35 uses this data only to structure addresses into ISO 20022 fields, check them against published rule packs, and let you review and export the result.",
+      "not": "It does not sell data, use it for advertising or build profiles of people."
+    },
+    "retention": {
+      "title": "How long data is kept",
+      "uploads": "Uploads, and everything 4x35 derives from them (records, proposed fields, review decisions, pre-flight results and exports), are deleted by a daily clean-up {{days}} days after upload.",
+      "locked": "A locked batch is kept until it is unlocked. The next daily clean-up then deletes it.",
+      "kept": "After deletion, 4x35 keeps only a fingerprint (a SHA-256 hash) of each uploaded file and counts of what was deleted. The audit log holds these fingerprints and counts, never names or address text.",
+      "sandbox": "Judge sandbox workspaces, which hold synthetic data only, are left out of the clean-up until the end of {{date}} (UTC). After that they are cleaned up like any other workspace.",
+      "sandboxEnded": "Judge sandbox workspaces were left out of the clean-up until the end of {{date}} (UTC). They are now cleaned up like any other workspace.",
+      "loading": "Loading the retention settings",
+      "errorTitle": "The retention settings could not be loaded",
+      "errorBody": "The number of days and the sandbox date come from the server, which did not answer. The rest of this page does not depend on it. Try again."
+    },
+    "hosting": {
+      "title": "Where data is stored",
+      "body": "Render hosts the app and its database in Frankfurt, Germany, in the EU.",
+      "backups": "Render keeps database backups for point-in-time recovery over the past 3 days on the current plan. Deleted data can stay in these backups for up to 3 days after it is deleted."
+    },
+    "ai": {
+      "title": "The AI step (optional)",
+      "off": "The AI step is off by default. A workspace owner can switch it on for their workspace.",
+      "sent": "When it is on, address text from that workspace, which can include names, is sent to Anthropic through the Anthropic API (Claude models). Anthropic acts as a sub-processor.",
+      "returns": "Anthropic returns labels and positions in that text only. 4x35 never takes a value from the reply: every proposed field still comes from your own text, and a person reviews it.",
+      "region": "Anthropic may process the text in any region it uses, not only in the EU.",
+      "retention": "Anthropic deletes API inputs and outputs within 30 days of receipt, under its published policy.",
+      "policyLink": "Read Anthropic's data retention article on privacy.claude.com"
+    },
+    "cookies": {
+      "title": "Cookies",
+      "session": "4x35 sets one cookie, {{cookie}}, when you sign in. It keeps you signed in, so it is strictly necessary. It expires after 12 hours without use, and after 7 days at most.",
+      "none": "There are no analytics, tracking or advertising cookies, so there is no cookie banner."
+    },
+    "rights": {
+      "title": "Your rights",
+      "ask": "You can ask for a copy of your personal data, or ask for it to be corrected or deleted. Use the contact below and say which account or workspace it concerns.",
+      "uploads": "Uploads are also deleted automatically by the daily clean-up described above. The app has no control to delete an upload sooner."
+    },
+    "contact": {
+      "title": "Contact",
+      "body": "For any privacy question or request, open an issue on the 4x35 repository on GitHub. Issues are public, so do not put personal data in them.",
+      "link": "Open an issue on GitHub"
+    }
+  },
+  "attributions": {
+    "page": {
+      "title": "Attributions",
+      "intro": "4x35 is open source under the Apache License 2.0. It uses the data and software below under their licences."
+    },
+    "sources": {
+      "title": "Data sources",
+      "intro": "Datasets and schemas 4x35 reads to detect countries, look up postcodes and towns, validate files and check rule packs.",
+      "loading": "Loading the data sources",
+      "errorTitle": "The data sources could not be loaded",
+      "empty": "The server listed no data sources. That is a fault: every dataset 4x35 uses should appear here. Please report it using the contact on the Privacy page."
+    },
+    "source": {
+      "publisher": "Publisher",
+      "licence": "Licence",
+      "distribution": "Distribution",
+      "retrieved": "Retrieved",
+      "usedFor": "Used for",
+      "sourceLink": "Open the source site",
+      "sourceLinkName": "Open the source site for {{name}}",
+      "licenceLink": "Read the licence on its site",
+      "licenceLinkName": "Read the licence on its site, for {{name}}"
+    },
+    "licence": {
+      "ccBy4": "CC BY 4.0",
+      "japanPost": "Japan Post terms: no copyright is claimed on the postcode data, and it may be redistributed freely.",
+      "iso20022Unstated": "Licence not stated where retrieved. The files are downloaded at build time and not redistributed.",
+      "unknown": "{{id}} (see the licence link)"
+    },
+    "distribution": {
+      "committed": "Snapshot included in the repository, unmodified",
+      "fetchedAtSeed": "Downloaded when the database is seeded; not redistributed",
+      "fetchedAtBuild": "Downloaded at build time; not redistributed",
+      "unknown": "Not described here ({{id}})"
+    },
+    "usedFor": {
+      "countryDetection": "Country detection and address formats",
+      "postcodeLookup": "Postcode and town lookup",
+      "japanAddresses": "Japanese address romanisation and lookup",
+      "schemaValidation": "pain.001 schema validation",
+      "rulePacks": "Rule pack checks",
+      "unknown": "Other ({{id}})"
+    },
+    "packs": {
+      "title": "Bank rule packs",
+      "text": "Bank and scheme names appear as text only. 4x35 shows no bank logos.",
+      "encoded": "Rules are encoded from public usage guides; no guide text is copied. Each pack names its source and the date it was retrieved.",
+      "results": "Every result names the pack and version it was checked against, in the form \"checked against pack@version\". 4x35 does not say what a bank will do with a file, and it does not certify compliance.",
+      "swift": "Swift has not set a new date for ending unstructured addresses, so 4x35 shows no cutover date."
+    },
+    "software": {
+      "title": "Open-source software",
+      "intro": "The production build of 4x35 includes {{count}} open-source packages. Each is used under its own licence.",
+      "summaryCaption": "Packages by licence",
+      "licenceColumn": "Licence",
+      "countColumn": "Packages",
+      "showAll": "Show all {{count}} packages",
+      "tableCaption": "Production packages, with version and licence",
+      "package": "Package",
+      "version": "Version",
+      "cardVersion": "Version {{version}}",
+      "generated": "This list is generated from the installed packages when the app is built."
+    }
   }
 }

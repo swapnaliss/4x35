@@ -102,6 +102,10 @@ for el in StrtNm BldgNb BldgNm Flr PstBx Room PstCd TwnNm TwnLctnNm DstrctNm Ctr
 done
 # 4x35: licence and attribution must exist (OSI licence + CC-BY data notice).
 for f in LICENSE NOTICE; do [ -f "$f" ] || { echo "landing-checks: $f missing" >&2; exit 1; }; done
+# 4x35 (M3-12): production dependency licences are all permissive and the generated list is current.
+if [ -f scripts/licences.mjs ]; then
+  node scripts/licences.mjs --check
+fi
 # 4x35: rule packs validate against their schema (created by M2-06).
 if [ -f packages/rulepacks/package.json ]; then
   npm run validate -w packages/rulepacks --if-present

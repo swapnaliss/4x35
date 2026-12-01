@@ -121,8 +121,35 @@ export async function sendJson<T>(path: string, body?: unknown, method = "POST")
   return (res.status === 204 ? undefined : await res.json()) as T;
 }
 
+/** A third-party data source (`GET /api/v1/legal`, core `DATA_SOURCES`, M3-12). */
+export interface DataSource {
+  id: string;
+  aliases: string[];
+  name: string;
+  publisher: string;
+  url: string;
+  licence: "CC-BY-4.0" | "japan-post-terms" | "iso20022-unstated";
+  licenceUrl: string;
+  distribution: "committed" | "fetched-at-seed" | "fetched-at-build";
+  retrieved: string;
+  usedBy: (
+    | "countryDetection"
+    | "postcodeLookup"
+    | "japanAddresses"
+    | "schemaValidation"
+    | "rulePacks"
+  )[];
+}
+
+/** The public facts of the privacy and attributions pages: the purge's constants and the registry. */
+export interface Legal {
+  retention: { days: number; sandboxProtectedUntil: string; auditKeepsHashesOnly: true };
+  sources: DataSource[];
+}
+
 export const api = {
   me: () => getJson<Me>("/api/v1/me"),
+  legal: () => getJson<Legal>("/api/v1/legal"),
   login: (email: string, password: string) =>
     sendJson<Me>("/api/v1/auth/login", { email, password }),
   logout: () => sendJson<void>("/api/v1/auth/logout"),

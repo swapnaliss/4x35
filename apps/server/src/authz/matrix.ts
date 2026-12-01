@@ -23,6 +23,9 @@ export const AUTHZ_MATRIX: Readonly<Record<string, RouteClass>> = {
   "GET /healthz": { access: "public", workspace: false },
   "GET /readyz": { access: "public", workspace: false },
 
+  // Privacy and attributions pages (M3-12): retention facts and the data-source registry.
+  "GET /api/v1/legal": { access: "public", workspace: false },
+
   // Identity (M1-03).
   "POST /api/v1/auth/login": { access: "public", workspace: false },
   "POST /api/v1/auth/logout": { access: "session", workspace: false },

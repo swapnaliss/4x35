@@ -5,8 +5,10 @@ import { Shell } from "./app/Shell";
 import { PageHeading } from "./app/ui";
 import { useT } from "./i18n";
 import { AcceptInvitePage } from "./routes/accept-invite";
+import { AttributionsPage } from "./routes/attributions";
 import { BatchStatusPage } from "./routes/batch-status";
 import { HealthReportPage } from "./routes/health-report";
+import { PrivacyPage } from "./routes/privacy";
 import { SignInPage } from "./routes/sign-in";
 import { CreateWorkspacePage, HomeRedirect, WorkspacePage } from "./routes/workspace";
 
@@ -44,6 +46,17 @@ const invite = createRoute({
   path: "/invite",
   component: AcceptInvitePage,
 });
+// Public pages (M3-12): no session, outside the shell.
+const privacy = createRoute({
+  getParentRoute: () => root,
+  path: "/privacy",
+  component: PrivacyPage,
+});
+const attributions = createRoute({
+  getParentRoute: () => root,
+  path: "/attributions",
+  component: AttributionsPage,
+});
 const home = createRoute({ getParentRoute: () => root, path: "/", component: HomeRedirect });
 const newWorkspace = createRoute({
   getParentRoute: () => root,
@@ -69,6 +82,8 @@ const report = createRoute({
 const routeTree = root.addChildren([
   signIn,
   invite,
+  privacy,
+  attributions,
   home,
   newWorkspace,
   workspace,

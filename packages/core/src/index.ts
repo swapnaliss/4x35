@@ -4,6 +4,7 @@
  */
 export const WORKSPACE = "@4x35/core";
 
+export * from "./attribution/sources.js";
 export * from "./elements.js";
 export * from "./entities/index.js";
 export {

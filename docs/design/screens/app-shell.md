@@ -26,8 +26,9 @@ batch stepper (inside a batch), main content, footer.
   tooltip), and a count where useful ("Review 41 left").
 - **Batches home main**: a one-line statement and a three-sentence "How it works" strip, then the
   batches table, then the primary action "Upload a file".
-- **Footer** (muted, `--text-xs`): "Uploads are deleted after 30 days." Links: Attributions,
-  Privacy (pages built in later tickets), app version and commit.
+- **Footer** (muted, `--text-xs`): "Uploads are deleted after 30 days." A `nav` with links to
+  `/privacy` and `/attributions` (shared with the public pages and sign-in; see
+  [`privacy-and-attributions.md`](privacy-and-attributions.md)), app version and commit.
 
 ### 375
 
@@ -294,7 +295,10 @@ Every signed-in route first reads `GET /api/v1/me` (email, memberships with work
   `reviewed` and `exported` do not appear in M1.
 - **Polling**: the list polls every 3 s while any row is `running` and the tab is visible; a row's
   move to `review` or `fail` is announced once, politely.
-- **Footer**: `appShell.footer.retention` and `appShell.footer.version`.
+- **Footer**: `appShell.footer.retention`, then the footer links to `/privacy` and `/attributions`
+  (`appShell.footer.privacy`, `appShell.footer.attributions`; added by M3-12, see
+  [`privacy-and-attributions.md`](privacy-and-attributions.md#frame-both-pages)), then
+  `appShell.footer.version`.
 
 ### Deferred
 
@@ -307,7 +311,6 @@ Every signed-in route first reads `GET /api/v1/me` (email, memberships with work
   `prefers-color-scheme`; both themes must pass contrast.
 - Columns File, Kind, Pack and form, Uploaded by; "Load more" pagination: with the file
   name and other formats (M2-01, M2-02, M2-05).
-- Attributions and Privacy footer links: with their pages (M3-12).
 - Offline banner: keep it if cheap (`navigator.onLine` events); otherwise a later ticket. Not
   required for M1-07 acceptance (M3-10 at the latest).
 
