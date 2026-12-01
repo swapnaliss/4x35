@@ -6,10 +6,12 @@ Ticket M3-06 (issue #55, ADR 0020, ADR 0009) builds the dataset part of the accu
 
 Implementation language: TypeScript 6.0.x on Node 24, ESM, strict, no `any`, Biome, vitest 5.1.0 and fast-check 4.10.2 (as fixed by the design and the tech steering).
 
+Amended 2026-12-01 (owner decision, issue #55 comment 7315889692): Claude drafts the labels instead of the Owner labelling by hand. Group 11 records this. The independence rule is in the design amendment of the same date.
+
 Two kinds of tasks appear here:
 
-- **Worker tasks** write code, tests, drafted candidates, and log rows with an empty resolution.
-- **OWNER tasks** (group 11) are done by the human Owner. A worker never writes a label, never writes a resolution in `review-log.md`, and never commits `v1/gold.jsonl` before the Owner has labelled.
+- **Worker tasks** write code, tests, drafted candidates, and log rows with an empty resolution. In group 11 the worker (Claude) also drafts the labels, imports them with `--labelled-by claude-draft`, and writes the review-log resolutions.
+- **OWNER task** (11.4) is done by the human Owner: review the Claude draft and confirm on issue #55. A worker never writes `labelledBy: owner`, and never commits `v1/gold.jsonl` before task 11.1 has produced the labels.
 
 Every task stays under `evals/hand-labelled/` (plus this spec directory). Hot files (`package-lock.json`, `packages/db/src/schema/*`, `.github/workflows/*`, `render.yaml`, `drizzle/`, `packages/core/src/provenance.ts`, `packages/rulepacks/schema.ts`) are not touched. No new npm dependency is added.
 
@@ -215,28 +217,32 @@ Every task stays under `evals/hand-labelled/` (plus this spec directory). Hot fi
   - Write `evals/hand-labelled/README.md`: how the set is made and that the Owner labels it, the template separation from the Synth_Templates, that the Labelling_Sheet is not committed, the default seed, the Apache-2.0 licence for the labels and the GeoNames CC-BY 4.0 credit. List chromium-i18n and Japan Post as inputs and flag the licence wording for the Owner (design M8). Leave the n-per-country table as a marked placeholder until task 12.1. Write no accuracy number.
   - _Requirements: R5.4, R12.1, R12.2, R12.4_
 
-- [ ] 11. OWNER tasks: label, import, resolve, confirm (not worker tasks)
-  Workers must not do these and must never write labels or resolutions.
+- [ ] 11. Label drafting (Claude, owner decision 7315889692) and owner review
+  Decision of 2026-12-01 on issue #55: Claude drafts the labels. Tasks 11.1 to 11.3 are worker tasks. Task 11.4 is the Owner's.
 
-  - [ ] 11.1 OWNER: export the sheet and label at least 150 records
-    - Run `export-sheet` to write `$TMPDIR/labelling-sheet.xlsx` (outside git). Fill the expected values for both forms, `must_stay_empty`, `dataset_elements` and notes. Mark candidates to skip in `drop`. Label at least 150 records so that coverage holds (at least 6 per Parser_Country, at least 5 Other_Countries).
+  - [ ] 11.1 Claude drafts labels
+    - Export the sheet with `export-sheet.ts` to `$TMPDIR/labelling-sheet.xlsx` (outside git). Label from `v1/candidates.csv` and the written rules only: the sheet's Instructions and Columns sheets, `evals/hand-labelled/README.md`, `schema.ts`, ADR 0008, ADR 0009 and the pain.001.001.09 lengths.
+    - Independence rule: never run or read the 4x35 structuring pipeline, its parsers (`packages/core`, the address code in `packages/formats`), its datasets (GeoNames, Japan Post), the MCP `structure_address` tool, or any of their outputs or test goldens.
+    - `dataset_elements` stays empty. Copy values as written. The only transforms are country name to alpha-2, upper case, postcode normalisation and Latin-ASCII folding. Use `must_stay_empty` where a value would have to be invented. Drop ambiguous rows with a note.
+    - Write the labels as hand-written per-country label data, placed into the sheet by a script that only copies values. Label at least 150 records so that coverage holds (at least 6 per Parser_Country, at least 5 Other_Countries).
     - _Requirements: R5.1, R5.2, R10.1, R10.2_
 
-  - [ ] 11.2 OWNER: run `import-labels` to produce `v1/gold.jsonl`
-    - Run the importer on the filled sheet, fix any rejected row (row number and reason are printed), and commit `v1/gold.jsonl`.
+  - [ ] 11.2 Import the labels as `claude-draft`
+    - Run `import-labels` with `--labelled-by claude-draft` (never `owner`) on the filled sheet to produce `v1/gold.jsonl`. Fix any rejected row (row number and reason are printed), then commit `v1/gold.jsonl`.
     - _Requirements: R6.1, R6.2, R10.1_
 
-  - [ ] 11.3 OWNER: resolve every flag in `review-log.md`
-    - Run `check-gold --write-log` to append unresolved flags, then write each resolution yourself. Repeat until `check-gold --stats` prints `open flags: 0` and `coverage: met`.
+  - [ ] 11.3 Resolve every flag in `review-log.md`
+    - Run `check-gold --write-log` to append unresolved flags. For each flag, either fix the label and re-import, or write a resolution that states the rule. Use a `*` glob only for a genuine class of cases. Repeat until `check-gold --stats` prints `coverage: met` and `open flags: 0`.
     - _Requirements: R9.1, R9.2, R9.3, R9.4, R9.7, R10.3_
 
-  - [ ] 11.4 OWNER: post the confirmation comment on issue #55
-    - Post a comment on issue #55 confirming you labelled the set.
-    - _Requirements: R10.6_
+  - [ ] 11.4 OWNER: review the draft and confirm on issue #55
+    - Review the draft (all rows, or a stated sample) and post a comment on issue #55 confirming the review and naming the scope reviewed. Reviewed rows may become `labelledBy: claude-draft+owner-reviewed`. That is a re-import, recorded in `review-log.md`.
+    - _Requirements: R10.6 (amended 2026-12-01)_
 
 - [ ] 12. Worker closing steps after the Owner is done (M3-06)
-  - [ ] 12.1 Fill the README n-per-country table
-    - Run `check-gold --stats` on the Owner's `gold.jsonl` and copy the per-country table into `README.md` verbatim. Do not edit labels or the review log. Run the full `evals/hand-labelled` test suite, including `gold-file.test.ts`, and report the result.
+  - [ ] 12.1 Fill the README n-per-country table and disclose the labelling
+    - Update the README "Who labels it" section to disclose that the set is Claude-drafted (Opus 5.5) from the written rules. State the known limit: the M2-14 LLM labeller is also a Claude model, so accuracy for LLM-assisted structuring on this set is agreement with a Claude-drafted reference, not human ground truth. The deterministic pipeline is unaffected. Also state the Owner's review scope once task 11.4 is done.
+    - Run `check-gold --stats` on `gold.jsonl` and copy the per-country table into `README.md` verbatim. Do not edit labels or the review log. Run the full `evals/hand-labelled` test suite, including `gold-file.test.ts`, and report the result.
     - _Requirements: R10.4, R12.3_
 
 - [ ] 13. Final checkpoint - ensure all tests pass
@@ -249,7 +255,7 @@ Every task stays under `evals/hand-labelled/` (plus this spec directory). Hot fi
 - Each property task records a planted bug with its counterexample and seed in its Evidence line before the real code is restored. A task marked `[x]` without a recorded counterexample and seed is not accepted.
 - Task 1.2 and any change to a vitest include, a tsconfig path or an npm workspace entry needs coordination with the owner of the hot files. A workspace entry changes `package-lock.json` and is not made here.
 - Task 6.1 gates 6.2. If the SheetJS zip API differs, stop and report. No dependency is added.
-- No `gold.jsonl` is committed by a worker. Only the Owner's task 11.2 commits it.
+- Labels are Claude-drafted (owner decision 2026-12-01, issue #55 comment 7315889692) with `labelledBy: claude-draft`, never `owner`. Task 11.2 commits `v1/gold.jsonl`, not earlier tasks. The drafter must follow the independence rule in task 11.1. The Owner's task 11.4 is a review of the draft.
 - Scoring and the report are out of scope (M3-07).
 
 ## Task Dependency Graph

@@ -537,3 +537,11 @@ Why the strength holds: the old test was the composition *file layer ∘ mapping
 ## Scoring and report (M3-07)
 
 Reserved for M3-07. This section holds no design yet. M3-07 adds the scoring and report design here, with the properties P-ACC-1 and P-ACC-2.
+
+## Amendment 2026-12-01: Claude-drafted labels
+
+The Owner decided (issue #55, comment 7315889692) that Claude drafts the labels. Gold_Records carry `labelledBy: claude-draft`. The Owner reviews the draft; reviewed rows may be re-imported as `claude-draft+owner-reviewed`, and the re-import is recorded in the Review_Log. The exporter, importer, checker and schema are unchanged except that the importer takes `--labelled-by`.
+
+**Independence rule.** The drafter labels from `v1/candidates.csv` and the written rules only: the sheet's Instructions and Columns sheets, `evals/hand-labelled/README.md`, `schema.ts`, ADR 0008, ADR 0009 and the pain.001.001.09 lengths. It never runs or reads the 4x35 structuring pipeline, its parsers (`packages/core`, the address code in `packages/formats`), its datasets (GeoNames, Japan Post), the MCP `structure_address` tool, or any of their outputs or test goldens. Otherwise the gold set would agree with the parser by construction. `dataset_elements` stays empty. Values are copied as written. The only transforms are country name to alpha-2, upper case, postcode normalisation and Latin-ASCII folding. Where a value would have to be invented, the element goes in `must_stay_empty`. Ambiguous rows are dropped with a note.
+
+**Disclosure.** The README "Who labels it" section states that the set is Claude-drafted (Opus 5.5) from the written rules. Known limit: the M2-14 LLM labeller is also a Claude model, so accuracy for LLM-assisted structuring on this set is agreement with a Claude-drafted reference, not human ground truth. The deterministic pipeline is unaffected.
