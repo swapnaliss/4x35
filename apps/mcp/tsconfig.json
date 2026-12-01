@@ -3,8 +3,19 @@
   "compilerOptions": {
     "composite": true,
     "rootDir": "src",
-    "outDir": "dist",
-    "types": []
+    "outDir": "dist/lib",
+    "types": ["node"]
   },
-  "include": ["src"]
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../../packages/core"
+    },
+    {
+      "path": "../../packages/formats"
+    },
+    {
+      "path": "../../packages/rulepacks"
+    }
+  ]
 }
