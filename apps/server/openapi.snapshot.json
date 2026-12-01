@@ -28,16 +28,10 @@
               },
               "auditKeepsHashesOnly": {
                 "type": "boolean",
-                "enum": [
-                  true
-                ]
+                "enum": [true]
               }
             },
-            "required": [
-              "days",
-              "sandboxProtectedUntil",
-              "auditKeepsHashesOnly"
-            ]
+            "required": ["days", "sandboxProtectedUntil", "auditKeepsHashesOnly"]
           },
           "sources": {
             "type": "array",
@@ -46,10 +40,7 @@
             }
           }
         },
-        "required": [
-          "retention",
-          "sources"
-        ]
+        "required": ["retention", "sources"]
       },
       "DataSource": {
         "type": "object",
@@ -75,11 +66,7 @@
           },
           "licence": {
             "type": "string",
-            "enum": [
-              "CC-BY-4.0",
-              "japan-post-terms",
-              "iso20022-unstated"
-            ]
+            "enum": ["CC-BY-4.0", "japan-post-terms", "iso20022-unstated"]
           },
           "licenceUrl": {
             "type": "string",
@@ -87,11 +74,7 @@
           },
           "distribution": {
             "type": "string",
-            "enum": [
-              "committed",
-              "fetched-at-seed",
-              "fetched-at-build"
-            ]
+            "enum": ["committed", "fetched-at-seed", "fetched-at-build"]
           },
           "retrieved": {
             "type": "string",
@@ -140,11 +123,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "type",
-          "title",
-          "status"
-        ]
+        "required": ["type", "title", "status"]
       },
       "Me": {
         "type": "object",
@@ -160,10 +139,7 @@
                 "type": "string"
               }
             },
-            "required": [
-              "id",
-              "email"
-            ]
+            "required": ["id", "email"]
           },
           "memberships": {
             "type": "array",
@@ -179,32 +155,20 @@
                 },
                 "role": {
                   "type": "string",
-                  "enum": [
-                    "owner",
-                    "reviewer"
-                  ]
+                  "enum": ["owner", "reviewer"]
                 },
                 "isSandbox": {
                   "type": "boolean"
                 }
               },
-              "required": [
-                "workspaceId",
-                "workspaceName",
-                "role",
-                "isSandbox"
-              ]
+              "required": ["workspaceId", "workspaceName", "role", "isSandbox"]
             }
           },
           "csrfToken": {
             "type": "string"
           }
         },
-        "required": [
-          "user",
-          "memberships",
-          "csrfToken"
-        ]
+        "required": ["user", "memberships", "csrfToken"]
       },
       "IssuedToken": {
         "type": "object",
@@ -220,11 +184,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "token",
-          "expiresAt"
-        ]
+        "required": ["id", "token", "expiresAt"]
       },
       "IssuedApiToken": {
         "allOf": [
@@ -239,9 +199,7 @@
                 "description": "The token. Shown in this response only."
               }
             },
-            "required": [
-              "token"
-            ]
+            "required": ["token"]
           }
         ]
       },
@@ -260,42 +218,24 @@
             "type": "array",
             "items": {
               "type": "string",
-              "enum": [
-                "batches:upload",
-                "batches:read_summary",
-                "records:read",
-                "records:edit"
-              ]
+              "enum": ["batches:upload", "batches:read_summary", "records:read", "records:edit"]
             }
           },
           "status": {
             "type": "string",
-            "enum": [
-              "active",
-              "expired",
-              "revoked"
-            ]
+            "enum": ["active", "expired", "revoked"]
           },
           "createdAt": {
             "type": "string"
           },
           "expiresAt": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "lastUsedAt": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "revokedAt": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           }
         },
         "required": [
@@ -316,12 +256,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "enum": [
-                "batches:upload",
-                "batches:read_summary",
-                "records:read",
-                "records:edit"
-              ]
+              "enum": ["batches:upload", "batches:read_summary", "records:read", "records:edit"]
             },
             "minItems": 1,
             "maxItems": 4,
@@ -334,9 +269,7 @@
             "default": 30
           }
         },
-        "required": [
-          "scopes"
-        ]
+        "required": ["scopes"]
       },
       "Batch": {
         "type": "object",
@@ -361,10 +294,7 @@
           },
           "form": {
             "type": "string",
-            "enum": [
-              "structured",
-              "hybrid"
-            ]
+            "enum": ["structured", "hybrid"]
           },
           "pack": {
             "type": "object",
@@ -376,19 +306,13 @@
                 "type": "string"
               }
             },
-            "required": [
-              "id",
-              "version"
-            ]
+            "required": ["id", "version"]
           },
           "sha256": {
             "type": "string"
           },
           "fileName": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "size": {
             "type": "integer"
@@ -397,10 +321,7 @@
             "type": "integer"
           },
           "failureReason": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "createdAt": {
             "type": "string"
@@ -477,18 +398,10 @@
                 "type": "integer"
               }
             },
-            "required": [
-              "queued",
-              "active",
-              "failed",
-              "dead"
-            ]
+            "required": ["queued", "active", "failed", "dead"]
           }
         },
-        "required": [
-          "records",
-          "jobs"
-        ]
+        "required": ["records", "jobs"]
       },
       "HealthReport": {
         "type": "object",
@@ -502,10 +415,7 @@
           },
           "form": {
             "type": "string",
-            "enum": [
-              "structured",
-              "hybrid"
-            ]
+            "enum": ["structured", "hybrid"]
           },
           "pack": {
             "type": "object",
@@ -523,12 +433,7 @@
                 "type": "string"
               }
             },
-            "required": [
-              "id",
-              "version",
-              "ref",
-              "description"
-            ]
+            "required": ["id", "version", "ref", "description"]
           },
           "checkedAgainst": {
             "type": "string"
@@ -552,12 +457,7 @@
                 "type": "integer"
               }
             },
-            "required": [
-              "records",
-              "checked",
-              "pass",
-              "fail"
-            ]
+            "required": ["records", "checked", "pass", "fail"]
           },
           "byCountry": {
             "type": "array",
@@ -565,10 +465,7 @@
               "type": "object",
               "properties": {
                 "country": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": ["string", "null"]
                 },
                 "records": {
                   "type": "integer"
@@ -580,12 +477,7 @@
                   "type": "integer"
                 }
               },
-              "required": [
-                "country",
-                "records",
-                "pass",
-                "fail"
-              ]
+              "required": ["country", "records", "pass", "fail"]
             }
           },
           "byCheck": {
@@ -603,11 +495,7 @@
                   "type": "integer"
                 }
               },
-              "required": [
-                "ruleId",
-                "description",
-                "records"
-              ]
+              "required": ["ruleId", "description", "records"]
             }
           }
         },
@@ -632,10 +520,7 @@
           },
           "kind": {
             "type": "string",
-            "enum": [
-              "original",
-              "findings-csv"
-            ]
+            "enum": ["original", "findings-csv"]
           },
           "sha256": {
             "type": "string"
@@ -647,13 +532,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "kind",
-          "sha256",
-          "size",
-          "at"
-        ]
+        "required": ["id", "kind", "sha256", "size", "at"]
       },
       "DeadLetter": {
         "type": "object",
@@ -665,10 +544,7 @@
             "type": "string"
           },
           "batchId": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "uuid"
           },
           "attempts": {
@@ -681,14 +557,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "kind",
-          "jobId",
-          "batchId",
-          "attempts",
-          "errorClass",
-          "deadAt"
-        ]
+        "required": ["kind", "jobId", "batchId", "attempts", "errorClass", "deadAt"]
       }
     },
     "parameters": {},
@@ -757,10 +626,7 @@
                     "maxLength": 1024
                   }
                 },
-                "required": [
-                  "email",
-                  "password"
-                ]
+                "required": ["email", "password"]
               }
             }
           }
@@ -908,16 +774,10 @@
                   },
                   "role": {
                     "type": "string",
-                    "enum": [
-                      "owner",
-                      "reviewer"
-                    ]
+                    "enum": ["owner", "reviewer"]
                   }
                 },
-                "required": [
-                  "email",
-                  "role"
-                ]
+                "required": ["email", "role"]
               }
             }
           }
@@ -1008,10 +868,7 @@
                     "maxLength": 1024
                   }
                 },
-                "required": [
-                  "token",
-                  "password"
-                ]
+                "required": ["token", "password"]
               }
             }
           }
@@ -1030,16 +887,10 @@
                     },
                     "role": {
                       "type": "string",
-                      "enum": [
-                        "owner",
-                        "reviewer"
-                      ]
+                      "enum": ["owner", "reviewer"]
                     }
                   },
-                  "required": [
-                    "workspaceId",
-                    "role"
-                  ]
+                  "required": ["workspaceId", "role"]
                 }
               }
             }
@@ -1177,10 +1028,7 @@
                     "maxLength": 1024
                   }
                 },
-                "required": [
-                  "token",
-                  "password"
-                ]
+                "required": ["token", "password"]
               }
             }
           }
@@ -1255,15 +1103,10 @@
                 "properties": {
                   "role": {
                     "type": "string",
-                    "enum": [
-                      "owner",
-                      "reviewer"
-                    ]
+                    "enum": ["owner", "reviewer"]
                   }
                 },
-                "required": [
-                  "role"
-                ]
+                "required": ["role"]
               }
             }
           }
@@ -1282,16 +1125,10 @@
                     },
                     "role": {
                       "type": "string",
-                      "enum": [
-                        "owner",
-                        "reviewer"
-                      ]
+                      "enum": ["owner", "reviewer"]
                     }
                   },
-                  "required": [
-                    "userId",
-                    "role"
-                  ]
+                  "required": ["userId", "role"]
                 }
               }
             }
@@ -1456,9 +1293,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "tokens"
-                  ]
+                  "required": ["tokens"]
                 }
               }
             }
@@ -1574,9 +1409,7 @@
                     "maxLength": 100
                   }
                 },
-                "required": [
-                  "name"
-                ]
+                "required": ["name"]
               }
             }
           }
@@ -1598,16 +1431,10 @@
                     },
                     "role": {
                       "type": "string",
-                      "enum": [
-                        "owner"
-                      ]
+                      "enum": ["owner"]
                     }
                   },
-                  "required": [
-                    "id",
-                    "name",
-                    "role"
-                  ]
+                  "required": ["id", "name", "role"]
                 }
               }
             }
@@ -1673,19 +1500,11 @@
                   },
                   "form": {
                     "type": "string",
-                    "enum": [
-                      "structured",
-                      "hybrid"
-                    ]
+                    "enum": ["structured", "hybrid"]
                   },
                   "kind": {
                     "type": "string",
-                    "enum": [
-                      "csv",
-                      "xlsx",
-                      "pain001",
-                      "mt101"
-                    ]
+                    "enum": ["csv", "xlsx", "pain001", "mt101"]
                   }
                 }
               }
@@ -1705,15 +1524,10 @@
                     },
                     "duplicate": {
                       "type": "boolean",
-                      "enum": [
-                        true
-                      ]
+                      "enum": [true]
                     }
                   },
-                  "required": [
-                    "batch",
-                    "duplicate"
-                  ]
+                  "required": ["batch", "duplicate"]
                 }
               }
             }
@@ -1729,9 +1543,7 @@
                       "$ref": "#/components/schemas/Batch"
                     }
                   },
-                  "required": [
-                    "batch"
-                  ]
+                  "required": ["batch"]
                 }
               }
             }
@@ -1807,18 +1619,14 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "about:blank"
-                          ]
+                          "enum": ["about:blank"]
                         },
                         "title": {
                           "type": "string"
                         },
                         "status": {
                           "type": "number",
-                          "enum": [
-                            422
-                          ]
+                          "enum": [422]
                         },
                         "detail": {
                           "type": "string"
@@ -1831,14 +1639,7 @@
                           "type": "string"
                         }
                       },
-                      "required": [
-                        "type",
-                        "title",
-                        "status",
-                        "detail",
-                        "batchId",
-                        "reason"
-                      ]
+                      "required": ["type", "title", "status", "detail", "batchId", "reason"]
                     },
                     {
                       "$ref": "#/components/schemas/Problem"
@@ -1899,9 +1700,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "batches"
-                  ]
+                  "required": ["batches"]
                 }
               }
             }
@@ -1978,10 +1777,7 @@
                       "$ref": "#/components/schemas/BatchProgress"
                     }
                   },
-                  "required": [
-                    "batch",
-                    "progress"
-                  ]
+                  "required": ["batch", "progress"]
                 }
               }
             }
@@ -2126,9 +1922,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "exports"
-                  ]
+                  "required": ["exports"]
                 }
               }
             }
@@ -2294,9 +2088,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "deadLetters"
-                  ]
+                  "required": ["deadLetters"]
                 }
               }
             }

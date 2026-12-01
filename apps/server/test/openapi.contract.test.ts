@@ -3,7 +3,7 @@
  * must declare OpenAPI 3.1, give every operation an operationId and a problem+json error response,
  * and equal the committed `apps/server/openapi.snapshot.json`. An endpoint change without a snapshot
  * update fails here; regenerate with
- *   UPDATE_OPENAPI_SNAPSHOT=1 npm run test -w apps/server -- openapi
+ *   UPDATE_OPENAPI_SNAPSHOT=1 npm run test -w apps/server -- openapi && npx biome format --write apps/server/openapi.snapshot.json
  * and review the diff. No database is touched: the routes are registered, never called (the pool
  * points at a closed port and is never connected).
  */
