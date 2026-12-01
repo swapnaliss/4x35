@@ -2,18 +2,36 @@
   "name": "@4x35/mcp",
   "version": "0.1.0",
   "private": true,
-  "description": "MCP server (placeholder).",
+  "description": "4x35 MCP server (stdio): structure free-text payment addresses and pre-flight pain.001 files against bundled rule packs, locally.",
   "license": "Apache-2.0",
   "type": "module",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    }
+  "engines": {
+    "node": ">=24"
   },
+  "bin": {
+    "4x35-mcp": "dist/server.js"
+  },
+  "files": [
+    "dist/server.js",
+    "dist/packs",
+    "dist/LICENSE",
+    "dist/NOTICE",
+    "README.md"
+  ],
   "scripts": {
-    "build": "tsc -b",
+    "build": "tsc -b && node scripts/bundle.ts && node scripts/bundle-packs.ts",
     "typecheck": "tsc -b test",
     "test": "vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "sax": "1.6.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@4x35/core": "0.1.0",
+    "@4x35/formats": "0.1.0",
+    "@4x35/rulepacks": "0.1.0",
+    "esbuild": "0.28.2"
   }
 }
