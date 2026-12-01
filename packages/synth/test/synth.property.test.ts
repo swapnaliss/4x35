@@ -88,7 +88,7 @@ const ibanOffByOne = (a: string): string =>
     : a;
 
 describe("planted bugs", { timeout: 300_000 }, () => {
-  const failsOn = (p: fc.IRawProperty<[number]>, fcSeed: number) => {
+  const failsOn = (p: fc.IProperty<[number]>, fcSeed: number) => {
     const r = fc.check(p, { numRuns: RUNS, seed: fcSeed });
     expect(r.failed).toBe(true);
     return r;
