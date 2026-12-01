@@ -17,7 +17,12 @@ import {
 } from "@modelcontextprotocol/sdk/client/stdio.js";
 import fc from "fast-check";
 import { afterAll, describe, expect, it } from "vitest";
-import { mcpConfigProblems, mcpServerProblems, validatePower } from "../scripts/validate.ts";
+import {
+  MCP_SCHEMA,
+  mcpConfigProblems,
+  mcpServerProblems,
+  validatePower,
+} from "../scripts/validate.ts";
 
 const POWER = fileURLToPath(new URL("..", import.meta.url));
 const REPO = join(POWER, "..", "..");
@@ -104,6 +109,19 @@ describe("AC 1: npm run validate", () => {
     rmSync(join(noServer, "server"), { recursive: true });
     expect(validatePower(noServer).join("\n")).toMatch(/server\/server\.js" does not exist/);
 
+    const noSchema = copyPower();
+    const mcp = JSON.parse(readFileSync(join(noSchema, "mcp.json"), "utf8")) as Record<
+      string,
+      unknown
+    >;
+    delete mcp.$schema;
+    writeFileSync(join(noSchema, "mcp.json"), JSON.stringify(mcp));
+    expect(validatePower(noSchema).join("\n")).toMatch(/Kiro starts no server without it/);
+
+    const noManifest = copyPower();
+    rmSync(join(noManifest, "package.json"));
+    expect(validatePower(noManifest).join("\n")).toMatch(/package\.json: missing/);
+
     const badSkill = copyPower();
     const skill = join(badSkill, "skills", "structure-address", "SKILL.md");
     writeFileSync(skill, readFileSync(skill, "utf8").replace(/^name: .*$/m, "name: other"));
@@ -147,29 +165,36 @@ const safeArg = fc.oneof(
   fc.constantFrom("server/server.js", "--stdio", "apps/mcp/dist/server.js", "-v"),
   fc.stringMatching(/^[a-z][a-z0-9_./-]{0,20}$/).filter((s) => !s.includes("www.")),
 );
-/** A local stdio config whose env holds only `${NAME}` references. */
-const cleanConfig = fc.record({
-  mcpServers: fc.dictionary(
-    fc.stringMatching(/^[a-z][a-z0-9-]{0,10}$/),
-    fc.record(
-      {
-        type: fc.constant("stdio"),
-        command: fc.constantFrom("node", "npx"),
-        args: fc.array(safeArg, { maxLength: 4 }),
-        env: fc.dictionary(
-          envName,
-          envName.map((n) => `\${${n}}`),
-          { maxKeys: 3 },
-        ),
-        disabled: fc.boolean(),
-      },
-      { requiredKeys: ["command", "args"] },
+/** A local stdio config whose env holds only `${NAME}` references, with or without `$schema`. */
+const cleanConfig = fc.record(
+  {
+    $schema: fc.constant(MCP_SCHEMA),
+    mcpServers: fc.dictionary(
+      fc.stringMatching(/^[a-z][a-z0-9-]{0,10}$/),
+      fc.record(
+        {
+          type: fc.constant("stdio"),
+          command: fc.constantFrom("node", "npx"),
+          args: fc.array(safeArg, { maxLength: 4 }),
+          env: fc.dictionary(
+            envName,
+            envName.map((n) => `\${${n}}`),
+            { maxKeys: 3 },
+          ),
+          disabled: fc.boolean(),
+        },
+        { requiredKeys: ["command", "args"] },
+      ),
+      { minKeys: 1, maxKeys: 3 },
     ),
-    { minKeys: 1, maxKeys: 3 },
-  ),
-});
-type Config = { mcpServers: Record<string, Record<string, unknown>> };
-/** One planted violation: a literal env value, a URL in args or env, or a remote `url` key. */
+  },
+  { requiredKeys: ["mcpServers"] },
+);
+type Config = { $schema?: string; mcpServers: Record<string, Record<string, unknown>> };
+/**
+ * One planted violation: a literal env value, a URL in args, a remote `url` key, or a `$schema`
+ * that is not the Agent Plugin identifier.
+ */
 const plant = fc.oneof(
   fc.record({
     kind: fc.constant("literal-env" as const),
@@ -187,25 +212,34 @@ const plant = fc.oneof(
     kind: fc.constant("url-key" as const),
     url: fc.webUrl(),
   }),
+  fc.record({
+    kind: fc.constant("other-schema" as const),
+    url: fc.webUrl().filter((u) => u !== MCP_SCHEMA),
+  }),
 );
 function applyPlant(cfg: Config, p: PlantValue): Config {
   const copy = structuredClone(cfg);
   const first = Object.values(copy.mcpServers)[0] as Record<string, unknown>;
   if (p.kind === "literal-env") first.env = { ...((first.env as object) ?? {}), [p.name]: p.value };
   else if (p.kind === "url-arg") first.args = [...((first.args as string[]) ?? []), p.url];
-  else first.url = p.url;
+  else if (p.kind === "url-key") first.url = p.url;
+  else copy.$schema = p.url;
   return copy;
 }
 type PlantValue =
   | { kind: "literal-env"; name: string; value: string }
   | { kind: "url-arg"; url: string }
-  | { kind: "url-key"; url: string };
+  | { kind: "url-key"; url: string }
+  | { kind: "other-schema"; url: string };
 
 describe("P-PWR-1: mcp.json starts the bundled server with no network access and no env values", () => {
   it("P-PWR-1 (static): the power's mcp.json holds no literal env value and no URL", () => {
     const text = readFileSync(join(POWER, "mcp.json"), "utf8");
-    expect(mcpConfigProblems(JSON.parse(text))).toEqual([]);
-    expect(text).not.toMatch(/https?:|:\/\//);
+    const cfg = JSON.parse(text) as Config;
+    expect(mcpConfigProblems(cfg)).toEqual([]);
+    // The one URL-shaped string is the format identifier Kiro requires (see MCP_SCHEMA).
+    expect(cfg.$schema).toBe(MCP_SCHEMA);
+    expect(JSON.stringify({ ...cfg, $schema: undefined })).not.toMatch(/https?:|:\/\/|www\./);
     expect(text).not.toMatch(/"env"/);
   });
 

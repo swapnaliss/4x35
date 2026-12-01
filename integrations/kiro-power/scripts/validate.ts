@@ -13,6 +13,7 @@ import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const PLUGIN_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json";
+export const MCP_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json";
 /** The skills the ticket names (M3-03 scope 2). */
 export const REQUIRED_SKILLS = ["check-payment-file", "structure-address", "explain-rule"] as const;
 
@@ -46,10 +47,18 @@ function readJson(path: string, problems: string[]): Json | undefined {
  * P-PWR-1 (the static half): an MCP config holds no literal env value and no URL. Every string in
  * the file is scanned for a URL; an `env` object may hold only `${NAME}` references; `url`,
  * `serverUrl` and `headers` keys are refused. Returns one message per violation.
+ *
+ * One exception: a top-level `$schema` equal to `MCP_SCHEMA`. It is the format identifier of the
+ * Agent Plugin `mcp.json`, not an endpoint, and kiro-cli 3.8.0 starts a power's servers only when it
+ * is there (measured in M3-03: without it the server was never spawned). Any other `$schema` value,
+ * or a `$schema` anywhere else, is checked like every other string.
  */
 export function mcpConfigProblems(config: unknown, label = "mcp.json"): string[] {
   const problems: string[] = [];
+  if (isObject(config) && "$schema" in config && config.$schema !== MCP_SCHEMA)
+    problems.push(`${label}: $schema must be ${MCP_SCHEMA} when present`);
   const walk = (v: unknown, at: string): void => {
+    if (at === "$schema" && v === MCP_SCHEMA) return;
     if (typeof v === "string") {
       if (URL_LIKE.test(v)) problems.push(`${label}: ${at} holds a URL`);
       return;
@@ -184,8 +193,16 @@ export function validatePower(dir: string): string[] {
   const mcpProblems: string[] = [];
   const mcp = readJson(join(dir, "mcp.json"), mcpProblems);
   problems.push(...mcpProblems);
-  if (mcp !== undefined)
+  if (mcp !== undefined) {
+    // kiro-cli 3.8.0 ignores a power's mcp.json without this identifier: the server never starts.
+    if (!isObject(mcp) || mcp.$schema !== MCP_SCHEMA)
+      problems.push(`mcp.json: $schema must be ${MCP_SCHEMA} (Kiro starts no server without it)`);
     problems.push(...mcpConfigProblems(mcp), ...mcpServerProblems(mcp, "mcp.json", dir));
+  }
+  // The bundled rule-pack module looks for a package.json above the bundle when it loads, so the
+  // server exits at start without one (measured in M3-03, BL-01).
+  if (!existsSync(join(dir, "package.json")))
+    problems.push("package.json: missing (the bundled server needs one above server/)");
   return problems;
 }
 
