@@ -260,3 +260,33 @@ Every Problem_Response follows the existing `problem(c, status)` helper (RFC 945
 **Web**: `apps/web` test for the Tokens_Screen's five states (empty, loading, error, success showing the copy-once dialog, and the keyboard-only create/copy/revoke path) plus `ui-reviewer` and `axe` per design rule §6 — example/snapshot-based, not PBT (UI rendering is explicitly out of scope for property-based testing per the workflow's PBT applicability rules).
 
 All three correctness properties (`P-TOK-1`, `P-TOK-2`, `P-TOK-3`) use fast-check 4.10.2, `numRuns` at least 1000 (the ticket names no larger number for these three; `NUM_RUNS` from `packages/core/test/arbitraries.ts` already enforces this floor), domain arbitraries built from real token-generation code and the real matrix/scope tables (never bare `fc.string()`), and each records a planted-bug counterexample and seed in `docs/kiro-usage.md` before the real implementation is restored, per the specs steering rule.
+
+## As-built notes (M3-01)
+
+- **Files.** The routes live in `tokens.ts` (the ticket's deliverable path), not a separate `token-routes.ts`. `packages/core/src/identity/scopes.ts` (scopes, token shape, `tokenAllows`, `tokenLive`,
+  `tokenFieldWrite`, `recordStatusAfterWrite`); `apps/server/src/identity/tokens.ts` (token bytes,
+  hash, issue/revoke, routes); `apps/server/src/identity/token-auth.ts` (bearer lookup, first-use
+  audit, query/body guard); `apps/server/src/authz/{matrix,enforce}.ts` (the `token` column and the
+  bearer branch); `apps/server/src/openapi.ts` (document + `GET /api/v1/openapi.json`).
+- **Schema failures answer 400**, not 422: the app's `defaultHook` answers every body that fails its
+  schema with the same 400 problem.
+- **Revoke is idempotent.** Revoking an already revoked token answers 204 and writes no second
+  `token.revoked`; a token id of another workspace answers 404.
+- **Bearer on every route class.** The bearer branch runs before the public shortcut, so a bearer on
+  a public route (`/healthz`, `/api/v1/openapi.json`, sign-in) also answers 403 (its `token` is null).
+  A non-bearer `Authorization` header is treated as a malformed token (401).
+- **Token uploads** keep `batches.created_by` (NOT NULL, a user) = the token's issuer; the audit actor
+  is the token. A token whose issuer was deleted (`created_by` null) answers 401.
+- **POST /tokens is out of the idempotency store** (its 201 carries the plaintext); the response has
+  `Cache-Control: no-store`.
+- **Body guard** reads JSON, urlencoded and `text/*` bodies into Hono's body cache (as bytes, so the
+  route reads the same bytes); multipart file content is data and is not scanned.
+- **P-TOK-2** runs three ways: pure over the scope rule (`packages/core/test/scopes.property.test.ts`),
+  over the real matrix × all 16 subsets (`apps/server/test/tokens.property.test.ts`), and over real
+  bearer requests on Postgres (`tokens.int.test.ts`, 200 runs; the token column of
+  `authz-matrix.int.test.ts`, every route × the 15 non-empty sets).
+- **P-TOK-3** is proven on the pure core write path. No `records:*` route exists until the review API
+  (M2-17) lands; that ticket maps its routes in the matrix (the matrix test fails until it does) and
+  calls `tokenFieldWrite` for token edits.
+- **Screen.** `apps/web/src/routes/settings/tokens.tsx` per `docs/design/screens/api-tokens.md`;
+  e2e and design-review captures in `apps/web/e2e/thin-slice-api-tokens.spec.ts`.

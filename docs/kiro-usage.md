@@ -322,3 +322,20 @@ Kiro's spec (Claude Code) are in `design.md`:
 - Tasks were marked `[x]` after the gate passed.
 
 **M2-13 total: 21.86 credits** (228.46 → 250.32). This is a pool delta and may include a concurrent worker (BL-01 7183592046).
+
+
+### M3-01 · api-tokens spec
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-01 | M3-01 | Spec | `--mode spec` (`--no-interactive --trust-all-tools --trust-workspace`) created `.kiro/specs/api-tokens/` (a child of `identity`) from the ticket, architecture §2/§5/§8, ADRs 0005/0008/0013, the identity and security-baseline specs, the authZ matrix and enforcement, rate limits, audit, the `api_tokens` schema and `provenance.ts`. The prompt supplied the decisions: token format and storage, the closed scope list, the `token` column of the matrix and its 400/401/403/404 answers, the route-to-scope map on main, per-token limits, audit actions, the query/body guard, the OpenAPI route and snapshot, the screen path. Output: EARS `requirements.md` (R1–R13), `design.md` with `P-TOK-1`, `P-TOK-2`, `P-TOK-3` and a planted bug each, `tasks.md` (14 tasks), `.config.kiro` | CLI 3.7.1 | 30.55 | 227.83 |
+
+Claude Code implemented the code and tests from the spec's tasks; Kiro wrote the spec.
+
+Review edits to Kiro's spec (Claude Code):
+- Kiro answered an invalid issue body (unknown or empty scopes, expiry outside 1–90) with 422. The API answers every schema failure with 400 (the app's `defaultHook`), so R1.4, R1.6, the design's error table and tasks 6 and 12 now say 400.
+- The planted bugs were run as built, each caught by fast-check with a recorded seed: `P-TOK-1` (prefix = whole token, seed 20261211; plaintext stored as the hash, 20261212), `P-TOK-2` (any non-empty scope set admitted, 20261201 and 20261214; a route without a scope open to every token, 20261202 and 20261213), `P-TOK-3` (a token write recorded as a span, 20261203; `external` treated as auto-approvable when validators agree, 20261205; record status reading only the first field, 20261204).
+- An "As-built notes (M3-01)" section was added to `design.md`.
+- Tasks were marked `[x]` after the gate passed. Task 7 (P-TOK-3) is proven on the pure core write path: the HTTP `records:edit` route belongs to M2-17 (#39).
+
+**M3-01 total: 30.55 credits** (197.28 → 227.83). This is a pool delta and may include a concurrent worker (BL-01 7183592046).
