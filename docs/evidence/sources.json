@@ -394,7 +394,10 @@
     "local_file": "data/raw/evidence/bnp-paribas-structured-address.pdf",
     "reproduction": "No licence to reproduce stated; cite and paraphrase only, never copy text.",
     "supports": ["pack:bnp-paribas", "fact:stale-bank-dates"],
-    "message_versions": ["pain.001 V.2019 (named v9 = pain.001.001.09)", "ISO XML v3 / v9 (summary table, section 08)"],
+    "message_versions": [
+      "pain.001 V.2019 (named v9 = pain.001.001.09)",
+      "ISO XML v3 / v9 (summary table, section 08)"
+    ],
     "forms": ["structured", "hybrid"],
     "effective_from": "2026-11-15",
     "effective_from_stated": "States 15 Nov 2026 (published Jul 2026, before Swift's 27 Aug 2026 deferral; date now stale, new date not set). Calls hybrid \"semi-structured\"."
