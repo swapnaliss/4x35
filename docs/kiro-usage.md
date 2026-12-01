@@ -272,4 +272,4 @@ Kiro's spec (Claude Code) are in `design.md`:
 - The implementation was changed to follow two of Kiro's requirements: R11.2 (`1012AB` becomes a transform even though the NL pattern accepts it) and R9.2 (a lower-case state is no anchor).
 - Tasks were marked `[x]` after the gate passed.
 
-**M2-13 total: 21.86 credits** (228.46 → 250.32). This is a pool delta and may include a concurrent worker (M2-12 ran its spec in the same window; BL-01 7183592046).
+**M2-13 total: 21.86 credits** (228.46 → 250.32). This is a pool delta and may include a concurrent worker (BL-01 7183592046).
