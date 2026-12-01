@@ -123,6 +123,23 @@
             "type": "string",
             "pattern": "^[A-Z]{3}$"
            }
+          },
+          "partyBic": {
+           "type": "boolean"
+          },
+          "creditorCountry": {
+           "minItems": 1,
+           "type": "array",
+           "items": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+           }
+          },
+          "creditorEea": {
+           "type": "boolean"
+          },
+          "debtorAgentEea": {
+           "type": "boolean"
           }
          },
          "additionalProperties": false

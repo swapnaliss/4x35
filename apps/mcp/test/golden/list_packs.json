@@ -3,6 +3,91 @@
  "result": {
   "packs": [
    {
+    "id": "bnp-paribas",
+    "version": "1.0.0",
+    "title": "BNP Paribas: when an address is required and the beneficiary-address country list, on top of CBPR+ generic",
+    "chain": [
+     "bnp-paribas@1.0.0",
+     "cbpr-plus-generic@1.0.0"
+    ],
+    "sources": [
+     {
+      "id": "bnp-paribas-structured-address",
+      "title": "Structured address in payments (BNL channels)",
+      "url": "https://cashmanagement.bnpparibas.com/sites/default/files/2026-07/Structured%20address%20in%20payments.pdf",
+      "retrieved": "2026-11-24"
+     },
+     {
+      "id": "bnp-paribas-beneficiary-address-countries",
+      "title": "Countries requiring the Beneficiary Address",
+      "url": "https://cashmanagement.bnpparibas.com/sites/default/files/2026-02/Country%20list%20-%20Beneficiary%20address%20mandatory%20-%20Feb%202026_0.pdf",
+      "retrieved": "2026-12-01"
+     },
+     {
+      "id": "pmpg-hybrid-grace-period-guide",
+      "title": "Hybrid Postal Address: Grace Period Guide for Banks",
+      "url": "https://www.bde.es/f/webbe/INF/MenuHorizontal/entidades-profesionales/operativa_gestiones/sispago/target/01_PMPG_Hybrid_Postal_Address.pdf",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "epc153-22-v2-1-addresses",
+      "title": "EPC153-22 Guidance on the provision of addresses under the EPC payment schemes",
+      "url": "https://www.europeanpaymentscouncil.eu/sites/default/files/kb/file/2025-10/EPC153-22%20v2.1%20EPC%20guidance%20document%20-%20Provision%20of%20Addresses%20under%20the%20EPC%20Payment%20Schemes.pdf",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "betaalvereniging-structured-address",
+      "title": "Structured ISO 20022 address",
+      "url": "https://www.betaalvereniging.nl/en/knowledge-base/standards-in-payments/iso-20022/structured-iso-20022-address/",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "finance-finland-payments-guide-2025",
+      "title": "ISO 20022 Payments Guide",
+      "url": "https://www.finanssiala.fi/wp-content/uploads/2025/08/iso-20022-payments-guide-2025-en.pdf",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "clearstream-cbpr-camt052-usage-guideline",
+      "title": "Usage Guideline CBPRPlus camt.052.001.08 BankToCustomerAccountReport",
+      "url": "https://www.clearstream.com/resource/blob/4151626/98d0457c88cd913a39e2bed1686dc699/camt-052-data.pdf",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "bofa-camt052-reference-guide",
+      "title": "SWIFT Reference Guide: Bank to Customer Account Report (camt.052)",
+      "url": "https://images.em.bankofamerica.com/GTS/ISO_20022/ReferenceGuideBanktoCustomerStatement(CAMT.052).pdf",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "geonames-postal-codes",
+      "title": "GeoNames postal codes (HK record)",
+      "url": "https://download.geonames.org/export/zip/",
+      "retrieved": "2026-11-24"
+     }
+    ],
+    "effective_from": "not_set",
+    "messageVersions": [
+     {
+      "version": "pain.001.001.03",
+      "forms": [
+       "structured",
+       "hybrid"
+      ],
+      "adrLineOverflow": true
+     },
+     {
+      "version": "pain.001.001.09",
+      "forms": [
+       "structured",
+       "hybrid"
+      ],
+      "adrLineOverflow": true
+     }
+    ],
+    "rules": 18
+   },
+   {
     "id": "cbpr-plus-generic",
     "version": "1.0.0",
     "title": "CBPR+ generic: structured and hybrid address rules and the PMPG practice list (public sources only)",
@@ -81,6 +166,243 @@
      }
     ],
     "rules": 14
+   },
+   {
+    "id": "deutsche-bank",
+    "version": "1.0.0",
+    "title": "Deutsche Bank: address rules from its public payment address data page, on top of CBPR+ generic",
+    "chain": [
+     "deutsche-bank@1.0.0",
+     "cbpr-plus-generic@1.0.0"
+    ],
+    "sources": [
+     {
+      "id": "deutsche-bank-address-requirements",
+      "title": "Payment address data requirements",
+      "url": "https://corporates.db.com/in-focus/Focus-topics/iso20022/implications-for-corporate-clients/payment-address-data-requirements?language_id=1",
+      "retrieved": "2026-11-24"
+     },
+     {
+      "id": "pmpg-hybrid-grace-period-guide",
+      "title": "Hybrid Postal Address: Grace Period Guide for Banks",
+      "url": "https://www.bde.es/f/webbe/INF/MenuHorizontal/entidades-profesionales/operativa_gestiones/sispago/target/01_PMPG_Hybrid_Postal_Address.pdf",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "epc153-22-v2-1-addresses",
+      "title": "EPC153-22 Guidance on the provision of addresses under the EPC payment schemes",
+      "url": "https://www.europeanpaymentscouncil.eu/sites/default/files/kb/file/2025-10/EPC153-22%20v2.1%20EPC%20guidance%20document%20-%20Provision%20of%20Addresses%20under%20the%20EPC%20Payment%20Schemes.pdf",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "betaalvereniging-structured-address",
+      "title": "Structured ISO 20022 address",
+      "url": "https://www.betaalvereniging.nl/en/knowledge-base/standards-in-payments/iso-20022/structured-iso-20022-address/",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "finance-finland-payments-guide-2025",
+      "title": "ISO 20022 Payments Guide",
+      "url": "https://www.finanssiala.fi/wp-content/uploads/2025/08/iso-20022-payments-guide-2025-en.pdf",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "clearstream-cbpr-camt052-usage-guideline",
+      "title": "Usage Guideline CBPRPlus camt.052.001.08 BankToCustomerAccountReport",
+      "url": "https://www.clearstream.com/resource/blob/4151626/98d0457c88cd913a39e2bed1686dc699/camt-052-data.pdf",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "bofa-camt052-reference-guide",
+      "title": "SWIFT Reference Guide: Bank to Customer Account Report (camt.052)",
+      "url": "https://images.em.bankofamerica.com/GTS/ISO_20022/ReferenceGuideBanktoCustomerStatement(CAMT.052).pdf",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "geonames-postal-codes",
+      "title": "GeoNames postal codes (HK record)",
+      "url": "https://download.geonames.org/export/zip/",
+      "retrieved": "2026-11-24"
+     }
+    ],
+    "effective_from": "not_set",
+    "messageVersions": [
+     {
+      "version": "pain.001.001.03",
+      "forms": [
+       "structured",
+       "hybrid"
+      ],
+      "adrLineOverflow": true
+     },
+     {
+      "version": "pain.001.001.09",
+      "forms": [
+       "structured",
+       "hybrid"
+      ],
+      "adrLineOverflow": true
+     }
+    ],
+    "rules": 17
+   },
+   {
+    "id": "ing",
+    "version": "1.0.0",
+    "title": "ING: SEPA Instant pain.001.001.09 usage guideline address restrictions, on top of CBPR+ generic",
+    "chain": [
+     "ing@1.0.0",
+     "cbpr-plus-generic@1.0.0"
+    ],
+    "sources": [
+     {
+      "id": "ing-sct-inst-pain001-09",
+      "title": "Format Description SEPA Instant Credit Transfer pain.001.001.09 (InsideBusiness Connect)",
+      "url": "https://assets.ing.com/m/6d1a90ac8a142d3d/original/ING-Format-Description_SEPA-Instant-Credit-Transfer_Pain-001-001-09-InsideBusiness-Connect-SWIFT-FileAct-EBICS_August-2025.pdf",
+      "retrieved": "2026-11-24"
+     },
+     {
+      "id": "pmpg-hybrid-grace-period-guide",
+      "title": "Hybrid Postal Address: Grace Period Guide for Banks",
+      "url": "https://www.bde.es/f/webbe/INF/MenuHorizontal/entidades-profesionales/operativa_gestiones/sispago/target/01_PMPG_Hybrid_Postal_Address.pdf",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "epc153-22-v2-1-addresses",
+      "title": "EPC153-22 Guidance on the provision of addresses under the EPC payment schemes",
+      "url": "https://www.europeanpaymentscouncil.eu/sites/default/files/kb/file/2025-10/EPC153-22%20v2.1%20EPC%20guidance%20document%20-%20Provision%20of%20Addresses%20under%20the%20EPC%20Payment%20Schemes.pdf",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "betaalvereniging-structured-address",
+      "title": "Structured ISO 20022 address",
+      "url": "https://www.betaalvereniging.nl/en/knowledge-base/standards-in-payments/iso-20022/structured-iso-20022-address/",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "finance-finland-payments-guide-2025",
+      "title": "ISO 20022 Payments Guide",
+      "url": "https://www.finanssiala.fi/wp-content/uploads/2025/08/iso-20022-payments-guide-2025-en.pdf",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "clearstream-cbpr-camt052-usage-guideline",
+      "title": "Usage Guideline CBPRPlus camt.052.001.08 BankToCustomerAccountReport",
+      "url": "https://www.clearstream.com/resource/blob/4151626/98d0457c88cd913a39e2bed1686dc699/camt-052-data.pdf",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "bofa-camt052-reference-guide",
+      "title": "SWIFT Reference Guide: Bank to Customer Account Report (camt.052)",
+      "url": "https://images.em.bankofamerica.com/GTS/ISO_20022/ReferenceGuideBanktoCustomerStatement(CAMT.052).pdf",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "geonames-postal-codes",
+      "title": "GeoNames postal codes (HK record)",
+      "url": "https://download.geonames.org/export/zip/",
+      "retrieved": "2026-11-24"
+     }
+    ],
+    "effective_from": "not_set",
+    "messageVersions": [
+     {
+      "version": "pain.001.001.09",
+      "forms": [
+       "structured",
+       "hybrid"
+      ],
+      "adrLineOverflow": true
+     }
+    ],
+    "rules": 15
+   },
+   {
+    "id": "zkb",
+    "version": "1.0.0",
+    "title": "Zuercher Kantonalbank: pain.001 structured and hybrid addresses, on top of CBPR+ generic",
+    "chain": [
+     "zkb@1.0.0",
+     "cbpr-plus-generic@1.0.0"
+    ],
+    "sources": [
+     {
+      "id": "zkb-structured-addresses-factsheet",
+      "title": "Fact sheet: structured addresses",
+      "url": "https://www.zkb.ch/media/zkb/dokumente/en/FS_Strukturierte_Adressen_EN.pdf",
+      "retrieved": "2026-11-24"
+     },
+     {
+      "id": "pmpg-hybrid-grace-period-guide",
+      "title": "Hybrid Postal Address: Grace Period Guide for Banks",
+      "url": "https://www.bde.es/f/webbe/INF/MenuHorizontal/entidades-profesionales/operativa_gestiones/sispago/target/01_PMPG_Hybrid_Postal_Address.pdf",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "epc153-22-v2-1-addresses",
+      "title": "EPC153-22 Guidance on the provision of addresses under the EPC payment schemes",
+      "url": "https://www.europeanpaymentscouncil.eu/sites/default/files/kb/file/2025-10/EPC153-22%20v2.1%20EPC%20guidance%20document%20-%20Provision%20of%20Addresses%20under%20the%20EPC%20Payment%20Schemes.pdf",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "betaalvereniging-structured-address",
+      "title": "Structured ISO 20022 address",
+      "url": "https://www.betaalvereniging.nl/en/knowledge-base/standards-in-payments/iso-20022/structured-iso-20022-address/",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "finance-finland-payments-guide-2025",
+      "title": "ISO 20022 Payments Guide",
+      "url": "https://www.finanssiala.fi/wp-content/uploads/2025/08/iso-20022-payments-guide-2025-en.pdf",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "clearstream-cbpr-camt052-usage-guideline",
+      "title": "Usage Guideline CBPRPlus camt.052.001.08 BankToCustomerAccountReport",
+      "url": "https://www.clearstream.com/resource/blob/4151626/98d0457c88cd913a39e2bed1686dc699/camt-052-data.pdf",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "bofa-camt052-reference-guide",
+      "title": "SWIFT Reference Guide: Bank to Customer Account Report (camt.052)",
+      "url": "https://images.em.bankofamerica.com/GTS/ISO_20022/ReferenceGuideBanktoCustomerStatement(CAMT.052).pdf",
+      "retrieved": "2026-11-30"
+     },
+     {
+      "id": "geonames-postal-codes",
+      "title": "GeoNames postal codes (HK record)",
+      "url": "https://download.geonames.org/export/zip/",
+      "retrieved": "2026-11-24"
+     }
+    ],
+    "effective_from": "not_set",
+    "messageVersions": [
+     {
+      "version": "pain.001.001.03",
+      "forms": [
+       "structured",
+       "hybrid"
+      ],
+      "adrLineOverflow": true
+     },
+     {
+      "version": "pain.001.001.09",
+      "forms": [
+       "structured",
+       "hybrid"
+      ],
+      "adrLineOverflow": true
+     },
+     {
+      "version": "pain.001.001.12",
+      "forms": [
+       "structured",
+       "hybrid"
+      ],
+      "adrLineOverflow": true
+     }
+    ],
+    "rules": 15
    }
   ]
  }

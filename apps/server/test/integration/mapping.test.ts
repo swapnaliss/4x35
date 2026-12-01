@@ -9,6 +9,7 @@
  * number, postcode, town and region cells as address lines. Every value is synthetic.
  */
 import { readFileSync } from "node:fs";
+import { listPacks, refString } from "@4x35/rulepacks";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   createTestDatabase,
@@ -154,7 +155,12 @@ describe.skipIf(!hasDatabase)("column mapping (M2-05, real Postgres + pg-boss)",
     expect(m.sampleRows).toHaveLength(4);
     expect(m.rowCount).toBe(4);
     expect(m.confirmed).toBeNull();
-    expect(m.packs.map((p) => p.ref)).toEqual(["core-minimal@0.1.0", "cbpr-plus-generic@1.0.0"]);
+    // core-minimal, then every published rule pack (test packs `_…` excluded), sorted.
+    const published = listPacks()
+      .filter((r) => !r.id.startsWith("_"))
+      .map(refString);
+    expect(published).toContain("cbpr-plus-generic@1.0.0");
+    expect(m.packs.map((p) => p.ref)).toEqual(["core-minimal@0.1.0", ...published]);
     expect(m.packs.every((p) => p.forms.includes("hybrid") && p.forms.includes("structured"))).toBe(
       true,
     );

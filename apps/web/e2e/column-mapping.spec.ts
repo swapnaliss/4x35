@@ -127,8 +127,14 @@ test("AC 5 keyboard: upload a CSV, accept the suggestions, pick a pack and a for
   await expect(page.getByRole("option", { name: /cbpr-plus-generic@1\.0\.0/ })).toBeVisible();
   // Radix focuses the chosen option once the list is open; then Arrow Down moves to the rule pack.
   await expect(page.getByRole("option", { name: /core-minimal@0\.1\.0/ })).toBeFocused();
-  await page.keyboard.press("ArrowDown");
-  await expect(page.getByRole("option", { name: /cbpr-plus-generic@1\.0\.0/ })).toBeFocused();
+  // Packs are listed by reference, so bank packs (M2-08, M2-09) can sit before the generic one.
+  const generic = page.getByRole("option", { name: /cbpr-plus-generic@1\.0\.0/ });
+  const published = await page.getByRole("option").count();
+  for (let i = 1; i < published; i++) {
+    await page.keyboard.press("ArrowDown");
+    if (await generic.evaluate((el) => el === document.activeElement)) break;
+  }
+  await expect(generic).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(pack).toContainText("cbpr-plus-generic@1.0.0");
 
