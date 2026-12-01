@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic test file (M3-02 AC 5): a pain.001 with a DOCTYPE, which the server must refuse. -->
+<!DOCTYPE Document [
+  <!ENTITY town "Synthville">
+]>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09">
+  <CstmrCdtTrfInitn>
+    <GrpHdr>
+      <MsgId>SYNTH-DOCTYPE</MsgId>
+      <CreDtTm>2026-12-01T09:00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <InitgPty>
+        <Nm>Synthetic Payer Ltd</Nm>
+      </InitgPty>
+    </GrpHdr>
+    <PmtInf>
+      <PmtInfId>SYNTH-1</PmtInfId>
+      <PmtMtd>TRF</PmtMtd>
+      <ReqdExctnDt>
+        <Dt>2026-12-15</Dt>
+      </ReqdExctnDt>
+      <Dbtr>
+        <Nm>Synthetic Payer Ltd</Nm>
+        <PstlAdr>
+          <TwnNm>&town;</TwnNm>
+          <Ctry>DE</Ctry>
+        </PstlAdr>
+      </Dbtr>
+    </PmtInf>
+  </CstmrCdtTrfInitn>
+</Document>

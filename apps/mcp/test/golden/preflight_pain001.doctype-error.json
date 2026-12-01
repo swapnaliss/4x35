@@ -1,0 +1,9 @@
+{
+ "isError": true,
+ "result": {
+  "error": {
+   "code": "pain001.doctype_forbidden",
+   "message": "XML files with a DOCTYPE are not accepted."
+  }
+ }
+}

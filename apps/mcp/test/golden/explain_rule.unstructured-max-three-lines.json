@@ -1,0 +1,36 @@
+{
+ "isError": false,
+ "result": {
+  "pack": {
+   "id": "cbpr-plus-generic",
+   "version": "1.0.0"
+  },
+  "rule": {
+   "id": "unstructured-max-three-lines",
+   "check": "max-adrline",
+   "severity": "warn",
+   "parties": [
+    "debtor",
+    "creditor",
+    "ultimate_debtor",
+    "ultimate_creditor"
+   ],
+   "when": {
+    "form": [
+     "unstructured"
+    ]
+   },
+   "note": "Lines-only address over three lines. Warn: reported as a misuse pattern, not a rule.",
+   "sourceRef": "pmpg-hybrid-grace-period-guide#3",
+   "origin": "cbpr-plus-generic@1.0.0"
+  },
+  "source": {
+   "id": "pmpg-hybrid-grace-period-guide",
+   "title": "Hybrid Postal Address: Grace Period Guide for Banks",
+   "url": "https://www.bde.es/f/webbe/INF/MenuHorizontal/entidades-profesionales/operativa_gestiones/sispago/target/01_PMPG_Hybrid_Postal_Address.pdf",
+   "docVersion": "December 2025",
+   "retrieved": "2026-11-30",
+   "locator": "3"
+  }
+ }
+}
