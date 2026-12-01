@@ -34,6 +34,7 @@ import {
   idleDeadline,
   validateSession,
 } from "../src/identity/sessions.js";
+import { issueToken } from "../src/identity/tokens.js";
 import { type JobRuntime, startBoss } from "../src/jobs/boss.js";
 import { idempotency, REPLAYED_HEADER } from "../src/middleware/idempotency.js";
 import { problem } from "../src/middleware/problem.js";
@@ -509,7 +510,16 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
       const s = await uploadAndProcess(t.db, w.id, w.owner.id);
       path = path.replace("{batchId}", s.batchId);
     }
+    if (template.includes("{tokenId}")) {
+      // A live API token of `w` (M3-01), revoked by the DELETE.
+      const { row } = await issueToken(t.db, w.id, w.owner.id, {
+        scopes: ["records:read"],
+        expiresInDays: 1,
+      });
+      path = path.replace("{tokenId}", row.id);
+    }
     const bodies: Record<string, () => unknown> = {
+      "POST /api/v1/workspaces/{id}/tokens": () => ({ scopes: ["batches:read_summary"] }),
       "POST /api/v1/workspaces/{id}/invites": () => ({
         email: email("csrf-invitee"),
         role: "reviewer",
@@ -574,6 +584,8 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
 
   it(`P2 P-csrf-required: every non-GET session route is 403 without a valid X-CSRF-Token and succeeds with one (${P2_RUNS} runs)`, async () => {
     expect(csrfRoutes.map(([k]) => k).sort()).toEqual([
+      // API tokens (M3-01): owner session routes.
+      "DELETE /api/v1/workspaces/{id}/tokens/{tokenId}",
       "PATCH /api/v1/workspaces/{id}/members/{userId}",
       "POST /api/v1/auth/logout",
       // Thin slice (M1-07).
@@ -582,6 +594,7 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
       "POST /api/v1/workspaces/{id}/batches/{batchId}/exports",
       "POST /api/v1/workspaces/{id}/invites",
       "POST /api/v1/workspaces/{id}/members/{userId}/reset-link",
+      "POST /api/v1/workspaces/{id}/tokens",
     ]);
     await fc.assert(csrfProperty(app), { numRuns: P2_RUNS });
   });
