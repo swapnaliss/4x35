@@ -48,6 +48,7 @@ export function parseArgs(argv) {
 /** Reads the hook event Kiro writes to stdin. Throws on empty or non-JSON input. */
 export function readHookEvent() {
   const raw = readFileSync(0, "utf8").trim();
+  hookLog(`hook event on stdin: ${raw}`);
   if (raw === "") throw new Error("--event-stdin given but stdin is empty");
   const event = JSON.parse(raw);
   if (typeof event !== "object" || event === null || Array.isArray(event)) {
@@ -63,10 +64,25 @@ export function repoRelative(root, file) {
   return rel.startsWith("../") || rel === ".." || isAbsolute(rel) ? undefined : rel;
 }
 
-/** Runs a command with inherited output; returns its exit status (1 when it could not start). */
+/**
+ * Runs a command and returns its exit status (1 when it could not start). Output goes to this
+ * process's stdout/stderr and, when `$KIRO_HOOK_LOG` is set, is copied into that log as well.
+ */
 export function run(cmd, args, cwd) {
-  console.log(`$ ${[cmd, ...args].join(" ")}   (in ${cwd})`);
-  const r = spawnSync(cmd, args, { cwd, stdio: ["ignore", "inherit", "inherit"] });
+  const banner = `$ ${[cmd, ...args].join(" ")}   (in ${cwd})`;
+  console.log(banner);
+  const logging = Boolean(process.env.KIRO_HOOK_LOG);
+  const r = spawnSync(cmd, args, {
+    cwd,
+    stdio: ["ignore", logging ? "pipe" : "inherit", logging ? "pipe" : "inherit"],
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  if (logging) {
+    process.stdout.write(r.stdout ?? "");
+    process.stderr.write(r.stderr ?? "");
+    hookLog(`${banner}\n${r.stdout ?? ""}${r.stderr ?? ""}`);
+  }
   if (r.error) {
     console.error(`could not run ${cmd}: ${r.error.message}`);
     return 1;
@@ -75,14 +91,16 @@ export function run(cmd, args, cwd) {
 }
 
 /**
- * Appends one line to `$KIRO_HOOK_LOG` when it is set, so a Kiro session's hook runs can be read
- * back as evidence (`docs/evidence/kiro-hooks/`). Never fails the hook.
+ * Appends a timestamped entry to `$KIRO_HOOK_LOG` when it is set, tagged with `$KIRO_SESSION_ID`
+ * (Kiro sets it for hook commands), so a Kiro session's hook runs can be read back as evidence
+ * (`docs/evidence/kiro-hooks/`). Never fails the hook.
  */
 export function hookLog(line) {
   const file = process.env.KIRO_HOOK_LOG;
   if (!file) return;
   try {
-    appendFileSync(file, `${new Date().toISOString()} ${line}\n`);
+    const session = process.env.KIRO_SESSION_ID ? ` [${process.env.KIRO_SESSION_ID}]` : "";
+    appendFileSync(file, `${new Date().toISOString()}${session} ${line}\n`);
   } catch {
     // evidence logging is best effort
   }
