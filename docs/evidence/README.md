@@ -87,3 +87,9 @@ jq -r '[.[]|select(.sha256)|.supports[]]|unique[]' docs/evidence/sources.json
 4. **Blocked sources.** swift.com and kyriba.com answer HTTP 403 to automated fetches. Do not work
    around a bot wall. An entry without a hash has a `capture` note; a browser save by the owner,
    placed at `local_file`'s path and hashed, fills it in (done for Kyriba on 2026-11-24, P-40).
+5. **A TLS error is not a block.** `cashmanagement.bnpparibas.com` serves the wrong intermediate
+   certificate (Entrust L1K for a leaf issued by Thawte EV RSA CA G2), so `curl` reports "unable to get
+   local issuer certificate". Never use `-k`. Instead, fetch the issuer's certificate from the leaf's
+   AIA URL (`http://cacerts.digicert.com/ThawteEVRSACAG2.crt`, signed by a trusted root), convert it with
+   `openssl x509 -inform DER`, append it to a copy of the system CA bundle, and fetch with
+   `curl --cacert <bundle>`. M2-09 captured both BNP Paribas PDFs this way (BL-01 7312355867).
