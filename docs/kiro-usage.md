@@ -469,6 +469,26 @@ Tasks were marked `[x]` after the gate passed.
 
 **M2-08 total: 24.14 credits** (354.37 → 378.51). This is a pool delta and may include a concurrent worker (BL-01 7183592046).
 
+### M3-03 · kiro-power spec and the power in Kiro
+
+Credits here come from each session's `usage_summary` in `~/.kiro/sessions/<id>/sess_*/messages.jsonl`, read when the
+session ended. The `/usage` pool readings are given as well. They are pool deltas and may include a concurrent worker
+(BL-01 7183592046).
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-01 | M3-03 | Power | A throwaway probe power, installed with `kiro-cli powers install` from a scratch path. It found that a power's stdio server starts with `~/.kiro/powers/installed/<name>/` as its cwd, and that headless power use needs `--agent-engine v3`. Then uninstalled | CLI 3.8.0 | 0.13 (pool delta, 2 sessions) | 337.68 |
+| 2026-12-01 | M3-03 | Spec | One headless `--mode spec` turn created `.kiro/specs/kiro-power/` from the ticket (scope and AC verbatim), ADR 0019, the specs and never-invent steering, the `mcp-server` spec, `apps/mcp/README.md`, the no-network preload and the bundle script. The command was `kiro-cli chat --no-interactive --agent-engine v3 --trust-workspace --trust-tools='read,write,glob,grep' --mode spec`, with no shell and no `--trust-all-tools`. The prompt supplied the decisions: the layout, the measured cwd, the self-contained `server/` bundle, the validator, the tests, P-PWR-1 and the wording rules. Output: EARS `requirements.md` (R1–R12, AC verbatim, 7 items flagged "added for review"), `design.md` (P-PWR-1 in two halves, with two planted bugs), `tasks.md` (11 tasks) and `.config.kiro`. Kiro flagged that the pack loader might not find `server/packs`; the first test run confirmed it | CLI 3.8.0 | 5.17 (pool delta 10.69, which includes a concurrent worker) | 348.47 |
+| 2026-12-01 | M3-03 | Power | 10 short sessions to find why the installed power listed its skills but no tools. A wrapper logged the spawn. The cause was that kiro-cli 3.8.0 starts a power's MCP server only when `mcp.json` has the Agent Plugin `$schema`. A second fault was found on the way: the bundled server exited at start without a `package.json` above `server/`. The `$schema` is now checked by `validate.ts`, and the `package.json` fault was fixed in `@4x35/rulepacks` (BL-01 7311504602) | CLI 3.8.0 | 1.20 | 353.53 |
+| 2026-12-01 | M3-03 | Power | The real power was installed from `integrations/kiro-power` and its `check-payment-file` skill was run on the synthetic `payroll.pain.001.001.09.xml`. Kiro loaded the skill and called `list_packs`, `preflight_pain001` (with an absolute path) and `explain_rule` ×2. It answered "checked against cbpr-plus-generic@1.0.0". Evidence: [`docs/evidence/kiro-power/transcript.txt`](evidence/kiro-power/transcript.txt) and [`kiro-cli-run.png`](evidence/kiro-power/kiro-cli-run.png) | CLI 3.8.0 | 0.83 | 354.37 |
+
+Claude Code built the power, the validator and the tests from the spec's tasks, and Kiro wrote the spec. Claude Code's
+review edits are in `design.md` under "As-built notes (M3-03)": the entry name `server/server.js`, the `$schema`
+requirement, the `package.json` fault, and the planted-bug result. In that result, P-PWR-1's checker with `env` ignored failed
+after 4 runs, seed -1108617758, and the shrunk counterexample was a literal `env` value `"A"`. Tasks were ticked after
+the local gate passed. The Kiro IDE screenshot of the power is an owner step (P-10); see
+`docs/evidence/kiro-power/README.md`. **M3-03 total: 7.33 credits** (session usage).
+
 ### M2-09 · packs-continental spec
 
 | Date | Ticket | Surface | What ran | Kiro | Credits | Balance |

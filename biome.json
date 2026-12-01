@@ -9,6 +9,7 @@
       "!!**/data/raw",
       "!!**/data/chromium-i18n",
       "!!**/dist",
+      "!!integrations/kiro-power/server",
       "!!**/.kiro",
       "!!**/.github/plan"
     ]

@@ -1,0 +1,99 @@
+{
+  "id": "handelsbanken",
+  "version": "1.0.0",
+  "title": "Handelsbanken file payments: address per payment type, differences from CBPR+ generic",
+  "extends": "cbpr-plus-generic@1.0.0",
+  "sources": [
+    {
+      "id": "handelsbanken-address-file-payments",
+      "url": "https://www.handelsbanken.com/tron/xgpu/info/contents/v1/document/72-284901",
+      "title": "Changes to Address Information for File-Based Payments",
+      "docVersion": "September 2026",
+      "retrieved": "2026-11-24",
+      "evidence": "docs/evidence/sources.json#handelsbanken-address-file-payments"
+    }
+  ],
+  "effective_from": "not_set",
+  "stated_dates": [],
+  "messageVersions": {
+    "pain.001.001.03": {
+      "forms": ["structured", "hybrid"],
+      "adrLineOverflow": true
+    },
+    "pain.001.001.09": {
+      "forms": ["structured", "hybrid"],
+      "adrLineOverflow": true
+    }
+  },
+  "charset": "cbpr-plus",
+  "rules": [
+    {
+      "id": "structured-town-country",
+      "check": "required-elements",
+      "params": {
+        "elements": ["TwnNm", "Ctry"],
+        "ifAddressPresent": true
+      },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": {
+        "form": ["structured"]
+      },
+      "severity": "reject",
+      "sourceRef": "handelsbanken-address-file-payments#address-requirements",
+      "note": "Where the address is optional it may be left out; a structured address that is given names town and country."
+    },
+    {
+      "id": "address-required-cross-border",
+      "check": "address-required-when",
+      "params": {},
+      "parties": ["creditor"],
+      "when": {
+        "crossBorder": true,
+        "notServiceLevel": ["SEPA"]
+      },
+      "severity": "reject",
+      "sourceRef": "handelsbanken-address-file-payments#address-requirements",
+      "note": "Cross-border payments other than SEPA carry the beneficiary address."
+    },
+    {
+      "id": "address-required-sepa-se-no-gb",
+      "check": "address-required-when",
+      "params": {},
+      "parties": ["creditor"],
+      "when": {
+        "serviceLevel": ["SEPA"],
+        "debtorCountry": ["SE", "NO", "GB"]
+      },
+      "severity": "reject",
+      "sourceRef": "handelsbanken-address-file-payments#address-requirements",
+      "note": "SEPA credit transfers sent from Sweden, Norway or the UK carry the beneficiary address."
+    },
+    {
+      "id": "address-required-us-domestic",
+      "check": "address-required-when",
+      "params": {},
+      "parties": ["creditor"],
+      "when": {
+        "crossBorder": false,
+        "debtorCountry": ["US"]
+      },
+      "severity": "reject",
+      "sourceRef": "handelsbanken-address-file-payments#address-requirements",
+      "note": "US domestic payments (ACH and Fedwire) carry the beneficiary address."
+    },
+    {
+      "id": "unstructured-town-country",
+      "check": "required-elements",
+      "params": {
+        "elements": ["TwnNm", "Ctry"]
+      },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": {
+        "form": ["unstructured"]
+      },
+      "severity": "warn",
+      "sourceRef": "handelsbanken-address-file-payments#address-formats",
+      "note": "Address lines alone are still taken but are being phased out; structured or hybrid needs town and country."
+    }
+  ]
+}

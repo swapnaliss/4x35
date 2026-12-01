@@ -2,17 +2,12 @@
   "name": "@4x35/kiro-power",
   "version": "0.1.0",
   "private": true,
-  "description": "Kiro power (placeholder).",
+  "description": "4x35 Kiro power: check pain.001 party addresses and structure 4 x 35 addresses locally, through the bundled 4x35 MCP server.",
   "license": "Apache-2.0",
   "type": "module",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    }
-  },
   "scripts": {
-    "build": "tsc -b",
+    "build": "node scripts/build.ts",
+    "validate": "node scripts/validate.ts",
     "typecheck": "tsc -b test",
     "test": "vitest run"
   }

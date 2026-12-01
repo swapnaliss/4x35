@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "4x35": {
+      "command": "node",
+      "args": ["apps/mcp/dist/server.js"],
+      "disabled": false
+    }
+  }
+}

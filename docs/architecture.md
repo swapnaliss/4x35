@@ -151,6 +151,25 @@ PaymentFileLinked → PreflightCompleted → ExportCreated`.
 Local only, no network: MCP server (stdio) and Kiro power, with bundled rule packs
 ```
 
+**MCP server and Kiro power (M3-02, M3-03).**
+- `apps/mcp` is a stdio MCP server with four tools: `list_packs`, `structure_address`, `preflight_pain001` and
+  `explain_rule`. Its rule packs are bundled with it.
+- `integrations/kiro-power` packages the same server for Kiro. `server/server.js` is one minified file with every
+  package inlined, committed next to `server/packs/`. A Kiro install copies the directory and needs no `npm install`.
+- Kiro starts the server with the installed power directory as its working directory. kiro-cli 3.8.0 starts it only
+  when the power's `mcp.json` carries the Agent Plugin `$schema`.
+- The repository's `.kiro/settings/mcp.json` runs `apps/mcp/dist/server.js`, so Kiro has the server while it builds
+  this project.
+
+Neither the server nor the power reads env values or opens a socket. P-MCP-3 and P-PWR-1 test this with preloads that
+throw on any connect, listen or DNS lookup.
+
+**Error contract for MCP clients (BL-01 7308693400).** `@modelcontextprotocol/sdk` 1.32.2's client checks
+`structuredContent` against the tool's success `outputSchema` even when `isError` is true. So a 4x35 tool error is
+`isError: true` with the text `{"error":{"code","message"}}` and no `structuredContent`. Malformed input comes back
+the same way, with the text `MCP error -32602: Input validation error: …`, not as a JSON-RPC error. Clients, including
+the power's skills, parse the error from the text content. The codes are listed in `apps/mcp/README.md`.
+
 **Crew app (M3-04, [swapnaliss/4x35-crew](https://github.com/swapnaliss/4x35-crew)).** The app runs inside
 the operator's own Kiro Crew gateway, not on Render. It is an `app.json` with an agent and a skill. The
 agent's stdio MCP server (`fourx35_check_file`, `fourx35_command`) uploads a dropped file through the

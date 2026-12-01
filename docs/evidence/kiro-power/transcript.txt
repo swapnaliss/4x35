@@ -1,0 +1,112 @@
+# Kiro power M3-03: install and one check-payment-file run (kiro-cli 3.8.0, 2026-12-01)
+# Paths are redacted: <workspace> is a scratch directory holding a copy of data/demo/payroll.pain.001.001.09.xml
+# (synthetic, M2-24); ~ is the home directory. Nothing else is edited.
+
+$ kiro-cli --version
+kiro-cli 3.8.0
+$ kiro-cli powers install integrations/kiro-power
+Installed power "4x35"
+$ cat ~/.kiro/powers/installed.json
+{
+  "installedPowers": [
+    {
+      "name": "4x35"
+    }
+  ]
+}
+
+$ cd <workspace> && kiro-cli chat --no-interactive --agent-engine v3 --trust-workspace \
+    --trust-tools='kiro_powers,@4x35*,read,glob' \
+    "Use the 4x35 power's check-payment-file skill to pre-flight the pain.001 file payroll.pain.001.001.09.xml in this workspace against the cbpr-plus-generic pack, and explain the findings."
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Kiro Powers
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Tool Load
+[tool] status: Completed
+[tool] Tool Load
+[tool] status: Completed
+[tool] Tool Load
+[tool] status: Completed
+[tool] @4x35/4x35/list_packs
+[tool] Run Command
+[denied] tool permission approval is not supported in non-interactive mode. Use --trust-tools=run_command to auto-approve this tool, or --trust-all-tools to auto-approve every tool.
+[tool] status: Pending
+[tool] status: Failed: Run Command
+[tool] status: InProgress
+[tool] status: Completed
+[tool] @4x35/4x35/preflight_pain001
+[tool] status: Pending
+[tool] status: InProgress
+[tool] status: Completed
+Large output; I'll aggregate it from the saved file.
+[tool] Run Command
+[denied] tool permission approval is not supported in non-interactive mode. Use --trust-tools=run_command to auto-approve this tool, or --trust-all-tools to auto-approve every tool.
+[tool] status: Failed: Run Command
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[denied] tool permission approval is not supported in non-interactive mode. Use --trust-tools=run_command to auto-approve this tool, or --trust-all-tools to auto-approve every tool.
+[tool] status: Failed: Run Command
+[tool] @4x35/4x35/explain_rule
+[tool] @4x35/4x35/explain_rule
+[tool] status: Pending
+[tool] status: InProgress
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: Completed
+**checked against cbpr-plus-generic@1.0.0**
+
+I used `cbpr-plus-generic`, which is the only bundled pack (version 1.0.0). The file was not edited.
+
+**File and totals**
+- The message version is pain.001.001.09, unsigned, with 495 party addresses.
+- There are 495 transactions: one debtor entry (`pmtInfIndex` 0, `txIndex` null) plus creditor transactions `txIndex` 0 to 493. 294 transactions have findings.
+- Findings by severity: 166 `reject`, 0 `strip`, 209 `warn`.
+- The debtor address is structured and has no findings. Every creditor address I saw is unstructured, meaning `AdrLine` only.
+
+**Findings seen** (all in `pmtInfIndex` 0, role creditor, form unstructured)
+- `charset` (`reject`): characters outside the CBPR+ set appear in `AdrLine`. Examples are ö (txIndex 2, line 3), Ê (7), éê (10), ä and ö (14), Ø (15), and Korean and Japanese text (txIndex 23, 51, 58).
+- `unstructured-max-three-lines` (`warn`): the address has 4 `AdrLine` lines against a maximum of 3. Examples are txIndex 0, 1, 2, 11, 17 and 19.
+- Some transactions have both, for example txIndex 2, 31 and 44.
+
+The full result is about 218k characters, so I read only the first part in detail. I couldn't run a script over the saved output, so I haven't broken the 166 and 209 counts down by rule or listed every transaction. The two rule ids above are the only ones I saw. The pack has 14 rules, and other ids may appear in the unread part.
+
+**Rule explanations**
+- `charset` has severity `reject`. The pack's note says "Name and address characters stay in the CBPR+ set. Reject: the set is a restriction." Source: "Usage Guideline CBPRPlus camt.052.001.08 BankToCustomerAccountReport", https://www.clearstream.com/resource/blob/4151626/98d0457c88cd913a39e2bed1686dc699/camt-052-data.pdf, retrieved 2026-11-30.
+- `unstructured-max-three-lines` has severity `warn`. The pack's note says "Lines-only address over three lines. Warn: reported as a misuse pattern, not a rule." Source: "Hybrid Postal Address: Grace Period Guide for Banks" (section 3, December 2025), https://www.bde.es/f/webbe/INF/MenuHorizontal/entidades-profesionales/operativa_gestiones/sispago/target/01_PMPG_Hybrid_Postal_Address.pdf, retrieved 2026-11-30.
+
+The severities are this pack's own labels. They say nothing about how any bank or payment system would handle the file. The pack's `effective_from` is `not_set`, and Swift's cutover date for unstructured addresses has not been set.
+
+**Next step**
+For the over-length and unstructured creditor addresses, I can run the `structure-address` skill on their lines to produce structured or hybrid `PstlAdr` elements. The `charset` findings need the characters themselves changed, for example transliterating the Korean and Japanese text. Structuring alone won't fix them.
+
+# ---- Tool calls and results from the Kiro session log (~/.kiro/sessions/<id>/messages.jsonl), results cut to 400 chars ----
+CALL   load_resource {"id": "plugin::4x35::skill::check-payment-file"}
+RESULT [completed] Kiro Powers: **Skill: check-payment-file**  --- name: check-payment-file description: Pre-flight the party addresses in a pain.001 payment file against a 4x35 rule pack and explain the findings. Use when the user asks to check, validate or pre-flight a pain.001 file, or asks whether its addresses are structured or hybrid enough for a bank's rules. --- # Check a payment file  Use the `4x35` MCP server bundled w
+CALL   load_resource {"id": "plugin::4x35::tool::4x35::preflight_pain001"}
+RESULT [completed] Tool Load: {   "loaded": [     {       "tool_id": "plugin::4x35::tool::4x35::preflight_pain001",       "resource_identity": {         "kind": "plugin",         "name": "4x35",         "serverName": "4x35",         "toolName": "preflight_pain001"       },       "description": "Check every party address in a local pain.001 file (.03, .09 or .12) against a bundled rule pack, per transaction. Reads the file only
+CALL   load_resource {"id": "plugin::4x35::tool::4x35::list_packs"}
+RESULT [completed] Tool Load: {   "loaded": [     {       "tool_id": "plugin::4x35::tool::4x35::list_packs",       "resource_identity": {         "kind": "plugin",         "name": "4x35",         "serverName": "4x35",         "toolName": "list_packs"       },       "description": "Every rule pack bundled with this server: id, version, sources (URL and retrieved date), effective_from and the pain.001 message versions and forms 
+CALL   load_resource {"id": "plugin::4x35::tool::4x35::explain_rule"}
+RESULT [completed] Tool Load: {   "loaded": [     {       "tool_id": "plugin::4x35::tool::4x35::explain_rule",       "resource_identity": {         "kind": "plugin",         "name": "4x35",         "serverName": "4x35",         "toolName": "explain_rule"       },       "description": "A pack rule in our own words: what it checks, its severity and parties, and the public source it cites (URL and retrieved date).",       "input_
+CALL   tool_call {"tool_id": "plugin::4x35::tool::4x35::list_packs", "arguments": {}}
+CALL   execute_bash {"command": "pwd; ls -la"}
+RESULT [denied] Run Command: Output: The permission request failed before it was answered, so this call did not run; the user did not reject it.  Exit Code: -1
+RESULT [completed] @4x35/4x35/list_packs: {"packs":[{"id":"cbpr-plus-generic","version":"1.0.0","title":"CBPR+ generic: structured and hybrid address rules and the PMPG practice list (public sources only)","chain":["cbpr-plus-generic@1.0.0"],"sources":[{"id":"pmpg-hybrid-grace-period-guide","title":"Hybrid Postal Address: Grace Period Guide for Banks","url":"https://www.bde.es/f/webbe/INF/MenuHorizontal/entidades-profesionales/operativa_g
+CALL   tool_call {"tool_id": "plugin::4x35::tool::4x35::preflight_pain001", "arguments": {"path": "<workspace>/payroll.pain.001.001.09.xml", "packId": "cbpr-plus-generic"}}
+RESULT [completed] @4x35/4x35/preflight_pain001: The output from "kiro_powers" (217,948 chars) exceeded the 30,000-char limit; here is a preview of the tool's result:  --- HEAD (first 500 chars) --- {"checkedAgainst":"checked against cbpr-plus-generic@1.0.0","pack":{"id":"cbpr-plus-generic","version":"1.0.0"},"file":{"messageVersion":"pain.001.001.09","signed":false,"parties":495},"transactions":[{"pmtInfIndex":0,"txIndex":null,"parties":[{"role
+CALL   execute_bash {"command": "f=~/.kiro/sessions/4f75dc2dc55247c4/sess_97bea579-5913-4878-bd4d-7d0183c6990e/tool-outputs/kiro_powers-toolu_bdrk_019Umoz6jmetYUsAg5y38tyH.txt\npython3 - \"$f\" <<'E'\nimport json,sys,collections\nt=open(sys.argv[1]).read()\nd=json.loads(t[t.index('{'):])\nc=collections.Counter();ex={};forms=collections.Counter();tx=collections.defaultdict(set)\nfor x in d['transactions']:\n  for p in x['parties']:\n    forms[(p['role'],p['form'])]+=1\n    for f in p['findings']:\n      k=(f['severity'],f.get('stage'),f['code'],p['role'],p['form']);c[k]+=1\n      ex.setdefault(k,(x['pmtInfIndex'],x['txIndex'],f['message']))\nprint(d['file'],d['summary'])\nprint(forms)\nfor k,v in sorted(c.items()):print(v,k,ex[k])\nE"}
+RESULT [denied] Run Command: Output: The permission request failed before it was answered, so this call did not run; the user did not reject it.  Exit Code: -1
+CALL   read_file {"path": "~/.kiro/sessions/4f75dc2dc55247c4/sess_97bea579-5913-4878-bd4d-7d0183c6990e/tool-outputs/kiro_powers-toolu_bdrk_019Umoz6jmetYUsAg5y38tyH.txt", "limit": 5}
+RESULT [approved] Read File: Note: This file content was truncated to fit the available context.  <file name="~/.kiro/sessions/4f75dc2dc55247c4/sess_97bea579-5913-4878-bd4d-7d0183c6990e/tool-outputs/kiro_powers-toolu_bdrk_019Umoz6jmetYUsAg5y38tyH.txt" language="plaintext"  truncated="true"> <content> {"checkedAgainst":"checked against cbpr-plus-generic@1.0.0","pack":{"id":"cbpr-plus-generic","version":"1.0.0"},"
+CALL   execute_bash {"command": "grep -o '\"code\":\"[a-z0-9.-]*\",\"severity\":\"[a-z]*\"' ~/.kiro/sessions/4f75dc2dc55247c4/sess_97bea579-5913-4878-bd4d-7d0183c6990e/tool-outputs/kiro_powers-toolu_bdrk_019Umoz6jmetYUsAg5y38tyH.txt | sort | uniq -c"}
+RESULT [denied] Run Command: Output: The permission request failed before it was answered, so this call did not run; the user did not reject it.  Exit Code: -1
+CALL   tool_call {"arguments": {"packId": "cbpr-plus-generic@1.0.0", "ruleId": "charset"}, "tool_id": "plugin::4x35::tool::4x35::explain_rule"}
+CALL   tool_call {"arguments": {"packId": "cbpr-plus-generic@1.0.0", "ruleId": "unstructured-max-three-lines"}, "tool_id": "plugin::4x35::tool::4x35::explain_rule"}
+RESULT [completed] @4x35/4x35/explain_rule: {"pack":{"id":"cbpr-plus-generic","version":"1.0.0"},"rule":{"id":"charset","check":"charset","severity":"reject","parties":["debtor","creditor","ultimate_debtor","ultimate_creditor"],"when":null,"note":"Name and address characters stay in the CBPR+ set. Reject: the set is a restriction.","sourceRef":"clearstream-cbpr-camt052-usage-guideline","origin":"cbpr-plus-generic@1.0.0"},"source":{"id":"cle
+RESULT [completed] @4x35/4x35/explain_rule: {"pack":{"id":"cbpr-plus-generic","version":"1.0.0"},"rule":{"id":"unstructured-max-three-lines","check":"max-adrline","severity":"warn","parties":["debtor","creditor","ultimate_debtor","ultimate_creditor"],"when":{"form":["unstructured"]},"note":"Lines-only address over three lines. Warn: reported as a misuse pattern, not a rule.","sourceRef":"pmpg-hybrid-grace-period-guide#3","origin":"cbpr-plus
+USAGE  0.83 credits, tools load_resource, load_resource, tool_call, execute_bash, tool_call, execute_bash, read_file, execute_bash, tool_call

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "4x35",
+  "version": "0.1.0",
+  "description": "Check the party addresses in a pain.001 payment file against a published rule pack, structure a 4 x 35 free-text address into ISO 20022 elements with per-field provenance, and explain a rule. Runs locally over stdio: no data leaves the machine.",
+  "author": { "name": "4x35" },
+  "keywords": [
+    "4x35",
+    "pain.001",
+    "payment file",
+    "ISO 20022 address",
+    "structured address",
+    "hybrid address",
+    "PstlAdr",
+    "AdrLine",
+    "rule pack"
+  ],
+  "license": "Apache-2.0"
+}
