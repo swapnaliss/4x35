@@ -831,7 +831,7 @@ export function ReviewPage() {
               <Tooltip content={t("reviewQueue.toolbar.riskRules")}>
                 <button
                   type="button"
-                  className="focus-ring rounded-chip text-fg-muted underline decoration-dotted underline-offset-2 min-h-target lg:min-h-6"
+                  className="focus-ring min-h-target self-start rounded-chip text-left text-fg-muted underline decoration-dotted underline-offset-2 md:self-auto lg:min-h-6"
                 >
                   {t("reviewQueue.toolbar.sortedByRisk")}
                 </button>
@@ -960,6 +960,24 @@ export function ReviewPage() {
             </div>
           ) : (
             <div className="mt-4">
+              {complete && rows.length === 0 ? (
+                <div
+                  data-testid="review-state-no-match"
+                  className="rounded-panel border border-line bg-panel p-4"
+                >
+                  <EmptyState
+                    align="start"
+                    headingLevel={2}
+                    title={t("reviewQueue.empty.noMatchTitle")}
+                    body={t("reviewQueue.empty.noMatchBody")}
+                    action={
+                      <Button variant="secondary" onClick={clearFilters}>
+                        {t("reviewQueue.filters.clear")}
+                      </Button>
+                    }
+                  />
+                </div>
+              ) : null}
               {filter.browser && list.hasNextPage ? (
                 <p className="mb-2 text-dense text-fg-muted">
                   {t("reviewQueue.loading.moreRows", { loaded: formatNumber(rows.length) })}
@@ -967,6 +985,7 @@ export function ReviewPage() {
               ) : null}
               {/* biome-ignore lint/a11y/useSemanticElements: a windowed ARIA grid, not a table */}
               <div
+                hidden={complete && rows.length === 0}
                 ref={setScroll}
                 role="grid"
                 data-testid="review-grid"
@@ -1016,21 +1035,7 @@ export function ReviewPage() {
                     </HeaderCell>
                   </div>
                 </div>
-                {complete && rows.length === 0 ? (
-                  <div data-testid="review-state-no-match" className="p-4">
-                    <EmptyState
-                      align="start"
-                      headingLevel={2}
-                      title={t("reviewQueue.empty.noMatchTitle")}
-                      body={t("reviewQueue.empty.noMatchBody")}
-                      action={
-                        <Button variant="secondary" onClick={clearFilters}>
-                          {t("reviewQueue.filters.clear")}
-                        </Button>
-                      }
-                    />
-                  </div>
-                ) : (
+                {
                   // biome-ignore lint/a11y/useSemanticElements: ARIA grid body row group
                   <div role="rowgroup" className="relative" style={{ height: win.totalSize }}>
                     {win.items.map((v) => {
@@ -1082,7 +1087,7 @@ export function ReviewPage() {
                       );
                     })}
                   </div>
-                )}
+                }
                 {list.isFetchNextPageError ? (
                   <div className="flex flex-wrap items-center gap-3 border-t border-line p-3 text-dense">
                     <StatusBadge status="fail" size="sm" />

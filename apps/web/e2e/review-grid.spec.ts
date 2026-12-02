@@ -28,7 +28,7 @@ test.describe.configure({ mode: "serial" });
  * one test's requests (the per-user API limit is 300/min) do not slow the next. Within a test the
  * limit applies as in production; the queue retries a 429 after its Retry-After.
  */
-test.beforeEach(async () => {
+async function resetLimits(): Promise<void> {
   const offset = Number(process.env.PORT_OFFSET ?? 0);
   const pool = createPool({
     connectionString:
@@ -42,7 +42,8 @@ test.beforeEach(async () => {
   } finally {
     await pool.end();
   }
-});
+}
+test.beforeEach(resetLimits);
 
 const REPO = join(import.meta.dirname, "..", "..", "..");
 const OUT = join(REPO, ".review", "M2-18");
@@ -568,10 +569,17 @@ test("AC 6, 8: states render at 375/768/1440 light and dark with zero axe violat
 }) => {
   test.setTimeout(600_000);
   const s = await seedA(page);
+  page.on("pageerror", (e) => console.log(`pageerror: ${e.message}\n${e.stack ?? ""}`));
+  page.on("console", (m) => {
+    if (m.type() === "error" && !m.text().includes("Failed to load resource"))
+      console.log(`console: ${m.text()}`);
+  });
   for (const state of STATES) {
     for (const width of WIDTHS) {
       for (const theme of THEMES) {
         await page.unrouteAll({ behavior: "ignoreErrors" });
+        // 48 page loads exceed the per-user API limit (300/min) on their own: fresh buckets per capture.
+        await resetLimits();
         await state.setup(page, s);
         await page.setViewportSize({ width, height: 900 });
         await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
@@ -592,6 +600,7 @@ test("AC 6, 8: states render at 375/768/1440 light and dark with zero axe violat
   // Expanded row, help dialog and bulk confirm dialog.
   for (const width of WIDTHS) {
     for (const theme of THEMES) {
+      await resetLimits();
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
       await page.goto(reviewUrl(s, "?status=needs_review"));
