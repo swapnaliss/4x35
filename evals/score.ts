@@ -8,10 +8,15 @@
  * decision, #56 comment 7317858855).
  */
 import {
-  checkCoreMinimal,
+  CORE_MINIMAL_CLASSIFY_PACK,
+  classify,
+  DEFAULT_AUTO_APPROVE_THRESHOLD,
+  type ElementRef,
+  type Finding,
   LLM_SUBSTRING_NOT_UNIQUE,
   nfc,
   occurrences,
+  type Provenance,
   recordInput,
 } from "@4x35/core";
 import {
@@ -27,35 +32,42 @@ import {
 /** What the scorer needs from one pipeline run (a `PipelineResult`, unbranded so tests can plant). */
 export interface RunResult {
   readonly fields: readonly ProposedField[];
-  readonly findings: readonly { readonly ruleId: string }[];
-  readonly rejected: number;
+  readonly findings: readonly Pick<Finding, "ruleId" | "severity" | "target">[];
+  readonly rejected: readonly unknown[];
+  /** `PipelineResult.validators.knownTown` (empty: the dataset stage is off in the eval). */
+  readonly knownTown: readonly ElementRef[];
   readonly llmCalled: boolean;
   readonly llm: null | { readonly located: number; readonly unavailable: string | null };
 }
 
-export type RecordStatus = "auto_approvable" | "needs_review";
+export type RecordStatus = "auto_approvable" | "needs_review" | "already_valid";
+
+/** The threshold the eval classifies at: the confidence table's default (M2-15, table v1). */
+export const THRESHOLD = DEFAULT_AUTO_APPROVE_THRESHOLD;
 
 /**
- * The product's auto-approval rule, in one place. Today it is `structure.job.ts` on main: no
- * core-minimal finding, no Proposal finding, no rejected value, and no field from the LLM (an LLM
- * field is reviewed until M2-15's validators can agree with it). Records here have no reader
- * findings (the eval reads `gold.jsonl` lines, not a file).
+ * The product's auto-approval rule, in one place: core `classify` (M2-15) with the core-minimal
+ * classify pack, the structured form and the default threshold, exactly as `structure.job.ts` calls
+ * it. Records here are address lines from `gold.jsonl`: no source elements, no reader findings.
  */
 export function recordStatus(r: RunResult): RecordStatus {
-  const coreMinimal = checkCoreMinimal(
-    r.fields.map((f) => ({ element: f.element, value: f.value })),
+  const fields = r.fields.map((f) => ({
+    element: f.element as Parameters<typeof classify>[0]["fields"][number]["element"],
+    index: f.index,
+    value: f.value,
+    provenance: (f.provenance ?? { kind: "inferred" }) as Pick<Provenance, "kind">,
+    ...(f.origin ? { origin: f.origin } : {}),
+  }));
+  return classify(
+    { fields, findings: r.findings, rejected: r.rejected },
+    CORE_MINIMAL_CLASSIFY_PACK,
     "structured",
-  );
-  return coreMinimal.length > 0 ||
-    r.findings.length > 0 ||
-    r.rejected > 0 ||
-    r.fields.some((f) => f.origin === "llm")
-    ? "needs_review"
-    : "auto_approvable";
+    THRESHOLD,
+    { knownTown: r.knownTown, source: null, sourceFindings: [] },
+  ).state;
 }
 
-export const AUTO_APPROVABLE_RULE =
-  "structure.job.ts: no core-minimal finding, no Proposal finding, no rejected value, no LLM field";
+export const AUTO_APPROVABLE_RULE = `core classify (M2-15, confidence table v1) with ${CORE_MINIMAL_CLASSIFY_PACK.id}@${CORE_MINIMAL_CLASSIFY_PACK.version}, structured form, default threshold ${DEFAULT_AUTO_APPROVE_THRESHOLD}, address lines only (no source elements)`;
 
 /**
  * Proposed values with no valid provenance (M3-07's re-check with core `proposeField`), plus the

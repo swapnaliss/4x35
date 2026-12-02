@@ -43,6 +43,7 @@ import {
   rate,
   runBlock,
   scoreRecord,
+  THRESHOLD,
 } from "./score.js";
 
 export const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -188,7 +189,8 @@ async function structure(
   return {
     fields: r.proposal.fields,
     findings: r.proposal.findings,
-    rejected: r.proposal.rejected.length,
+    rejected: r.proposal.rejected,
+    knownTown: r.validators.knownTown,
     llmCalled: r.llmCalled,
     llm: r.llm,
   };
@@ -342,7 +344,7 @@ export async function evaluate(o: EvaluateOptions): Promise<EvalReport> {
       network: "blocked",
     },
     autoApprovableRule: AUTO_APPROVABLE_RULE,
-    threshold: null,
+    threshold: THRESHOLD,
     mode: "llm-assisted",
     overall: assisted.overall,
     countries: assisted.countries,

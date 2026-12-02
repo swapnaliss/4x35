@@ -38,7 +38,8 @@ const CTRY: ProposedField = {
 const clean = (fields: ProposedField[]): RunResult => ({
   fields,
   findings: [],
-  rejected: 0,
+  rejected: [],
+  knownTown: [],
   llmCalled: false,
   llm: null,
 });
@@ -49,8 +50,11 @@ describe("recordStatus (the product rule)", () => {
   });
   it.each([
     ["missing TwnNm", clean([CTRY])],
-    ["a Proposal finding", { ...clean([TWN, CTRY]), findings: [{ ruleId: "x" }] }],
-    ["a rejected value", { ...clean([TWN, CTRY]), rejected: 1 }],
+    [
+      "a Proposal finding",
+      { ...clean([TWN, CTRY]), findings: [{ ruleId: "x", severity: "warn", target: null }] },
+    ],
+    ["a rejected value", { ...clean([TWN, CTRY]), rejected: [{}] }],
     ["an LLM field", clean([TWN, CTRY, span("StrtNm", "Musterweg", 0, "llm")])],
   ])("%s: needs_review", (_name, run) => {
     expect(recordStatus(run as RunResult)).toBe("needs_review");
@@ -89,7 +93,7 @@ describe("wrong versus incomplete", () => {
   });
 
   it("a record in review is never wrong-but-auto-approvable", () => {
-    const s = scoreRecord(record({ TwnNm: "BERLIN" }), { ...clean([TWN, CTRY]), rejected: 1 });
+    const s = scoreRecord(record({ TwnNm: "BERLIN" }), { ...clean([TWN, CTRY]), rejected: [{}] });
     expect(s.wrong).toBe(false);
   });
 });
