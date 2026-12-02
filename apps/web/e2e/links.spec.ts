@@ -1,0 +1,406 @@
+// Link review end to end on the local stack (M2-20 AC 6; docs/design/screens/link-review.md):
+//   - keyboard only: pick the master list, start the link run, then resolve every open party with
+//     j / k, 1–9 and n, and reach "No parties need a decision"
+//   - the screen's states (no run yet, run queued, results with an ambiguous party selected, the
+//     no-match party, everything decided, loading, error, not a payment file, and the 375 pane view)
+//     at 375 / 768 / 1440 in light and dark, each with an axe scan (no WCAG 2.2 A/AA violation) and
+//     no sideways scroll. Screenshots and axe JSON go to .review/M2-20/ (gitignored).
+// Every party, account and address is synthetic and generated per run (a fresh tag), so a run never
+// dedups against another one.
+import { randomBytes } from "node:crypto";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Locator, type Page, test } from "@playwright/test";
+import { e2eWorkspace, signIn } from "./helpers";
+
+test.skip(!!process.env.E2E_BASE_URL, "the link states run against the local stack only");
+test.describe.configure({ mode: "serial" });
+
+const REPO = join(import.meta.dirname, "..", "..", "..");
+const OUT = join(REPO, ".review", "M2-20");
+mkdirSync(OUT, { recursive: true });
+const WIDTHS = [375, 768, 1440] as const;
+const THEMES = ["light", "dark"] as const;
+const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+/** Synthetic accounts: a valid German IBAN, two domestic numbers, one in no list row. */
+const IBAN_A = "DE89370400440532013000";
+const ACCT_B = "70012345678";
+const ACCT_E = "40055501234";
+const ACCT_D = "99900011122";
+
+function masterCsv(tag: string): Buffer {
+  return Buffer.from(
+    [
+      "name,account,address1,address2,country",
+      `Kestrel Lantern Works ${tag} GmbH,${IBAN_A},Laternengasse 12,99999 Beispielstadt,DE`,
+      `Orchard Fictive ${tag} Ltd,${ACCT_B},1 Sample Road,Testville TE1 1AA,GB`,
+      `ORCHARD  fictive ${tag} ltd,${ACCT_B},Unit 4 Sample Park,Testville TE1 2BB,GB`,
+      `Bracken Example ${tag} SARL,${ACCT_E},12 rue de l'Exemple,75004 Paris,FR`,
+      `bracken example ${tag} sarl,${ACCT_E},Bâtiment B 12 rue de l'Exemple,75004 Paris,FR`,
+    ].join("\n"),
+  );
+}
+
+function creditor(n: number, name: string, account: string, iban: boolean): string {
+  const acct = iban ? `<IBAN>${account}</IBAN>` : `<Othr><Id>${account}</Id></Othr>`;
+  return `      <CdtTrfTxInf>
+        <PmtId><EndToEndId>E2E-${n}</EndToEndId></PmtId>
+        <Amt><InstdAmt Ccy="EUR">100.00</InstdAmt></Amt>
+        <Cdtr>
+          <Nm>${name}</Nm>
+          <PstlAdr>
+            <AdrLine>Line ${n} Sample Street</AdrLine>
+            <AdrLine>Testville</AdrLine>
+          </PstlAdr>
+        </Cdtr>
+        <CdtrAcct><Id>${acct}</Id></CdtrAcct>
+      </CdtTrfTxInf>`;
+}
+
+function paymentXml(tag: string): Buffer {
+  const txs = [
+    creditor(1, `Orchard Fictive ${tag}`, ACCT_B, false),
+    creditor(2, `Kestrel Lantern Works ${tag}`, IBAN_A, true),
+    creditor(3, `Bracken Example ${tag}`, ACCT_E, false),
+    creditor(4, `Heron Unknown ${tag} AB`, ACCT_D, false),
+  ];
+  return Buffer.from(`<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09">
+  <CstmrCdtTrfInitn>
+    <GrpHdr>
+      <MsgId>LINKS-${tag}</MsgId>
+      <CreDtTm>2026-12-02T09:00:00</CreDtTm>
+      <NbOfTxs>${txs.length}</NbOfTxs>
+      <InitgPty><Nm>Synthetic Payer ${tag}</Nm></InitgPty>
+    </GrpHdr>
+    <PmtInf>
+      <PmtInfId>LINKS-${tag}</PmtInfId>
+      <PmtMtd>TRF</PmtMtd>
+      <ReqdExctnDt><Dt>2026-12-15</Dt></ReqdExctnDt>
+      <Dbtr>
+        <Nm>Synthetic Payer ${tag}</Nm>
+        <PstlAdr>
+          <TwnNm>Beispielstadt</TwnNm>
+          <Ctry>DE</Ctry>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct><Id><IBAN>DE02120300000000202051</IBAN></Id></DbtrAcct>
+      <DbtrAgt><FinInstnId><BICFI>SYNTDEF1XXX</BICFI></FinInstnId></DbtrAgt>
+${txs.join("\n")}
+    </PmtInf>
+  </CstmrCdtTrfInitn>
+</Document>
+`);
+}
+
+async function csrf(page: Page): Promise<string> {
+  return ((await (await page.request.get("/api/v1/me")).json()) as { csrfToken: string }).csrfToken;
+}
+
+async function upload(page: Page, ws: string, name: string, mimeType: string, buffer: Buffer) {
+  const res = await page.request.post(`/api/v1/workspaces/${ws}/batches`, {
+    multipart: { file: { name, mimeType, buffer }, form: "hybrid" },
+    headers: { "x-csrf-token": await csrf(page) },
+  });
+  expect([200, 201]).toContain(res.status());
+  const id = ((await res.json()) as { batch: { id: string } }).batch.id;
+  // Wait until it is parsed (structuring may still run; linking only needs the records).
+  await expect
+    .poll(
+      async () =>
+        (
+          (await (
+            await page.request.get(`/api/v1/workspaces/${ws}/batches/${id}/status`)
+          ).json()) as {
+            batch: { status: string };
+          }
+        ).batch.status,
+      { timeout: 60_000 },
+    )
+    .toMatch(/structuring|ready_for_review|reviewed|parsed/);
+  return id;
+}
+
+interface Pair {
+  readonly ws: string;
+  readonly tag: string;
+  readonly master: string;
+  readonly payment: string;
+  readonly masterName: string;
+}
+
+async function pair(page: Page): Promise<Pair> {
+  const ws = await e2eWorkspace(page);
+  const tag = randomBytes(3).toString("hex");
+  const masterName = `links-master-${tag}.csv`;
+  const master = await upload(page, ws, masterName, "text/csv", masterCsv(tag));
+  const payment = await upload(
+    page,
+    ws,
+    `links-pay-${tag}.xml`,
+    "application/xml",
+    paymentXml(tag),
+  );
+  return { ws, tag, master, payment, masterName };
+}
+
+async function startViaApi(page: Page, p: Pair): Promise<void> {
+  const res = await page.request.post(`/api/v1/workspaces/${p.ws}/batches/${p.payment}/links`, {
+    data: { masterBatchId: p.master },
+    headers: { "x-csrf-token": await csrf(page) },
+  });
+  expect([200, 202]).toContain(res.status());
+  await expect
+    .poll(
+      async () =>
+        (
+          (await (
+            await page.request.get(`/api/v1/workspaces/${p.ws}/batches/${p.payment}/links`)
+          ).json()) as { run: { status: string } | null }
+        ).run?.status,
+      { timeout: 60_000 },
+    )
+    .toBe("done");
+}
+
+async function check(page: Page, name: string): Promise<void> {
+  await page.screenshot({ path: join(OUT, `${name}.png`), fullPage: true });
+  const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  writeFileSync(join(OUT, `${name}.axe.json`), JSON.stringify(results, null, 2));
+  const violations = results.violations.map(
+    (v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
+  );
+  expect(violations, violations.join("\n")).toEqual([]);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow, `${name} scrolls sideways`).toBeLessThanOrEqual(0);
+}
+
+async function tabTo(page: Page, target: Locator, max = 80): Promise<void> {
+  for (let i = 0; i < max; i++) {
+    if (
+      await target.evaluate(
+        (el) => el === document.activeElement || el.contains(document.activeElement),
+      )
+    )
+      return;
+    await page.keyboard.press("Tab");
+  }
+  throw new Error("Tab never reached the target");
+}
+
+const waiting = (page: Page) => page.getByText(/^Waiting for a decision: /);
+
+test("AC 6 keyboard: pick the list, link, resolve every open party with 1–9 and n", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await signIn(page);
+  const p = await pair(page);
+  await page.goto(`/w/${p.ws}/batches/${p.payment}/links`);
+  await expect(page.getByRole("heading", { level: 1, name: "Link to master list" })).toBeFocused();
+  await expect(page.getByText("No link run yet")).toBeVisible();
+
+  // Choose this run's list by keyboard (type-ahead on the file name), then start.
+  const select = page.getByRole("combobox", { name: "Master list" });
+  await tabTo(page, select);
+  await page.keyboard.press("Enter");
+  await page.keyboard.type(p.masterName, { delay: 10 });
+  await page.keyboard.press("Enter");
+  await expect(select).toContainText(p.masterName);
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Link parties" })).toBeFocused();
+  await page.keyboard.press("Enter");
+
+  // The run finishes (the worker links 5 parties): two several-match parties and two with no match
+  // (the debtor and one creditor) wait for a decision.
+  await expect(waiting(page)).toHaveText("Waiting for a decision: 4", { timeout: 60_000 });
+  await expect(page.getByRole("button", { name: /^Matched: 1/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Several matches: 2/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^No match: 2/ })).toBeVisible();
+
+  const grid = page.getByRole("grid");
+  await tabTo(page, grid);
+  // Row 1 is a several-match party: j moves down, k back up.
+  const focusedRow = page.locator("[role='gridcell']:focus");
+  await expect(focusedRow).toHaveAttribute("aria-label", /^Row 1 of 5\..*Several matches \(2\)/);
+  await page.keyboard.press("j");
+  await expect(focusedRow).toHaveAttribute("aria-label", /^Row 2 of 5\./);
+  await page.keyboard.press("k");
+  await expect(focusedRow).toHaveAttribute("aria-label", /^Row 1 of 5\./);
+
+  // 2 picks the second candidate; the live region confirms and focus moves to the next open party.
+  await page.keyboard.press("2");
+  await expect(
+    page.getByRole("status").filter({ hasText: /^Linked .* 3 parties left to decide\.$/ }),
+  ).toBeAttached();
+  await expect(waiting(page)).toHaveText("Waiting for a decision: 3");
+  // The next several-match party: 1 picks its first candidate.
+  await expect(focusedRow).toHaveAttribute("aria-label", /Several matches \(2\)/);
+  await page.keyboard.press("1");
+  await expect(waiting(page)).toHaveText("Waiting for a decision: 2");
+  // A no-match party: a number only hints; n keeps the original address.
+  await expect(focusedRow).toHaveAttribute("aria-label", /No match/);
+  await page.keyboard.press("1");
+  await expect(
+    page.getByText("No record matches. Press n to keep the original address."),
+  ).toBeVisible();
+  await expect(waiting(page)).toHaveText("Waiting for a decision: 2");
+  await page.keyboard.press("n");
+  await expect(waiting(page)).toHaveText("Waiting for a decision: 1");
+  await page.keyboard.press("n");
+  await expect(page.getByRole("heading", { name: "No parties need a decision" })).toBeFocused();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Every party has a decision." }),
+  ).toBeAttached();
+
+  // The API agrees: every ambiguous and none link is resolved, by this session.
+  const links = (await (
+    await page.request.get(`/api/v1/workspaces/${p.ws}/batches/${p.payment}/links`)
+  ).json()) as { counts: { open: number }; items: { status: string; resolution: unknown }[] };
+  expect(links.counts.open).toBe(0);
+  expect(links.items.filter((i) => i.status !== "matched" && i.resolution === null)).toEqual([]);
+  // No full account number anywhere in the page.
+  const html = await page.content();
+  for (const acct of [IBAN_A, ACCT_B, ACCT_E, ACCT_D]) expect(html.includes(acct)).toBe(false);
+});
+
+test.describe("link states", () => {
+  test.describe.configure({ mode: "serial" });
+  let shared: { open: Pair; fresh: Pair; done: Pair } | undefined;
+
+  async function setup(page: Page) {
+    await signIn(page);
+    if (shared) return shared;
+    const open = await pair(page);
+    await startViaApi(page, open);
+    const fresh = await pair(page);
+    const done = await pair(page);
+    await startViaApi(page, done);
+    // Resolve every open party of `done` (keep the original addresses).
+    const l = (await (
+      await page.request.get(`/api/v1/workspaces/${done.ws}/batches/${done.payment}/links`)
+    ).json()) as { items: { id: string; status: string; resolution: unknown }[] };
+    for (const item of l.items.filter((i) => i.status !== "matched" && i.resolution === null)) {
+      const res = await page.request.post(
+        `/api/v1/workspaces/${done.ws}/links/${item.id}/resolve`,
+        {
+          data: { masterRecordId: null },
+          headers: { "x-csrf-token": await csrf(page) },
+        },
+      );
+      expect(res.status()).toBe(200);
+    }
+    shared = { open, fresh, done };
+    return shared;
+  }
+
+  for (const width of WIDTHS) {
+    for (const theme of THEMES) {
+      test(`AC 6, 7 link states @ ${width} ${theme}: screenshots, axe, reflow`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+        const s = await setup(page);
+        const at = (state: string) => `links-${state}-${width}-${theme}`;
+        const url = (p: Pair) => `/w/${p.ws}/batches/${p.payment}/links`;
+        const linksApi = (p: Pair) => `**/api/v1/workspaces/*/batches/${p.payment}/links`;
+
+        // No run yet: the empty state and the start panel.
+        await page.goto(url(s.fresh));
+        await expect(page.getByRole("button", { name: "Link parties" })).toBeVisible();
+        await check(page, at("no-run"));
+
+        // Run queued: the real answer with the run shown as still queued (the worker is faster
+        // than a screenshot).
+        await page.route(linksApi(s.open), async (route) => {
+          const res = await route.fetch();
+          const body = (await res.json()) as { run: Record<string, unknown> };
+          body.run = { ...body.run, status: "queued", chunksDone: 0, finishedAt: null };
+          await route.fulfill({ response: res, json: body });
+        });
+        await page.goto(url(s.open));
+        await expect(page.getByText(/^Linking parties to /).first()).toBeVisible();
+        await check(page, at("queued"));
+        await page.unroute(linksApi(s.open));
+
+        // Results: the first several-match party is selected with its candidates.
+        await page.goto(url(s.open));
+        await expect(waiting(page)).toBeVisible();
+        if (width === 375) {
+          await check(page, at("results-list"));
+          // The pane view: Enter on the first card opens it; Back returns.
+          await page.locator("[role='gridcell']").first().click();
+          await expect(page.getByRole("button", { name: "Back to parties" })).toBeVisible();
+          await expect(page.getByRole("listbox")).toBeVisible();
+          await check(page, at("pane-view"));
+          await page.getByRole("button", { name: "Back to parties" }).click();
+        } else {
+          await expect(page.getByRole("listbox")).toBeVisible();
+          await check(page, at("results-ambiguous"));
+          // The no-match filter: the only option is to keep the original address.
+          await page.getByRole("tab", { name: /^No match/ }).click();
+          await expect(
+            page.getByRole("option", { name: /^n: Keep the original address/ }),
+          ).toBeVisible();
+          await check(page, at("results-none"));
+          // The matched filter: exact match, not applied until the list record is approved.
+          await page.getByRole("tab", { name: /^Matched/ }).click();
+          await expect(
+            page.getByText("Not applied until the list record is approved").first(),
+          ).toBeVisible();
+          await check(page, at("results-matched"));
+        }
+
+        // Everything decided.
+        await page.goto(url(s.done));
+        await expect(
+          page.getByRole("heading", { name: "No parties need a decision" }),
+        ).toBeVisible();
+        await check(page, at("all-decided"));
+
+        // Loading: the links answer is held until the screenshot is taken.
+        let release: () => void = () => {};
+        const held = new Promise<void>((r) => {
+          release = r;
+        });
+        await page.route(linksApi(s.open), async (route) => {
+          await held;
+          await route.continue();
+        });
+        await page.goto(url(s.open));
+        await expect(page.getByText("Loading parties").first()).toBeVisible();
+        await check(page, at("loading"));
+        release();
+        await page.unroute(linksApi(s.open));
+
+        // Error: the server answers a problem.
+        await page.route(linksApi(s.open), (route) =>
+          route.fulfill({
+            status: 500,
+            contentType: "application/problem+json",
+            body: JSON.stringify({
+              type: "about:blank",
+              title: "Internal Server Error",
+              status: 500,
+              detail: "The links could not be read. Try again.",
+            }),
+          }),
+        );
+        await page.goto(url(s.open));
+        await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+        await check(page, at("error"));
+        await page.unroute(linksApi(s.open));
+
+        // Not a payment file: the master list's own links URL.
+        await page.goto(`/w/${s.open.ws}/batches/${s.open.master}/links`);
+        await expect(page.getByText("Linking is for payment files")).toBeVisible();
+        await check(page, at("not-payment"));
+      });
+    }
+  }
+});

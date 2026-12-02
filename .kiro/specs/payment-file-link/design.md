@@ -534,3 +534,39 @@ spec states more richly than the API/requirements fix, recorded here rather than
   M2-24 has not landed)." Whether M2-24 lands before this ticket's integration test is written, and
   therefore whether this ticket commits its own fixtures under `fixtures/linking/` or reuses M2-24's,
   is left open — tracked the same way the ticket itself frames it, not decided here.
+
+## Open points resolved and as-built notes (M2-20)
+
+Decided by the implementing session (Claude Code) from the ticket, the screen spec and the code;
+recorded here so the spec matches what shipped.
+
+- **Run statuses.** `link_runs.status` stays `queued | done`. A chunk job that fails is retried by
+  pg-boss (3 retries, then the dead-letter queue the owner sees under admin dead letters); the
+  screen shows `queued` with the stalled line after 30 s. No `failed` status and no retry button
+  (the screen spec's "Run failed" state is not built). `link_runs.chunks` and `done_chunks` give the
+  progress (`chunksDone` of `chunks` in the API).
+- **Response fields.** The list endpoint returns the order the screen needs (open ambiguous, open
+  none, resolved, matched; file order within each) and `counts.open`; matched links carry their one
+  candidate; the role label, the record-state secondary text and "most recent decision first" for
+  resolved rows are computed in the web app. The API returns `actorId` only; the screen says "you" or
+  "a workspace member".
+- **Master-list picker.** The existing `GET /api/v1/workspaces/{id}/batches` supplies it (CSV/XLSX
+  batches that are parsed). There is no reviewed count in that list, so the option line is
+  "{{records}} records · uploaded {{date}}" (`links.start.optionDetail`, spec copy updated).
+- **Demo fixture.** M2-24 landed: the integration test uses `data/demo/contractors.csv` and
+  `data/demo/payroll.pain.001.001.09.xml` and checks every creditor against `gold.jsonl` by
+  EndToEndId: 482 / 6 / 6, and the debtor (the paying company, in every pack's scope) is `none`.
+  The list counts are therefore 482 / 6 / 7.
+- **Account on master records.** CSV/XLSX extraction now copies the `iban` / `account` cells (the
+  confirmed map's roles, or the headers `iban` / `account` in auto detection) to
+  `location.account {iban, other}`; MT101 ingest stores `location.account` (first line without the
+  slash, null otherwise). A batch uploaded before this change has no account key and links as `none`.
+- **Purge.** `deletePaymentFileLinks` also deletes the link runs where the purged batch is the
+  payment file or the master list (their links go by cascade); no new purge step.
+- **Resolve on a matched link** answers 409 (`not_open`); a master record outside the candidates 422
+  (`not_a_candidate`); the same choice again 200 with no event; another choice 409
+  (`already_resolved`). Only a signed-in person resolves (token cell null).
+- **Proposed lines** (display only) group the latest proposal's fields: AdrLine…, BldgNm Flr Room,
+  StrtNm BldgNb, PstBx, DstrctNm TwnLctnNm, PstCd TwnNm, CtrySubDvsn, Ctry.
+- **Not built on this screen:** "Open the record" (record detail is M2-19), the reopen of a decision
+  (no API), `lang` attributes per country.
