@@ -173,3 +173,14 @@ Properties C1 to C5 are named by the ticket and kept verbatim in `design.md` nex
 #### Acceptance Criteria
 
 1. THE Core_Package SHALL have no I/O import after this change, and the existing import-boundary check SHALL pass.
+
+
+## Ticket Acceptance Criteria (verbatim, M2-15)
+
+Added by Claude Code after the Kiro session: Kiro restated these in EARS (R12 to R16) and reported that it had not copied them word for word.
+
+1. Properties C1–C5 pass with fast-check at ≥ 1,000 runs each.
+2. A table-driven unit test covers every row of the confidence table and every reason code.
+3. An integration test structures 20 records from the synthetic fixtures and finds each in exactly one of `auto_approvable | needs_review | already_valid`, with confidence, risk and threshold persisted on its Proposal.
+4. Re-running classification on unchanged data produces identical states and confidences (idempotent job, keyed by (batch, pack, step, chunk)).
+5. `packages/core` still has no I/O import (the existing import-boundary check passes).

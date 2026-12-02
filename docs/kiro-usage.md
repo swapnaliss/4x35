@@ -533,3 +533,12 @@ Claude Code implements the code and tests from the spec's tasks; Kiro wrote the 
 
 Claude Code implements the code and tests from the spec's tasks; Kiro wrote the spec (it touched no other file).
 **M3-07 total: 12.46 credits** (397.31 → 409.77; a pool delta that may include a concurrent worker, BL-01 7183592046).
+
+### M2-15 · confidence spec
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-01 | M2-15 | Spec | One headless `--mode spec` turn (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`) created `.kiro/specs/confidence/` from the ticket, with the decisions supplied in the prompt: the `classify` signature and evidence, the 24-row versioned table and its default threshold of 0.8, the per-field validators, the state rules, the reason codes, the risk formula, migration 0010 and the job step. Output: EARS `requirements.md` (R1–R16), `design.md` with P1–P5 for C1–C5, each with a planned planted bug, `tasks.md` (8 task groups) and `.config.kiro`. Kiro reported two gaps itself: it had restated the ticket's AC in EARS instead of copying them verbatim, and it had not opened the ADRs, the steering or the sibling specs. Claude Code then appended the verbatim AC and the as-built notes | CLI 3.8.0 | 5.33 (pool delta, may include a concurrent worker) | 391.67 |
+
+Claude Code implements the code and tests from the spec's tasks; Kiro wrote the spec (it touched no other file).
+**M2-15 total: 5.33 credits** (386.34 → 391.67; a pool delta that may include a concurrent worker, BL-01 7183592046).
