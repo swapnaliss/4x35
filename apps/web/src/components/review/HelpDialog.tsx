@@ -12,7 +12,12 @@ type K = MessageKey;
 /** Each row: groups of keys (a group joined with "+", groups separated by "/"), and the action. */
 export const SHORTCUTS: readonly { keys: readonly (readonly K[])[]; action: K }[] = [
   {
-    keys: [["reviewQueue.keys.j"], ["reviewQueue.keys.k"], ["reviewQueue.keys.down"], ["reviewQueue.keys.up"]],
+    keys: [
+      ["reviewQueue.keys.j"],
+      ["reviewQueue.keys.k"],
+      ["reviewQueue.keys.down"],
+      ["reviewQueue.keys.up"],
+    ],
     action: "reviewQueue.help.move",
   },
   {
@@ -29,7 +34,10 @@ export const SHORTCUTS: readonly { keys: readonly (readonly K[])[]; action: K }[
   { keys: [["reviewQueue.keys.u"]], action: "reviewQueue.help.unknown" },
   { keys: [["reviewQueue.keys.e"]], action: "reviewQueue.help.open" },
   { keys: [["reviewQueue.keys.x"]], action: "reviewQueue.help.select" },
-  { keys: [["reviewQueue.keys.shift", "reviewQueue.keys.upperA"]], action: "reviewQueue.help.selectAuto" },
+  {
+    keys: [["reviewQueue.keys.shift", "reviewQueue.keys.upperA"]],
+    action: "reviewQueue.help.selectAuto",
+  },
   { keys: [["reviewQueue.keys.shift", "reviewQueue.keys.enter"]], action: "reviewQueue.help.bulk" },
   { keys: [["reviewQueue.keys.esc"]], action: "reviewQueue.help.escape" },
   { keys: [["reviewQueue.keys.question"]], action: "reviewQueue.help.help" },

@@ -116,7 +116,9 @@ export const ReviewRow = memo(function ReviewRow(p: ReviewRowProps) {
   const findings = proposal ? sortFindings(proposal.findings) : [];
   const top = findings[0];
   const findingCount = detail ? findings.length : item.ruleIds.length;
-  const individual = proposal ? proposal.fields.some((f) => INDIVIDUAL.has(f.provenance.kind)) : false;
+  const individual = proposal
+    ? proposal.fields.some((f) => INDIVIDUAL.has(f.provenance.kind))
+    : false;
   const band = bandOf(item.confidence);
   const country = item.country
     ? t("reviewQueue.grid.countryValue", { name: regionName(item.country), code: item.country })
@@ -159,6 +161,7 @@ export const ReviewRow = memo(function ReviewRow(p: ReviewRowProps) {
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: an ARIA grid row (the grid is windowed divs)
+    // biome-ignore lint/a11y/useKeyWithClickEvents: the grid's keys are handled by the page (j/k/Enter)
     <div
       role="row"
       ref={p.measure}
@@ -194,7 +197,7 @@ export const ReviewRow = memo(function ReviewRow(p: ReviewRowProps) {
       )}
     >
       {/* biome-ignore lint/a11y/useSemanticElements: grid cell */}
-      <div role="gridcell" className="row-span-6 md:row-span-1">
+      <div role="gridcell" tabIndex={-1} className="row-span-6 md:row-span-1">
         <label className="-m-2.5 inline-flex min-h-target min-w-target cursor-pointer items-center justify-center lg:-m-1 lg:min-h-6 lg:min-w-6">
           <input
             type="checkbox"
@@ -208,15 +211,18 @@ export const ReviewRow = memo(function ReviewRow(p: ReviewRowProps) {
         </label>
       </div>
       {/* biome-ignore lint/a11y/useSemanticElements: grid cell */}
-      <div role="gridcell" className="hidden md:block">
+      <div role="gridcell" tabIndex={-1} className="hidden md:block">
         <button
           type="button"
           tabIndex={-1}
           aria-expanded={p.expanded}
           aria-controls={p.expanded ? regionId : undefined}
-          aria-label={t(p.expanded ? "reviewQueue.expand.toggleClose" : "reviewQueue.expand.toggleOpen", {
-            name,
-          })}
+          aria-label={t(
+            p.expanded ? "reviewQueue.expand.toggleClose" : "reviewQueue.expand.toggleOpen",
+            {
+              name,
+            },
+          )}
           onClick={() => {
             p.onFocusRow(p.index);
             p.onToggleExpand(p.index);
@@ -227,11 +233,11 @@ export const ReviewRow = memo(function ReviewRow(p: ReviewRowProps) {
         </button>
       </div>
       {/* biome-ignore lint/a11y/useSemanticElements: grid cell */}
-      <div role="gridcell" className="flex flex-wrap items-center gap-2">
+      <div role="gridcell" tabIndex={-1} className="flex flex-wrap items-center gap-2">
         <StatusBadge status={badge.status} label={t(badge.key)} size="sm" />
       </div>
       {/* biome-ignore lint/a11y/useSemanticElements: grid cell */}
-      <div role="gridcell" className="min-w-0">
+      <div role="gridcell" tabIndex={-1} className="min-w-0">
         <span dir="auto" lang={lang} className="line-clamp-2 font-medium break-words text-fg">
           {name}
         </span>
@@ -241,11 +247,11 @@ export const ReviewRow = memo(function ReviewRow(p: ReviewRowProps) {
         <span className="block text-fg-muted lg:hidden">{country}</span>
       </div>
       {/* biome-ignore lint/a11y/useSemanticElements: grid cell */}
-      <div role="gridcell" className="hidden min-w-0 lg:block">
+      <div role="gridcell" tabIndex={-1} className="hidden min-w-0 lg:block">
         {country}
       </div>
       {/* biome-ignore lint/a11y/useSemanticElements: grid cell */}
-      <div role="gridcell" className="min-w-0">
+      <div role="gridcell" tabIndex={-1} className="min-w-0">
         <span className="flex flex-col">
           {item.originalLines
             .filter((l) => l.trim().length > 0)
@@ -258,7 +264,7 @@ export const ReviewRow = memo(function ReviewRow(p: ReviewRowProps) {
         </span>
       </div>
       {/* biome-ignore lint/a11y/useSemanticElements: grid cell */}
-      <div role="gridcell" className="min-w-0">
+      <div role="gridcell" tabIndex={-1} className="min-w-0">
         <CompactProposal detail={detail} lang={lang} failed={p.detailError !== null} />
         <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-fg-muted lg:hidden">
           {topFinding}
@@ -266,17 +272,18 @@ export const ReviewRow = memo(function ReviewRow(p: ReviewRowProps) {
         </span>
       </div>
       {/* biome-ignore lint/a11y/useSemanticElements: grid cell */}
-      <div role="gridcell" className="hidden min-w-0 lg:block">
+      <div role="gridcell" tabIndex={-1} className="hidden min-w-0 lg:block">
         {topFinding}
       </div>
       {/* biome-ignore lint/a11y/useSemanticElements: grid cell */}
-      <div role="gridcell" className="hidden lg:block">
+      <div role="gridcell" tabIndex={-1} className="hidden lg:block">
         {confidence}
       </div>
       {p.expanded || p.conflict ? (
         // biome-ignore lint/a11y/useSemanticElements: grid cell spanning the row
         <div
           role="gridcell"
+          tabIndex={-1}
           id={regionId}
           data-region=""
           aria-colspan={COLUMN_COUNT}
@@ -396,9 +403,7 @@ function FindingLine({ f }: { f: ProposalFinding }) {
   );
 }
 
-function Region(
-  p: ReviewRowProps & { findings: ProposalFinding[]; lang: string | undefined },
-) {
+function Region(p: ReviewRowProps & { findings: ProposalFinding[]; lang: string | undefined }) {
   const t = useT();
   const { item, detail } = p;
   const proposal = detail?.proposal ?? null;
@@ -407,7 +412,8 @@ function Region(
   const fields = proposal ? isoSorted(proposal.fields) : [];
   const empty = proposal ? emptyMandatory(proposal.findings) : [];
   const placed = (f: ProposalFinding) =>
-    f.target !== null && fields.some((x) => x.element === f.target?.element && x.index === f.target.index);
+    f.target !== null &&
+    fields.some((x) => x.element === f.target?.element && x.index === f.target.index);
   const recordLevel = p.findings.filter((f) => !placed(f));
   const band = bandOf(item.confidence);
 
@@ -456,9 +462,15 @@ function Region(
             {item.originalLines.map((line, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: lines are positional
               <li key={i} className="flex flex-col">
-                <span className="text-cap text-fg-muted">{t("reviewQueue.expand.line", { n: i + 1 })}</span>
+                <span className="text-cap text-fg-muted">
+                  {t("reviewQueue.expand.line", { n: i + 1 })}
+                </span>
                 <span className="flex items-baseline justify-between gap-3">
-                  <span dir="auto" lang={p.lang} className="min-w-0 font-code break-all whitespace-pre-wrap">
+                  <span
+                    dir="auto"
+                    lang={p.lang}
+                    className="min-w-0 font-code break-all whitespace-pre-wrap"
+                  >
                     {line}
                   </span>
                   <span className="shrink-0 text-cap text-fg-muted tabular">
@@ -501,7 +513,9 @@ function Region(
                     key={`${f.element}-${f.index}`}
                     className={cn(
                       "flex flex-col gap-1 py-2",
-                      p.confirming && needs && "rounded-control outline-2 outline-[var(--color-focus)] outline-solid",
+                      p.confirming &&
+                        needs &&
+                        "rounded-control outline-2 outline-[var(--color-focus)] outline-solid",
                     )}
                   >
                     <span className="flex flex-wrap items-baseline gap-x-2">
@@ -584,7 +598,9 @@ function Region(
           ) : null}
           {recordLevel.length > 0 ? (
             <>
-              <h4 className="mt-3 text-dense font-semibold">{t("reviewQueue.expand.findingsRecord")}</h4>
+              <h4 className="mt-3 text-dense font-semibold">
+                {t("reviewQueue.expand.findingsRecord")}
+              </h4>
               <ul className="mt-1 flex flex-col gap-2">
                 {recordLevel.map((f, i) => (
                   // biome-ignore lint/suspicious/noArrayIndexKey: findings are positional

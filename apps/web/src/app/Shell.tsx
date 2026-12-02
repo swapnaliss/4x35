@@ -193,11 +193,14 @@ export function Shell({
   crumbs,
   children,
   narrow,
+  wide,
 }: {
   workspaceId?: string;
   crumbs?: Crumb[];
   children: ReactNode;
   narrow?: boolean;
+  /** M2-18: the review queue opts out of the 1280px max width. */
+  wide?: boolean;
 }) {
   const t = useT();
   const me = useMe();
@@ -303,7 +306,7 @@ export function Shell({
       <main
         id="main"
         tabIndex={-1}
-        className={`mx-auto w-full px-4 py-6 outline-none md:px-6 ${narrow ? "max-w-5xl" : "max-w-7xl"}`}
+        className={`mx-auto w-full px-4 py-6 outline-none md:px-6 ${narrow ? "max-w-5xl" : wide ? "max-w-none" : "max-w-7xl"}`}
       >
         {missing ? <WorkspaceMissing /> : children}
       </main>

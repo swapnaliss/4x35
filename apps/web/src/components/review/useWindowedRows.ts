@@ -55,7 +55,7 @@ export function useWindowedRows({
   const offsets = useMemo(() => {
     const out = new Float64Array(count + 1);
     for (let i = 0; i < count; i++) {
-      out[i + 1] = out[i] + (sizes.current.get(getKey(i)) ?? estimateSize);
+      out[i + 1] = (out[i] ?? 0) + (sizes.current.get(getKey(i)) ?? estimateSize);
     }
     return out;
   }, [count, getKey, estimateSize, version]);
@@ -121,7 +121,7 @@ export function useWindowedRows({
       let hi = count - 1;
       while (lo < hi) {
         const mid = (lo + hi) >> 1;
-        if (offsets[mid + 1] <= y) lo = mid + 1;
+        if ((offsets[mid + 1] ?? 0) <= y) lo = mid + 1;
         else hi = mid;
       }
       return Math.max(0, lo);
@@ -139,7 +139,12 @@ export function useWindowedRows({
 
   const items: WindowedItem[] = [];
   const add = (i: number) =>
-    items.push({ index: i, key: getKey(i), start: offsets[i], size: offsets[i + 1] - offsets[i] });
+    items.push({
+      index: i,
+      key: getKey(i),
+      start: offsets[i] ?? 0,
+      size: (offsets[i + 1] ?? 0) - (offsets[i] ?? 0),
+    });
   for (const k of keep) if (k >= 0 && k < count && (k < start || k > end)) add(k);
   for (let i = start; i <= end; i++) add(i);
   items.sort((a, b) => a.index - b.index);
@@ -148,8 +153,8 @@ export function useWindowedRows({
     (index: number) => {
       const el = getScrollElement();
       if (!el || index < 0 || index >= count) return;
-      const rowTop = offsets[index] + paddingStart;
-      const rowBottom = offsets[index + 1] + paddingStart;
+      const rowTop = (offsets[index] ?? 0) + paddingStart;
+      const rowBottom = (offsets[index + 1] ?? 0) + paddingStart;
       // The sticky header covers `paddingStart` pixels at the top of the viewport.
       if (rowTop - paddingStart < el.scrollTop) el.scrollTop = rowTop - paddingStart;
       else if (rowBottom > el.scrollTop + el.clientHeight)

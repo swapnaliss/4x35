@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { Shell } from "./app/Shell";
 import { PageHeading } from "./app/ui";
+import { readSearch } from "./components/review/model";
 import { useT } from "./i18n";
 import { AcceptInvitePage } from "./routes/accept-invite";
 import { AccuracyPage } from "./routes/accuracy";
@@ -18,6 +19,7 @@ import { BatchStatusPage } from "./routes/batch-status";
 import { HealthPage } from "./routes/batches/$batchId/health";
 import { LinksPage } from "./routes/batches/$batchId/links";
 import { MappingPage } from "./routes/batches/$batchId/mapping";
+import { ReviewPage } from "./routes/batches/$batchId/review";
 import { PrivacyPage } from "./routes/privacy";
 import { TokensPage } from "./routes/settings/tokens";
 import { SignInPage } from "./routes/sign-in";
@@ -117,6 +119,13 @@ const links = createRoute({
   }),
   component: LinksPage,
 });
+// M2-18: the review queue; filters arrive as search params from the health report links.
+const review = createRoute({
+  getParentRoute: () => root,
+  path: "/w/$workspaceId/batches/$batchId/review",
+  validateSearch: (s: Record<string, unknown>) => readSearch(s),
+  component: ReviewPage,
+});
 const report = createRoute({
   getParentRoute: () => root,
   path: "/w/$workspaceId/batches/$batchId/report",
@@ -151,6 +160,7 @@ const routeTree = root.addChildren([
   mapping,
   health,
   links,
+  review,
   report,
 ]);
 
