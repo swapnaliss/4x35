@@ -296,6 +296,9 @@ Each is a real link (`a`), 44px at 375 and 768, with the count in its accessible
 **Link states.** Column text is short (icon + text, never colour alone); the drawer sentence is per
 party and is preceded by the role ("Debtor" / "Creditor", reusing the links screen's role labels).
 
+Copy keys are camelCase (`not_approved` → `preflight.linkState.notApproved`, `not_applied` →
+`notApplied`, `kept_original` → `keptOriginal`): the copy tables only take camelCase key segments.
+
 | State | Icon tone | Column (`preflight.linkState.<state>`) | Drawer (`preflight.linkState.<state>Detail`) | Drawer action |
 |---|---|---|---|---|
 | `applied` | pass | Applied | The approved address from the list was applied. | Open the record |
@@ -314,6 +317,9 @@ party and is preceded by the role ("Debtor" / "Creditor", reusing the links scre
 - Drawer action labels: `preflight.drawer.openRecord` (existing), `preflight.link.resolve`
   (existing, "Resolve in review"), `preflight.linkState.resolveLinks` "Resolve links",
   `preflight.link.linkAction` (above).
+- Role words reuse the links screen's labels (`links.list.role*`); the two agent roles a pain.001
+  can carry a `PstlAdr` for use `preflight.role.debtorAgent` and `preflight.role.creditorAgent`
+  (added by the M2-21 build).
 - `preflight.grid.notApprovedYet` stays as the After cell note when After equals Before because a
   record is not approved.
 
@@ -375,7 +381,8 @@ Each row:
 - Unknown message key: `preflight.finding.fallback` "Rule {{ruleId}} on {{element}}." (never an
   empty row).
 - New rule-engine message (the API emits this key; it lives under `rules.*`, like the other
-  placement messages, not under `preflight.*`): `rules.placement.hybrid_town_country_missing` "A
+  placement messages, not under `preflight.*`, and like them it is kept in `en.json` by hand because
+  the copy tables only take camelCase keys): `rules.placement.hybrid_town_country_missing` "A
   hybrid address needs TwnNm and Ctry; the approved record lacks one, so it was not applied. Nothing
   was guessed."
 
@@ -388,7 +395,9 @@ Each row:
 | `l` | Open the links screen (when the link panel shows a links action) | Page, not in inputs |
 
 Single-key shortcuts follow the existing rule: inactive in inputs, and they can be turned off
-(WCAG 2.1.4).
+(WCAG 2.1.4). The `?` dialog lists the keyboard map with `preflight.shortcuts.*` (added by the M2-21
+build; the title and the on/off toggle reuse `appShell.shortcuts.title` and `links.shortcuts.toggle*`),
+and `preflight.help.line` sits under the grid.
 
 ## Copy
 
@@ -484,16 +493,16 @@ Single-key shortcuts follow the existing rule: inactive in inputs, and they can 
 | `preflight.link.rerunHint` | After you resolve or approve, run pre-flight again to see the change. |
 | `preflight.linkState.applied` | Applied |
 | `preflight.linkState.appliedDetail` | The approved address from the list was applied. |
-| `preflight.linkState.not_approved` | Not approved yet |
-| `preflight.linkState.not_approvedDetail` | Linked to a list record that is not approved yet. The original address is kept. |
-| `preflight.linkState.not_applied` | Not applied |
-| `preflight.linkState.not_appliedDetail` | Linked to an approved record, but its address does not fit this file. The original address is kept and nothing was cut. The finding below says why. |
+| `preflight.linkState.notApproved` | Not approved yet |
+| `preflight.linkState.notApprovedDetail` | Linked to a list record that is not approved yet. The original address is kept. |
+| `preflight.linkState.notApplied` | Not applied |
+| `preflight.linkState.notAppliedDetail` | Linked to an approved record, but its address does not fit this file. The original address is kept and nothing was cut. The finding below says why. |
 | `preflight.linkState.ambiguous` | Several matches |
 | `preflight.linkState.ambiguousDetail` | Several list records match this party. The original address is kept until a person picks one. |
 | `preflight.linkState.none` | No match |
 | `preflight.linkState.noneDetail` | No list record has this account and name. The original address is kept until a person confirms it. |
-| `preflight.linkState.kept_original` | Original kept |
-| `preflight.linkState.kept_originalDetail` | A person chose to keep the original address. |
+| `preflight.linkState.keptOriginal` | Original kept |
+| `preflight.linkState.keptOriginalDetail` | A person chose to keep the original address. |
 | `preflight.linkState.unlinked` | Not linked |
 | `preflight.linkState.unlinkedDetail` | This party was not linked to a list, so the original address is kept. |
 | `preflight.linkState.more` | +{{count}} |
@@ -524,6 +533,21 @@ Single-key shortcuts follow the existing rule: inactive in inputs, and they can 
 | `preflight.finding.notApplied` | Not applied: the approved address was not used for this party. |
 | `preflight.finding.fallback` | Rule {{ruleId}} on {{element}}. |
 | `rules.placement.hybrid_town_country_missing` | A hybrid address needs TwnNm and Ctry; the approved record lacks one, so it was not applied. Nothing was guessed. |
+| `preflight.role.debtorAgent` | Debtor agent |
+| `preflight.role.creditorAgent` | Creditor agent |
+| `preflight.shortcuts.open` | Keyboard shortcuts |
+| `preflight.shortcuts.next` | Next transaction |
+| `preflight.shortcuts.previous` | Previous transaction |
+| `preflight.shortcuts.firstLast` | First / last transaction |
+| `preflight.shortcuts.enter` | Move focus into the transaction drawer |
+| `preflight.shortcuts.close` | Close the drawer, focus returns to the row |
+| `preflight.shortcuts.record` | Open the linked master record |
+| `preflight.shortcuts.filters` | Filter: Still failing / Fixed / Needs review / All |
+| `preflight.shortcuts.run` | Run pre-flight (or again) |
+| `preflight.shortcuts.pack` | Focus the pack Select |
+| `preflight.shortcuts.links` | Open the links screen |
+| `preflight.shortcuts.export` | Go to export |
+| `preflight.help.line` | j / k: move between transactions · Enter: open the details · 1 to 4: filter · ?: all shortcuts |
 
 ## Accessibility
 

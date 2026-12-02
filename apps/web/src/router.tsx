@@ -20,6 +20,7 @@ import { HealthPage } from "./routes/batches/$batchId/health";
 import { LinksPage } from "./routes/batches/$batchId/links";
 import { MappingPage } from "./routes/batches/$batchId/mapping";
 import { ReviewPage } from "./routes/batches/$batchId/review";
+import { PreflightPage } from "./routes/batches/$batchId/preflight";
 import { PrivacyPage } from "./routes/privacy";
 import { TokensPage } from "./routes/settings/tokens";
 import { SignInPage } from "./routes/sign-in";
@@ -126,6 +127,12 @@ const review = createRoute({
   validateSearch: (s: Record<string, unknown>) => readSearch(s),
   component: ReviewPage,
 });
+// M2-21: pre-flight a payment file against a rule pack (docs/design/screens/preflight.md).
+const preflight = createRoute({
+  getParentRoute: () => root,
+  path: "/w/$workspaceId/batches/$batchId/preflight",
+  component: PreflightPage,
+});
 const report = createRoute({
   getParentRoute: () => root,
   path: "/w/$workspaceId/batches/$batchId/report",
@@ -161,6 +168,7 @@ const routeTree = root.addChildren([
   health,
   links,
   review,
+  preflight,
   report,
 ]);
 

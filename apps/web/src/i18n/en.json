@@ -557,7 +557,9 @@
     "header": {
       "title": "Pre-flight",
       "scope": "Checked against {{pack}} (source retrieved {{date}})",
-      "version": "Message version: {{version}}"
+      "version": "Message version: {{version}}",
+      "scopeIdle": "Pick a rule pack to check this file against. Your uploaded file is not changed.",
+      "scopeRunning": "Checking against {{packRef}}"
     },
     "summary": {
       "before": "Before: as uploaded",
@@ -565,7 +567,8 @@
       "change": "{{fixed}} transactions moved from fail to pass.",
       "remaining": "{{remaining}} transactions still fail. Each one lists the rule.",
       "allPass": "All {{total}} transactions meet the rules in {{pack}}.",
-      "lastRun": "Last run {{time}}"
+      "lastRun": "Last run {{time}}",
+      "amberHelp": "Warning: only strip or warn findings. No finding rejects the transaction."
     },
     "link": {
       "title": "Links to the list",
@@ -574,7 +577,13 @@
       "ambiguous": "Ambiguous",
       "none": "No match",
       "onlyApproved": "Only approved or edited addresses are applied.",
-      "resolve": "Resolve in review"
+      "resolve": "Resolve in review",
+      "noRunTitle": "Not linked to a master list yet",
+      "noRunBody": "Without links, every party keeps its original address, so After equals Before. You can still run pre-flight.",
+      "linkAction": "Link to master list",
+      "resolveLinks": "Resolve links: {{count}}",
+      "reviewRecords": "Review records: {{count}}",
+      "rerunHint": "After you resolve or approve, run pre-flight again to see the change."
     },
     "grid": {
       "label": "Transactions, {{total}} rows",
@@ -604,29 +613,136 @@
       "findings": "Findings in {{pack}}",
       "linkedRecord": "Linked list record",
       "openRecord": "Open the record",
-      "close": "Close"
+      "close": "Close",
+      "findingsBefore": "As uploaded",
+      "findingsAfter": "With approved addresses",
+      "noFindings": "No findings."
     },
     "actions": {
       "runAgain": "Run pre-flight again",
-      "export": "Go to export"
+      "export": "Go to export",
+      "run": "Run pre-flight",
+      "runNeedsPack": "Choose a rule pack first.",
+      "starting": "Starting",
+      "alreadyRunning": "A pre-flight of this file is already running. Showing its progress.",
+      "exportUnavailable": "Export of the corrected file is not available yet.",
+      "exportNot12": "Export is not offered for pain.001.001.12."
     },
     "progress": {
       "title": "Pre-flighting {{file}} against {{pack}}",
-      "checking": "Checking transactions"
+      "checking": "Checking transactions",
+      "count": "{{done}} of {{total}} transactions",
+      "queued": "Queued. Waiting for a worker.",
+      "running": "Checking each transaction as uploaded and with approved addresses, in chunks",
+      "updated": "Updated {{time}}",
+      "stalled": "No progress for {{seconds}} seconds. Still checking."
     },
     "empty": {
       "noFileTitle": "No payment file to pre-flight",
       "noFileBody": "Upload a pain.001 or MT101 file. Its parties are linked to this list by IBAN or account and name.",
       "uploadPayment": "Upload a payment file",
       "noAddressesTitle": "No addresses in this payment file",
-      "noAddressesBody": "There is nothing to check. Nothing was changed."
+      "noAddressesBody": "There is nothing to check. Nothing was changed.",
+      "masterListTitle": "This is a master list, not a payment file",
+      "masterListBody": "Pre-flight checks pain.001 payment files. Upload one, then link it to this list by IBAN or account and name.",
+      "mt101Title": "Pre-flight of MT101 is not offered in this version",
+      "mt101Body": "Pre-flight checks pain.001.001.03, .09 and .12 files. You can still link this file's parties to a master list."
     },
     "error": {
       "schema": "This file does not match the pain.001.001.{{version}} schema at line {{line}}: {{detail}}.",
-      "packGone": "{{pack}} is not available. Choose another pack version."
+      "packGone": "{{pack}} is not available. Choose another pack version.",
+      "unreadableTitle": "This file could not be read",
+      "unreadableBody": "It could not be read as a pain.001 payment file, so no transaction results are shown. Export it again from the source system and upload it.",
+      "versionTitle": "This pack does not cover this file",
+      "versionBody": "{{packRef}} does not list {{version}}. Choose another rule pack and run pre-flight again.",
+      "otherTitle": "Pre-flight stopped",
+      "otherBody": "Reason: {{reason}}. No results from this run are shown. Run pre-flight again; if it stops again, share the trace id."
     },
     "success": {
       "announce": "{{fixed}} transactions moved from fail to pass. {{remaining}} still fail."
+    },
+    "file": {
+      "facts": "{{file}} · {{version}} · Transactions: {{count}}"
+    },
+    "pack": {
+      "label": "Rule pack",
+      "placeholder": "Choose a rule pack",
+      "hint": "Only packs for {{version}} are listed.",
+      "option": "{{title}}",
+      "optionDetail": "{{packRef}} · {{sourceTitle}}, retrieved {{date}}",
+      "source": "Source: {{sourceTitle}}, retrieved {{date}}",
+      "newTab": "(opens in a new tab)",
+      "none": "No rule pack covers {{version}} yet, so this file cannot be pre-flighted."
+    },
+    "idle": {
+      "title": "No pre-flight yet",
+      "body": "Choose a rule pack and run pre-flight. Each transaction is checked twice: as uploaded, and with the approved addresses from your master list."
+    },
+    "signature": {
+      "title": "This file is signed",
+      "body": "It carries an XML signature. Applying approved addresses changes its bytes, so the signature will no longer be valid. Sign the corrected file again before you send it."
+    },
+    "xsd": {
+      "passed": "Schema check of the corrected file: passed ({{version}})",
+      "failed": "Schema check of the corrected file: problems: {{count}}",
+      "unavailable": "Schema check not run: the schema files are not available on this server.",
+      "notRun": "Schema check not run: no corrected file is built for pain.001.001.12.",
+      "show": "Show schema messages",
+      "hide": "Hide schema messages",
+      "more": "{{count}} more messages not shown."
+    },
+    "v12": {
+      "note": "pain.001.001.12: the After column shows what would change. No corrected file is built, and export is not offered for this version."
+    },
+    "linkState": {
+      "applied": "Applied",
+      "appliedDetail": "The approved address from the list was applied.",
+      "ambiguous": "Several matches",
+      "ambiguousDetail": "Several list records match this party. The original address is kept until a person picks one.",
+      "none": "No match",
+      "noneDetail": "No list record has this account and name. The original address is kept until a person confirms it.",
+      "unlinked": "Not linked",
+      "unlinkedDetail": "This party was not linked to a list, so the original address is kept.",
+      "more": "+{{count}}",
+      "partyLabel": "{{role}}: {{state}}",
+      "resolveLinks": "Resolve links",
+      "notApproved": "Not approved yet",
+      "notApprovedDetail": "Linked to a list record that is not approved yet. The original address is kept.",
+      "notApplied": "Not applied",
+      "notAppliedDetail": "Linked to an approved record, but its address does not fit this file. The original address is kept and nothing was cut. The finding below says why.",
+      "keptOriginal": "Original kept",
+      "keptOriginalDetail": "A person chose to keep the original address."
+    },
+    "severity": {
+      "reject": "Reject",
+      "strip": "Strip",
+      "warn": "Warning"
+    },
+    "finding": {
+      "label": "{{severity}}, rule {{ruleId}}, element {{element}}: {{message}}",
+      "notApplied": "Not applied: the approved address was not used for this party.",
+      "fallback": "Rule {{ruleId}} on {{element}}."
+    },
+    "role": {
+      "debtorAgent": "Debtor agent",
+      "creditorAgent": "Creditor agent"
+    },
+    "shortcuts": {
+      "open": "Keyboard shortcuts",
+      "next": "Next transaction",
+      "previous": "Previous transaction",
+      "firstLast": "First / last transaction",
+      "enter": "Move focus into the transaction drawer",
+      "close": "Close the drawer, focus returns to the row",
+      "record": "Open the linked master record",
+      "filters": "Filter: Still failing / Fixed / Needs review / All",
+      "run": "Run pre-flight (or again)",
+      "pack": "Focus the pack Select",
+      "links": "Open the links screen",
+      "export": "Go to export"
+    },
+    "help": {
+      "line": "j / k: move between transactions · Enter: open the details · 1 to 4: filter · ?: all shortcuts"
     }
   },
   "recordDetail": {
@@ -1399,7 +1515,8 @@
       "element_unavailable_in_form": "{{element}} is not used in {{form}} form.",
       "adrline_limit_exceeded": "Hybrid form allows at most {{max}} address lines; this line was left out.",
       "adrline_duplicates_structured": "This address line repeats a structured value and was left out.",
-      "form_not_allowed_by_pack": "{{pack}} does not list {{form}} form for {{version}}."
+      "form_not_allowed_by_pack": "{{pack}} does not list {{form}} form for {{version}}.",
+      "hybrid_town_country_missing": "A hybrid address needs TwnNm and Ctry; the approved record lacks one, so it was not applied. Nothing was guessed."
     }
   },
   "publicPage": {

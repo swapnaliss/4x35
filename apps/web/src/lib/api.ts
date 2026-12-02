@@ -341,7 +341,12 @@ export interface PreflightRun extends PreflightRunSummary {
     xsd: {
       checked: boolean;
       valid: boolean | null;
-      findings: { code: string; severity: "reject" | "warn"; detail: string | null; partyId: string | null }[];
+      findings: {
+        code: string;
+        severity: "reject" | "warn";
+        detail: string | null;
+        partyId: string | null;
+      }[];
     };
   };
 }

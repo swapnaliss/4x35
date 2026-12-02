@@ -258,11 +258,13 @@ export function Group({
   bar,
   barColours,
   totalLabel,
+  footer,
   className,
   children,
 }: {
   title: string;
-  caption: string;
+  /** M2-21: a node, so pre-flight can set `<pack>@<version>` in mono. */
+  caption: ReactNode;
   total: number;
   totalTestId?: string;
   bar?: [number, number, number];
@@ -270,6 +272,8 @@ export function Group({
   barColours?: [string, string, string];
   /** M2-21: the total line, already translated (default "{{total}} records"). */
   totalLabel?: string;
+  /** M2-21: a line under the total (pre-flight's schema check of the corrected file). */
+  footer?: ReactNode;
   className?: string;
   children: ReactNode;
 }) {
@@ -285,6 +289,7 @@ export function Group({
           {totalLabel ?? t("healthReport.band.total", { total: formatNumber(total) })}
         </span>
       </p>
+      {footer ? <div className="mt-2 border-t border-line pt-2">{footer}</div> : null}
     </section>
   );
 }
