@@ -13,6 +13,7 @@
 import { randomUUID } from "node:crypto";
 import {
   type ClassifyEvidence,
+  type ClassifyInput,
   classify,
   datasetPort,
   type RecordLocation,
@@ -71,6 +72,23 @@ export function structuringInput(
     originalLines: record.originalLines,
     countryLine,
     mtOptionF: loc.kind === "mt" && loc.option === "F",
+    ...(record.name ? { partyName: record.name } : {}),
+  };
+}
+
+/**
+ * The record input `classify` checks for text no field consumed (table v2, C6): the lines, the
+ * MT101 option F flag and the party name, exactly what the pipeline ran on. Re-classifying a stored
+ * row uses the same function on the stored record (M2-19).
+ */
+export function classifyInput(record: {
+  originalLines: readonly string[];
+  location: RecordLocation;
+  name?: string | null;
+}): ClassifyInput {
+  return {
+    originalLines: record.originalLines,
+    mtOptionF: record.location.kind === "mt" && record.location.option === "F",
     ...(record.name ? { partyName: record.name } : {}),
   };
 }
@@ -178,6 +196,7 @@ export async function structureChunk(
       knownTown: result.validators.knownTown,
       source: sourceElements({ originalLines: record.originalLines, location }),
       sourceFindings: readerFindingCodes(location),
+      input: classifyInput({ originalLines: record.originalLines, location, name: record.name }),
     };
     const stored = storedProposal(proposal);
     const checked = packFindings(

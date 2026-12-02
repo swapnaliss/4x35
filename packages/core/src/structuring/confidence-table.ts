@@ -15,7 +15,12 @@
  */
 import { PROVENANCE_KINDS, type ProvenanceKind } from "../provenance.js";
 
-export const CONFIDENCE_TABLE_VERSION = "1";
+/**
+ * "1": M2-15. "2" (owner decisions 2026-12-02, #37 and #47): the scores are unchanged; what makes a
+ * record auto-approvable is stricter (C6 incomplete input; C7 structured split signals, in
+ * `classify.ts`), so a stored classification says which rules gave it.
+ */
+export const CONFIDENCE_TABLE_VERSION = "2";
 
 /** The threshold a workspace gets unless `settings.autoApproveThreshold` says otherwise. */
 export const DEFAULT_AUTO_APPROVE_THRESHOLD = 0.8;

@@ -173,3 +173,39 @@ Where the code differs from the text above, and why:
 6. **Schema file.** The `proposals` table lives in `packages/db/src/schema/review.ts`; there is no `proposals.ts`. The stored `classification` is `{state, reasons, threshold, tableVersion, pack, knownTown}`.
 7. **`already_valid` source checks.** An element name outside PostalAddress24 (for example `Dept`), a blank value or a second occurrence of a single-occurrence element means the source is not already valid. That is the conservative reading: the record is reviewed and nothing is lost.
 8. **Planted bugs (seeds 1501–1505), each caught at 1,000 runs:** P1 dataset scored as a span; P2 reject findings dropped; P3 LLM origin dropped, so "no validator" counts as agreement; P4 minimum over the mandatory fields that are present only; P5 the first mandatory field's confidence (depends on field order). Inputs mix noisy records (Latin with diacritics and whitespace runs, CJK, Cyrillic, Devanagari, Arabic, towns of 34–36 characters, valid and invalid postcodes, all six kinds, LLM origin, every severity) with clean German records one change away from `auto_approvable`, so every property also reaches the auto-approvable boundary.
+
+
+## Table v2 (owner decisions 2026-12-02, #37 c7335242107 and c7336163356, #47 c7336162880)
+
+Written by Claude Code after the change; a Kiro spec turn could not run in this session (the CLI call
+was refused by the session's permission check), so this section is not Kiro output.
+
+The scores are unchanged; `CONFIDENCE_TABLE_VERSION` is `"2"` because the same Proposal can now get
+a different state, and a stored classification names the rules that gave it.
+
+- **C6, an incomplete record is never auto-approvable.** `classify` takes `evidence.input`
+  (`ClassifyInput`: `originalLines`, `mtOptionF`, `partyName`). `unconsumedInput(proposal, input)`
+  returns the ranges of the NFC record input holding a letter or digit that no field's cited span
+  (`span`, `source` of transform/dataset, `from.span` of inferred) covers. Not address text: spaces,
+  punctuation, symbols, and the ranges `llmInput` masks (a line repeating the party name, MT101
+  option F name lines and codes). A PstBx or PstCd label word directly before its value (`Postfach`,
+  `BP`, `Apartado`, `Casella Postale`, `CEP`, ...) counts as consumed; floor and room words
+  (`2F`, `Room`, `sala`, `andar`) do not. Any range left, or no `input` at all (fail closed), adds
+  the tenth reason `classify.reason.unconsumed_input`. Both forms. An empty mandatory element with a
+  candidate in the input is already `mandatory_missing`, and its text is unconsumed too.
+- **C7, structured split signals (structured form only; the hybrid form never runs them).**
+  Failing validators on the field, so the reason is `validators_disagree` and the field scores as a
+  disagreeing row: `street.type_once` (StrtNm holds two words of the parsers' `STREET_SUFFIX`),
+  `street.number_glued` (StrtNm holds a standalone number and the record has no BldgNb),
+  `split.one_token` (two digit-bearing fields cut from one token with no space between, e.g.
+  `#15-169`). `splitValidators(field, {fields, text})` is exported.
+- **Callers.** `structure.job.ts` passes `classifyInput(record)`; re-classifying a stored row (M2-19)
+  passes the same. The MCP `structure_address` tool passes its lines.
+- **Properties.** P6 (C6) and P7 (C7, structured auto-approvable exactly when no signal shows; hybrid
+  never reads them), 1,000 runs each. Planted bugs: P6 line-granular coverage and a missing input
+  taken as complete (seed 1506); P7 the signals read for the other form (seed 1507). The P1 planted
+  bug now keeps the dataset source span as the span, so C6 does not mask it. `classify-support` lays a
+  record out for its plan only, so a planned Proposal consumes its whole input.
+- **Measured** (deterministic, hand-labelled v1, n = 211; rules derived from inspecting this set's
+  failures, so these are in-sample): structured auto-approvable 69 -> 36, precision 52.2% -> 100.0%;
+  hybrid 69 -> 40, precision 94.2% -> 100.0%. The hybrid drop is C6 alone.

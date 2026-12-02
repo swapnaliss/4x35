@@ -137,3 +137,11 @@ Ticket M2-15 adds confidence, risk and classification. The plan runs in implemen
 ```json
 {"waves":[{"id":0,"tasks":["1.1","2.1"]},{"id":1,"tasks":["2.2","5.1"]},{"id":2,"tasks":["3.1","5.2"]},{"id":3,"tasks":["3.2","5.3"]},{"id":4,"tasks":["3.3","4.1","6.1"]},{"id":5,"tasks":["4.2","4.3","4.4","4.5","4.6","6.2"]},{"id":6,"tasks":["7.1"]},{"id":7,"tasks":["8.1"]}]}
 ```
+
+
+## Table v2 (owner decisions 2026-12-02)
+
+- [x] 9.1 C6 `unconsumedInput` and `classify.reason.unconsumed_input`; job passes `classifyInput`.
+- [x] 9.2 C7 structured split validators; hybrid unchanged.
+- [x] 9.3 P6 and P7 with planted bugs (seeds 1506, 1507); unit cases; integration re-classify with input.
+- [x] 9.4 Accuracy eval scores with `classify`; report and README refreshed.

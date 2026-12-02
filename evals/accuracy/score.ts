@@ -18,10 +18,14 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  CONFIDENCE_TABLE_VERSION,
   CORE_MINIMAL,
+  CORE_MINIMAL_CLASSIFY_PACK,
   CORE_MINIMAL_REF,
-  checkCoreMinimal,
+  classify,
+  DEFAULT_AUTO_APPROVE_THRESHOLD,
   type Element,
+  type Finding,
   nfc,
   type Provenance,
   proposeField,
@@ -95,9 +99,16 @@ export interface ProposedField {
 
 export interface ProposalView {
   readonly fields: readonly ProposedField[];
-  readonly findings: number;
-  readonly rejected: number;
+  readonly findings: readonly Pick<Finding, "ruleId" | "severity" | "target">[];
+  readonly rejected: readonly unknown[];
 }
+
+/**
+ * The rule the structuring job applies: core's `classify` on the Proposal for the form, against
+ * core-minimal at the default threshold, with the record input as evidence (dataset off, so no
+ * known-town confirmation).
+ */
+export const AUTO_APPROVABLE_RULE = `classify, confidence table v${CONFIDENCE_TABLE_VERSION}`;
 
 export type Pipeline = (record: EvalRecord) => Promise<ProposalView>;
 
@@ -107,11 +118,7 @@ export const deterministicPipeline: Pipeline = async (record) => {
     { id: record.id, originalLines: [...record.lines], partyName: record.name },
     { pack: CORE_MINIMAL, charset: null },
   );
-  return {
-    fields: proposal.fields,
-    findings: proposal.findings.length,
-    rejected: proposal.rejected.length,
-  };
+  return { fields: proposal.fields, findings: proposal.findings, rejected: proposal.rejected };
 };
 
 // ---------------------------------------------------------------- loading
@@ -242,14 +249,19 @@ function scoreRecord(
     scored += 1;
     if (match(e)) exact += 1;
   }
+  // A field with no provenance is invented (P-ACC-2 fails the run); it is never auto-approvable.
+  const fields = proposal.fields.flatMap((f) =>
+    f.provenance ? [{ ...f, element: f.element as Element, provenance: f.provenance }] : [],
+  );
   const autoApprovable =
-    checkCoreMinimal(
-      proposal.fields.map((f) => ({ element: f.element, value: f.value })),
+    fields.length === proposal.fields.length &&
+    classify(
+      { fields, findings: proposal.findings, rejected: proposal.rejected },
+      CORE_MINIMAL_CLASSIFY_PACK,
       form,
-    ).length === 0 &&
-    proposal.findings === 0 &&
-    proposal.rejected === 0 &&
-    !proposal.fields.some((f) => f.origin === "llm");
+      DEFAULT_AUTO_APPROVE_THRESHOLD,
+      { input: { originalLines: record.lines, partyName: record.name } },
+    ).state === "auto_approvable";
   return {
     country: record.country,
     fieldsScored: scored,
@@ -380,8 +392,8 @@ export async function scoreSets(input: {
     checkedAgainst: [CORE_MINIMAL_REF],
     transformTable: TRANSFORM_TABLE_VERSION,
     pipeline: { dataset: "off", llm: "off" },
-    autoApprovableRule: "core-minimal-clean",
-    threshold: null,
+    autoApprovableRule: AUTO_APPROVABLE_RULE,
+    threshold: DEFAULT_AUTO_APPROVE_THRESHOLD,
     smallSampleBelow: SMALL_SAMPLE_BELOW,
     handLabelled: await scoreSet(
       "hand-labelled",
@@ -453,6 +465,14 @@ export function reportMarkdown(r: AccuracyReport): string {
       "",
     );
   }
+  // The auto-approval rules of confidence table v2 (C6 label words, C7 split signals) were derived
+  // from this set's failures, so its precision is in-sample; the synthetic set was not used.
+  const synthPrecision = s.deterministic.forms.find((f) => f.form === "structured")?.total
+    .autoApprovablePrecision;
+  out.push(
+    `In-sample: precision on this set. The auto-approval rules of \`${r.autoApprovableRule}\` were tuned on the hand-labelled set's failures, so the precision figures above measure them on the data they were built from. On the synthetic set, which was not used for tuning, the precision of auto-approved structured records is ${synthPrecision ? pct(synthPrecision) : "–"} (generator's gold, see below).`,
+    "",
+  );
   out.push(
     `### LLM-assisted on the hand-labelled set v1: ${LLM_ASSISTED_LABEL}`,
     "",
@@ -481,7 +501,7 @@ export function reportMarkdown(r: AccuracyReport): string {
     "",
     "- **Field exact match**: of the fields where the reference or the pipeline has a value, the share where the proposed value equals the reference value exactly after Unicode NFC normalisation. An empty field is correct only when the reference is empty too.",
     `- **All mandatory correct**: records whose TwnNm and Ctry (the mandatory elements of \`${r.checkedAgainst[0]}\`) both match the reference.`,
-    `- **Auto-approvable**: records with no finding (the \`${r.checkedAgainst[0]}\` checks included) and no rejected value. They still need a person to approve them, in bulk. There is no confidence threshold yet.`,
+    `- **Auto-approvable**: records the structuring job's rule marks auto-approvable for that form: core's \`classify\` (${r.autoApprovableRule}) against \`${r.checkedAgainst[0]}\` at threshold ${r.threshold ?? "–"}. It needs no blocking finding, no rejected value, provenance that may be auto-approved, agreeing validators and no LLM-labelled field without independent agreement; no address text in the input left out of every field; and, for a structured address, no street, number, floor or room split the parser could only guess. They still need a person to approve them, in bulk. The confidence values behind it are ordinal scores, not accuracy.`,
     "- **Precision**: of the auto-approvable records, the share whose every scored field matches the reference.",
     "- **Invented**: proposed values with no valid provenance. It must be 0; the CI job fails otherwise.",
     "",

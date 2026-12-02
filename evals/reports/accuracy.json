@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "commit": "8182a88e6fa482a9283563458a3022cb7d55381a",
+  "commit": "24fc4e1139f48646c2f1c6adb8f6e6d9a0accf70",
   "commitDate": "2026-12-02",
   "checkedAgainst": [
     "core-minimal@0.1.0"
@@ -10,8 +10,8 @@
     "dataset": "off",
     "llm": "off"
   },
-  "autoApprovableRule": "core-minimal-clean",
-  "threshold": null,
+  "autoApprovableRule": "classify, confidence table v2",
+  "threshold": 0.8,
   "smallSampleBelow": 10,
   "handLabelled": {
     "id": "hand-labelled",
@@ -65,14 +65,14 @@
               "pct": 32.7
             },
             "autoApprovable": {
-              "count": 69,
+              "count": 36,
               "of": 211,
-              "pct": 32.7
+              "pct": 17.1
             },
             "autoApprovablePrecision": {
               "count": 36,
-              "of": 69,
-              "pct": 52.2
+              "of": 36,
+              "pct": 100
             },
             "invented": 0
           },
@@ -201,14 +201,14 @@
                 "pct": 53.8
               },
               "autoApprovable": {
-                "count": 7,
+                "count": 4,
                 "of": 13,
-                "pct": 53.8
+                "pct": 30.8
               },
               "autoApprovablePrecision": {
                 "count": 4,
-                "of": 7,
-                "pct": 57.1
+                "of": 4,
+                "pct": 100
               },
               "invented": 0
             },
@@ -284,14 +284,14 @@
                 "pct": 38.5
               },
               "autoApprovable": {
-                "count": 5,
+                "count": 2,
                 "of": 13,
-                "pct": 38.5
+                "pct": 15.4
               },
               "autoApprovablePrecision": {
                 "count": 2,
-                "of": 5,
-                "pct": 40
+                "of": 2,
+                "pct": 100
               },
               "invented": 0
             },
@@ -311,14 +311,14 @@
                 "pct": 53.8
               },
               "autoApprovable": {
-                "count": 7,
+                "count": 5,
                 "of": 13,
-                "pct": 53.8
+                "pct": 38.5
               },
               "autoApprovablePrecision": {
                 "count": 5,
-                "of": 7,
-                "pct": 71.4
+                "of": 5,
+                "pct": 100
               },
               "invented": 0
             },
@@ -338,14 +338,14 @@
                 "pct": 53.8
               },
               "autoApprovable": {
-                "count": 7,
+                "count": 6,
                 "of": 13,
-                "pct": 53.8
+                "pct": 46.2
               },
               "autoApprovablePrecision": {
                 "count": 6,
-                "of": 7,
-                "pct": 85.7
+                "of": 6,
+                "pct": 100
               },
               "invented": 0
             },
@@ -421,14 +421,14 @@
                 "pct": 69.2
               },
               "autoApprovable": {
-                "count": 8,
+                "count": 4,
                 "of": 13,
-                "pct": 61.5
+                "pct": 30.8
               },
               "autoApprovablePrecision": {
                 "count": 4,
-                "of": 8,
-                "pct": 50
+                "of": 4,
+                "pct": 100
               },
               "invented": 0
             },
@@ -448,14 +448,14 @@
                 "pct": 45.5
               },
               "autoApprovable": {
-                "count": 5,
+                "count": 0,
                 "of": 11,
-                "pct": 45.5
+                "pct": 0
               },
               "autoApprovablePrecision": {
                 "count": 0,
-                "of": 5,
-                "pct": 0
+                "of": 0,
+                "pct": null
               },
               "invented": 0
             },
@@ -475,14 +475,14 @@
                 "pct": 53.8
               },
               "autoApprovable": {
-                "count": 7,
+                "count": 6,
                 "of": 13,
-                "pct": 53.8
+                "pct": 46.2
               },
               "autoApprovablePrecision": {
                 "count": 6,
-                "of": 7,
-                "pct": 85.7
+                "of": 6,
+                "pct": 100
               },
               "invented": 0
             },
@@ -502,14 +502,14 @@
                 "pct": 70
               },
               "autoApprovable": {
-                "count": 7,
+                "count": 0,
                 "of": 10,
-                "pct": 70
+                "pct": 0
               },
               "autoApprovablePrecision": {
                 "count": 0,
-                "of": 7,
-                "pct": 0
+                "of": 0,
+                "pct": null
               },
               "invented": 0
             },
@@ -585,14 +585,14 @@
                 "pct": 46.2
               },
               "autoApprovable": {
-                "count": 4,
+                "count": 2,
                 "of": 13,
-                "pct": 30.8
+                "pct": 15.4
               },
               "autoApprovablePrecision": {
                 "count": 2,
-                "of": 4,
-                "pct": 50
+                "of": 2,
+                "pct": 100
               },
               "invented": 0
             },
@@ -612,14 +612,14 @@
                 "pct": 30.8
               },
               "autoApprovable": {
-                "count": 7,
+                "count": 2,
                 "of": 13,
-                "pct": 53.8
+                "pct": 15.4
               },
               "autoApprovablePrecision": {
                 "count": 2,
-                "of": 7,
-                "pct": 28.6
+                "of": 2,
+                "pct": 100
               },
               "invented": 0
             }
@@ -650,14 +650,14 @@
               "pct": 32.7
             },
             "autoApprovable": {
-              "count": 69,
+              "count": 40,
               "of": 211,
-              "pct": 32.7
+              "pct": 19
             },
             "autoApprovablePrecision": {
-              "count": 65,
-              "of": 69,
-              "pct": 94.2
+              "count": 40,
+              "of": 40,
+              "pct": 100
             },
             "invented": 0
           },
@@ -786,13 +786,13 @@
                 "pct": 53.8
               },
               "autoApprovable": {
-                "count": 7,
+                "count": 4,
                 "of": 13,
-                "pct": 53.8
+                "pct": 30.8
               },
               "autoApprovablePrecision": {
-                "count": 7,
-                "of": 7,
+                "count": 4,
+                "of": 4,
                 "pct": 100
               },
               "invented": 0
@@ -869,14 +869,14 @@
                 "pct": 38.5
               },
               "autoApprovable": {
-                "count": 5,
+                "count": 2,
                 "of": 13,
-                "pct": 38.5
+                "pct": 15.4
               },
               "autoApprovablePrecision": {
-                "count": 4,
-                "of": 5,
-                "pct": 80
+                "count": 2,
+                "of": 2,
+                "pct": 100
               },
               "invented": 0
             },
@@ -896,13 +896,13 @@
                 "pct": 53.8
               },
               "autoApprovable": {
-                "count": 7,
+                "count": 5,
                 "of": 13,
-                "pct": 53.8
+                "pct": 38.5
               },
               "autoApprovablePrecision": {
-                "count": 7,
-                "of": 7,
+                "count": 5,
+                "of": 5,
                 "pct": 100
               },
               "invented": 0
@@ -923,13 +923,13 @@
                 "pct": 53.8
               },
               "autoApprovable": {
-                "count": 7,
+                "count": 6,
                 "of": 13,
-                "pct": 53.8
+                "pct": 46.2
               },
               "autoApprovablePrecision": {
-                "count": 7,
-                "of": 7,
+                "count": 6,
+                "of": 6,
                 "pct": 100
               },
               "invented": 0
@@ -1006,13 +1006,13 @@
                 "pct": 69.2
               },
               "autoApprovable": {
-                "count": 8,
+                "count": 4,
                 "of": 13,
-                "pct": 61.5
+                "pct": 30.8
               },
               "autoApprovablePrecision": {
-                "count": 8,
-                "of": 8,
+                "count": 4,
+                "of": 4,
                 "pct": 100
               },
               "invented": 0
@@ -1033,13 +1033,13 @@
                 "pct": 45.5
               },
               "autoApprovable": {
-                "count": 5,
+                "count": 2,
                 "of": 11,
-                "pct": 45.5
+                "pct": 18.2
               },
               "autoApprovablePrecision": {
-                "count": 5,
-                "of": 5,
+                "count": 2,
+                "of": 2,
                 "pct": 100
               },
               "invented": 0
@@ -1060,13 +1060,13 @@
                 "pct": 53.8
               },
               "autoApprovable": {
-                "count": 7,
+                "count": 6,
                 "of": 13,
-                "pct": 53.8
+                "pct": 46.2
               },
               "autoApprovablePrecision": {
-                "count": 7,
-                "of": 7,
+                "count": 6,
+                "of": 6,
                 "pct": 100
               },
               "invented": 0
@@ -1087,14 +1087,14 @@
                 "pct": 70
               },
               "autoApprovable": {
-                "count": 7,
+                "count": 0,
                 "of": 10,
-                "pct": 70
+                "pct": 0
               },
               "autoApprovablePrecision": {
-                "count": 7,
-                "of": 7,
-                "pct": 100
+                "count": 0,
+                "of": 0,
+                "pct": null
               },
               "invented": 0
             },
@@ -1197,14 +1197,14 @@
                 "pct": 30.8
               },
               "autoApprovable": {
-                "count": 7,
+                "count": 2,
                 "of": 13,
-                "pct": 53.8
+                "pct": 15.4
               },
               "autoApprovablePrecision": {
-                "count": 4,
-                "of": 7,
-                "pct": 57.1
+                "count": 2,
+                "of": 2,
+                "pct": 100
               },
               "invented": 0
             }
@@ -1273,14 +1273,14 @@
               "pct": 25.4
             },
             "autoApprovable": {
-              "count": 132,
+              "count": 81,
               "of": 500,
-              "pct": 26.4
+              "pct": 16.2
             },
             "autoApprovablePrecision": {
-              "count": 99,
-              "of": 132,
-              "pct": 75
+              "count": 81,
+              "of": 81,
+              "pct": 100
             },
             "invented": 0
           },
@@ -1490,14 +1490,14 @@
                 "pct": 5
               },
               "autoApprovable": {
-                "count": 1,
+                "count": 0,
                 "of": 20,
-                "pct": 5
+                "pct": 0
               },
               "autoApprovablePrecision": {
-                "count": 1,
-                "of": 1,
-                "pct": 100
+                "count": 0,
+                "of": 0,
+                "pct": null
               },
               "invented": 0
             },
@@ -1517,13 +1517,13 @@
                 "pct": 55
               },
               "autoApprovable": {
-                "count": 11,
+                "count": 10,
                 "of": 20,
-                "pct": 55
+                "pct": 50
               },
               "autoApprovablePrecision": {
-                "count": 11,
-                "of": 11,
+                "count": 10,
+                "of": 10,
                 "pct": 100
               },
               "invented": 0
@@ -1652,14 +1652,14 @@
                 "pct": 80
               },
               "autoApprovable": {
-                "count": 18,
+                "count": 15,
                 "of": 20,
-                "pct": 90
+                "pct": 75
               },
               "autoApprovablePrecision": {
                 "count": 15,
-                "of": 18,
-                "pct": 83.3
+                "of": 15,
+                "pct": 100
               },
               "invented": 0
             },
@@ -1679,14 +1679,14 @@
                 "pct": 45
               },
               "autoApprovable": {
-                "count": 9,
+                "count": 0,
                 "of": 20,
-                "pct": 45
+                "pct": 0
               },
               "autoApprovablePrecision": {
-                "count": 7,
-                "of": 9,
-                "pct": 77.8
+                "count": 0,
+                "of": 0,
+                "pct": null
               },
               "invented": 0
             },
@@ -1733,14 +1733,14 @@
                 "pct": 55
               },
               "autoApprovable": {
-                "count": 11,
+                "count": 3,
                 "of": 20,
-                "pct": 55
+                "pct": 15
               },
               "autoApprovablePrecision": {
                 "count": 3,
-                "of": 11,
-                "pct": 27.3
+                "of": 3,
+                "pct": 100
               },
               "invented": 0
             },
@@ -1760,14 +1760,14 @@
                 "pct": 66.7
               },
               "autoApprovable": {
-                "count": 10,
+                "count": 9,
                 "of": 15,
-                "pct": 66.7
+                "pct": 60
               },
               "autoApprovablePrecision": {
                 "count": 9,
-                "of": 10,
-                "pct": 90
+                "of": 9,
+                "pct": 100
               },
               "invented": 0
             },
@@ -1787,14 +1787,14 @@
                 "pct": 65
               },
               "autoApprovable": {
-                "count": 13,
+                "count": 0,
                 "of": 20,
-                "pct": 65
+                "pct": 0
               },
               "autoApprovablePrecision": {
                 "count": 0,
-                "of": 13,
-                "pct": 0
+                "of": 0,
+                "pct": null
               },
               "invented": 0
             },
@@ -1895,14 +1895,14 @@
                 "pct": 73.3
               },
               "autoApprovable": {
-                "count": 13,
+                "count": 11,
                 "of": 15,
-                "pct": 86.7
+                "pct": 73.3
               },
               "autoApprovablePrecision": {
                 "count": 11,
-                "of": 13,
-                "pct": 84.6
+                "of": 11,
+                "pct": 100
               },
               "invented": 0
             },
@@ -2030,14 +2030,14 @@
                 "pct": 45
               },
               "autoApprovable": {
-                "count": 9,
+                "count": 3,
                 "of": 20,
-                "pct": 45
+                "pct": 15
               },
               "autoApprovablePrecision": {
-                "count": 7,
-                "of": 9,
-                "pct": 77.8
+                "count": 3,
+                "of": 3,
+                "pct": 100
               },
               "invented": 0
             },
@@ -2084,14 +2084,14 @@
                 "pct": 65
               },
               "autoApprovable": {
-                "count": 14,
+                "count": 7,
                 "of": 20,
-                "pct": 70
+                "pct": 35
               },
               "autoApprovablePrecision": {
-                "count": 12,
-                "of": 14,
-                "pct": 85.7
+                "count": 7,
+                "of": 7,
+                "pct": 100
               },
               "invented": 0
             }

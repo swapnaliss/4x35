@@ -564,3 +564,9 @@ Tasks were marked `[x]` after the gate passed.
 
 Claude Code implements the code and tests from the spec's tasks; Kiro wrote the spec (it touched no other file). The screen spec (`docs/design/screens/health-report.md`, "Full report (M2-16)") was written by the `ux-designer` agent, not Kiro.
 **M2-16 total: 11.35 credits** (414.59 → 425.94; a pool delta that may include a concurrent worker, BL-01 7183592046).
+
+### Classify tightening (owner decisions 2026-12-02, #37 and #47)
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-02 | fix worker (#37, #47) | Spec | None. The headless `kiro-cli` call (credit read and spec turn) was refused by this session's permission check, so Claude Code wrote the "Table v2" sections of `.kiro/specs/confidence/design.md` and `tasks.md` and the accuracy-eval rule lines by hand, marked as not Kiro output. | not run | 0 | not read |
