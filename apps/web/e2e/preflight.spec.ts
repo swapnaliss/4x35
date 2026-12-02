@@ -424,7 +424,7 @@ test.describe("pre-flight states", () => {
           await route.continue().catch(() => {});
         });
         await page.goto(url(s.done));
-        await expect(page.getByText("Checking transactions").first()).toBeAttached();
+        await expect(page.getByLabel("Checking transactions")).toBeVisible();
         await check(page, at("loading"));
         release();
         await page.unrouteAll({ behavior: "ignoreErrors" });

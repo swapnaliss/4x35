@@ -642,10 +642,10 @@ function RunPanel({
                   href={source.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="focus-ring inline-flex min-h-target items-center gap-1 rounded-control text-accent underline lg:min-h-6"
+                  className="focus-ring rounded-control text-accent underline"
                 >
                   {source.title}
-                  <IconExternal aria-hidden="true" />
+                  <IconExternal aria-hidden="true" className="ml-1 inline align-text-bottom" />
                   <span className="sr-only">{t("preflight.pack.newTab")}</span>
                 </a>
               ),
@@ -1409,7 +1409,6 @@ function TxRow({
         role="gridcell"
         ref={refCb}
         tabIndex={selected ? 0 : -1}
-        aria-label={label}
         data-testid="tx-row"
         data-status-before={BADGE[tx.beforeStatus]}
         data-status-after={BADGE[tx.status]}
@@ -1426,8 +1425,11 @@ function TxRow({
           selected ? "bg-row-selected" : "hover:bg-row-hover",
         )}
       >
+        {/* The row's name is one sentence (preflight.grid.rowLabel); the visual layouts below are
+            hidden from assistive technology so the name and the visible text never disagree. */}
+        <span className="sr-only">{label}</span>
         {/* 375: a card. */}
-        <div className="flex flex-col gap-1 md:hidden">
+        <div aria-hidden="true" className="flex flex-col gap-1 md:hidden">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-code text-dense text-fg">{tx.endToEndId}</span>
             <span dir="auto" className="text-dense font-medium text-fg">
@@ -1448,8 +1450,13 @@ function TxRow({
           ) : null}
         </div>
         {/* 768 and up: Before, After, end-to-end id, party, findings; then amount, country, link. */}
-        <div className="hidden md:grid md:grid-cols-[6.5rem_9.5rem_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1.2fr)] md:items-start md:gap-3">
-          <StatusBadge status={BADGE[tx.beforeStatus]} size="sm" />
+        <div
+          aria-hidden="true"
+          className="hidden md:grid md:grid-cols-[6.5rem_9.5rem_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1.2fr)] md:items-start md:gap-3"
+        >
+          <span className="justify-self-start">
+            <StatusBadge status={BADGE[tx.beforeStatus]} size="sm" />
+          </span>
           <span className="flex flex-col gap-1">
             {after}
             {keptBecauseNotApproved ? (
@@ -1462,7 +1469,10 @@ function TxRow({
           </span>
           {findings}
         </div>
-        <div className="hidden flex-wrap items-center gap-x-4 gap-y-1 text-dense text-fg-muted md:flex md:pl-[calc(16rem+1.5rem)]">
+        <div
+          aria-hidden="true"
+          className="hidden flex-wrap items-center gap-x-4 gap-y-1 text-dense text-fg-muted md:flex md:pl-[calc(16rem+1.5rem)]"
+        >
           <span className="tabular text-fg">{amount}</span>
           {party?.country ? <span className="font-code">{party.country}</span> : null}
           <LinkTag state={state} more={more} />
