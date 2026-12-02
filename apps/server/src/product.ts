@@ -15,6 +15,8 @@ import { registerIngestRoutes } from "./ingest/routes.js";
 import { registerMappingRoutes } from "./modules/ingest/mapping/index.js";
 import { linkJob } from "./modules/linking/job.js";
 import { registerLinkingRoutes } from "./modules/linking/routes.js";
+import { preflightJob } from "./modules/preflight/job.js";
+import { registerPreflightRoutes } from "./modules/preflight/routes.js";
 import { retentionPurgeJob, retentionSweepJob } from "./modules/retention/purge-job.js";
 import { registerReviewRoutes } from "./modules/review/routes.js";
 import { structureJob } from "./modules/structuring/structure.job.js";
@@ -35,6 +37,8 @@ export const PRODUCT_JOBS = [
   retentionPurgeJob.kind,
   // M2-20: one chunk (≤ 200 parties) of a payment-file link run.
   linkJob.kind,
+  // M2-21: one chunk (≤ 200 transactions) of a pre-flight.
+  preflightJob.kind,
 ] as const;
 
 export function registerProductRoutes(
@@ -52,5 +56,7 @@ export function registerProductRoutes(
   registerReviewRoutes(app, deps);
   // Linking (M2-20): start a link run, list links, resolve an ambiguous or unmatched party.
   registerLinkingRoutes(app, deps);
+  // Pre-flight (M2-21): start a pre-flight, the batch's pre-flight overview, one run.
+  registerPreflightRoutes(app, deps);
   registerDeadLetterRoutes(app, deps);
 }
