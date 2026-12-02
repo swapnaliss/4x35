@@ -332,7 +332,15 @@ export function ReviewPage() {
   const status = batchStatus ?? data?.batch.status ?? null;
   const review = data?.totals.review;
   const toReview = review ? review.auto_approvable + review.needs_review + review.pending : 0;
-  const left = review ? review.auto_approvable + review.needs_review : 0;
+  // Decisions made since the health counts were last read (they refetch after a pause).
+  const sinceHealth = useRef(0);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new health read resets the count
+  useEffect(() => {
+    sinceHealth.current = 0;
+  }, [health.dataUpdatedAt]);
+  const left = review
+    ? Math.max(0, review.auto_approvable + review.needs_review - sinceHealth.current)
+    : 0;
   const nameOf = (r: QueueItem) => r.name ?? "";
 
   const onDecided = (row: QueueItem, res: Awaited<ReturnType<typeof api.decide>>) => {
@@ -432,6 +440,7 @@ export function ReviewPage() {
     );
     const next = nextOpen(after, index);
     if (next >= 0) moveTo(next);
+    sinceHealth.current++;
     say(
       t("reviewQueue.success.approvedOne", {
         name: nameOf(row),
@@ -444,6 +453,7 @@ export function ReviewPage() {
       );
       onDecided(row, res);
     } catch (e) {
+      sinceHealth.current = Math.max(0, sinceHealth.current - 1);
       patch(row.id, prev);
       onFailed(row, index, "approve", e, () => void approve(index, key));
     } finally {
@@ -471,6 +481,7 @@ export function ReviewPage() {
       );
       const next = nextOpen(after, index);
       if (next >= 0) moveTo(next);
+      sinceHealth.current++;
       say(t("reviewQueue.success.markedUnknown", { name: nameOf(row) }));
     } catch (e) {
       onFailed(row, index, "unknown", e, () => void markUnknown(index, key));
