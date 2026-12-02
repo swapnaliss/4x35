@@ -137,8 +137,9 @@ describe("tokens · P-TOK-2 over the authZ matrix (every route × every scope su
     }
     // 7 scoped routes (4 batch routes, 3 review routes since M2-17), each admitted by the 8 subsets
     // holding its scope.
-    expect(routes.filter(([, c]) => c.token !== null)).toHaveLength(7);
-    expect(admitted).toBe(7 * 8);
+    // M2-20 adds 2 more: list links (`records:read`) and start a link run (`records:edit`).
+    expect(routes.filter(([, c]) => c.token !== null)).toHaveLength(9);
+    expect(admitted).toBe(9 * 8);
   });
 
   it("catches a planted bug: a route without a scope admits any token", () => {

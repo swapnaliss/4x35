@@ -124,8 +124,16 @@ describe.skipIf(!hasDatabase)("MT101 ingest (M2-04, real Postgres + pg-boss)", (
     );
     const text = new TextDecoder().decode(bytes);
     const at = (needle: string) => text.indexOf(needle);
-    const loc = (txIndex: number, tag: string, option: string, field: string) => ({
+    // M2-20: the account (first line without "/"), or null, is stored for linking.
+    const loc = (
+      txIndex: number,
+      tag: string,
+      option: string,
+      field: string,
+      account: string | null = null,
+    ) => ({
       kind: "mt",
+      account,
       message: 0,
       txIndex,
       tag,
@@ -140,6 +148,7 @@ describe.skipIf(!hasDatabase)("MT101 ingest (M2-04, real Postgres + pg-boss)", (
           "50",
           "F",
           ":50F:/SYNTHACC10010001\r\n1/BEISPIEL HANDEL AG\r\n2/MUSTERALLEE 7\r\n3/DE/80331 MUENCHEN",
+          "SYNTHACC10010001",
         ),
         party_role: "debtor",
         name: "BEISPIEL HANDEL AG",
@@ -188,6 +197,7 @@ describe.skipIf(!hasDatabase)("MT101 ingest (M2-04, real Postgres + pg-boss)", (
           "59",
           "F",
           ":59F:/SYNTHACC10030003\r\n1/PLACEHOLDER IMPORTS SPA\r\n2/VIA ESEMPIO 45\r\n3/IT/00184 ROMA",
+          "SYNTHACC10030003",
         ),
         party_role: "creditor",
         name: "PLACEHOLDER IMPORTS SPA",
@@ -238,7 +248,7 @@ describe.skipIf(!hasDatabase)("MT101 ingest (M2-04, real Postgres + pg-boss)", (
         })),
       ).toEqual(
         expected.parties.map((p) => ({
-          location: p.location,
+          location: { ...p.location, account: p.account },
           partyRole: p.partyRole,
           name: p.name,
           originalLines: p.addressLines,

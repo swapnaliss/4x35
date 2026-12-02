@@ -58,6 +58,7 @@ import {
   type TestSession,
   testApp,
 } from "./identity-support.js";
+import { seedLinkFixture, seedOpenLink } from "./link-support.js";
 import { seedReviewBatch } from "./review-support.js";
 import { csvForm, syntheticCsv, uploadAndProcess } from "./slice-support.js";
 import { urlFor } from "./support.js";
@@ -511,6 +512,7 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
     const target = await addMember(t.db, w.id, "csrf-target", "reviewer");
     let path = template.replace("{id}", w.id).replace("{userId}", target.id);
     let recordId = "";
+    let masterBatchId = "";
     if (key === "PUT /api/v1/workspaces/{id}/batches/{batchId}/mapping") {
       // A CSV batch of `w` waiting for its column map (M2-05).
       const { batch } = await ingestUpload(t.db, {
@@ -521,6 +523,15 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
         mapping: "review",
       });
       path = path.replace("{batchId}", batch.id);
+    } else if (key === "POST /api/v1/workspaces/{id}/batches/{batchId}/links") {
+      // Linking (M2-20): a fresh payment file and master list of `w`.
+      const f = await seedLinkFixture(t.db, { workspaceId: w.id, userId: w.owner.id });
+      path = path.replace("{batchId}", f.paymentBatchId);
+      masterBatchId = f.masterBatchId;
+    } else if (key === "POST /api/v1/workspaces/{id}/links/{linkId}/resolve") {
+      // Linking (M2-20): an open ambiguous link of `w`; a rejected request leaves it open.
+      const f = await seedOpenLink(t.db, { workspaceId: w.id, userId: w.owner.id });
+      path = path.replace("{linkId}", f.ambiguousLinkId);
     } else if (key.includes("/decisions") || key.includes("/bulk-approve")) {
       // A review batch of `w` with one record (M2-17): needs_review for the decision, auto_approvable
       // for bulk approve. A rejected request changes nothing, so the version stays 0.
@@ -561,6 +572,9 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
       "POST /api/v1/workspaces/{id}/batches/{batchId}/bulk-approve": () => ({
         items: [{ id: recordId, proposalVersion: 0 }],
       }),
+      // Linking (M2-20).
+      "POST /api/v1/workspaces/{id}/batches/{batchId}/links": () => ({ masterBatchId }),
+      "POST /api/v1/workspaces/{id}/links/{linkId}/resolve": () => ({ masterRecordId: null }),
       "POST /api/v1/workspaces": () => ({ name: "Synthetic CSRF workspace" }),
       // A fresh multipart body per request: a FormData is consumed by one request.
       "POST /api/v1/workspaces/{id}/batches": () => csvForm(syntheticCsv()),
@@ -644,7 +658,11 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
       // Review (M2-17): bulk approve.
       "POST /api/v1/workspaces/{id}/batches/{batchId}/bulk-approve",
       "POST /api/v1/workspaces/{id}/batches/{batchId}/exports",
+      // Linking (M2-20): start a link run.
+      "POST /api/v1/workspaces/{id}/batches/{batchId}/links",
       "POST /api/v1/workspaces/{id}/invites",
+      // Linking (M2-20): resolve an ambiguous or unmatched party.
+      "POST /api/v1/workspaces/{id}/links/{linkId}/resolve",
       "POST /api/v1/workspaces/{id}/members/{userId}/reset-link",
       // Review (M2-17): a decision on one record.
       "POST /api/v1/workspaces/{id}/records/{recordId}/decisions",

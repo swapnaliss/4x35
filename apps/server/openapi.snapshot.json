@@ -2456,6 +2456,180 @@
         },
         "required": ["type", "title", "status", "currentVersion", "currentStatus"]
       },
+      "LinkRun": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "masterBatchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "masterBatchName": {
+            "type": ["string", "null"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["queued", "done"]
+          },
+          "chunks": {
+            "type": "integer"
+          },
+          "chunksDone": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "finishedAt": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": [
+          "id",
+          "masterBatchId",
+          "masterBatchName",
+          "status",
+          "chunks",
+          "chunksDone",
+          "createdAt",
+          "finishedAt"
+        ]
+      },
+      "LinkCounts": {
+        "type": "object",
+        "properties": {
+          "matched": {
+            "type": "integer"
+          },
+          "ambiguous": {
+            "type": "integer"
+          },
+          "none": {
+            "type": "integer"
+          },
+          "notApplied": {
+            "type": "integer"
+          },
+          "open": {
+            "type": "integer"
+          }
+        },
+        "required": ["matched", "ambiguous", "none", "notApplied", "open"]
+      },
+      "PaymentFileLink": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["matched", "ambiguous", "none"]
+          },
+          "partyRecordId": {
+            "type": ["string", "null"],
+            "format": "uuid"
+          },
+          "partyRole": {
+            "type": "string"
+          },
+          "partyName": {
+            "type": ["string", "null"]
+          },
+          "maskedAccount": {
+            "type": ["string", "null"]
+          },
+          "masterRecordId": {
+            "type": ["string", "null"],
+            "format": "uuid"
+          },
+          "applied": {
+            "type": "boolean"
+          },
+          "resolution": {
+            "type": ["object", "null"],
+            "properties": {
+              "choice": {
+                "type": "string",
+                "enum": ["master_record", "keep_original"]
+              },
+              "masterRecordId": {
+                "type": ["string", "null"],
+                "format": "uuid"
+              },
+              "actorKind": {
+                "type": "string",
+                "enum": ["session", "token"]
+              },
+              "actorId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "at": {
+                "type": "string"
+              }
+            },
+            "required": ["choice", "masterRecordId", "actorKind", "actorId", "at"]
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinkCandidate"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "partyRecordId",
+          "partyRole",
+          "partyName",
+          "maskedAccount",
+          "masterRecordId",
+          "applied",
+          "resolution",
+          "candidates"
+        ]
+      },
+      "LinkCandidate": {
+        "type": "object",
+        "properties": {
+          "recordId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": ["string", "null"]
+          },
+          "maskedAccount": {
+            "type": ["string", "null"]
+          },
+          "recordStatus": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "proposed",
+              "auto_approvable",
+              "needs_review",
+              "already_valid",
+              "approved",
+              "edited",
+              "unknown"
+            ]
+          },
+          "proposedLines": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": ["recordId", "name", "maskedAccount", "recordStatus", "proposedLines"]
+      },
       "DeadLetter": {
         "type": "object",
         "properties": {
@@ -4959,6 +5133,396 @@
           },
           "409": {
             "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{id}/batches/{batchId}/links": {
+      "post": {
+        "operationId": "startLinkRun",
+        "summary": "Link a payment file's parties to a master list (account key + normalised name)",
+        "description": "Starts a link run in the background: each party in the pack's party scope is linked to the one master record with the same account (IBAN or other account id) and normalised name. Several matches or none go to a person. The same pair answers 200 with its existing run. Only approved or edited master records are applied later.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "batchId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "masterBatchId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": ["masterBatchId"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The pair already has a run",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "run": {
+                      "$ref": "#/components/schemas/LinkRun"
+                    }
+                  },
+                  "required": ["run"]
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Run started; its chunk jobs are queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "run": {
+                      "$ref": "#/components/schemas/LinkRun"
+                    }
+                  },
+                  "required": ["run"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "listPaymentFileLinks",
+        "summary": "The payment file's latest link run, counts by status and its links",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "batchId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["matched", "ambiguous", "none"]
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`run` is null before the first run",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "run": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/LinkRun"
+                        },
+                        {
+                          "type": ["object", "null"]
+                        }
+                      ]
+                    },
+                    "counts": {
+                      "$ref": "#/components/schemas/LinkCounts"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PaymentFileLink"
+                      }
+                    }
+                  },
+                  "required": ["run", "counts", "items"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{id}/links/{linkId}/resolve": {
+      "post": {
+        "operationId": "resolvePaymentFileLink",
+        "summary": "Resolve an ambiguous or unmatched party: a candidate record, or null to keep the original",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "linkId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "masterRecordId": {
+                    "type": ["string", "null"],
+                    "format": "uuid"
+                  }
+                },
+                "required": ["masterRecordId"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resolved (the same choice again changes nothing)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "link": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": ["matched", "ambiguous", "none"]
+                        },
+                        "masterRecordId": {
+                          "type": ["string", "null"],
+                          "format": "uuid"
+                        },
+                        "resolution": {
+                          "type": "string",
+                          "enum": ["master_record", "keep_original"]
+                        },
+                        "resolvedAt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "status", "masterRecordId", "resolution", "resolvedAt"]
+                    }
+                  },
+                  "required": ["link"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
             "content": {
               "application/problem+json": {
                 "schema": {
