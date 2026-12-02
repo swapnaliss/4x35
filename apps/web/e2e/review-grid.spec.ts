@@ -236,7 +236,7 @@ test("AC 2: a window of rows is in the DOM while scrolling 500; INP of `a` is at
   await ready(page);
   const grid = page.getByTestId("review-grid");
   let maxRendered = 0;
-  for (let step = 0; step < 80; step++) {
+  for (let step = 0; step < 400; step++) {
     const { rendered, done } = await grid.evaluate((el) => {
       el.scrollTop += el.clientHeight;
       return {
