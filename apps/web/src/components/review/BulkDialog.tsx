@@ -6,7 +6,14 @@
 import { useRef, useState } from "react";
 import { formatNumber, WithCode } from "../../app/ui";
 import { useT } from "../../i18n";
-import { ApiError, api, type BulkAnswer, type BulkResult, type RecordStatus } from "../../lib/api";
+import {
+  ApiError,
+  api,
+  type BulkAnswer,
+  type BulkResult,
+  patient,
+  type RecordStatus,
+} from "../../lib/api";
 import { StatusBadge } from "../StatusBadge";
 import { Button } from "../ui/Button";
 import { Dialog, DialogContent } from "../ui/Dialog";
@@ -88,7 +95,9 @@ export function BulkDialog({
         .slice(c * BULK_CHUNK, (c + 1) * BULK_CHUNK)
         .map((s) => ({ id: s.id, proposalVersion: s.version }));
       try {
-        const answer = await api.bulkApprove(workspaceId, batchId, items, state.keys[c]);
+        const answer = await patient(() =>
+          api.bulkApprove(workspaceId, batchId, items, state.keys[c]),
+        );
         state = {
           ...state,
           results: [...state.results, ...answer.results],

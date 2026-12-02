@@ -15,12 +15,34 @@
 //     every record ends decided; the elapsed time is printed.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { createDb, createPool, systemRepository, withTx } from "@4x35/db";
 import AxeBuilder from "@axe-core/playwright";
 import { type APIRequestContext, expect, type Page, request, test } from "@playwright/test";
 import { e2eWorkspace, signIn } from "./helpers";
 
 test.skip(!!process.env.E2E_BASE_URL, "the review queue e2e seeds batches on the local stack only");
 test.describe.configure({ mode: "serial" });
+
+/**
+ * Local only, as the global setup does per run: each test starts with empty rate-limit buckets, so
+ * one test's requests (the per-user API limit is 300/min) do not slow the next. Within a test the
+ * limit applies as in production; the queue retries a 429 after its Retry-After.
+ */
+test.beforeEach(async () => {
+  const offset = Number(process.env.PORT_OFFSET ?? 0);
+  const pool = createPool({
+    connectionString:
+      process.env.E2E_DATABASE_URL ??
+      `postgres://postgres:postgres@127.0.0.1:${5432 + offset}/postgres`,
+  });
+  try {
+    await withTx(createDb(pool), (tx) =>
+      systemRepository(tx).rateLimits.prune(new Date(Date.now() + 24 * 60 * 60 * 1000)),
+    );
+  } finally {
+    await pool.end();
+  }
+});
 
 const REPO = join(import.meta.dirname, "..", "..", "..");
 const OUT = join(REPO, ".review", "M2-18");
@@ -636,7 +658,8 @@ test("AC 1: a 500-record batch is cleared by keyboard only", async ({ page }) =>
       const next = await focusedRow(page);
       if (next?.id === row.id) {
         const h = await health(page, s);
-        if ((h.totals.review.auto_approvable ?? 0) + (h.totals.review.needs_review ?? 0) === 0) break;
+        if ((h.totals.review.auto_approvable ?? 0) + (h.totals.review.needs_review ?? 0) === 0)
+          break;
       }
       continue;
     }

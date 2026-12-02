@@ -235,8 +235,37 @@ export async function request(path: string, init: RequestInit = {}): Promise<Res
   } catch {
     throw new ApiError(0, {});
   }
-  if (!res.ok) throw new ApiError(res.status, await problemOf(res));
+  if (!res.ok) {
+    const problem = await problemOf(res);
+    // 429: the wait comes in the Retry-After header (seconds) when the body does not carry it.
+    const after = Number(res.headers.get("retry-after"));
+    if (
+      res.status === 429 &&
+      problem.retryAfter === undefined &&
+      Number.isFinite(after) &&
+      after >= 0
+    )
+      problem.retryAfter = after;
+    throw new ApiError(res.status, problem);
+  }
   return res;
+}
+
+/**
+ * Retries a request refused with 429 after its Retry-After (at most 3 tries, 20 s each), so a fast
+ * keyboard run that meets the per-user API limit (300/min) slows down instead of failing. Decisions
+ * keep their Idempotency-Key across tries.
+ */
+export async function patient<T>(run: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await run();
+    } catch (e) {
+      if (!(e instanceof ApiError) || e.status !== 429 || attempt >= 3) throw e;
+      const wait = Math.min(20, Math.max(1, e.problem.retryAfter ?? 2));
+      await new Promise((r) => setTimeout(r, wait * 1000));
+    }
+  }
 }
 
 export async function getJson<T>(path: string): Promise<T> {
