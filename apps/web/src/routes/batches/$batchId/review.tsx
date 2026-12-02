@@ -25,6 +25,7 @@ import {
   individualFields,
   isOpen,
   nextOpen,
+  type ReviewSearch,
   readSearch,
   toFilter,
 } from "../../../components/review/model";
@@ -103,6 +104,21 @@ interface Saved {
   scrollTop: number;
 }
 const savedViews = new Map<string, Saved>();
+
+/**
+ * M2-19: record detail names the row the grid focuses when the person comes back (the record they
+ * ended on after `[` / `]`), keeping the rest of the saved view.
+ */
+export function focusRowOnReturn(batchId: string, search: ReviewSearch, recordId: string): void {
+  const key = `${batchId}|${JSON.stringify(readSearch(search as Record<string, unknown>))}`;
+  const s = savedViews.get(key);
+  savedViews.set(key, {
+    focusedId: recordId,
+    selection: s?.selection ?? new Map(),
+    expanded: s?.expanded ?? new Set(),
+    scrollTop: s?.scrollTop ?? 0,
+  });
+}
 
 const isTextField = (el: HTMLElement) => {
   if (el.isContentEditable) return true;
@@ -643,6 +659,8 @@ export function ReviewPage() {
     void navigate({
       to: RECORD_ROUTE as "/",
       params: { workspaceId, batchId, recordId: row.id } as never,
+      // M2-19: the grid's filter travels with the record, so `[` / `]` and Back follow it.
+      search: search as never,
     });
   };
 

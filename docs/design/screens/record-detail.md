@@ -304,6 +304,8 @@ and `.description`, `components.provenanceChip.*`, `status.fail.label`, `status.
 | `recordDetail.header.next` | Next record |
 | `recordDetail.header.noPrevious` | No previous record in this filter |
 | `recordDetail.header.noNext` | No next record in this filter |
+| `recordDetail.header.recordNav` | Records in this filter |
+| `recordDetail.header.unnamed` | Party without a name |
 | `recordDetail.ruler.title` | Original lines |
 | `recordDetail.ruler.label` | Original lines, 4 lines of up to 35 characters |
 | `recordDetail.ruler.scrollable` | Original lines, scrollable |
@@ -314,6 +316,7 @@ and `.description`, `components.provenanceChip.*`, `status.fail.label`, `status.
 | `recordDetail.ruler.allUsed` | Every part of the input is used. |
 | `recordDetail.fields.title` | Proposed fields |
 | `recordDetail.fields.caption` | Fields for {{form}} form in {{version}}, with provenance and reason |
+| `recordDetail.fields.captionNoVersion` | Fields for {{form}} form, with provenance and reason |
 | `recordDetail.fields.field` | Field |
 | `recordDetail.fields.value` | Value |
 | `recordDetail.fields.provenance` | Provenance |

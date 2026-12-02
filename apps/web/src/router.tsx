@@ -20,6 +20,7 @@ import { HealthPage } from "./routes/batches/$batchId/health";
 import { LinksPage } from "./routes/batches/$batchId/links";
 import { MappingPage } from "./routes/batches/$batchId/mapping";
 import { PreflightPage } from "./routes/batches/$batchId/preflight";
+import { RecordDetailPage } from "./routes/batches/$batchId/records/$recordId";
 import { ReviewPage } from "./routes/batches/$batchId/review";
 import { PrivacyPage } from "./routes/privacy";
 import { TokensPage } from "./routes/settings/tokens";
@@ -133,6 +134,13 @@ const preflight = createRoute({
   path: "/w/$workspaceId/batches/$batchId/preflight",
   component: PreflightPage,
 });
+// M2-19: one record with provenance and edit; the grid's filter rides along as search params.
+const recordDetail = createRoute({
+  getParentRoute: () => root,
+  path: "/w/$workspaceId/batches/$batchId/records/$recordId",
+  validateSearch: (s: Record<string, unknown>) => readSearch(s),
+  component: RecordDetailPage,
+});
 const report = createRoute({
   getParentRoute: () => root,
   path: "/w/$workspaceId/batches/$batchId/report",
@@ -169,6 +177,7 @@ const routeTree = root.addChildren([
   links,
   review,
   preflight,
+  recordDetail,
   report,
 ]);
 

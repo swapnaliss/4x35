@@ -142,3 +142,14 @@
     right / 0.875rem 100% no-repeat scroll,
     var(--color-surface);
 }
+
+/* M2-19: the faint 35-column grid behind the original lines of record detail. */
+.ruler-grid {
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0 calc(1ch - 1px),
+    color-mix(in srgb, var(--color-border) 60%, transparent) calc(1ch - 1px) 1ch
+  );
+  background-size: 35ch 100%;
+  background-repeat: no-repeat;
+}

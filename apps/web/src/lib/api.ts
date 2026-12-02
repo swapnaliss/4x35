@@ -672,7 +672,37 @@ export interface RecordDetail {
     reasons: string[];
     createdAt: string;
   } | null;
-  decisions: { id: string; action: string; actorKind: string; actorId: string; at: string }[];
+  decisions: RecordDecision[];
+  /** M2-19: what an edit is validated against while typing (server `review/context.ts`). */
+  context: EditContext;
+}
+
+/** One appended decision (M2-17); `fields` is the address after an edit, else null. */
+export interface RecordDecision {
+  id: string;
+  action: ReviewAction;
+  proposalId: string;
+  fields: { element: string; index: number; value: string }[] | null;
+  actorKind: "session" | "token";
+  actorId: string;
+  at: string;
+}
+
+/** M2-19: the batch's form, message version, pack charset and the elements an edit may fill. */
+export interface EditContext {
+  form: "structured" | "hybrid";
+  messageVersion: "pain.001.001.03" | "pain.001.001.09" | "pain.001.001.12" | null;
+  pack: { id: string; version: string };
+  charset: { id: string; characters: string } | null;
+  adrLineOverflow: boolean;
+  elements: { element: string; max: number; maxOccurs: number }[];
+}
+
+/** One field of an edit: the address after the edit, element occurrence by occurrence. */
+export interface EditField {
+  element: string;
+  index: number;
+  value: string;
 }
 
 export type ReviewAction = "approve" | "edit" | "unknown" | "reopen";
@@ -680,6 +710,7 @@ export type ReviewAction = "approve" | "edit" | "unknown" | "reopen";
 export interface DecisionResult {
   record: ReviewRecord;
   batch: { id: string; status: string };
+  decision: RecordDecision;
   proposal: RecordDetail["proposal"];
 }
 
@@ -718,11 +749,12 @@ export const api = {
     action: ReviewAction,
     proposalVersion: number,
     idempotencyKey: string = crypto.randomUUID(),
+    fields?: EditField[],
   ) => {
     const res = await request(`/api/v1/workspaces/${workspaceId}/records/${recordId}/decisions`, {
       method: "POST",
       headers: { "idempotency-key": idempotencyKey },
-      body: JSON.stringify({ action, proposalVersion }),
+      body: JSON.stringify({ action, proposalVersion, ...(fields ? { fields } : {}) }),
     });
     return (await res.json()) as DecisionResult;
   },

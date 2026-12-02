@@ -751,7 +751,11 @@
       "scope": "Checked against {{pack}} · {{form}} form",
       "partyRole": "Party role: {{role}}",
       "previous": "Previous record",
-      "next": "Next record"
+      "next": "Next record",
+      "noPrevious": "No previous record in this filter",
+      "noNext": "No next record in this filter",
+      "recordNav": "Records in this filter",
+      "unnamed": "Party without a name"
     },
     "ruler": {
       "title": "Original lines",
@@ -773,16 +777,17 @@
       "length": "Length",
       "action": "Action",
       "leftEmpty": "Left empty",
-      "lengthValue": "{{used}} / {{max}}"
+      "lengthValue": "{{used}} / {{max}}",
+      "captionNoVersion": "Fields for {{form}} form, with provenance and reason"
     },
     "reason": {
       "span": "Copied from line {{line}}, characters {{start}} to {{end}}.",
-      "transform": "Rule {{transform}} applied to \"{{span}}\".",
-      "dataset": "Only match for \"{{span}}\" in {{dataset}}, record {{recordId}}.",
+      "transform": "{{transform}}, v{{version}}, applied to \"{{span}}\".",
+      "dataset": "Only match for \"{{span}}\" in {{dataset}}, record {{recordKey}} ({{licence}}). Needs your approval.",
       "inferred": "Inferred from {{evidence}} by {{rule}}. Needs your approval.",
       "human": "Entered by {{name}} at {{time}}; was \"{{before}}\".",
       "humanNew": "Entered by {{name}} at {{time}}.",
-      "external": "Sent by {{tokenName}} at {{time}}. Needs a reviewer's approval.",
+      "external": "Sent by {{name}} at {{time}}. Needs a reviewer's approval.",
       "approvedBy": "Approved by {{name}}.",
       "emptyNoSpan": "No part of the input is a {{fieldLabel}}, so nothing was guessed.",
       "emptyAmbiguous": "\"{{span}}\" could be a {{first}} or a {{second}}, so it was not placed.",
@@ -790,22 +795,31 @@
       "emptyNoTransform": "No listed transform turns \"{{span}}\" into the pack's character set, so it was left for you.",
       "emptyNoElement": "{{version}} has no element for this. Where the pack allows, it goes to an address line.",
       "emptyByPerson": "Left empty by {{name}}.",
-      "emptyNothing": "Nothing in the input could be placed in this field."
+      "emptyNothing": "Nothing in the input could be placed in this field.",
+      "spanLlm": "Labelled by the LLM, located in your input: line {{line}}, characters {{start}} to {{end}}.",
+      "emptyNotFound": "Not found in the input; not guessed."
     },
     "provenance": {
       "evidence": "Evidence",
       "offsets": "Line {{line}}, characters {{start}} to {{end}}",
       "transformId": "Transform {{transform}} version {{version}}",
-      "datasetSource": "{{dataset}}, {{licence}}"
+      "datasetSource": "{{dataset}}, {{licence}}",
+      "recordKey": "Record {{recordKey}}",
+      "rule": "Rule {{rule}}",
+      "actorTime": "By {{name}} at {{time}}",
+      "llm": "LLM-labelled",
+      "attributionsLink": "Sources and licences"
     },
     "findings": {
-      "title": "Findings in {{pack}}",
+      "title": "Findings",
       "none": "No findings. This record meets every rule in {{pack}}.",
       "element": "Concerns {{element}}",
       "toPass": "To pass: {{fix}}",
       "overLength": "{{used}} characters; {{element}} allows {{max}}. Nothing was cut.",
       "charset": "\"{{char}}\" is not in the pack's character set; the transform {{transform}} would write \"{{replacement}}\".",
-      "mandatoryEmpty": "{{element}} is required in {{form}} form."
+      "mandatoryEmpty": "{{element}} is required in {{form}} form.",
+      "checkedAgainst": "Checked against {{pack}}",
+      "rule": "Rule {{ruleId}}"
     },
     "xml": {
       "title": "XML preview",
@@ -816,12 +830,13 @@
     },
     "history": {
       "title": "History",
-      "approved": "Approved by {{name}} at {{time}}, {{pack}}",
-      "edited": "{{element}} edited by {{name}} at {{time}}",
+      "approved": "Approved by {{name}} at {{time}}",
+      "edited": "Edited by {{name}} at {{time}}: {{elements}}",
       "unknown": "Marked unknown by {{name}} at {{time}}",
       "reopened": "Reopened by {{name}} at {{time}}",
       "linked": "Linked to payment-file party {{party}} by {{method}}",
-      "proposed": "Proposal {{version}} built at {{time}} with {{pack}}"
+      "proposed": "Proposal {{version}} built at {{time}} with {{pack}}",
+      "none": "No decisions yet."
     },
     "actions": {
       "approve": "Approve",
@@ -857,18 +872,88 @@
     },
     "loading": {
       "proposal": "Loading proposal and evidence",
-      "structuring": "Structuring this record"
+      "structuring": "Structuring this record",
+      "structuringBody": "Its proposal is not ready yet. This page does not update by itself yet.",
+      "checkAgain": "Check again"
     },
     "error": {
       "gone": "This record is no longer available. Uploads are deleted after 30 days.",
       "backToBatches": "Back to batches",
-      "conflict": "{{otherName}} changed this record at {{time}}.",
+      "conflict": "This record was changed by {{name}} at {{time}}.",
       "loadLatest": "Load the latest version",
-      "keepEdit": "Keep my edit"
+      "keepEdit": "Keep my edit",
+      "loadTitle": "Could not load this record",
+      "notFoundTitle": "Record not found",
+      "notFoundBody": "There is no such record in this workspace. Check the link, or go back to the review."
     },
     "success": {
       "approved": "Approved. Next record?",
-      "nextRecord": "Next record"
+      "nextRecord": "Next record",
+      "markedUnknown": "Marked unknown. The original address is kept.",
+      "reopened": "Reopened. The record is back in review."
+    },
+    "actor": {
+      "you": "you",
+      "reviewer": "a reviewer",
+      "token": "an API token"
+    },
+    "transformName": {
+      "nfc": "Unicode NFC normalisation",
+      "whitespaceCollapse": "Whitespace collapse",
+      "caseUpper": "Upper case",
+      "countryAlias": "Country name to ISO code",
+      "iso9Cyrillic": "ISO 9 Cyrillic",
+      "latinAscii": "Latin to ASCII",
+      "postcodeFormat": "{{country}} postcode format"
+    },
+    "datasetName": {
+      "geonamesPostal": "GeoNames postal codes",
+      "chromiumI18n": "chromium-i18n address data",
+      "japanPostRoman": "Japan Post postcodes, romanised",
+      "japanPostKana": "Japan Post postcodes"
+    },
+    "licence": {
+      "japanPost": "Japan Post terms"
+    },
+    "edit": {
+      "title": "Editing this record",
+      "hint": "Change any field, then save once. Ctrl+Enter saves. Esc cancels and restores the values.",
+      "counterLabel": "{{used}} of {{max}} characters",
+      "overLengthNote": "You can save it in full; the finding stays.",
+      "charset": "Not in the character set of {{pack}}: {{chars}}. You can save it; the finding stays.",
+      "leaveEmptyLabel": "Leave {{field}} empty",
+      "absentOverflow": "{{version}} has no {{elements}}. Put such text in an address line: {{pack}} allows it in the {{form}} form.",
+      "absentNoOverflow": "{{version}} has no {{elements}}, and {{pack}} allows no address lines in the {{form}} form, so they are not offered.",
+      "unchanged": "Nothing changed, so nothing was saved.",
+      "saving": "Saving",
+      "saved": "Saved. The record is now {{status}}.",
+      "saveError": "Could not save: {{detail}} Your values are kept.",
+      "decidedNote": "This record is decided ({{status}}). Reopen it to edit."
+    },
+    "live": {
+      "editOn": "Editing {{count}} fields. Ctrl+Enter saves, Escape cancels.",
+      "editCancelled": "Edit cancelled. Values restored."
+    },
+    "discardDialog": {
+      "title": "Discard your edit?",
+      "body": "The values you typed are not saved.",
+      "confirm": "Discard edit"
+    },
+    "conflict": {
+      "title": "This record changed since you opened it",
+      "now": "It is now {{status}}, version {{version}}.",
+      "caption": "Your edit and the latest version, for each field you changed",
+      "yours": "Your edit",
+      "latest": "Latest version",
+      "keepNote": "Keep my edit puts your changed fields on the latest version. Review them, then save again.",
+      "stateTitle": "This is not possible now",
+      "stateBody": "The record is {{status}} now, so nothing was changed. Load the latest version to see it."
+    },
+    "approveDialog": {
+      "title": "Approve this record?",
+      "body": "{{count}} values are not copied from the input. Approving the record approves them too.",
+      "item": "{{field}}: {{value}} ({{kind}})",
+      "confirm": "Approve record"
     }
   },
   "reviewQueue": {
