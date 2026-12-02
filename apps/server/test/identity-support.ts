@@ -10,6 +10,7 @@ import { hashPassword } from "../src/identity/passwords.js";
 import { createSession, SESSION_COOKIE } from "../src/identity/sessions.js";
 import type { AuthConfig } from "../src/middleware/session.js";
 import { selectOne } from "../src/obs/health.js";
+import type { Clock } from "../src/security/rate-limit.js";
 import { TEST_KEYS } from "./support.js";
 
 export const AUTH: AuthConfig = {
@@ -28,11 +29,44 @@ export function sharedHash(): Promise<string> {
   return passwordHash;
 }
 
-export function testApp(db: Database, pool: pg.Pool): App {
+export function testApp(db: Database, pool: pg.Pool, rateLimitClock?: Clock): App {
   return createApp(
     { version: "0.1.0", commit: "test" },
-    { db, auth: AUTH, readiness: { database: selectOne(pool) } },
+    {
+      db,
+      auth: AUTH,
+      readiness: { database: selectOne(pool) },
+      ...(rateLimitClock ? { rateLimitClock } : {}),
+    },
   );
+}
+
+/**
+ * A rate-limiter clock a test controls: the real clock until `set`, then a fixed instant that moves
+ * only on `advance`. With it, a limit test never depends on how long its requests take (BL-01).
+ */
+export interface ControlledClock {
+  readonly now: Clock;
+  set(ms: number): void;
+  advance(ms: number): void;
+  /** Back to the real clock. */
+  real(): void;
+}
+
+export function controlledClock(): ControlledClock {
+  let at: number | undefined;
+  return {
+    now: () => at ?? Date.now(),
+    set: (ms) => {
+      at = ms;
+    },
+    advance: (ms) => {
+      at = (at ?? Date.now()) + ms;
+    },
+    real: () => {
+      at = undefined;
+    },
+  };
 }
 
 export const email = (label: string) => `${label}-${randomBytes(4).toString("hex")}@example.test`;

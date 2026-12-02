@@ -31,7 +31,7 @@ import { BatchSchema, batchJson, batchRowJson } from "../batches/schema.js";
 import { API_PREFIX, ProblemSchema, problems } from "../identity/routes.js";
 import { problem, problemBody } from "../middleware/problem.js";
 import { QUOTA_REACHED, rowQuota, secondsToUtcMidnight } from "../security/quota.js";
-import { uploadRateLimit } from "../security/rate-limit.js";
+import { type Clock, uploadRateLimit } from "../security/rate-limit.js";
 import { callerOf } from "../workspaces/caller.js";
 import { detailOf, MAX_UPLOAD_BYTES } from "./csv.js";
 import { PAIN001_DETAILS } from "./pain001.js";
@@ -229,7 +229,10 @@ export function declaredKind(
   return kindFromFileName(fileName) ?? "csv";
 }
 
-export function registerIngestRoutes(app: OpenAPIHono<AppEnv>, deps: { db: Database }): void {
+export function registerIngestRoutes(
+  app: OpenAPIHono<AppEnv>,
+  deps: { db: Database; rateLimitClock?: Clock },
+): void {
   const { db } = deps;
 
   app.openapi(
@@ -237,7 +240,7 @@ export function registerIngestRoutes(app: OpenAPIHono<AppEnv>, deps: { db: Datab
       ...upload,
       // Before any byte of the body is read: the per-user limit, then the streaming size limit.
       middleware: [
-        uploadRateLimit(db),
+        uploadRateLimit(db, deps.rateLimitClock),
         bodyLimit({
           maxSize: MAX_UPLOAD_BYTES + MULTIPART_OVERHEAD,
           onError: (c) => problem(c, 413, TOO_LARGE),

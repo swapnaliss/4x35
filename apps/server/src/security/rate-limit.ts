@@ -34,6 +34,12 @@ export const LIMITS = Object.freeze({
   api: { name: "api", max: 300, windowMs: MINUTE },
 } satisfies Record<string, Limit>);
 
+/**
+ * The limiter's time source, in epoch milliseconds. Production uses the real clock (`Date.now`);
+ * tests pass a controlled one so a window boundary never falls inside an assertion.
+ */
+export type Clock = () => number;
+
 export type Decision =
   | { readonly admitted: true; readonly count: number }
   | { readonly admitted: false; readonly count: number; readonly retryAfterSeconds: number };
@@ -99,17 +105,18 @@ export function limitsUnavailable(c: Context) {
 
 /**
  * Runs every limit in order; the first refusal answers. A database error answers 503 (fail
- * closed). Returns undefined when every limit admits the request.
+ * closed). Returns undefined when every limit admits the request. `now` is read once per check.
  */
 export async function enforce(
   c: Context,
   db: Executor,
   checks: readonly { readonly limit: Limit; readonly subject: string }[],
+  now: Clock = Date.now,
 ): Promise<Response | undefined> {
   for (const { limit, subject } of checks) {
     let d: Decision;
     try {
-      d = await consume(db, limit, subject);
+      d = await consume(db, limit, subject, now());
     } catch (err) {
       c.var.log?.warn({ err }, "rate limit unavailable");
       return limitsUnavailable(c);
@@ -159,22 +166,22 @@ export function limitSubject(c: Context): string | undefined {
  * Per-user and per-token limit on every authenticated API request (300/min). Runs after
  * `authorize`, so the caller is resolved; public routes (no caller) pass through.
  */
-export function apiRateLimit(db: Database): MiddlewareHandler {
+export function apiRateLimit(db: Database, now: Clock = Date.now): MiddlewareHandler {
   return async (c, next) => {
     const subject = limitSubject(c);
     if (subject === undefined || !c.req.path.startsWith("/api/")) return next();
-    const refused = await enforce(c, db, [{ limit: LIMITS.api, subject }]);
+    const refused = await enforce(c, db, [{ limit: LIMITS.api, subject }], now);
     if (refused) return refused;
     await next();
   };
 }
 
 /** Per-user and per-token upload limit (10/min), as route middleware on the upload route. */
-export function uploadRateLimit(db: Database): MiddlewareHandler {
+export function uploadRateLimit(db: Database, now: Clock = Date.now): MiddlewareHandler {
   return async (c, next) => {
     const subject = limitSubject(c);
     if (subject === undefined) return problem(c, 401, "Sign in to continue.");
-    const refused = await enforce(c, db, [{ limit: LIMITS.upload, subject }]);
+    const refused = await enforce(c, db, [{ limit: LIMITS.upload, subject }], now);
     if (refused) return refused;
     await next();
   };

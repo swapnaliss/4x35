@@ -21,6 +21,7 @@ import { createLogger } from "../src/obs/logger.js";
 import {
   AUTH,
   call,
+  controlledClock,
   type SeededWorkspace,
   seedWorkspace,
   sessionFor,
@@ -51,6 +52,8 @@ describe.skipIf(!hasDatabase)("API tokens (M3-01, real Postgres)", () => {
   const logs: string[] = [];
   /** Every plaintext token this file was given. */
   const plaintexts: string[] = [];
+  /** The rate limiter's clock: real, except where a test pins it. */
+  const clock = controlledClock();
 
   beforeAll(async () => {
     t = await createTestDatabase("tokens", { migrate: true });
@@ -60,6 +63,7 @@ describe.skipIf(!hasDatabase)("API tokens (M3-01, real Postgres)", () => {
         db: t.db,
         auth: AUTH,
         logger: createLogger({ level: "debug", destination: { write: (s) => logs.push(s) } }),
+        rateLimitClock: clock.now,
       },
     );
     a = await seedWorkspace(t.db, "tok-a");
@@ -342,17 +346,35 @@ describe.skipIf(!hasDatabase)("API tokens (M3-01, real Postgres)", () => {
         headers: { authorization: `Bearer ${token}` },
         body: csvForm(syntheticCsv(1)),
       });
-    // 12 uploads: the 11th of one minute's window is refused (a window boundary in between can
-    // move the refusal to the 12th, never remove it).
-    const answers: Response[] = [];
-    for (let i = 0; i < 12; i++) answers.push(await up(tok.token));
-    const statuses = answers.map((r) => r.status);
-    expect(statuses.slice(0, 10)).toEqual(Array(10).fill(201));
-    const refused = answers.find((r) => r.status === 429);
-    expect(refused, statuses.join(",")).toBeDefined();
-    expect(refused?.headers.get("content-type")).toBe("application/problem+json");
-    expect(Number(refused?.headers.get("retry-after"))).toBeGreaterThan(0);
-    expect((await up(other.token)).status).toBe(201);
+    // A request with no file: the limiter counts and decides before the body is read, so an
+    // admitted one reaches the route (400, no file) without the cost of a parse worker.
+    const noFile = (token: string) =>
+      call(app, path, {
+        method: "POST",
+        headers: { authorization: `Bearer ${token}` },
+        body: new FormData(),
+      });
+    // The limiter's clock is pinned 30 s into one window, so however long the uploads take (a
+    // loaded machine), all 11 fall in that window (BL-01).
+    clock.set(Date.UTC(2030, 0, 1, 12, 0, 30));
+    try {
+      const statuses: number[] = [];
+      for (let i = 0; i < 10; i++) statuses.push((await up(tok.token)).status);
+      expect(statuses).toEqual(Array(10).fill(201));
+      const eleventh = await up(tok.token);
+      expect(eleventh.status).toBe(429);
+      expect(eleventh.headers.get("content-type")).toBe("application/problem+json");
+      // Retry-After counts to the window's end: 30 s from the pinned instant.
+      expect(eleventh.headers.get("retry-after")).toBe("30");
+      expect((await up(other.token)).status).toBe(201);
+      // Still refused within the window; admitted once the clock passes into the next one.
+      clock.advance(29_000);
+      expect((await noFile(tok.token)).status).toBe(429);
+      clock.advance(1_000);
+      expect((await noFile(tok.token)).status).toBe(400);
+    } finally {
+      clock.real();
+    }
   });
 
   it("AC 7: a token in the query string or the body answers 400, and the value is never logged", async () => {

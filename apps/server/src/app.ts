@@ -16,7 +16,7 @@ import { type ObsEnv, requestLogging } from "./obs/request-id.js";
 import { registerOpenApi } from "./openapi.js";
 import { registerProductRoutes } from "./product.js";
 import { securityHeaders } from "./security/headers.js";
-import { apiRateLimit } from "./security/rate-limit.js";
+import { apiRateLimit, type Clock } from "./security/rate-limit.js";
 import { webAssets } from "./web/static.js";
 
 export type { BuildInfo, Health } from "./obs/health.js";
@@ -61,6 +61,8 @@ export interface AppDeps {
   readonly production?: boolean;
   /** Proxies that append to `X-Forwarded-For` (M1-08 login limits). Default 1. */
   readonly trustedProxyHops?: number;
+  /** The rate limiter's time source (M1-08, M3-01). Default `Date.now`; tests pass a controlled one. */
+  readonly rateLimitClock?: Clock;
 }
 
 export type App = OpenAPIHono<AppEnv>;
@@ -98,7 +100,7 @@ export function createApp(info: BuildInfo, deps: AppDeps = {}): App {
   if (identity) {
     app.use("*", session(identity));
     app.use("*", authorize(identity));
-    app.use("*", apiRateLimit(identity.db));
+    app.use("*", apiRateLimit(identity.db, deps.rateLimitClock));
   }
   if (deps.db) {
     app.use(
@@ -118,7 +120,11 @@ export function createApp(info: BuildInfo, deps: AppDeps = {}): App {
     deps.accuracyReportsDir ? { reportsDir: deps.accuracyReportsDir } : {},
   );
   if (identity) {
-    const routeDeps = { ...identity, trustedProxyHops: deps.trustedProxyHops ?? 1 };
+    const routeDeps = {
+      ...identity,
+      trustedProxyHops: deps.trustedProxyHops ?? 1,
+      ...(deps.rateLimitClock ? { rateLimitClock: deps.rateLimitClock } : {}),
+    };
     registerIdentityRoutes(app, routeDeps);
     registerTokenRoutes(app, routeDeps);
     registerWorkspaceSettingsRoutes(app, routeDeps);
