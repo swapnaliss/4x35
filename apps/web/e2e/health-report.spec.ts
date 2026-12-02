@@ -121,6 +121,15 @@ async function check(page: Page, name: string): Promise<void> {
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
+  if (overflow > 0) {
+    const wide = await page.evaluate(() =>
+      [...document.querySelectorAll("body *")]
+        .filter((el) => el.getBoundingClientRect().right > window.innerWidth + 1)
+        .slice(0, 8)
+        .map((el) => `${el.tagName}.${(el as HTMLElement).className}`.slice(0, 120)),
+    );
+    console.log(`${name} wide elements:`, wide);
+  }
   expect(overflow, `${name} scrolls sideways`).toBeLessThanOrEqual(0);
 }
 
