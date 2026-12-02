@@ -617,7 +617,11 @@ test("AC 6, 8: states render at 375/768/1440 light and dark with zero axe violat
       await expect(page.getByTestId("review-help-dialog")).toBeVisible();
       await check(page, `review-help-${width}-${theme}`);
       await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await page.keyboard.press("j");
+      await page.keyboard.press("k");
       await page.keyboard.press("x");
+      await expect(page.getByTestId("review-live")).toContainText("Selected");
       await page.keyboard.press("Shift+Enter");
       await expect(page.getByTestId("review-bulk-dialog")).toBeVisible();
       await check(page, `review-bulk-${width}-${theme}`);
