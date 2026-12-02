@@ -450,6 +450,7 @@ export type ReviewAction = "approve" | "edit" | "unknown" | "reopen";
 export interface DecisionResult {
   record: ReviewRecord;
   batch: { id: string; status: string };
+  proposal: RecordDetail["proposal"];
 }
 
 export type BulkResult = "ok" | "conflict" | "forbidden" | "not_auto_approvable";
@@ -460,7 +461,9 @@ export interface BulkAnswer {
 }
 
 /** The 409 body of a decision (M2-17): the record's current version and status. */
-export function conflictOf(e: unknown): { currentVersion: number; currentStatus: RecordStatus } | null {
+export function conflictOf(
+  e: unknown,
+): { currentVersion: number; currentStatus: RecordStatus } | null {
   if (!(e instanceof ApiError) || e.status !== 409) return null;
   const p = e.problem;
   return typeof p.currentVersion === "number" && typeof p.currentStatus === "string"
@@ -484,10 +487,11 @@ export const api = {
     recordId: string,
     action: ReviewAction,
     proposalVersion: number,
+    idempotencyKey: string = crypto.randomUUID(),
   ) => {
     const res = await request(`/api/v1/workspaces/${workspaceId}/records/${recordId}/decisions`, {
       method: "POST",
-      headers: { "idempotency-key": crypto.randomUUID() },
+      headers: { "idempotency-key": idempotencyKey },
       body: JSON.stringify({ action, proposalVersion }),
     });
     return (await res.json()) as DecisionResult;
@@ -496,10 +500,11 @@ export const api = {
     workspaceId: string,
     batchId: string,
     items: { id: string; proposalVersion: number }[],
+    idempotencyKey: string = crypto.randomUUID(),
   ) => {
     const res = await request(`/api/v1/workspaces/${workspaceId}/batches/${batchId}/bulk-approve`, {
       method: "POST",
-      headers: { "idempotency-key": crypto.randomUUID() },
+      headers: { "idempotency-key": idempotencyKey },
       body: JSON.stringify({ items }),
     });
     return (await res.json()) as BulkAnswer;
