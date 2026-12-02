@@ -66,7 +66,7 @@ export function nextStepOf(b: Batch): { to: "mapping" | "status" | "report"; lab
 
 function batchHref(workspaceId: string, b: Batch): string {
   const next = nextStepOf(b);
-  const tail = next.to === "report" ? "/report" : next.to === "mapping" ? "/mapping" : "";
+  const tail = next.to === "report" ? "/health" : next.to === "mapping" ? "/mapping" : "";
   return `/w/${workspaceId}/batches/${b.id}${tail}`;
 }
 

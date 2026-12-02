@@ -48,7 +48,7 @@ test("thin slice: sign in → upload → ready → health report → export, bot
   if (await duplicate.isVisible()) {
     await duplicate.click();
   }
-  if (!/\/report$/.test(new URL(page.url()).pathname)) {
+  if (!/\/(report|health)$/.test(new URL(page.url()).pathname)) {
     await expect(page.getByRole("link", { name: "Open the health report" })).toBeVisible({
       timeout: 90_000,
     });
@@ -59,14 +59,15 @@ test("thin slice: sign in → upload → ready → health report → export, bot
   // Health report.
   await expect(page.getByRole("heading", { level: 1, name: "Health report" })).toBeVisible();
   await expect(page.getByText(/checked against core-minimal@0\.1\.0/i).first()).toBeVisible();
-  await expect(page.getByTestId("total-records")).toHaveText("50");
-  const rows = page.getByTestId("country-row");
+  // M2-16: the full report (band, per-country table with a total row).
+  await expect(page.getByTestId("health-total")).toHaveText("50 records");
+  const rows = page.locator('tbody tr[data-testid^="health-country-"]');
   await expect(rows).toHaveCount(13); // 12 proposed countries + "No country proposed"
   await expect(rows.last()).toContainText("No country proposed");
   // Germany: 4 records (measured 2026-12-01, BL-01 7309447504). m1-slice-50.csv has 3 rows with
   // `de` in its country column; since M2-10 the structuring step also infers a country from the
   // address, which makes a fourth row German. The records cell is checked exactly.
-  await expect(rows.filter({ hasText: "(DE)" }).getByRole("cell").nth(1)).toHaveText("4");
+  await expect(page.getByTestId("health-country-DE-records")).toHaveText("4");
 
   // Export: create both artefacts, download each, compare hashes.
   await page.getByRole("button", { name: "Create export files" }).click();

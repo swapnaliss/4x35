@@ -135,10 +135,10 @@ describe("tokens · P-TOK-2 over the authZ matrix (every route × every scope su
     for (const [, cls] of routes) {
       for (const s of subsets) if (tokenAllows(cls.token, s)) admitted += 1;
     }
-    // 7 scoped routes (4 batch routes, 3 review routes since M2-17), each admitted by the 8 subsets
-    // holding its scope.
-    expect(routes.filter(([, c]) => c.token !== null)).toHaveLength(7);
-    expect(admitted).toBe(7 * 8);
+    // 8 scoped routes (4 batch routes, the M2-16 health report, 3 review routes since M2-17), each
+    // admitted by the 8 subsets holding its scope.
+    expect(routes.filter(([, c]) => c.token !== null)).toHaveLength(8);
+    expect(admitted).toBe(8 * 8);
   });
 
   it("catches a planted bug: a route without a scope admits any token", () => {

@@ -35,7 +35,8 @@ export function Table({ className, stickyHeader, caption, ...props }: TableProps
       )}
       <div
         className={cn(
-          "scroll-cue-x focus-ring w-full overflow-x-auto rounded-panel border border-line",
+          // `relative`: visually hidden (absolute) text in a cell stays inside the scroll clip (M2-16).
+          "scroll-cue-x focus-ring relative w-full overflow-x-auto rounded-panel border border-line",
           stickyHeader && "max-h-[20rem] overflow-y-auto",
         )}
         {...(captionId ? { role: "region", "aria-labelledby": captionId, tabIndex: 0 } : {})}

@@ -2068,6 +2068,277 @@
           "byCheck"
         ]
       },
+      "BatchHealth": {
+        "type": "object",
+        "properties": {
+          "batch": {
+            "$ref": "#/components/schemas/Batch"
+          },
+          "progress": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer"
+              },
+              "structured": {
+                "type": "integer"
+              },
+              "pending": {
+                "type": "integer"
+              }
+            },
+            "required": ["total", "structured", "pending"]
+          },
+          "checkedAgainst": {
+            "type": "object",
+            "properties": {
+              "packId": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "ref": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "sourceTitle": {
+                "type": ["string", "null"]
+              },
+              "sourceUrl": {
+                "type": ["string", "null"]
+              },
+              "retrievedDate": {
+                "type": ["string", "null"]
+              },
+              "effectiveFrom": {
+                "type": ["string", "null"],
+                "description": "null = not set"
+              },
+              "ruleCount": {
+                "type": "integer"
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "retrieved": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["title", "url", "retrieved"]
+                }
+              }
+            },
+            "required": [
+              "packId",
+              "version",
+              "ref",
+              "title",
+              "sourceTitle",
+              "sourceUrl",
+              "retrievedDate",
+              "effectiveFrom",
+              "ruleCount",
+              "sources"
+            ]
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "records": {
+                "type": "integer"
+              },
+              "before": {
+                "type": "object",
+                "properties": {
+                  "pass": {
+                    "type": "integer"
+                  },
+                  "fail": {
+                    "type": "integer"
+                  }
+                },
+                "required": ["pass", "fail"]
+              },
+              "after": {
+                "type": "object",
+                "properties": {
+                  "pass": {
+                    "type": "integer"
+                  },
+                  "fail": {
+                    "type": "integer"
+                  },
+                  "pending": {
+                    "type": "integer"
+                  }
+                },
+                "required": ["pass", "fail", "pending"]
+              },
+              "review": {
+                "type": "object",
+                "properties": {
+                  "auto_approvable": {
+                    "type": "integer"
+                  },
+                  "needs_review": {
+                    "type": "integer"
+                  },
+                  "already_valid": {
+                    "type": "integer"
+                  },
+                  "reviewed": {
+                    "type": "integer"
+                  },
+                  "pending": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "auto_approvable",
+                  "needs_review",
+                  "already_valid",
+                  "reviewed",
+                  "pending"
+                ]
+              }
+            },
+            "required": ["records", "before", "after", "review"]
+          },
+          "byCountry": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "records": {
+                  "type": "integer"
+                },
+                "before": {
+                  "type": "object",
+                  "properties": {
+                    "pass": {
+                      "type": "integer"
+                    },
+                    "fail": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": ["pass", "fail"]
+                },
+                "after": {
+                  "type": "object",
+                  "properties": {
+                    "pass": {
+                      "type": "integer"
+                    },
+                    "fail": {
+                      "type": "integer"
+                    },
+                    "pending": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": ["pass", "fail", "pending"]
+                },
+                "review": {
+                  "type": "object",
+                  "properties": {
+                    "auto_approvable": {
+                      "type": "integer"
+                    },
+                    "needs_review": {
+                      "type": "integer"
+                    },
+                    "already_valid": {
+                      "type": "integer"
+                    },
+                    "reviewed": {
+                      "type": "integer"
+                    },
+                    "pending": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "auto_approvable",
+                    "needs_review",
+                    "already_valid",
+                    "reviewed",
+                    "pending"
+                  ]
+                },
+                "country": {
+                  "type": ["string", "null"]
+                }
+              },
+              "required": ["records", "before", "after", "review", "country"]
+            }
+          },
+          "topRules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ruleId": {
+                  "type": "string"
+                },
+                "check": {
+                  "type": ["string", "null"]
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": ["reject", "strip", "warn"]
+                },
+                "messageKey": {
+                  "type": "string"
+                },
+                "before": {
+                  "type": "integer"
+                },
+                "after": {
+                  "type": "integer"
+                }
+              },
+              "required": ["ruleId", "check", "severity", "messageKey", "before", "after"]
+            }
+          },
+          "llm": {
+            "type": "object",
+            "properties": {
+              "optIn": {
+                "type": "boolean"
+              },
+              "canChange": {
+                "type": "boolean"
+              }
+            },
+            "required": ["optIn", "canChange"]
+          }
+        },
+        "required": [
+          "batch",
+          "progress",
+          "checkedAgainst",
+          "complete",
+          "totals",
+          "byCountry",
+          "topRules",
+          "llm"
+        ]
+      },
       "Export": {
         "type": "object",
         "properties": {
@@ -4184,6 +4455,75 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HealthReport"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{id}/batches/{batchId}/health": {
+      "get": {
+        "operationId": "getBatchHealth",
+        "summary": "Health report: the batch's original addresses and proposals checked against its pack",
+        "description": "Counts only. Before = the original lines checked against <pack>@<version>; after = the stored proposals checked against the same pack, with the review classification. Every group of `totals` sums to `totals.records`, and each total is the sum over `byCountry`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "batchId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchHealth"
                 }
               }
             }

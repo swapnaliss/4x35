@@ -92,6 +92,13 @@ export const AUTHZ_MATRIX: Readonly<Record<string, RouteClass>> = {
     workspace: true,
     token: "batches:read_summary",
   },
+  // Health report (M2-16): the batch checked against its pack, before and after; same readers as
+  // the M1-07 report.
+  "GET /api/v1/workspaces/{id}/batches/{batchId}/health": {
+    access: "reviewer",
+    workspace: true,
+    token: "batches:read_summary",
+  },
   // Column mapping (M2-05): read the columns and confirm the map, pack and form. Session only: the
   // preview holds sample cells, and a confirmation starts the parse (no token scope covers either).
   "GET /api/v1/workspaces/{id}/batches/{batchId}/mapping": {

@@ -384,7 +384,19 @@
       "captionThin": "Records by the country 4x35 proposed, sorted by most failures",
       "proposedCountry": "Proposed country",
       "nameWithCode": "{{name}} ({{code}})",
-      "none": "No country proposed"
+      "none": "No country proposed",
+      "captionFull": "Records by proposed country: failures before and after, and where each stands in review",
+      "beforeFail": "Fail before",
+      "afterFail": "Fail after",
+      "autoApprovable": "Auto-approvable",
+      "alreadyValid": "Already valid",
+      "total": "All records",
+      "countLink": "{{column}} for {{country}}: {{count}} records. Show them in the review queue.",
+      "sortedHighFirst": "Sorted by {{column}}, highest first",
+      "sortedLowFirst": "Sorted by {{column}}, lowest first",
+      "sortedAToZ": "Sorted by {{column}}, A to Z",
+      "sortedZToA": "Sorted by {{column}}, Z to A",
+      "scrollHint": "Scroll sideways to see every column."
     },
     "rule": {
       "title": "By rule",
@@ -404,7 +416,9 @@
       "body": "Proposals are ready for {{count}} records. Nothing changes until a person approves it.",
       "startReview": "Start review",
       "preflight": "Pre-flight the payment file",
-      "export": "Export"
+      "export": "Export",
+      "title": "Next step",
+      "nothingToReview": "Every record already meets the rules in {{pack}}. Nothing needs review."
     },
     "pack": {
       "source": "Source",
@@ -413,11 +427,16 @@
       "effectiveNotSet": "Effective from: not set",
       "versions": "Message versions: {{versions}}",
       "ruleCount": "Rules: {{count}}",
-      "coreMinimalNote": "Structural checks only; no bank rules."
+      "coreMinimalNote": "Structural checks only; no bank rules.",
+      "opensNewTab": "(opens in a new tab)",
+      "moreSources": "{{count}} more sources"
     },
     "progress": {
       "title": "Structuring addresses",
-      "tablesPending": "The report fills in when structuring finishes."
+      "tablesPending": "The report fills in when structuring finishes.",
+      "counter": "{{done}} of {{total}} records structured",
+      "stepStructuring": "Proposing address fields and checking records",
+      "countsChanging": "These counts change until structuring finishes."
     },
     "empty": {
       "title": "No addresses to check",
@@ -452,7 +471,87 @@
     },
     "loading": {
       "report": "Loading the health report"
-    }
+    },
+    "band": {
+      "title": "Before and after",
+      "beforeTitle": "Before",
+      "beforeCaption": "Your addresses as they stand",
+      "afterTitle": "After",
+      "afterCaption": "The proposed addresses, not applied yet",
+      "reviewTitle": "Review",
+      "reviewCaption": "Where each proposal stands",
+      "notChecked": "Not checked yet",
+      "stillStructuring": "Still structuring",
+      "autoApprovable": "Auto-approvable",
+      "alreadyValid": "Already valid",
+      "reviewed": "Reviewed",
+      "pending": "Pending",
+      "total": "{{total}} records",
+      "soFar": "So far",
+      "beforeSentence": "{{fail}} of {{total}} records fail at least one rule in {{pack}} as they stand.",
+      "beforeNone": "No record fails a rule in {{pack}} as it stands.",
+      "afterSentence": "With the proposed addresses, {{fail}} of {{total}} records fail at least one rule in {{pack}}.",
+      "afterNone": "With the proposed addresses, no record fails a rule in {{pack}}.",
+      "afterPending": "{{pending}} of {{total}} records are still being structured, so these counts will change.",
+      "failDefinition": "A record fails when it has at least one finding that {{pack}} marks reject or strip. Warnings do not count as fails.",
+      "reviewNote": "Auto-approvable says where a proposal came from, not whether it is right: every proposed value comes from your file's text and no check blocks it. A person still approves every change.",
+      "definitions": "What the review groups mean",
+      "defAutoApprovable": "Auto-approvable: every proposed value was copied from your file or changed by a fixed rule, and no finding blocks it. A person can approve these together.",
+      "defNeedsReview": "Needs review: at least one value or finding needs a person to look at it before it can be approved.",
+      "defAlreadyValid": "Already valid: the address already meets the rules in {{pack}} as it stands, so nothing is proposed.",
+      "defReviewed": "Reviewed: a person approved it, edited and approved it, or marked it unknown.",
+      "defPending": "Pending: 4x35 has not finished structuring it.",
+      "countLink": "{{group}}, {{label}}: {{count}} records. Show them in the review queue."
+    },
+    "topRules": {
+      "title": "Top failing rules",
+      "caption": "Rules in {{pack}} that the most records fail, before and after",
+      "before": "Records before",
+      "after": "Records after",
+      "severityReject": "Fail",
+      "severityStrip": "Fail: stripped",
+      "severityStripDescription": "{{pack}} marks this content as stripped, so the record counts as failing.",
+      "warnNote": "Warnings do not count as fails and are not listed here. Each one shows on its record.",
+      "none": "No record fails a rule in {{pack}}, before or after.",
+      "showAll": "Show all {{count}} failing rules",
+      "showFewer": "Show fewer rules",
+      "beforeLink": "{{rule}}, before: {{count}} records. Show them in the review queue.",
+      "afterLink": "{{rule}}, after: {{count}} records. Show them in the review queue.",
+      "viewRecordsNamed": "View records for {{rule}} ({{ruleId}})"
+    },
+    "ruleName": {
+      "requiredElements": "Required element missing",
+      "forbiddenElements": "Element this pack does not use",
+      "maxAdrline": "Too many address lines",
+      "minAdrline": "Too few address lines",
+      "adrlineLength": "Address line too long",
+      "noDuplication": "Address line repeats a field",
+      "maxLength": "Field too long",
+      "charset": "Characters outside the allowed set",
+      "placeholderValue": "Placeholder value",
+      "countryInTown": "Country inside the town name",
+      "townIsPostcode": "Town looks like a postcode or street",
+      "addressInName": "Address inside the party name",
+      "countryCodeValid": "Not an ISO country code",
+      "addressRequiredWhen": "Address required for this payment",
+      "buildingNumberInStreet": "Building number inside the street",
+      "other": "Other rule"
+    },
+    "llm": {
+      "title": "Span labeller",
+      "intro": "An optional AI step for address lines the rules leave incomplete. It returns labels and positions only; every value still comes from your file.",
+      "switchLabel": "Use the span labeller in this workspace",
+      "disclosure": "When on, address lines (not party names) are sent to Anthropic, which may process them outside the EU.",
+      "futureOnly": "A change applies to batches structured after it. This report stays as it is.",
+      "ownerOnly": "Only a workspace owner can change this.",
+      "saving": "Saving",
+      "saveFailed": "The setting was not changed: {{title}}",
+      "privacyLink": "What is sent and how long it is kept"
+    },
+    "purged": {
+      "title": "This batch was deleted 30 days after upload, so its report is no longer available."
+    },
+    "exportIntro": "The export gives you the file exactly as you uploaded it, and a findings CSV against the batch's pack to work from. Approved changes are not written into either file yet."
   },
   "preflight": {
     "header": {

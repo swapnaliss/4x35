@@ -16,6 +16,7 @@ import { registerMappingRoutes } from "./modules/ingest/mapping/index.js";
 import { retentionPurgeJob, retentionSweepJob } from "./modules/retention/purge-job.js";
 import { registerReviewRoutes } from "./modules/review/routes.js";
 import { structureJob } from "./modules/structuring/structure.job.js";
+import { registerHealthRoutes } from "./report/health.js";
 import { registerReportRoutes } from "./report/routes.js";
 import type { Clock } from "./security/rate-limit.js";
 import { registerWorkspaceRoutes } from "./workspaces/routes.js";
@@ -41,6 +42,7 @@ export function registerProductRoutes(
   registerMappingRoutes(app, deps);
   registerStatusRoute(app, deps);
   registerReportRoutes(app, deps);
+  registerHealthRoutes(app, deps);
   registerExportRoutes(app, deps);
   // Review (M2-17): the queue, record detail, decisions and bulk approve.
   registerReviewRoutes(app, deps);
