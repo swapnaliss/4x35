@@ -5,7 +5,7 @@
  * Proposal constructor rejects one anyway. Parsers are added only under `parsers/asia-mideast-brazil/`
  * (M2-12) and `parsers/europe-us/` (M2-13); the registry and the pipeline are not edited.
  */
-import type { Candidate } from "../../proposal.js";
+import type { Candidate, Finding } from "../../proposal.js";
 import type { CountryFormat } from "../chromium.js";
 
 export interface ParserLine {
@@ -37,4 +37,13 @@ export interface Parser {
   /** ISO alpha-2 codes the parser handles. */
   readonly countries: readonly string[];
   readonly parse: (input: ParserInput) => readonly Candidate[];
+  /**
+   * Optional: the same candidates as `parse`, plus the parser's findings (e.g.
+   * `parser.hk.placeholder_postcode`). When present, the pipeline reads this instead of `parse`
+   * and stores the findings on the Proposal (BL-01 7301365866).
+   */
+  readonly analyse?: (input: ParserInput) => {
+    readonly candidates: readonly Candidate[];
+    readonly findings: readonly Finding[];
+  };
 }

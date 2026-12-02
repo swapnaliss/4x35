@@ -303,7 +303,12 @@ export async function runPipeline(
       mtOptionF: record.mtOptionF === true,
     };
     for (const parser of parsersFor(country.country, ctx.parsers ?? PARSERS)) {
-      candidates.push(...parser.parse(input));
+      // A parser that reports findings (M2-12 `analyse`) has them stored with the Proposal.
+      if (parser.analyse) {
+        const result = parser.analyse(input);
+        candidates.push(...result.candidates);
+        findings.push(...result.findings);
+      } else candidates.push(...parser.parse(input));
     }
   }
 

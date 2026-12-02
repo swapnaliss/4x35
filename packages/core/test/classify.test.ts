@@ -393,6 +393,21 @@ describe("through the pipeline", () => {
     expect(c.fields.find((f) => f.element === "PstCd")?.confidence).toBe(0.9);
   });
 
+  it("a parser finding reaches the Proposal and sends the record to review (BL-01 7301365866)", async () => {
+    const r = await run([
+      "Sample Plaza, 9 Sample Lane",
+      "Kwun Tong, Kowloon",
+      "999077",
+      "HONG KONG",
+    ]);
+    expect(r.proposal.fields.find((f) => f.element === "Ctry")?.value).toBe("HK");
+    expect(r.proposal.fields.some((f) => f.element === "PstCd")).toBe(false);
+    expect(r.proposal.findings.map((f) => f.ruleId)).toContain("parser.hk.placeholder_postcode");
+    const c = classify(r.proposal, PACK, "hybrid", T);
+    expect(c.state).toBe("needs_review");
+    expect(c.reasons).toContain("classify.reason.review_finding");
+  });
+
   it("a country inferred from the postcode shape is never auto-approved (C1)", async () => {
     const r = await run(["Musterweg 4", "D-10115 Berlin"]);
     expect(r.proposal.fields.find((f) => f.element === "Ctry")?.provenance.kind).toBe("inferred");
