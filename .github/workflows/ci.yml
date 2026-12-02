@@ -35,6 +35,35 @@ jobs:
       - run: ./scripts/fetch-xsd.sh
       - run: ./scripts/landing-checks.sh
 
+  accuracy:
+    # M3-07 (P-ACC-2): the deterministic accuracy eval, LLM off, so it spends nothing. It fails when
+    # any proposed value has no valid provenance, posts the report as the job summary, and fails when
+    # the committed accuracy.md or the README's Accuracy section no longer matches the code.
+    name: Accuracy eval (invented = 0, report in sync)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The report's commit stamp is the last commit that changed an input (`git log -- <paths>`).
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - name: Run the eval (exits non-zero when invented > 0)
+        run: npm run eval:accuracy
+      - name: Job summary
+        if: always()
+        run: |
+          if [ -f evals/reports/accuracy.md ]; then cat evals/reports/accuracy.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Committed report and README match this code
+        run: |
+          git diff --exit-code -- evals/reports/accuracy.md
+          npx tsx evals/accuracy/readme-snippet.ts --check README.md
+
   integration:
     name: Integration (Postgres 17, migrations)
     runs-on: ubuntu-latest

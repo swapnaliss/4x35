@@ -511,13 +511,10 @@ export const INPUT_PATHS = [
 export function gitAt(cwd: string): CommitStamp {
   try {
     const git = (args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
-    const [commit = "unknown", commitDate = "unknown"] = git([
-      "log",
-      "-1",
-      "--format=%H %cs",
-      "--",
-      ...INPUT_PATHS,
-    ]).split(" ");
+    // Empty when no reachable commit touched an input (a shallow clone): "unknown", never a guess.
+    const [commit = "unknown", commitDate = "unknown"] = (
+      git(["log", "-1", "--format=%H %cs", "--", ...INPUT_PATHS]) || "unknown unknown"
+    ).split(" ");
     const dirty = git(["status", "--porcelain", "--", ...INPUT_PATHS]) !== "";
     return { commit: dirty ? `${commit}-dirty` : commit, commitDate };
   } catch {
