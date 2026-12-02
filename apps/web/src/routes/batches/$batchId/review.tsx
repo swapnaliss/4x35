@@ -175,7 +175,14 @@ export function ReviewPage() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
-  const getScrollElement = useCallback(() => scrollRef.current, []);
+  // The grid mounts after the first page arrives: a callback ref re-arms the windowing listeners.
+  const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null);
+  const setScroll = useCallback((el: HTMLDivElement | null) => {
+    scrollRef.current = el;
+    setScrollEl(el);
+  }, []);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: scrollEl is the re-arm trigger
+  const getScrollElement = useCallback(() => scrollRef.current, [scrollEl]);
   const getKey = useCallback((i: number) => rowsRef.current[i]?.id ?? String(i), []);
   // biome-ignore lint/correctness/useExhaustiveDependencies: getKey reads rowsRef; rows re-keys
   const keyOf = useMemo(() => (i: number) => getKey(i), [getKey, rows]);
@@ -942,7 +949,7 @@ export function ReviewPage() {
               ) : null}
               {/* biome-ignore lint/a11y/useSemanticElements: a windowed ARIA grid, not a table */}
               <div
-                ref={scrollRef}
+                ref={setScroll}
                 role="grid"
                 data-testid="review-grid"
                 aria-label={t("reviewQueue.grid.label", { total: formatNumber(totalRows) })}

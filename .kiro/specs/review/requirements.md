@@ -244,3 +244,68 @@ Copied from `.github/plan/M2-17-review-api.md`:
 8. Review action p95 ≤ 300 ms over 200 sequential decisions on a 500-record batch on the local stack
    (measured and printed by the integration test).
 9. The authZ matrix test covers all four endpoints and passes.
+
+
+## M2-18: review grid (UI)
+
+Written by Claude Code from the ticket, not by Kiro: the headless `kiro-cli chat --mode spec` turn for M2-18 was refused by this session's permission check (logged in `docs/kiro-usage.md`). The screen spec is `docs/design/screens/review-queue.md` (extended by the `ux-designer` agent for M2-18).
+
+Glossary additions:
+
+- **Review_Grid**: the windowed `role="grid"` at `/w/:workspaceId/batches/:batchId/review` (`apps/web/src/routes/batches/$batchId/review.tsx`).
+- **Grid_Row**: one record's `role="row"`; a card below 768px.
+- **Expanded_Row**: the extra `gridcell` (`aria-colspan` 9) inside a Grid_Row with the original lines, proposed fields, findings and reasons.
+- **Selection**: the records chosen for bulk approve, `{id, version, status, name}` as seen when chosen.
+- **Bulk_Dialog**, **Help_Dialog**: the bulk approve confirmation and results dialog; the keyboard shortcuts dialog.
+- **Windowing_Hook**: `apps/web/src/components/review/useWindowedRows.ts`.
+- **Live_Region**: the one polite `role="status"` region of the screen.
+
+### Requirement 15: Grid, data and filters
+
+1. THE Review_Grid SHALL read `GET …/batches/{batchId}/records` in pages of 200 through TanStack Query (`useInfiniteQuery`), in the API's risk order, and fetch the next page WHEN the rendered window nears the loaded end.
+2. THE Review_Grid SHALL read `GET …/records/{recordId}` only for rendered rows, at most six in flight, focused row first, cached by `(recordId, version)`.
+3. THE Review_Grid SHALL render only the visible rows plus overscan (Windowing_Hook) and keep the focused row mounted.
+4. WHEN the URL carries `status`, `country`, `ruleId` or `sort`, THE Review_Grid SHALL apply record statuses, two-letter countries and rule ids through the API, `reviewed`, `pending` and `country=none` in the browser after reading every page, and SHALL show any other value as a filter chip marked not applied with a note.
+5. WHEN the page is reloaded, THE Review_Grid SHALL show the same filtered rows (the URL is the only filter state).
+
+### Requirement 16: Keyboard
+
+1. THE Review_Grid SHALL support j/k and Arrow Down/Up (move), Enter (expand), a (approve), u (mark unknown), e (open record detail), x (select), Shift+A (select every auto-approvable record in the view), Shift+Enter (bulk approve), Home/End/Page Up/Page Down, Esc and ? (Help_Dialog).
+2. IF the key event target is a text field (input other than checkbox/radio/button, textarea, select, contenteditable) or inside a dialog, THEN THE Review_Grid SHALL ignore single-key shortcuts (WCAG 2.1.4).
+3. WHEN `a` is pressed on a record holding a `dataset`, `inferred` or `external` value, THE Review_Grid SHALL ask for a second `a` before approving.
+
+### Requirement 17: Single decisions
+
+1. WHEN `a` approves, THE Review_Grid SHALL show the row as approved at once (optimistic), advance focus to the next record still needing review, and send `POST …/decisions` with `proposalVersion` = the row's version.
+2. IF the answer is 409, a 403 or any error, THEN THE Review_Grid SHALL roll the row back to its previous status and version and keep focus on it.
+3. WHEN the answer is 409 with `currentVersion` and `currentStatus`, THE Review_Grid SHALL show both with "Load the latest version", which rereads the record and replaces the row in place.
+4. WHEN `u` marks unknown, THE Review_Grid SHALL wait for the answer (not optimistic).
+
+### Requirement 18: Bulk approve
+
+1. THE Bulk_Dialog SHALL state the count of selected auto-approvable records, list the other selected records as excluded, and say "Checked against <pack>@<version>".
+2. WHEN confirmed, THE Bulk_Dialog SHALL send the eligible items in chunks of at most 1,000, one request at a time, and show the API's per-item results (ok, conflict, forbidden, not auto-approvable), listing conflicts by name with a refresh action.
+
+### Requirement 19: States and copy
+
+1. THE Review_Grid SHALL render loading, nothing to review (link to the health report), still structuring, filters match nothing, error with retry, and all decided (onward link) states.
+2. THE Review_Grid SHALL take every user-visible string from `apps/web/src/i18n/en.json` (synced from the screen spec), render reason codes generically (`classify.reason.<snake>` → `reviewQueue.reason.<lowerCamel>`, fallback with the raw code), show confidence only as a band word, and never say a bank will accept or reject.
+
+### Requirement 20: Proof
+
+1. THE e2e `apps/web/e2e/review-grid.spec.ts` SHALL prove AC 1–8 on freshly seeded synthetic batches, with axe at 375/768/1440 in light and dark, and the ui-reviewer SHALL return PASS (AC 10).
+
+### Traceability (M2-18 acceptance criteria, verbatim)
+
+| AC | Text | Requirements |
+|---|---|---|
+| 1 | On a seeded 500-record synthetic batch, Playwright clears the queue by keyboard only (`Shift+A`, `Shift+Enter`, then `j`/`a`/`u` through the rest) and every record ends in a decided state; the test prints the elapsed time. | 16, 17, 18 |
+| 2 | Scrolling the 500-record grid renders at most a window of rows in the DOM (asserted) and INP for `a` on a row is ≤ 200 ms in a Playwright performance trace on the local build. | 15.3, 17.1 |
+| 3 | A forced 409 (a second session approves first) shows the conflict message and a working reload; the optimistic row state is rolled back. | 17.2, 17.3 |
+| 4 | Bulk approve with 3 stale items shows 3 conflicts and approves the rest; counts match the API. | 18 |
+| 5 | Filters from the URL (`?country=JP&status=needs_review`) restore the same view after reload. | 15.4, 15.5 |
+| 6 | Loading, empty, error and all-decided states render (Playwright). | 19.1 |
+| 7 | Typing `a` inside a text input does not approve anything (Playwright). | 16.2 |
+| 8 | axe: zero WCAG 2.2 AA violations on every state; visible focus on the active row. | 19, 20 |
+| 9 | No hard-coded user-facing string in the route and component files. | 19.2 |
+| 10 | `ui-reviewer` returns PASS on screenshots at 375/768/1440, light and dark, all states. | 20 |
