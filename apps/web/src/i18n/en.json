@@ -921,7 +921,7 @@
       "counterLabel": "{{used}} of {{max}} characters",
       "overLengthNote": "You can save it in full; the finding stays.",
       "charset": "Not in the character set of {{pack}}: {{chars}}. You can save it; the finding stays.",
-      "leaveEmptyLabel": "Leave {{field}} empty",
+      "leaveEmptyLabel": "Leave empty: {{field}}",
       "absentOverflow": "{{version}} has no {{elements}}. Put such text in an address line: {{pack}} allows it in the {{form}} form.",
       "absentNoOverflow": "{{version}} has no {{elements}}, and {{pack}} allows no address lines in the {{form}} form, so they are not offered.",
       "unchanged": "Nothing changed, so nothing was saved.",

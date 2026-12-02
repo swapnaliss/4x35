@@ -403,7 +403,7 @@ and `.description`, `components.provenanceChip.*`, `status.fail.label`, `status.
 | `recordDetail.edit.counterLabel` | {{used}} of {{max}} characters |
 | `recordDetail.edit.overLengthNote` | You can save it in full; the finding stays. |
 | `recordDetail.edit.charset` | Not in the character set of {{pack}}: {{chars}}. You can save it; the finding stays. |
-| `recordDetail.edit.leaveEmptyLabel` | Leave {{field}} empty |
+| `recordDetail.edit.leaveEmptyLabel` | Leave empty: {{field}} |
 | `recordDetail.edit.absentOverflow` | {{version}} has no {{elements}}. Put such text in an address line: {{pack}} allows it in the {{form}} form. |
 | `recordDetail.edit.absentNoOverflow` | {{version}} has no {{elements}}, and {{pack}} allows no address lines in the {{form}} form, so they are not offered. |
 | `recordDetail.edit.unchanged` | Nothing changed, so nothing was saved. |

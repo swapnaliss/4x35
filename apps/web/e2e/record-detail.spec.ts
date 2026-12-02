@@ -133,6 +133,16 @@ async function seedCsv(page: Page): Promise<Seeded> {
   const cells = (lines[1] ?? "").split(";");
   cells[1] = `${cells[1]} rd-${RUN}`;
   lines[1] = cells.join(";");
+  // Synthetic rows whose postcodes are in the dataset fixture extracts (`make seed-datasets
+  // SEED_ARGS=--from-fixtures`), written in a folded spelling, so the dataset stage cites a value.
+  while (lines.at(-1) === "") lines.pop();
+  lines.push(
+    `x0001;Synthetic Kakuu KK ${RUN};3388001;〒112-0012 東京都文京区大塚3-5-1;JAPAN;;\r`,
+    `x0004;Synthetic Kakuu Shoji ${RUN};3388004;〒112-0013 東京都文京区音羽1-2-3;JAPAN;;\r`,
+    `x0002;Synthetic Grunewald GmbH ${RUN};3388002;DORFSTRASSE 3;01945 GRUNEWALD;GERMANY;\r`,
+    `x0003;Synthetic Wacholder AG ${RUN};3388003;WACHOLDERWEG 52A;80331 MUNCHEN;GERMANY;\r`,
+    "",
+  );
   const up = await page.request.post(`/api/v1/workspaces/${ws}/batches`, {
     multipart: {
       file: {
@@ -145,7 +155,7 @@ async function seedCsv(page: Page): Promise<Seeded> {
     },
     headers: { "x-csrf-token": await csrf(page) },
   });
-  expect([200, 201]).toContain(up.status());
+  expect([200, 201], await up.text()).toContain(up.status());
   const batch = ((await up.json()) as { batch: { id: string } }).batch.id;
   const put = await page.request.put(`/api/v1/workspaces/${ws}/batches/${batch}/mapping`, {
     data: {
@@ -186,7 +196,7 @@ async function seedXml03(page: Page): Promise<Seeded> {
     },
     headers: { "x-csrf-token": await csrf(page) },
   });
-  expect([200, 201]).toContain(up.status());
+  expect([200, 201], await up.text()).toContain(up.status());
   const s = { ws, batch: ((await up.json()) as { batch: { id: string } }).batch.id };
   await waitComplete(page, s);
   return s;
@@ -239,10 +249,14 @@ async function check(page: Page, name: string): Promise<void> {
     (v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
   );
   expect.soft(violations, `${name}: ${violations.join("\n")}`).toEqual([]);
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth,
-  );
-  expect.soft(overflow, `${name} scrolls sideways`).toBeLessThanOrEqual(0);
+  const { overflow, wide } = await page.evaluate(() => ({
+    overflow: document.documentElement.scrollWidth - window.innerWidth,
+    wide: [...document.querySelectorAll("body *")]
+      .filter((e) => e.getBoundingClientRect().right > window.innerWidth + 1)
+      .slice(0, 5)
+      .map((e) => `${e.tagName.toLowerCase()}.${String(e.className).slice(0, 60)}`),
+  }));
+  expect.soft(overflow, `${name} scrolls sideways: ${wide.join(" | ")}`).toBeLessThanOrEqual(0);
 }
 
 let csv: Seeded;
@@ -271,7 +285,10 @@ test("seed: the demo list (cbpr-plus-generic, hybrid) and a pain.001.001.03 paym
   picked.JP =
     (await byCountry("JP", hasKind("dataset"))) ?? (await byCountry("JP", () => true)) ?? "";
   picked.IN = (await byCountry("IN", () => true)) ?? "";
-  picked.DE = (await byCountry("DE", hasKind("span"))) ?? "";
+  picked.DE =
+    (await byCountry("DE", (d) => hasKind("dataset")(d) && hasKind("span")(d))) ??
+    (await byCountry("DE", hasKind("span"))) ??
+    "";
   for (const c of ["DE", "IN", "GB", "FR", "JP", "US"]) {
     const id = await byCountry(
       c,
@@ -326,6 +343,34 @@ test("AC 2: provenance label, highlighted span text, dataset citation and the no
         await expect(reason).toContainText(f.provenance.recordKey ?? "");
       }
     }
+    // Captures per provenance mix (JP: dataset, IN: span/transform, DE: dataset + span, empty),
+    // with the first sourced field hovered so the ruler highlight shows.
+    const sourced = (d.proposal?.fields ?? []).find((f) => spanOf(f) !== undefined);
+    for (const [w, th] of [
+      [1440, "light"],
+      [1440, "dark"],
+      [375, "light"],
+    ] as const) {
+      await page.setViewportSize({ width: w, height: 900 });
+      await page.emulateMedia({ colorScheme: th, reducedMotion: "reduce" });
+      if (sourced) await page.getByTestId(`field-row-${sourced.element}-${sourced.index}`).hover();
+      await check(page, `provenance-${key}-${w}-${th}`);
+    }
+    // Keyboard focus ring on a ruler span button (reached by Tab, so :focus-visible applies).
+    if (sourced) {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+      await page.getByTestId("record-back").focus();
+      for (let i = 0; i < 40; i++) {
+        await page.keyboard.press("Tab");
+        const onSpan = await page.evaluate(
+          () => document.activeElement?.getAttribute("data-testid") === "ruler-span",
+        );
+        if (onSpan) break;
+      }
+      await check(page, `focus-ruler-${key}-1440-light`);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
     if (key === "empty") {
       const row = page.getByTestId("field-row-TwnNm-0");
       await expect(row).toHaveAttribute("data-provenance", "empty");
@@ -512,12 +557,14 @@ test("AC 6: [ ] e Esc Ctrl+Enter b by keyboard alone; focus returns to the grid 
   await page.keyboard.press("e");
   await expect(page.getByTestId("record-edit-strip")).toBeVisible();
   await expect(page.locator('[data-testid^="field-input-"]').first()).toBeFocused();
+  await check(page, "focus-edit-input");
   await page.keyboard.type("x");
   await page.keyboard.press("Enter"); // never saves
   await expect(page.getByTestId("record-edit-strip")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("record-edit-strip")).toHaveCount(0);
   await expect(page.getByTestId("record-edit")).toBeFocused();
+  await check(page, "focus-edit-button-after-esc");
   // e, change TwnNm by keyboard, Ctrl+Enter saves.
   await page.keyboard.press("e");
   const twn = page.getByTestId("field-input-TwnNm-0");
