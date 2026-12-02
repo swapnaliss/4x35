@@ -363,7 +363,7 @@ Page keys:
 | `accuracy.definitions.fieldExact` | Of all the fields scored, the share where the proposed value equals the reference value exactly, after Unicode NFC normalisation. An empty field counts as correct only when the reference is empty too. |
 | `accuracy.definitions.allMandatory` | The share of addresses where both mandatory fields, town (TwnNm) and country (Ctry), match the reference. Mandatory as defined in {{pack}}. |
 | `accuracy.definitions.autoApprovable` | The share of addresses the classification marks auto-approvable for that form at the confidence threshold below: no blocking finding from {{pack}}, no rejected value, no address text left out of every field, and, for a structured address, no street, number, floor or room split that is only a guess. Auto-approvable addresses still need a person to approve them, in bulk. |
-| `accuracy.definitions.precision` | Of the auto-approvable addresses, the share where every scored field matches the reference. |
+| `accuracy.definitions.precision` | Of the auto-approvable addresses, the share where every scored field matches the reference. The auto-approval rules were tuned on the hand-labelled set, so its precision is in-sample; the synthetic set was not used for tuning. |
 | `accuracy.definitions.invented` | Proposed values with no valid source in the input. It is always 0: the build fails otherwise. |
 | `accuracy.definitions.smallSample` | Fewer than {{min}} addresses. Read these figures with care. |
 | `accuracy.definitions.notScored` | A field the pipeline does not propose yet for that form. It is left out of the figures; for the hybrid form, AdrLine is not scored yet. |

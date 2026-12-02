@@ -63,6 +63,19 @@ describe("AC 3: one row per country, with n, per set", () => {
     expect(md.slice(synth)).not.toContain(HAND_LABELLED_REFERENCE);
   });
 
+  it("the hand-labelled precision is labelled in-sample, with the synthetic precision next to it", () => {
+    const hand = md.indexOf("### Headline: deterministic pipeline on the hand-labelled set v1");
+    const llm = md.indexOf(`### LLM-assisted on the hand-labelled set v1: ${LLM_ASSISTED_LABEL}`);
+    const note = md
+      .slice(hand, llm)
+      .split("\n")
+      .find((l) => l.startsWith("In-sample: precision on this set."));
+    const p = report.synthetic.deterministic.forms[0]?.total.autoApprovablePrecision;
+    expect(p?.pct).not.toBeNull();
+    expect(note).toContain(`${p?.pct?.toFixed(1)}% (${p?.count}/${p?.of})`);
+    expect(note).toContain("not used for tuning");
+  });
+
   it("deterministic and LLM-assisted results are separate blocks; the LLM block is never blended", () => {
     for (const set of [report.handLabelled, report.synthetic]) {
       expect(set.deterministic.mode).toBe("deterministic");

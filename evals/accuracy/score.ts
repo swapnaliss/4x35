@@ -465,6 +465,14 @@ export function reportMarkdown(r: AccuracyReport): string {
       "",
     );
   }
+  // The auto-approval rules of confidence table v2 (C6 label words, C7 split signals) were derived
+  // from this set's failures, so its precision is in-sample; the synthetic set was not used.
+  const synthPrecision = s.deterministic.forms.find((f) => f.form === "structured")?.total
+    .autoApprovablePrecision;
+  out.push(
+    `In-sample: precision on this set. The auto-approval rules of \`${r.autoApprovableRule}\` were tuned on the hand-labelled set's failures, so the precision figures above measure them on the data they were built from. On the synthetic set, which was not used for tuning, the precision of auto-approved structured records is ${synthPrecision ? pct(synthPrecision) : "–"} (generator's gold, see below).`,
+    "",
+  );
   out.push(
     `### LLM-assisted on the hand-labelled set v1: ${LLM_ASSISTED_LABEL}`,
     "",
