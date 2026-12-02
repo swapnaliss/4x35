@@ -31,6 +31,7 @@ import {
   memberships,
   passwordResets,
   paymentFileLinks,
+  preflightJobs,
   preflightRuns,
   proposals,
   records,
@@ -55,8 +56,10 @@ import type {
   PasswordResetRow,
   PaymentFileLinkInsert,
   PaymentFileLinkRow,
+  PreflightJobRow,
   PreflightRunInsert,
   PreflightRunRow,
+  PreflightRunSummaryRow,
   ProposalInsert,
   ProposalRow,
   RecordInsert,
@@ -288,10 +291,44 @@ export interface WorkspaceRepositories {
     get(id: string): Promise<ExportRow | undefined>;
     listByBatch(batchId: string): Promise<ExportRow[]>;
   };
+  /** Pre-flight runs: insert and read only; the table refuses UPDATE (0012, M2-21). */
   readonly preflightRuns: {
     insert(v: PreflightRunInsert): Promise<PreflightRunRow>;
     get(id: string): Promise<PreflightRunRow | undefined>;
     listByBatch(batchId: string): Promise<PreflightRunRow[]>;
+    /** The batch's runs without their results, newest first. */
+    summariesByBatch(batchId: string): Promise<PreflightRunSummaryRow[]>;
+  };
+  /** M2-21: requested pre-flights (the in-progress state and per-chunk results). */
+  readonly preflightJobs: {
+    /** Inserts a queued job; the batch must be in this workspace (`OutOfScopeError` otherwise). */
+    insert(v: {
+      batchId: string;
+      packId: string;
+      packVersion: string;
+      chunks: number;
+      transactions: number;
+      createdBy: string | null;
+    }): Promise<PreflightJobRow>;
+    get(id: string): Promise<PreflightJobRow | undefined>;
+    /** The job row-locked (`FOR UPDATE`) until the transaction ends, or undefined. */
+    lock(id: string): Promise<PreflightJobRow | undefined>;
+    /** The newest queued job of a batch (for one pack version when given), or undefined. */
+    activeByBatch(
+      batchId: string,
+      pack?: { id: string; version: string },
+    ): Promise<PreflightJobRow | undefined>;
+    /** The newest job of a batch (any status), or undefined. */
+    latestByBatch(batchId: string): Promise<PreflightJobRow | undefined>;
+    /**
+     * Stores a chunk's results under its index and adds it to the done chunks (a replay stores the
+     * same value). Returns the row, or undefined when the job is not here or no longer queued.
+     */
+    writeChunk(id: string, chunk: number, results: unknown): Promise<PreflightJobRow | undefined>;
+    /** Marks a queued job done with its run and drops the chunk results; false when not queued. */
+    finish(id: string, runId: string, at: Date): Promise<boolean>;
+    /** Marks a queued job failed with a reason; false when not queued. */
+    fail(id: string, reason: string, at: Date): Promise<boolean>;
   };
   readonly paymentFileLinks: {
     insert(v: PaymentFileLinkInsert): Promise<PaymentFileLinkRow>;
@@ -380,6 +417,13 @@ export function forWorkspace(ctx: WorkspaceContext, db: Executor): WorkspaceRepo
   const decisionCols = getTableColumns(decisions);
   const exportCols = getTableColumns(exportsTable);
   const preflightCols = getTableColumns(preflightRuns);
+  const { results: _results, ...preflightSummaryCols } = preflightCols;
+  const preflightJobCols = getTableColumns(preflightJobs);
+  const jobWhere = (id: string) =>
+    and(
+      eq(preflightJobs.id, id),
+      sql`exists (select 1 from ${batches} where ${batches.id} = ${preflightJobs.batchId} and ${batches.workspaceId} = ${ws})`,
+    );
   const linkCols = getTableColumns(paymentFileLinks);
   const runCols = getTableColumns(linkRuns);
   const runInScope = async (runId: string) =>
@@ -1151,6 +1195,100 @@ export function forWorkspace(ctx: WorkspaceContext, db: Executor): WorkspaceRepo
               .innerJoin(batches, eq(batches.id, preflightRuns.batchId))
               .where(and(eq(preflightRuns.batchId, batchId), eq(batches.workspaceId, ws)))
           : [],
+      summariesByBatch: async (batchId) =>
+        isUuid(batchId)
+          ? db
+              .select(preflightSummaryCols)
+              .from(preflightRuns)
+              .innerJoin(batches, eq(batches.id, preflightRuns.batchId))
+              .where(and(eq(preflightRuns.batchId, batchId), eq(batches.workspaceId, ws)))
+              .orderBy(desc(preflightRuns.at), desc(preflightRuns.id))
+          : [],
+    },
+
+    preflightJobs: {
+      insert: async (v) => {
+        if (!(await batchInScope(v.batchId))) throw new OutOfScopeError("batch");
+        return one(
+          await db
+            .insert(preflightJobs)
+            .values({ ...v, status: "queued" })
+            .returning(),
+        );
+      },
+      get: async (id) =>
+        isUuid(id) ? first(await db.select().from(preflightJobs).where(jobWhere(id))) : undefined,
+      lock: async (id) =>
+        isUuid(id)
+          ? first(await db.select().from(preflightJobs).where(jobWhere(id)).for("update"))
+          : undefined,
+      activeByBatch: async (batchId, pack) =>
+        isUuid(batchId)
+          ? first(
+              await db
+                .select(preflightJobCols)
+                .from(preflightJobs)
+                .innerJoin(batches, eq(batches.id, preflightJobs.batchId))
+                .where(
+                  and(
+                    eq(preflightJobs.batchId, batchId),
+                    eq(batches.workspaceId, ws),
+                    eq(preflightJobs.status, "queued"),
+                    ...(pack
+                      ? [
+                          eq(preflightJobs.packId, pack.id),
+                          eq(preflightJobs.packVersion, pack.version),
+                        ]
+                      : []),
+                  ),
+                )
+                .orderBy(desc(preflightJobs.createdAt), desc(preflightJobs.id))
+                .limit(1),
+            )
+          : undefined,
+      latestByBatch: async (batchId) =>
+        isUuid(batchId)
+          ? first(
+              await db
+                .select(preflightJobCols)
+                .from(preflightJobs)
+                .innerJoin(batches, eq(batches.id, preflightJobs.batchId))
+                .where(and(eq(preflightJobs.batchId, batchId), eq(batches.workspaceId, ws)))
+                .orderBy(desc(preflightJobs.createdAt), desc(preflightJobs.id))
+                .limit(1),
+            )
+          : undefined,
+      writeChunk: async (id, chunk, results) =>
+        isUuid(id)
+          ? first(
+              await db
+                .update(preflightJobs)
+                .set({
+                  chunkResults: sql`${preflightJobs.chunkResults} || jsonb_build_object(${String(chunk)}::text, ${JSON.stringify(results)}::jsonb)`,
+                  doneChunks: sql`case when ${chunk} = any(${preflightJobs.doneChunks}) then ${preflightJobs.doneChunks} else array_append(${preflightJobs.doneChunks}, ${chunk}::integer) end`,
+                })
+                .where(and(jobWhere(id), eq(preflightJobs.status, "queued")))
+                .returning(),
+            )
+          : undefined,
+      finish: async (id, runId, at) =>
+        isUuid(id) &&
+        (
+          await db
+            .update(preflightJobs)
+            .set({ status: "done", runId, finishedAt: at, chunkResults: sql`'{}'::jsonb` })
+            .where(and(jobWhere(id), eq(preflightJobs.status, "queued")))
+            .returning({ id: preflightJobs.id })
+        ).length === 1,
+      fail: async (id, reason, at) =>
+        isUuid(id) &&
+        (
+          await db
+            .update(preflightJobs)
+            .set({ status: "failed", failureReason: reason, finishedAt: at })
+            .where(and(jobWhere(id), eq(preflightJobs.status, "queued")))
+            .returning({ id: preflightJobs.id })
+        ).length === 1,
     },
 
     paymentFileLinks: {
