@@ -164,6 +164,24 @@ export const AUTHZ_MATRIX: Readonly<Record<string, RouteClass>> = {
     token: null,
   },
 
+  // Pre-flight (M2-21): read the overview and a run with `records:read`; start a pre-flight with
+  // `records:edit` (it reads the approved addresses and writes a run, never a record).
+  "POST /api/v1/workspaces/{id}/batches/{batchId}/preflight": {
+    access: "reviewer",
+    workspace: true,
+    token: "records:edit",
+  },
+  "GET /api/v1/workspaces/{id}/batches/{batchId}/preflight-runs": {
+    access: "reviewer",
+    workspace: true,
+    token: "records:read",
+  },
+  "GET /api/v1/workspaces/{id}/preflight-runs/{runId}": {
+    access: "reviewer",
+    workspace: true,
+    token: "records:read",
+  },
+
   // Workspace settings (M2-14): the LLM opt-in, for the workspace's owners in a session; a token
   // never changes it.
   "PATCH /api/v1/workspaces/{id}/settings": { access: "owner", workspace: true, token: null },

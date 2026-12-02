@@ -1,0 +1,170 @@
+{
+  "nordea@1.1.0": {
+    "version": "pain.001.001.09",
+    "before": {
+      "red": 494,
+      "amber": 0,
+      "green": 0
+    },
+    "after": {
+      "red": 454,
+      "amber": 0,
+      "green": 40
+    },
+    "fixed": 40,
+    "remaining": 454,
+    "appliedParties": 40,
+    "appliedBefore": {
+      "red": 40,
+      "amber": 0,
+      "green": 0
+    }
+  },
+  "handelsbanken@1.1.0": {
+    "version": "pain.001.001.09",
+    "before": {
+      "red": 132,
+      "amber": 362,
+      "green": 0
+    },
+    "after": {
+      "red": 130,
+      "amber": 324,
+      "green": 40
+    },
+    "fixed": 2,
+    "remaining": 130,
+    "appliedParties": 40,
+    "appliedBefore": {
+      "red": 2,
+      "amber": 38,
+      "green": 0
+    }
+  },
+  "seb@1.1.0": {
+    "version": "pain.001.001.09",
+    "before": {
+      "red": 132,
+      "amber": 362,
+      "green": 0
+    },
+    "after": {
+      "red": 130,
+      "amber": 324,
+      "green": 40
+    },
+    "fixed": 2,
+    "remaining": 130,
+    "appliedParties": 40,
+    "appliedBefore": {
+      "red": 2,
+      "amber": 38,
+      "green": 0
+    }
+  },
+  "deutsche-bank@1.1.0": {
+    "version": "pain.001.001.09",
+    "before": {
+      "red": 132,
+      "amber": 344,
+      "green": 18
+    },
+    "after": {
+      "red": 130,
+      "amber": 308,
+      "green": 56
+    },
+    "fixed": 2,
+    "remaining": 130,
+    "appliedParties": 40,
+    "appliedBefore": {
+      "red": 2,
+      "amber": 36,
+      "green": 2
+    }
+  },
+  "bnp-paribas@1.1.0": {
+    "version": "pain.001.001.09",
+    "before": {
+      "red": 494,
+      "amber": 0,
+      "green": 0
+    },
+    "after": {
+      "red": 454,
+      "amber": 0,
+      "green": 40
+    },
+    "fixed": 40,
+    "remaining": 454,
+    "appliedParties": 40,
+    "appliedBefore": {
+      "red": 40,
+      "amber": 0,
+      "green": 0
+    }
+  },
+  "ing@1.1.0": {
+    "version": "pain.001.001.09",
+    "before": {
+      "red": 453,
+      "amber": 0,
+      "green": 41
+    },
+    "after": {
+      "red": 418,
+      "amber": 0,
+      "green": 76
+    },
+    "fixed": 35,
+    "remaining": 418,
+    "appliedParties": 40,
+    "appliedBefore": {
+      "red": 35,
+      "amber": 0,
+      "green": 5
+    }
+  },
+  "zkb@1.1.0": {
+    "version": "pain.001.001.09",
+    "before": {
+      "red": 132,
+      "amber": 362,
+      "green": 0
+    },
+    "after": {
+      "red": 130,
+      "amber": 324,
+      "green": 40
+    },
+    "fixed": 2,
+    "remaining": 130,
+    "appliedParties": 40,
+    "appliedBefore": {
+      "red": 2,
+      "amber": 38,
+      "green": 0
+    }
+  },
+  "danske@1.1.0": {
+    "version": "pain.001.001.03",
+    "before": {
+      "red": 132,
+      "amber": 0,
+      "green": 362
+    },
+    "after": {
+      "red": 130,
+      "amber": 0,
+      "green": 364
+    },
+    "fixed": 2,
+    "remaining": 130,
+    "appliedParties": 40,
+    "appliedBefore": {
+      "red": 2,
+      "amber": 0,
+      "green": 38
+    }
+  }
+}
