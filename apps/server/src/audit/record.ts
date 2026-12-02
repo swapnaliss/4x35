@@ -34,9 +34,14 @@ export const AUDIT_ACTIONS = [
   // `reviewed` (every record settled) or back to `ready_for_review` when the decision caused one.
   "decision.recorded",
   "decision.bulk_approved",
+  // Linking (M2-20): a link run was asked for (payment batch against a master list), and a person
+  // resolved an ambiguous or unmatched party (a master record, or keep the original address).
+  "links.requested",
+  "link.resolved",
 ] as const;
 /** Actions the server takes itself, with actor kind `system` and no actor id (M2-23). */
-export const SYSTEM_AUDIT_ACTIONS = ["batch.purged"] as const;
+// M2-20: `payment_file.linked` (the PaymentFileLinked event) when every chunk of a link run is written.
+export const SYSTEM_AUDIT_ACTIONS = ["batch.purged", "payment_file.linked"] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number] | (typeof SYSTEM_AUDIT_ACTIONS)[number];
 
 /** Data hashed into `data_hash`: plain JSON of ids, codes, counts and hashes, never content. */
@@ -52,13 +57,14 @@ export interface AuditInput {
   /** `system` only for `SYSTEM_AUDIT_ACTIONS`, with a null actor. */
   readonly actorKind: "session" | "token" | "system";
   readonly action: AuditAction;
-  /** Ids only: `user:<uuid>`, `invite:<uuid>`, `batch:<uuid>`, `record:<uuid>`, `export:<uuid>`, `login`. */
+  /** Ids only: `user:<uuid>`, `invite:<uuid>`, `batch:<uuid>`, `record:<uuid>`, `export:<uuid>`, `link:<uuid>`, `login`. */
   readonly subject: string;
   readonly data: AuditData;
 }
 
 /** The subject forms the audit log accepts: a kind and a UUID, or a fixed word. */
-const SUBJECT = /^((user|invite|reset|batch|record|export|workspace|token):[0-9a-f-]{36}|login)$/;
+const SUBJECT =
+  /^((user|invite|reset|batch|record|export|workspace|token|link):[0-9a-f-]{36}|login)$/;
 
 /** SHA-256 hex of the canonical JSON (keys sorted at every level) of `data`. */
 export function auditHash(

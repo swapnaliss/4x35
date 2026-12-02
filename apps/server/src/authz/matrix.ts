@@ -139,6 +139,24 @@ export const AUTHZ_MATRIX: Readonly<Record<string, RouteClass>> = {
     token: null,
   },
 
+  // Linking (M2-20): list with `records:read`; start a link run with `records:edit`. Resolving an
+  // ambiguous or unmatched party is a person's choice: session only, no token.
+  "GET /api/v1/workspaces/{id}/batches/{batchId}/links": {
+    access: "reviewer",
+    workspace: true,
+    token: "records:read",
+  },
+  "POST /api/v1/workspaces/{id}/batches/{batchId}/links": {
+    access: "reviewer",
+    workspace: true,
+    token: "records:edit",
+  },
+  "POST /api/v1/workspaces/{id}/links/{linkId}/resolve": {
+    access: "reviewer",
+    workspace: true,
+    token: null,
+  },
+
   // Workspace settings (M2-14): the LLM opt-in, for the workspace's owners in a session; a token
   // never changes it.
   "PATCH /api/v1/workspaces/{id}/settings": { access: "owner", workspace: true, token: null },
