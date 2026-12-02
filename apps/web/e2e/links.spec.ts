@@ -427,6 +427,8 @@ test.describe("link states", () => {
 
         // More than 9 candidates: the first 9 and the hidden count.
         await page.goto(url(s.many));
+        await expect(waiting(page)).toBeVisible();
+        if (width === 375) await page.locator("[role='gridcell']").first().click();
         await expect(page.getByText(/^More matching records not shown: 2\./)).toBeVisible();
         await check(page, at("many-candidates"));
 
