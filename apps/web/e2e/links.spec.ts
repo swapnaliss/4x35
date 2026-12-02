@@ -473,6 +473,7 @@ test.describe("link states", () => {
           },
         });
         await expect(page.getByText(/^Could not save your choice for /).first()).toBeVisible();
+        await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
         await check(page, at("resolve-error"));
         await page.keyboard.press("1");
         answer({ status: 409, body: { title: "Conflict", status: 409, detail: "Resolved." } });

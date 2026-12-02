@@ -6,6 +6,7 @@ import { Shell } from "../../../app/Shell";
 import { useEndOnUnauthorized } from "../../../app/session";
 import { PageHeading, shortHash } from "../../../app/ui";
 import { EmptyState } from "../../../components/EmptyState";
+import { IconInfo } from "../../../components/icons";
 import { LinkReview } from "../../../features/links/LinkReview";
 import { useT } from "../../../i18n";
 import { ApiError, api } from "../../../lib/api";
@@ -56,12 +57,13 @@ export function LinksPage() {
       {gone ? (
         <div className="flex flex-col gap-4">
           <PageHeading>{t("links.page.title")}</PageHeading>
-          <EmptyState title={t("links.error.gone")} action={back} />
+          <EmptyState icon={<IconInfo />} title={t("links.error.gone")} action={back} />
         </div>
       ) : batch && (batch.format === "csv" || batch.format === "xlsx") ? (
         <div className="flex flex-col gap-4">
           <PageHeading>{t("links.page.title")}</PageHeading>
           <EmptyState
+            icon={<IconInfo />}
             title={t("links.empty.notPaymentTitle")}
             body={t("links.empty.notPaymentBody")}
             action={back}

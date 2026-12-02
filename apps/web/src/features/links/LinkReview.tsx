@@ -15,12 +15,13 @@ import {
   useRef,
   useState,
 } from "react";
-import { useSession } from "../../app/Shell";
+import { useMembership, useSession } from "../../app/Shell";
 import {
   Announce,
   formatClock,
   formatNumber,
   formatTime,
+  useRoleWord,
   useToast,
   useVisible,
 } from "../../app/ui";
@@ -30,6 +31,7 @@ import {
   IconApproved,
   IconCheck,
   IconHuman,
+  IconInfo,
   IconLinkAmbiguous,
   IconLinkMatched,
   IconLinkNone,
@@ -42,6 +44,7 @@ import { Button } from "../../components/ui/Button";
 import { Dialog, DialogContent } from "../../components/ui/Dialog";
 import { Select } from "../../components/ui/Select";
 import { Skeleton } from "../../components/ui/Skeleton";
+import { Toast } from "../../components/ui/Toast";
 import { type MessageKey, useT } from "../../i18n";
 import {
   ApiError,
@@ -305,7 +308,7 @@ function LoadingState() {
     >
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} variant="block" />
+          <Skeleton key={i} variant="block" className="h-11" />
         ))}
       </div>
       <p className="text-dense text-fg-muted">{t("links.loading.parties")}</p>
@@ -350,14 +353,18 @@ function StartPanel({
     onSuccess: () => onStarted(),
   });
   const err = start.error instanceof ApiError ? start.error : undefined;
+  const membership = useMembership(workspaceId);
+  const roleWord = useRoleWord();
   const selected = choice ?? masters[0]?.id;
   return (
     <div className="flex flex-col gap-4">
-      <EmptyState
-        title={t("links.empty.noRunTitle")}
-        body={t("links.empty.noRunBody")}
-        icon={<IconLinkMatched />}
-      />
+      {lists.isSuccess && masters.length === 0 ? null : (
+        <EmptyState
+          title={t("links.empty.noRunTitle")}
+          body={t("links.empty.noRunBody")}
+          icon={<IconLinkMatched />}
+        />
+      )}
       <section
         aria-labelledby={titleId}
         className="flex flex-col gap-3 rounded-panel border border-line bg-panel p-4 md:p-5"
@@ -414,7 +421,12 @@ function StartPanel({
               {...(err && err.status === 404 ? { error: t("links.start.masterGone") } : {})}
             />
             {err && err.status !== 404 ? (
-              <ErrorState problem={err.problem} assertive headingLevel={3} />
+              <ErrorState
+                problem={err.problem}
+                assertive
+                headingLevel={3}
+                {...(membership ? { memberRole: roleWord(membership.role) } : {})}
+              />
             ) : null}
             <div>
               <Button
@@ -519,6 +531,11 @@ function Results({
   const [announce, setAnnounce] = useState("");
   const [shortcuts, setShortcuts] = useState(readShortcuts);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [failed, setFailed] = useState<{
+    link: PaymentFileLink;
+    choice: string | null;
+    title: string;
+  } | null>(null);
   const keys = useRef(new Map<string, string>());
   const rowRefs = useRef(new Map<string, HTMLDivElement>());
   const doneRef = useRef<HTMLHeadingElement>(null);
@@ -623,6 +640,7 @@ function Results({
           setPending(null);
           const party = l.partyName ?? "";
           if (e instanceof ApiError && e.status === 409) {
+            setFailed(null);
             setConflicts((s) => new Set([...s, l.id]));
             toast(t("links.error.conflict"), "error");
             return;
@@ -631,7 +649,7 @@ function Results({
             e instanceof ApiError
               ? (e.problem.detail ?? e.problem.title ?? t("components.errorState.fallbackDetail"))
               : t("components.errorState.fallbackDetail");
-          toast(t("links.error.resolve", { party, detail }), "error");
+          setFailed({ link: l, choice, title: t("links.error.resolve", { party, detail }) });
         },
       },
     );
@@ -713,14 +731,6 @@ function Results({
   return (
     <div className="flex flex-col gap-5">
       <Announce message={announce} />
-      {stale !== null ? (
-        <p className="text-dense text-fg-muted">
-          {t("links.error.stale", { time: formatClock(new Date(stale)) })}{" "}
-          <Button size="sm" variant="ghost" onClick={() => void refetch()}>
-            {t("components.errorState.retry")}
-          </Button>
-        </p>
-      ) : null}
       {showPaneOnly ? null : (
         <>
           <section aria-label={t("links.counts.label")} className="flex flex-col gap-3">
@@ -752,6 +762,7 @@ function Results({
           </section>
           {total === 0 ? (
             <EmptyState
+              icon={<IconInfo />}
               title={t("links.empty.noPartiesTitle")}
               body={t("links.empty.noPartiesBody")}
             />
@@ -794,6 +805,14 @@ function Results({
               onChange={(f) => setSearch({ status: f === "all" ? undefined : f })}
             />
           ) : null}
+          {stale !== null ? (
+            <p className="text-dense text-fg-muted">
+              {t("links.error.stale", { time: formatClock(new Date(stale)) })}{" "}
+              <Button size="sm" variant="ghost" onClick={() => void refetch()}>
+                {t("components.errorState.retry")}
+              </Button>
+            </p>
+          ) : null}
         </>
       )}
       {total > 0 ? (
@@ -811,6 +830,7 @@ function Results({
                 ) : (
                   <EmptyState
                     headingLevel={3}
+                    icon={<IconInfo />}
                     title={t("links.empty.noMatchTitle")}
                     action={
                       <Button variant="secondary" onClick={() => setSearch({ status: undefined })}>
@@ -884,10 +904,30 @@ function Results({
               {...(showPaneOnly ? { onBack: closePane } : {})}
               onHelp={() => setHelpOpen(true)}
             />
-          ) : !narrow ? (
+          ) : !narrow && rows.length > 0 ? (
             <p className="text-dense text-fg-muted lg:col-span-7">{t("links.pane.none")}</p>
           ) : null}
         </div>
+      ) : null}
+      {failed ? (
+        <Toast
+          key={`${failed.link.id}:${failed.choice ?? "keep"}`}
+          variant="error"
+          title={failed.title}
+          open
+          onOpenChange={(o) => {
+            if (!o) setFailed(null);
+          }}
+          action={{
+            label: t("components.errorState.retry"),
+            onClick: () => {
+              const f = failed;
+              setFailed(null);
+              // The same choice reuses its Idempotency-Key: a retry never records twice.
+              pick(f.link, f.choice);
+            },
+          }}
+        />
       ) : null}
       <ShortcutsDialog
         open={helpOpen}
@@ -1038,7 +1078,7 @@ function PartyRow({
           }
         }}
         className={cn(
-          "focus-ring flex min-h-[88px] cursor-pointer flex-col gap-1 border-l-[3px] px-3 py-2 md:min-h-target lg:min-h-row",
+          "focus-ring flex min-h-[88px] cursor-pointer flex-col gap-1 border-l-[3px] px-3 py-2 focus-visible:[outline-offset:-3px] md:min-h-target lg:min-h-row",
           open ? "border-l-st-review-line" : "border-l-transparent",
           selected ? "bg-row-selected" : "hover:bg-row-hover",
         )}
@@ -1078,10 +1118,18 @@ function PartyRow({
               <span>{t("links.list.open")}</span>
             </>
           ) : (
-            <span className="inline-flex items-center gap-1">
-              <IconHuman />
-              {labels.resolution(link)}
-            </span>
+            <>
+              <span className="inline-flex items-center gap-1">
+                <IconHuman />
+                {labels.resolution(link)}
+              </span>
+              {link.resolution?.choice === "master_record" && !link.applied ? (
+                <>
+                  <StatusBadge status="review" size="sm" />
+                  <span>{t("links.list.notApplied")}</span>
+                </>
+              ) : null}
+            </>
           )}
         </div>
         {conflict ? (

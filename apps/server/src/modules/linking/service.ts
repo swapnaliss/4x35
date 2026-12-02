@@ -161,7 +161,7 @@ export interface LinkCounts {
   readonly matched: number;
   readonly ambiguous: number;
   readonly none: number;
-  /** Linked to a master record that is not approved or edited yet: not applied until approved. */
+  /** Matched to a master record that is not approved or edited yet: not applied until approved. */
   readonly notApplied: number;
   /** Ambiguous or none links nobody has resolved yet. */
   readonly open: number;
@@ -279,7 +279,9 @@ export async function listLinks(
       matched: links.filter((l) => l.status === "matched").length,
       ambiguous: links.filter((l) => l.status === "ambiguous").length,
       none: links.filter((l) => l.status === "none").length,
-      notApplied: links.filter((l) => l.masterRecordId !== null && !applied(l)).length,
+      // A subset of `matched` (the screen reads it "of the matched"); a party a person linked to a
+      // record not yet approved says so on its own row.
+      notApplied: links.filter((l) => l.status === "matched" && !applied(l)).length,
       open: links.filter((l) => l.status !== "matched" && l.resolution === null).length,
     };
     const items = links
