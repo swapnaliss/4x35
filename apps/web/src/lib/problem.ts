@@ -20,6 +20,9 @@ export interface ProblemDetails {
   reason?: string;
   /** The batch a problem is about (M2-01 422, M2-05 duplicate 409). */
   batchId?: string;
+  /** M2-17 409: the record's current version and status. */
+  currentVersion?: number;
+  currentStatus?: string;
 }
 
 function str(v: unknown): string | undefined {
@@ -48,6 +51,10 @@ export function toProblem(input: unknown): ProblemDetails {
   if (reason) out.reason = reason;
   const batchId = str(o.batchId);
   if (batchId) out.batchId = batchId;
+  if (typeof o.currentVersion === "number" && Number.isInteger(o.currentVersion))
+    out.currentVersion = o.currentVersion;
+  const currentStatus = str(o.currentStatus);
+  if (currentStatus) out.currentStatus = currentStatus;
   if (Array.isArray(o.errors)) {
     const errors: ProblemFieldError[] = [];
     for (const e of o.errors) {
