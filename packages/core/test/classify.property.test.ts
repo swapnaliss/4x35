@@ -25,6 +25,7 @@ import {
   ISO_3166_ALPHA2,
   mandatoryElements,
   type Proposal,
+  type Provenance,
   type ProvenanceKind,
   type Span,
   type TargetForm,
@@ -492,7 +493,13 @@ const bugs: Record<Id, Classifier> = {
         ...p,
         fields: p.fields.map((f) =>
           f.provenance.kind === "dataset"
-            ? { ...f, provenance: { kind: "span", span: f.provenance.source } as const }
+            ? {
+                ...f,
+                provenance: {
+                  kind: "span",
+                  span: (f.provenance as { source?: Span }).source,
+                } as Pick<Provenance, "kind">,
+              }
             : f,
         ),
       },
