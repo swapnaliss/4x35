@@ -162,7 +162,7 @@ async function seedWorkspace(db: Executor, label: string, lines: string[]): Prom
       (
         await repos.exports.insert({
           batchId: batch.id,
-          kind: "health_report",
+          kind: "audit-json",
           bytes,
           sha256: sha(bytes),
           actorId: owner.id,
