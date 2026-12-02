@@ -112,10 +112,10 @@ describe.skipIf(!hasDatabase)("pre-flight (M2-21, real Postgres)", () => {
 
   const base = (w: string) => `/api/v1/workspaces/${w}`;
 
-  async function start(batch: string, packId: string, packVersion = PACK_VERSION, ws = a.id) {
-    return call(app, `${base(ws)}/batches/${batch}/preflight`, {
+  async function start(batch: string, packId: string, packVersion = PACK_VERSION) {
+    return call(app, `${base(a.id)}/batches/${batch}/preflight`, {
       method: "POST",
-      session: ws === a.id ? reviewer : undefined,
+      session: reviewer,
       body: { packId, packVersion },
     });
   }
