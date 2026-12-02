@@ -409,7 +409,7 @@ The route computes it from core `ELEMENT_MAP` for the batch's message version (a
 
 ### Highlight function and D1 (R26)
 
-`apps/web/src/lib/highlight.ts` exports a pure `highlightRange(field, originalLines): { line, start, end } | null` (no DOM, network or clock). For `span` and `transform` fields it returns the field's source offsets as given; a `dataset` field returns its corroborating input span if the proposal carries one; every other kind, or no value, returns `null`. Offsets are code-unit offsets in the NFC original line.
+`apps/web/src/lib/highlight.ts` exports pure `sourceSpan(provenance)`, `highlightRanges(originalLines, span): { line, start, end }[]` and `highlightOf(originalLines, provenance)` (no DOM, network or clock). `span` uses its span, `transform` and `dataset` their `source`, `inferred` its `from.span`; every other kind has none (empty list). As built (Claude Code review of this section): core defines the offsets on `nfc(lines.join("\n"))` (`recordInput` + `proposeField`), so the ruler shows the NFC lines and the function returns one range per line the span touches, never the `\n` separators. A span that crosses a line break therefore yields two ranges.
 
 **Property D1** (ticket ID kept): FOR ALL generated proposals and FOR ANY field with provenance `span` or `transform`, THE Highlight_Function SHALL return a range in the original lines equal to the field's source offsets (same line, start, end), and `originalLines[line].slice(start, end)` SHALL equal the span text.
 
@@ -417,7 +417,7 @@ The route computes it from core `ELEMENT_MAP` for the batch's message version (a
 
 - Test: ONE fast-check test in `apps/web/src/lib/highlight.property.test.ts`, name containing `D1`, `numRuns: 1000` (ticket minimum).
 - Arbitraries: domain arbitraries per the specs steering, not bare `fc.string()`. Address lines with whitespace runs (3 or more), tabs and non-breaking spaces; letters from CJK, Devanagari, Arabic, Cyrillic and Latin with diacritics; NFC and NFD forms; line lengths around 15/16/17, 34/35/36 and 69/70/71. The proposal's span offsets are drawn from positions in the generated lines; transform fields draw the source span of their input.
-- Planted bug: a Highlight_Function that returns offsets from the whitespace-collapsed or NFC-normalised copy of the line instead of the original. It must fail D1 on a line with a whitespace run or an NFD letter. Counterexample: `<fill in when the task runs>`; seed: `<fill in when the task runs>`. The real code is restored afterwards (R26.7).
+- Planted bug (as built): offsets counted on the lines without their `\n` separators, so every range after the first line slides by one per line. (The originally drafted bug, "offsets from the NFC copy", is not a bug: the NFC text is the reference core verifies spans against.) Counterexample: lines `["", "AAAA…" (69 x A)]`, span `{start: 0, end: 1}` (the separator, which must highlight nothing): the bug highlights the first `A`. Seed: `1919`, caught after 1 run. The real code is unchanged (the bug is a wrapper in the test, R26.7).
 
 ### Components (`apps/web/src/components/record/`)
 
