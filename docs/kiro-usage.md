@@ -579,3 +579,11 @@ Claude Code implements the code and tests from the spec's tasks; Kiro wrote the 
 
 Claude Code implements the code and tests from the spec's tasks; Kiro wrote the spec (it touched no other file).
 **M2-25 total so far: 4.82 credits** (409.77 → 414.59; a pool delta that may include a concurrent worker, BL-01 7183592046).
+### M2-18 · review spec (review grid UI)
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-02 | M2-18 | Spec | Planned: one headless `--mode spec` turn (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`) to append the M2-18 UI requirements (EARS), design and tasks to `.kiro/specs/review/`, with the decisions in the prompt (route, data reads, URL filters, windowing without a new dependency, keyboard map, optimistic approve and rollback, bulk chunks, states, copy, proof). **The call was refused by this worker session's permission check before it ran**, so Kiro wrote nothing for M2-18. The `/usage` read before it (no credits) showed the pool at 458.71 used of 4,000. Claude Code wrote the M2-18 sections itself (Requirements 15–20 with the 10 AC verbatim, "M2-18 design", tasks 9–14), each marked as Claude Code's, not Kiro's. | CLI 3.8.1 | 0 (no Kiro turn ran) | 458.71 (read before; pool, may include a concurrent worker) |
+
+The screen spec (`docs/design/screens/review-queue.md`, "M2-18 scope" and the sections it changed) was written by the `ux-designer` agent, not Kiro.
+**M2-18 total: 0 credits** (Kiro refused by the permission check; disclosed here and in the PR).
