@@ -768,20 +768,28 @@ test("AC 1: a 500-record batch is cleared by keyboard only", async ({ page }) =>
     stuck = 0;
     const key = actions % 10 === 9 ? "u" : "a";
     await page.keyboard.press(key);
-    const target = page.getByTestId(`review-row-${row.id}`);
-    // A second `a` when the row asks for it.
-    const asked = await Promise.race([
-      target
-        .locator(`[data-testid="review-confirm-${row.id}"]`)
-        .waitFor({ timeout: 8000 })
-        .then(() => true),
-      expect(target)
-        .not.toHaveAttribute("data-status", row.status, { timeout: 8000 })
-        .then(() => false),
-    ]).catch(() => false);
-    if (asked) {
+    // The row's status as rendered; "gone" once focus moved far enough that it left the window.
+    const statusOf = () =>
+      page.evaluate(
+        (id) =>
+          document.querySelector(`[data-testid="review-row-${id}"]`)?.getAttribute("data-status") ??
+          "gone",
+        row.id,
+      );
+    const confirmShown = () =>
+      page.evaluate(
+        (id) => !!document.querySelector(`[data-testid="review-confirm-${id}"]`),
+        row.id,
+      );
+    // Either the status changes (optimistic) or the row asks for a second `a`.
+    await expect
+      .poll(async () => (await confirmShown()) || (await statusOf()) !== row.status, {
+        timeout: 30_000,
+      })
+      .toBe(true);
+    if (await confirmShown()) {
       await page.keyboard.press("a");
-      await expect(target).not.toHaveAttribute("data-status", row.status, { timeout: 30_000 });
+      await expect.poll(statusOf, { timeout: 30_000 }).not.toBe(row.status);
     }
     actions++;
   }
