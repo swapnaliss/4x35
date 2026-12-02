@@ -706,8 +706,12 @@ export function ReviewPage() {
       return;
     }
     if (n === 0 || e.shiftKey) return;
-    // A row-level key from a button inside an expanded region acts on that row.
-    const at = focused;
+    // A row key acts on the row that holds keyboard focus (also from a control inside its expanded
+    // region); the focused index follows it, so a key never lands on another row.
+    const rowEl = target.closest<HTMLElement>("[data-row-index]");
+    const fromDom = rowEl ? Number(rowEl.dataset.rowIndex) : Number.NaN;
+    const at = Number.isInteger(fromDom) ? fromDom : focused;
+    if (at !== focused) setFocused(at);
     switch (e.key) {
       case "j":
         handled();
