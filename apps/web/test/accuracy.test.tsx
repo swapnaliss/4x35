@@ -272,8 +272,10 @@ describe("/accuracy success (the committed report)", () => {
   });
 
   it("about this report: a report with no threshold says so", async () => {
-    const body = accuracyResponse();
-    await showReport({ ...body, report: { ...body.report, threshold: null } });
+    await showReport({
+      ...accuracyResponse(),
+      report: { ...committedReport(), threshold: null },
+    });
     expect(section("report").textContent).toContain(A.report.thresholdNone);
   });
 
