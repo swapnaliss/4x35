@@ -19,7 +19,7 @@ export const timestamptz = (name: string) =>
 /** `<column> IN ('a', 'b', …)`. Values come from code constants, never from input. */
 function inList(column: AnyPgColumn, values: readonly string[]): SQL {
   for (const v of values) {
-    if (!/^[a-z0-9_]+$/.test(v)) throw new Error(`enum value not allowed in a CHECK: ${v}`);
+    if (!/^[a-z0-9_-]+$/.test(v)) throw new Error(`enum value not allowed in a CHECK: ${v}`);
   }
   return sql`${column} IN (${sql.raw(values.map((v) => `'${v}'`).join(", "))})`;
 }

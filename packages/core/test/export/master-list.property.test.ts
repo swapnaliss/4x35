@@ -46,10 +46,18 @@ const formArb = fc.constantFrom<TargetForm>("structured", "hybrid");
 const fieldsArb = (form: TargetForm) =>
   form === "hybrid"
     ? fc
-        .record({ TwnNm: value, Ctry: value, a0: fc.option(value), a1: fc.option(value) })
+        .record({
+          TwnNm: value,
+          Ctry: value,
+          a0: fc.option(value),
+          a1: fc.option(value),
+          // A hybrid Proposal may hold other structured elements too (PstCd, StrtNm).
+          extra: fc.option(fc.tuple(fc.constantFrom("PstCd", "StrtNm"), value)),
+        })
         .map((f) => [
           { element: "TwnNm", index: 0, value: f.TwnNm },
           { element: "Ctry", index: 0, value: f.Ctry },
+          ...(f.extra === null ? [] : [{ element: f.extra[0], index: 0, value: f.extra[1] }]),
           ...(f.a0 === null ? [] : [{ element: "AdrLine", index: 0, value: f.a0 }]),
           ...(f.a1 === null ? [] : [{ element: "AdrLine", index: 1, value: f.a1 }]),
         ])
@@ -65,8 +73,11 @@ const recordArb = (form: TargetForm) =>
   fc.record({ status: fc.constantFrom(...RECORD_STATES), fields: fieldsArb(form) });
 
 /** The expected new cells of one record (the oracle, independent of `rowValues`). */
-function expected(form: TargetForm, r: Omit<ListRecord, "row">): string[] {
-  const cols = newColumns(form);
+function expected(
+  form: TargetForm,
+  r: Omit<ListRecord, "row">,
+  cols: readonly string[] = newColumns(form),
+): string[] {
   const decided = r.status === "approved" || r.status === "edited";
   const status =
     r.status === "approved" || r.status === "edited" || r.status === "unknown"
@@ -128,7 +139,7 @@ function e2e3Csv(write: CsvWriter) {
       const got = after.rows[i]?.cells ?? [];
       expect(got.slice(0, row.cells.length)).toEqual(row.cells);
       const fresh = got.slice(Math.max(width, row.cells.length));
-      const want = expected(form, records[i] as Omit<ListRecord, "row">);
+      const want = expected(form, records[i] as Omit<ListRecord, "row">, plan.columns);
       expect(fresh.length).toBe(want.length);
       // E3: each new cell is escaped exactly when it starts with a formula prefix (or the mark).
       want.forEach((v, j) => {
@@ -194,7 +205,7 @@ function e2e3Xlsx(write: XlsxWriter) {
       expect(cell(0, first + j)).toBe(escapeCell(name));
     });
     records.forEach((rec, i) => {
-      expected(form, rec).forEach((v, j) => {
+      expected(form, rec, plan.columns).forEach((v, j) => {
         const raw = cell(i + 1, first + j);
         if (v === "") expect(raw).toBeUndefined();
         else escaped(String(raw), v);

@@ -121,6 +121,17 @@ export const AUTHZ_MATRIX: Readonly<Record<string, RouteClass>> = {
     workspace: true,
     token: null,
   },
+  // M2-22: the export screen's overview and the artefact download (session reviewers only).
+  "GET /api/v1/workspaces/{id}/batches/{batchId}/exports": {
+    access: "reviewer",
+    workspace: true,
+    token: null,
+  },
+  "GET /api/v1/workspaces/{id}/exports/{exportId}/download": {
+    access: "reviewer",
+    workspace: true,
+    token: null,
+  },
 
   // Review (M2-17): the queue and record detail read with `records:read`; a decision with
   // `records:edit` (a token's edit is stored as `external`; a token's approve is refused 403 in the

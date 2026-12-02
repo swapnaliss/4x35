@@ -4,7 +4,8 @@
  * injected by the caller, splices them into the original layout.
  *
  * Columns appended per target form (structured: every structured element in element-map order;
- * hybrid: TwnNm, Ctry, AdrLine1, AdrLine2) plus a status column. Only approved and edited records get
+ * hybrid: TwnNm, Ctry, AdrLine1, AdrLine2, then any other structured element a decided record holds)
+ * plus a status column. Only approved and edited records get
  * values (from their latest Proposal); unknown and undecided records get empty new cells, never a
  * guess (E2). New cells are escaped by the writer (`escapeCell`), original cells never (E3).
  */
@@ -22,10 +23,24 @@ export const STATUS_COLUMN = "4x35 status";
 /** Hybrid columns: the two mandatory elements and at most two address lines. */
 export const HYBRID_COLUMNS = ["TwnNm", "Ctry", "AdrLine1", "AdrLine2"] as const;
 
-/** The appended columns for a target form, the status column last. */
-export function newColumns(form: TargetForm): readonly string[] {
-  const address = form === "structured" ? [...STRUCTURED_ELEMENTS] : [...HYBRID_COLUMNS];
+/**
+ * The appended columns for a target form, the status column last. Hybrid: the four hybrid columns,
+ * then any other structured element a decided record of the batch holds (`extra`, element-map
+ * order), so an approved value is never dropped from the list.
+ */
+export function newColumns(form: TargetForm, extra: readonly string[] = []): readonly string[] {
+  const address = form === "structured" ? [...STRUCTURED_ELEMENTS] : [...HYBRID_COLUMNS, ...extra];
   return [...address, STATUS_COLUMN];
+}
+
+const isDecidedValue = (status: string) => status === "approved" || status === "edited";
+
+/** Hybrid only: the structured elements beyond TwnNm and Ctry that approved or edited records hold. */
+export function hybridExtraColumns(records: readonly ListRecord[]): string[] {
+  const held = new Set(
+    records.filter((r) => isDecidedValue(r.status)).flatMap((r) => r.fields.map((f) => f.element)),
+  );
+  return STRUCTURED_ELEMENTS.filter((e) => e !== "TwnNm" && e !== "Ctry" && held.has(e));
 }
 
 /** The status column's value for a record status: settled decisions as such, anything else open. */
@@ -57,9 +72,12 @@ function columnOf(form: TargetForm, f: ListField): string | undefined {
   return f.element;
 }
 
-/** A row's new cells, one per `newColumns(form)`. Values only for approved and edited records. */
-export function rowValues(form: TargetForm, record: ListRecord): string[] {
-  const columns = newColumns(form);
+/** A row's new cells, one per column. Values only for approved and edited records. */
+export function rowValues(
+  form: TargetForm,
+  record: ListRecord,
+  columns: readonly string[] = newColumns(form),
+): string[] {
   const status = exportRowStatus(record.status);
   const values = columns.map(() => "");
   values[columns.length - 1] = status;
@@ -89,13 +107,14 @@ export function planMasterList(form: TargetForm, records: readonly ListRecord[])
     unknown: 0,
     needs_review: 0,
   };
+  const columns = newColumns(form, form === "hybrid" ? hybridExtraColumns(records) : []);
   for (const r of records) {
     const status = exportRowStatus(r.status);
     counts[status] += 1;
-    valuesByRow.set(r.row, rowValues(form, r));
+    valuesByRow.set(r.row, rowValues(form, r, columns));
   }
   return {
-    columns: newColumns(form),
+    columns,
     valuesByRow,
     changed: counts.approved + counts.edited,
     total: records.length,
