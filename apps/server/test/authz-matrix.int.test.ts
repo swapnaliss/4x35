@@ -206,6 +206,10 @@ describe.skipIf(!hasDatabase)("authz matrix (M1-03, real Postgres)", () => {
       // A processed batch of `w` with both export artefacts (M1-07).
       const s = await uploadAndProcess(t.db, w.id, w.owner.id);
       path = path.replace("{batchId}", s.batchId).replace("{exportId}", s.exportIds[0] ?? "");
+    } else if (template.includes("{exportId}")) {
+      // The workspace-level download (M2-22): an artefact of a processed batch of `w`.
+      const s = await uploadAndProcess(t.db, w.id, w.owner.id);
+      path = path.replace("{exportId}", s.exportIds[0] ?? "");
     }
     if (template.includes("{tokenId}")) {
       // A live token of `w` (M3-01), revoked by the DELETE cell.

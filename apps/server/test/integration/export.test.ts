@@ -235,7 +235,8 @@ describe.skipIf(!hasDatabase)("export (M2-22, real Postgres)", () => {
         body: { action: "edit", proposalVersion: r.version, fields },
       });
       expect(res.status, g.id).toBe(200);
-      edited += 1;
+      // An edit of an auto-approvable record goes back to review (M2-19 owner decision, #41).
+      if (r.status === "needs_review") edited += 1;
     }
     const other = ordered.find(
       (r) => !candidates.slice(0, 12).some((c) => c.r?.id === r.id) && r.status === "needs_review",
@@ -312,6 +313,7 @@ describe.skipIf(!hasDatabase)("export (M2-22, real Postgres)", () => {
     });
     const status = after.headers.indexOf("4x35 status");
     const statuses = after.rows.map((r) => r.cells[status]);
+    expect(edited).toBeGreaterThan(0);
     expect(statuses.filter((s) => s === "edited")).toHaveLength(edited);
     expect(statuses.filter((s) => s === "unknown")).toHaveLength(1);
     const twn = after.headers.indexOf("TwnNm");

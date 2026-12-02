@@ -172,7 +172,7 @@ describe.skipIf(!hasDatabase)("30-day purge (M2-23, real Postgres + pg-boss, app
     rows.preflight_runs.push(run.id);
     const exp = await repos.exports.insert({
       batchId: batch.id,
-      kind: "csv",
+      kind: "findings-csv",
       bytes: new TextEncoder().encode("synthetic export"),
       sha256: createHash("sha256").update("synthetic export").digest("hex"),
       actorId: userId,
