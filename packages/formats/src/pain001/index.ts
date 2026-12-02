@@ -1,6 +1,7 @@
 // pain.001 codec (M2-03, ADR 0010, `.kiro/specs/ingest-pain001/`): pure functions, no DB access,
 // no file or network I/O.
 export * from "./postal-address-order.js";
+export * from "./preflight-input.js";
 export * from "./read.js";
 export {
   checkXmlText,

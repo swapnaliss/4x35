@@ -145,6 +145,8 @@ export const PreflightInput = z.object({
 });
 export type PreflightInput = z.infer<typeof PreflightInput>;
 
+const PreflightStatusOut = z.enum(["red", "amber", "green"]);
+
 const Counts = z.object({
   reject: z.number().int().nonnegative(),
   strip: z.number().int().nonnegative(),
@@ -159,18 +161,25 @@ export const PreflightOutput = z.object({
     signed: z.boolean(),
     parties: z.number().int().nonnegative(),
   }),
+  /** One entry per `CdtTrfTxInf`, as core `runPreflight` (M2-21) checks it. */
   transactions: z.array(
     z.object({
-      /** 0-based `PmtInf` index; null for group-header parties. */
-      pmtInfIndex: z.number().int().nonnegative().nullable(),
-      /** 0-based `CdtTrfTxInf` index; null for payment-information parties (debtor side). */
-      txIndex: z.number().int().nonnegative().nullable(),
+      /** 0-based `PmtInf` index. */
+      pmtInfIndex: z.number().int().nonnegative(),
+      /** 0-based `CdtTrfTxInf` index within its `PmtInf`. */
+      txIndex: z.number().int().nonnegative(),
+      /** `<pmtInfIndex>:<txIndex>`, unique in the file (the hosted run's `txId`). */
+      txId: z.string(),
+      endToEndId: z.string().nullable(),
+      /** red = any reject; amber = strip or warn only; green = no finding. */
+      status: PreflightStatusOut,
+      /** The PmtInf's parties (debtor side), then the transaction's own, in file order. */
       parties: z.array(
         z.object({
           role: z.string(),
           xpath: z.string(),
           form: z.enum(["structured", "hybrid", "unstructured"]),
-          /** false for a role no pack rule addresses (the initiating party). */
+          /** Always true: only parties a pack rule can address are listed. */
           evaluated: z.boolean(),
           findings: z.array(FindingOut),
         }),
@@ -181,6 +190,12 @@ export const PreflightOutput = z.object({
   summary: Counts.extend({
     transactions: z.number().int().nonnegative(),
     withFindings: z.number().int().nonnegative(),
+    /** Transactions per status. */
+    status: z.object({
+      red: z.number().int().nonnegative(),
+      amber: z.number().int().nonnegative(),
+      green: z.number().int().nonnegative(),
+    }),
   }),
 });
 export type PreflightOutput = z.infer<typeof PreflightOutput>;

@@ -57,8 +57,8 @@ message-version, severity and party-role schemas are the ones `@4x35/core` share
 | Tool | Input | Result |
 |---|---|---|
 | `list_packs` | none | The latest bundled version of each pack id (an older bundled version is not listed, but still resolves when named as `<id>@<version>`): its id and version, its `extends` chain, its sources (URL and retrieved date), `effective_from`, the message versions with their forms and `AdrLine` overflow, and the rule count |
-| `structure_address` | `lines` (1 to 4 strings), `countryHint?` (alpha-2), `packId` (`<id>` or `<id>@<version>`), `form` (`structured` or `hybrid`), `messageVersion` (`pain.001.001.03`, `.09` or `.12`) | The placed elements: each `element`, `index`, `value`, `provenance`, `confidence` (null here) and `placedFrom`. Also the findings (by stage: input, structuring, placement, rules), the rejected candidates, the detected country, `needsReview` and `checkedAgainst` |
-| `preflight_pain001` | `path` (a local file), `packId` | For each payment-information block and each transaction, every party's role, xpath, form and rule findings. Also per-transaction counts, a summary and `checkedAgainst` |
+| `structure_address` | `lines` (1 to 4 strings), `countryHint?` (alpha-2), `packId` (`<id>` or `<id>@<version>`), `form` (`structured` or `hybrid`), `messageVersion` (`pain.001.001.03`, `.09` or `.12`) | The placed elements: each `element`, `index`, `value`, `provenance`, `confidence` (the M2-15 confidence-table score from core: an ordinal score between 0 and 1, not an accuracy) and `placedFrom`. Also the findings (by stage: input, structuring, placement, rules), the rejected candidates, the detected country, `needsReview` and `checkedAgainst` |
+| `preflight_pain001` | `path` (a local file), `packId` | For each transaction (`CdtTrfTxInf`): its `txId`, `endToEndId`, `status` (red, amber, green) and counts, and every party it involves (its payment-information block's debtor side, then its own) with role, xpath, form and rule findings. Also a summary and `checkedAgainst`. See [Pre-flight output](#pre-flight-output) |
 | `explain_rule` | `packId`, `ruleId` | The rule in our own words (`note`), what it checks, its severity, parties and condition, and the source it cites: title, URL, document version and retrieved date |
 
 These rules hold for every tool:
@@ -81,6 +81,30 @@ A failure that you can act on, such as an unknown pack or rule, an unreadable or
 `isError: true` and the text `{"error":{"code":"…","message":"…"}}`. For malformed input, the SDK
 returns an MCP error (`-32602`) that lists each zod issue with its path. The server stays up after
 both kinds of error.
+
+### Pre-flight output
+
+`preflight_pain001` runs core `runPreflight` (M2-21), the same composition as the hosted
+pre-flight, on the file's parties and transactions (read by `preflightPartiesOf` and
+`preflightTransactionsOf` from `@4x35/formats`). It has no master list, so no party is linked and it
+reports only the "before" side: the file as it is. For the same file and pack, its findings are the
+hosted run's "before" findings. The payment context per party is the core one: service level,
+currency, debtor and creditor country, the debtor agent's country (from its BIC, else the debtor
+account) and, for an agent, whether it has a BIC.
+
+Changed on 2 Dec 2026 (BL-01 7308693891); the tool names, input and error codes are unchanged:
+
+- `transactions` holds one entry per `CdtTrfTxInf`. `pmtInfIndex` and `txIndex` are never null now.
+  The pseudo-transaction with `txIndex: null` for the debtor side is gone: the payment-information
+  block's parties (debtor, debtor agent, ultimate debtor) are listed under each of its transactions,
+  so their findings count once per transaction, as in the hosted run.
+- New per transaction: `txId` (`<pmtInfIndex>:<txIndex>`), `endToEndId`, `status` (red = any
+  `reject`; amber = `strip` or `warn` only; green = no finding).
+- New in `summary`: `status` with the number of transactions per status.
+- The initiating party is no longer listed: no pack rule addresses it. `evaluated` stays in the
+  output for compatibility and is always `true`.
+- Agent rules that depend on the debtor agent's country or on a BIC now apply, as they do in the
+  hosted run.
 
 ## Rule packs
 

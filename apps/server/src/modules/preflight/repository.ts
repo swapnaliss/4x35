@@ -5,20 +5,24 @@
 // text, and the pre-flight audit events.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import {
-  type AddressForm,
-  type AppliedField,
-  type MessageVersion,
-  type PreflightLink,
-  type PreflightParty,
-  type PreflightTransaction,
-  type RecordLocation,
-  type RuleAddress,
-  STRUCTURED_ELEMENTS,
-  type StructuredElement,
+import type {
+  AddressForm,
+  AppliedField,
+  MessageVersion,
+  PreflightLink,
+  PreflightParty,
+  PreflightTransaction,
+  RecordLocation,
 } from "@4x35/core";
 import { type Executor, forWorkspace, type WorkspaceRepositories } from "@4x35/db";
-import { type Pain001Document, readPain001, XSD_FILES } from "@4x35/formats";
+import {
+  type Pain001Document,
+  partyIdByOffset,
+  preflightPartiesOf,
+  preflightTransactionsOf,
+  readPain001,
+  XSD_FILES,
+} from "@4x35/formats";
 import { type AuditData, recordAudit } from "../../audit/record.js";
 import type { Actor } from "../../workspaces/caller.js";
 
@@ -66,20 +70,6 @@ export function readPaymentFile(bytes: Uint8Array): Pain001Document | null {
   return read.ok ? read.document : null;
 }
 
-const STRUCTURED: ReadonlySet<string> = new Set(STRUCTURED_ELEMENTS);
-
-/** A party's address exactly as the file holds it (each `PstlAdr` child under its element). */
-export function fileAddress(p: Pain001Document["parties"][number]): RuleAddress {
-  const fields: Partial<Record<StructuredElement, string>> = {};
-  const adrLine: string[] = [];
-  p.lineElements.forEach((element, i) => {
-    const value = p.originalLines[i] ?? "";
-    if (element === "AdrLine") adrLine.push(value);
-    else if (STRUCTURED.has(element)) fields[element as StructuredElement] = value;
-  });
-  return { ...(p.name ? { name: p.name } : {}), fields, adrLine };
-}
-
 /** What a run needs besides the pack: the file, its parties and transactions, and the links. */
 export interface LoadedInput {
   readonly doc: Pain001Document;
@@ -112,31 +102,12 @@ export async function loadInput(
     if (loc.kind === "xml") byStart.set(loc.byteStart, r.id);
   }
   const fileParty = new Map<string, Pain001Document["parties"][number]>();
-  const parties: PreflightParty[] = doc.parties.map((p) => {
-    const id = byStart.get(p.location.byteStart) ?? `byte-${p.location.byteStart}`;
+  const parties = preflightPartiesOf(doc, (p) => {
+    const id = byStart.get(p.location.byteStart) ?? partyIdByOffset(p);
     fileParty.set(id, p);
-    return {
-      id,
-      order: p.location.byteStart,
-      role: p.partyRole,
-      pmtInfIndex: p.location.pmtInfIndex,
-      txIndex: p.location.txIndex,
-      name: p.name,
-      address: fileAddress(p),
-      bic: p.account.bic,
-    };
+    return id;
   });
-  const transactions: PreflightTransaction[] = doc.transactions.map((t) => ({
-    pmtInfIndex: t.pmtInfIndex,
-    txIndex: t.txIndex,
-    endToEndId: t.endToEndId,
-    amount: t.amount,
-    currency: t.currency,
-    serviceLevel: t.serviceLevel,
-    debtorAgentBic: t.debtorAgentBic,
-    debtorAccountCountry: t.debtorAccountCountry,
-    creditorAccountCountry: t.creditorAccountCountry,
-  }));
+  const transactions = preflightTransactionsOf(doc);
 
   const run = await repos.linkRuns.latestByBatch(batchId);
   if (!run) return { doc, parties, transactions, links: [], fileParty, linkRun: null };
