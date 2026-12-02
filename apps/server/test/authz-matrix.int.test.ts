@@ -39,6 +39,7 @@ import {
   testApp,
 } from "./identity-support.js";
 import { seedLinkFixture, seedOpenLink } from "./link-support.js";
+import { seedPreflightRun } from "./preflight-support.js";
 import { seedReviewBatch } from "./review-support.js";
 import { csvForm, syntheticCsv, uploadAndProcess } from "./slice-support.js";
 import { urlFor } from "./support.js";
@@ -58,6 +59,10 @@ const REVIEW_ROUTES: readonly string[] = [
 const LINKS_GET = "GET /api/v1/workspaces/{id}/batches/{batchId}/links";
 const LINKS_POST = "POST /api/v1/workspaces/{id}/batches/{batchId}/links";
 const LINK_RESOLVE = "POST /api/v1/workspaces/{id}/links/{linkId}/resolve";
+// Pre-flight (M2-21): a fresh parsed payment file per request; the run route needs a finished run.
+const PREFLIGHT_POST = "POST /api/v1/workspaces/{id}/batches/{batchId}/preflight";
+const PREFLIGHT_LIST = "GET /api/v1/workspaces/{id}/batches/{batchId}/preflight-runs";
+const PREFLIGHT_RUN = "GET /api/v1/workspaces/{id}/preflight-runs/{runId}";
 const CALLERS: readonly Caller[] = ["anonymous", "other workspace owner", "reviewer", "owner"];
 
 /** Every route the app serves: the OpenAPI document and Hono's route table (plain app.get too). */
@@ -158,6 +163,10 @@ describe.skipIf(!hasDatabase)("authz matrix (M1-03, real Postgres)", () => {
       const f = await seedLinkFixture(t.db, { workspaceId: w.id, userId: w.owner.id });
       path = path.replace("{batchId}", f.paymentBatchId);
       if (key === LINKS_POST) body = { masterBatchId: f.masterBatchId };
+    } else if (key === PREFLIGHT_POST || key === PREFLIGHT_LIST || key === PREFLIGHT_RUN) {
+      const f = await seedPreflightRun(t.db, { workspaceId: w.id, userId: w.owner.id });
+      path = path.replace("{batchId}", f.paymentBatchId).replace("{runId}", f.runId);
+      if (key === PREFLIGHT_POST) body = { packId: "zkb", packVersion: "1.1.0" };
     } else if (key === LINK_RESOLVE) {
       const f = await seedOpenLink(t.db, { workspaceId: w.id, userId: w.owner.id });
       path = path.replace("{linkId}", f.ambiguousLinkId);
@@ -278,6 +287,13 @@ describe.skipIf(!hasDatabase)("authz matrix (M1-03, real Postgres)", () => {
       ),
       links: await q(
         "select l.id, l.resolution, l.master_record_id from payment_file_links l join batches b on b.id = l.payment_batch_id where b.workspace_id = $1 order by l.id",
+      ),
+      // Pre-flight (M2-21): B's pre-flight jobs and runs.
+      preflightJobs: await q(
+        "select j.id, j.status from preflight_jobs j join batches b on b.id = j.batch_id where b.workspace_id = $1 order by j.id",
+      ),
+      preflightRuns: await q(
+        "select r.id from preflight_runs r join batches b on b.id = r.batch_id where b.workspace_id = $1 order by r.id",
       ),
       // Review (M2-17): B's decisions.
       decisions: await q(

@@ -92,6 +92,29 @@ export interface TextRange {
   readonly byteEnd: number;
 }
 
+/**
+ * One `CdtTrfTxInf` (M2-21): what pre-flight needs beside the parties. Account countries are the
+ * first two letters of an IBAN (never the IBAN itself); BICs are the agents' `BIC`/`BICFI`.
+ */
+export interface Pain001Transaction {
+  /** 0-based. */
+  readonly pmtInfIndex: number;
+  /** 0-based within its PmtInf. */
+  readonly txIndex: number;
+  readonly endToEndId: string | null;
+  /** `InstdAmt` (or `EqvtAmt/Amt`) text as the file has it. */
+  readonly amount: string | null;
+  readonly currency: string | null;
+  /** `SvcLvl/Cd` (or `Prtry`): the transaction's, else its PmtInf's. */
+  readonly serviceLevel: string | null;
+  readonly debtorAgentBic: string | null;
+  readonly creditorAgentBic: string | null;
+  /** Country of the debtor's IBAN, else null. */
+  readonly debtorAccountCountry: string | null;
+  /** Country of the creditor's IBAN, else null. */
+  readonly creditorAccountCountry: string | null;
+}
+
 export interface Pain001Document {
   readonly version: MessageVersion;
   readonly msgId: TextRange | null;
@@ -100,6 +123,8 @@ export interface Pain001Document {
   /** The first line break in the file. */
   readonly eol: "crlf" | "lf" | "cr" | null;
   readonly parties: readonly Pain001Party[];
+  /** Every `CdtTrfTxInf` in document order (M2-21), whether or not its parties have an address. */
+  readonly transactions: readonly Pain001Transaction[];
 }
 
 export type Pain001ReadResult =
@@ -136,6 +161,9 @@ interface TxDraft {
   index: number;
   serviceLevel: string | null;
   currency: string | null;
+  endToEndId: string | null;
+  amount: string | null;
+  creditorAgentBic: string | null;
   creditorCountry: string | null;
   account: AccountDraft;
 }
@@ -144,6 +172,7 @@ interface PmtInfDraft {
   index: number;
   serviceLevel: string | null;
   debtorCountry: string | null;
+  debtorAgentBic: string | null;
   account: AccountDraft;
   txs: TxDraft[];
 }
@@ -282,6 +311,7 @@ function readOrThrow(bytes: Uint8Array): Pain001Document {
           index: pmtInfs.length,
           serviceLevel: null,
           debtorCountry: null,
+          debtorAgentBic: null,
           account: { iban: null, other: null },
           txs: [],
         };
@@ -292,6 +322,9 @@ function readOrThrow(bytes: Uint8Array): Pain001Document {
           index: pmtInf.txs.length,
           serviceLevel: null,
           currency: null,
+          endToEndId: null,
+          amount: null,
+          creditorAgentBic: null,
           creditorCountry: null,
           account: { iban: null, other: null },
         };
@@ -404,6 +437,9 @@ function readOrThrow(bytes: Uint8Array): Pain001Document {
         if (depth === party.depth + 1 && (local === "BIC" || local === "BICFI")) party.bic = value;
         if (depth === party.depth) {
           if (party.adr !== null) parties.push(party);
+          if (party.role === "debtor_agent" && party.pmtInf)
+            party.pmtInf.debtorAgentBic = party.bic;
+          if (party.role === "creditor_agent" && party.tx) party.tx.creditorAgentBic = party.bic;
           if (party.adr?.ctry !== undefined && party.adr.ctry !== null) {
             if (party.role === "debtor" && party.pmtInf)
               party.pmtInf.debtorCountry = country(party.adr.ctry);
@@ -427,8 +463,12 @@ function readOrThrow(bytes: Uint8Array): Pain001Document {
             r === "PmtInf/CdtTrfTxInf/PmtTpInf/SvcLvl/Prtry"
           )
             t.serviceLevel ??= value;
-          else if (r === "PmtInf/CdtTrfTxInf/Amt/InstdAmt") t.currency = el.attributes.Ccy ?? null;
+          else if (r === "PmtInf/CdtTrfTxInf/Amt/InstdAmt") {
+            t.currency = el.attributes.Ccy ?? null;
+            t.amount = value;
+          } else if (r === "PmtInf/CdtTrfTxInf/Amt/EqvtAmt/Amt") t.amount ??= value;
           else if (r === "PmtInf/CdtTrfTxInf/Amt/EqvtAmt/CcyOfTrf") t.currency = value;
+          else if (r === "PmtInf/CdtTrfTxInf/PmtId/EndToEndId") t.endToEndId = value;
           else if (r === "PmtInf/CdtTrfTxInf/CdtrAcct/Id/IBAN") t.account.iban = value;
           else if (r === "PmtInf/CdtTrfTxInf/CdtrAcct/Id/Othr/Id") t.account.other = value;
           else if (r === "PmtInf/CdtTrfTxInf") tx = null;
@@ -494,5 +534,18 @@ function readOrThrow(bytes: Uint8Array): Pain001Document {
     };
   });
   out.sort((x, y) => x.location.byteStart - y.location.byteStart);
-  return { version, msgId, signed, eol: eolOf(text), parties: out };
+  const ibanCountry = (iban: string | null) => (iban === null ? null : country(iban.slice(0, 2)));
+  const transactions: Pain001Transaction[] = allTxs.map(({ p, t }) => ({
+    pmtInfIndex: p.index,
+    txIndex: t.index,
+    endToEndId: t.endToEndId,
+    amount: t.amount,
+    currency: t.currency,
+    serviceLevel: svc(p, t),
+    debtorAgentBic: p.debtorAgentBic,
+    creditorAgentBic: t.creditorAgentBic,
+    debtorAccountCountry: ibanCountry(p.account.iban),
+    creditorAccountCountry: ibanCountry(t.account.iban),
+  }));
+  return { version, msgId, signed, eol: eolOf(text), parties: out, transactions };
 }

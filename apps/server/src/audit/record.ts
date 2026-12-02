@@ -38,10 +38,17 @@ export const AUDIT_ACTIONS = [
   // resolved an ambiguous or unmatched party (a master record, or keep the original address).
   "links.requested",
   "link.resolved",
+  // Pre-flight (M2-21): a pre-flight of a payment file against one pack version was asked for.
+  "preflight.requested",
 ] as const;
 /** Actions the server takes itself, with actor kind `system` and no actor id (M2-23). */
 // M2-20: `payment_file.linked` (the PaymentFileLinked event) when every chunk of a link run is written.
-export const SYSTEM_AUDIT_ACTIONS = ["batch.purged", "payment_file.linked"] as const;
+// M2-21: `preflight.completed` (the PreflightCompleted event) when a pre-flight run is written.
+export const SYSTEM_AUDIT_ACTIONS = [
+  "batch.purged",
+  "payment_file.linked",
+  "preflight.completed",
+] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number] | (typeof SYSTEM_AUDIT_ACTIONS)[number];
 
 /** Data hashed into `data_hash`: plain JSON of ids, codes, counts and hashes, never content. */

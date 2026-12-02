@@ -33,6 +33,10 @@ export interface ProgressPanelProps {
   badgeLabel?: string;
   /** The badge to show instead of the one the state implies (e.g. `review` for a finished batch whose records need review; M1-07). */
   badge?: Status;
+  /** M2-21: name the step without "Step n of m" (a chunked job has no fixed step count). */
+  unnumbered?: boolean;
+  /** M2-21: the done / total line in words (e.g. "1 of 3 transactions"), already translated. */
+  counter?: string;
   className?: string;
 }
 
@@ -54,6 +58,8 @@ export function ProgressPanel({
   headingLevel = 3,
   badge: badgeOverride,
   badgeLabel,
+  unnumbered,
+  counter,
   className,
 }: ProgressPanelProps) {
   const t = useT();
@@ -64,8 +70,9 @@ export function ProgressPanel({
   const badge: Status =
     badgeOverride ?? (state === "completed" ? "pass" : state === "failed" ? "fail" : "running");
   // "Counting rows" only while work runs; a finished or stopped step is named with its number.
-  const stepText =
-    known || state === "failed" || state === "completed"
+  const stepText = unnumbered
+    ? step.name
+    : known || state === "failed" || state === "completed"
       ? t("components.progressPanel.step", {
           current: step.current,
           steps: step.steps,
@@ -108,10 +115,11 @@ export function ProgressPanel({
           <span className="text-fg">{stepText}</span>
           {known && (
             <span className="tabular font-code text-fg">
-              {t("components.progressPanel.counter", {
-                done: nf.format(done),
-                total: nf.format(total),
-              })}
+              {counter ??
+                t("components.progressPanel.counter", {
+                  done: nf.format(done),
+                  total: nf.format(total),
+                })}
             </span>
           )}
         </p>

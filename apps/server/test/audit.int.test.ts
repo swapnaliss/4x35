@@ -25,6 +25,7 @@ import {
   testApp,
 } from "./identity-support.js";
 import { runLinkJobs, seedLinkFixture } from "./link-support.js";
+import { seedPreflightRun } from "./preflight-support.js";
 import { seedReviewBatch } from "./review-support.js";
 import { csvForm, syntheticCsv, uploadAndProcess } from "./slice-support.js";
 import { urlFor } from "./support.js";
@@ -372,6 +373,19 @@ describe.skipIf(!hasDatabase)("audit events (M1-08, real Postgres)", () => {
     });
     expect(resolved).toMatchObject({ actor_id: w.owner.id, actor_kind: "session" });
     expect(resolved?.subject).toBe(`link:${amb}`);
+
+    // Pre-flight (M2-21): a pre-flight asked for is one row (ids and counts only).
+    const pf = await seedPreflightRun(t.db, { workspaceId: w.id, userId: w.owner.id });
+    const preflight = await expectOne("preflight.requested", async () => {
+      const res = await call(
+        app,
+        `/api/v1/workspaces/${w.id}/batches/${pf.paymentBatchId}/preflight`,
+        { method: "POST", session: owner, body: { packId: "zkb", packVersion: "1.1.0" } },
+      );
+      expect(res.status).toBe(202);
+    });
+    expect(preflight).toMatchObject({ actor_id: w.owner.id, actor_kind: "session" });
+    expect(preflight?.subject).toBe(`batch:${pf.paymentBatchId}`);
 
     expect(Object.keys(seen).sort()).toEqual([...AUDIT_ACTIONS].sort());
     console.log(

@@ -600,3 +600,12 @@ Claude Code implements the code and tests from the spec's tasks; Kiro wrote the 
 
 The screen spec (`docs/design/screens/review-queue.md`, "M2-18 scope" and the sections it changed) was written by the `ux-designer` agent, not Kiro.
 **M2-18 total: 4.08 credits** (490.43 → 494.51; a pool delta that may include a concurrent worker, BL-01 7183592046).
+
+### M2-21 · preflight spec
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-02 | M2-21 | Spec | One headless `--mode spec` turn (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`, sub-agent `feature-requirements-first-workflow`) created `.kiro/specs/preflight/` from the ticket (its 8 AC verbatim in a traceability table), the screen spec, the architecture, ADRs 0006/0008/0009/0010/0022, the `payment-file-link`, `ingest-pain001`, `health-report`, `packs-nordic` and `packs-continental` specs and the code it builds on (`place`, `evaluate`, `isApplicable`, the pain.001 reader/render/splice/xsd, `batch-pack.ts`, the linking module). The prompt supplied the decisions: the repo's `/api/v1/workspaces/{id}/…` paths and status codes, pure `buildAfter`/`runPreflight`, the transaction's parties and rule context, F1–F3 at 1,000 runs each with a planted bug, the chunked idempotent `preflight.run` job and its completion transaction, migration 0012, the screen and the out-of-scope list. Output: EARS `requirements.md` (17 requirements, AC traceability), `design.md` (interfaces, job flow, migration, API contracts, authz rows, screen, F1–F3 with planted bugs, test plan, the M2-22/M2-26/M3-08 handoff), `tasks.md` (14 groups, dependency graph), `.config.kiro`; all passed `validate_spec_format`. Kiro flagged four open points (MT101 wording, the 500-transaction fixture, `chunk_results` size, the property run-count constant) and the `preflight.requested` audit event. The spec was written after the core and server code were already on the branch (the worker ran Kiro late), so its tasks mark those parts "verify" | CLI 3.8.x | not read (the worker was paused before reading `/usage` after the turn) | 490.43 (read at resume; 458.71 was the last logged balance, so the 31.72 delta includes concurrent workers) |
+
+Claude Code implements the code and tests from the spec's tasks (the screen, `apps/web/e2e/preflight.spec.ts`
+and the ui-review were built from tasks 10 and 12 after the resume); Kiro wrote the spec (it touched no other file).

@@ -250,20 +250,30 @@ export function BeforeAfterBand({
   );
 }
 
-function Group({
+export function Group({
   title,
   caption,
   total,
   totalTestId,
   bar,
+  barColours,
+  totalLabel,
+  footer,
   className,
   children,
 }: {
   title: string;
-  caption: string;
+  /** M2-21: a node, so pre-flight can set `<pack>@<version>` in mono. */
+  caption: ReactNode;
   total: number;
   totalTestId?: string;
   bar?: [number, number, number];
+  /** M2-21: the bar's three segment colours (default pass, fail, running). */
+  barColours?: [string, string, string];
+  /** M2-21: the total line, already translated (default "{{total}} records"). */
+  totalLabel?: string;
+  /** M2-21: a line under the total (pre-flight's schema check of the corrected file). */
+  footer?: ReactNode;
   className?: string;
   children: ReactNode;
 }) {
@@ -272,18 +282,19 @@ function Group({
     <section className={cn("rounded-panel border border-line bg-panel p-4", className)}>
       <h3 className="text-body font-semibold">{title}</h3>
       <p className="text-dense text-fg-muted">{caption}</p>
-      {bar ? <Bar parts={bar} /> : null}
+      {bar ? <Bar parts={bar} {...(barColours ? { colours: barColours } : {})} /> : null}
       <dl className="mt-3 flex flex-col gap-1">{children}</dl>
       <p className="mt-2 border-t border-line pt-2 text-dense text-fg-muted">
         <span data-testid={totalTestId}>
-          {t("healthReport.band.total", { total: formatNumber(total) })}
+          {totalLabel ?? t("healthReport.band.total", { total: formatNumber(total) })}
         </span>
       </p>
+      {footer ? <div className="mt-2 border-t border-line pt-2">{footer}</div> : null}
     </section>
   );
 }
 
-function Row({ badge, children }: { badge: ReactNode; children: ReactNode }) {
+export function Row({ badge, children }: { badge: ReactNode; children: ReactNode }) {
   return (
     <div className="flex min-h-target items-center justify-between gap-3 lg:min-h-7">
       <dt>{badge}</dt>
@@ -293,10 +304,15 @@ function Row({ badge, children }: { badge: ReactNode; children: ReactNode }) {
 }
 
 /** Decorative stacked bar: pass, fail, running. The numbers beside it are the data. */
-function Bar({ parts }: { parts: [number, number, number] }) {
+export function Bar({
+  parts,
+  colours = ["bg-st-pass-line", "bg-st-fail-line", "bg-st-running-line"],
+}: {
+  parts: [number, number, number];
+  colours?: [string, string, string];
+}) {
   const sum = parts.reduce((a, b) => a + b, 0);
   if (sum === 0) return null;
-  const colours = ["bg-st-pass-line", "bg-st-fail-line", "bg-st-running-line"];
   return (
     <div aria-hidden="true" className="mt-3 flex h-2 w-full gap-0.5 overflow-hidden rounded-chip">
       {parts.map((n, i) =>
@@ -313,7 +329,7 @@ function Bar({ parts }: { parts: [number, number, number] }) {
   );
 }
 
-function Arrow() {
+export function Arrow() {
   return (
     <div aria-hidden="true" className="flex items-center justify-center text-fg-muted">
       <svg

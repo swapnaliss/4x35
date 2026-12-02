@@ -2901,6 +2901,627 @@
         },
         "required": ["recordId", "name", "maskedAccount", "recordStatus", "proposedLines"]
       },
+      "PreflightJob": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pack": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "ref": {
+                "type": "string"
+              }
+            },
+            "required": ["id", "version", "ref"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["queued", "done", "failed"]
+          },
+          "transactions": {
+            "type": "integer"
+          },
+          "transactionsDone": {
+            "type": "integer"
+          },
+          "chunks": {
+            "type": "integer"
+          },
+          "chunksDone": {
+            "type": "integer"
+          },
+          "runId": {
+            "type": ["string", "null"],
+            "format": "uuid"
+          },
+          "failureReason": {
+            "type": ["string", "null"]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "finishedAt": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": [
+          "id",
+          "pack",
+          "status",
+          "transactions",
+          "transactionsDone",
+          "chunks",
+          "chunksDone",
+          "runId",
+          "failureReason",
+          "createdAt",
+          "finishedAt"
+        ]
+      },
+      "PreflightOverview": {
+        "type": "object",
+        "properties": {
+          "batch": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "fileName": {
+                "type": ["string", "null"]
+              },
+              "format": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "messageVersion": {
+                "type": ["string", "null"]
+              },
+              "signed": {
+                "type": "boolean"
+              },
+              "transactions": {
+                "type": "integer"
+              },
+              "parties": {
+                "type": "integer"
+              },
+              "packRef": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "fileName",
+              "format",
+              "status",
+              "messageVersion",
+              "signed",
+              "transactions",
+              "parties",
+              "packRef"
+            ]
+          },
+          "packs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PreflightPack"
+            }
+          },
+          "job": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PreflightJob"
+              },
+              {
+                "type": ["object", "null"]
+              }
+            ]
+          },
+          "runs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PreflightRunSummary"
+            }
+          }
+        },
+        "required": ["batch", "packs", "job", "runs"]
+      },
+      "PreflightPack": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "effectiveFrom": {
+            "type": ["string", "null"]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "retrieved": {
+                  "type": "string"
+                }
+              },
+              "required": ["title", "url", "retrieved"]
+            }
+          }
+        },
+        "required": ["id", "version", "ref", "title", "effectiveFrom", "sources"]
+      },
+      "PreflightRunSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pack": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "ref": {
+                "type": "string"
+              }
+            },
+            "required": ["id", "version", "ref"]
+          },
+          "at": {
+            "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/PreflightSummary"
+          }
+        },
+        "required": ["id", "pack", "at", "summary"]
+      },
+      "PreflightSummary": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pack": {
+            "type": "string"
+          },
+          "messageVersion": {
+            "type": "string"
+          },
+          "signed": {
+            "type": "boolean"
+          },
+          "afterBuilt": {
+            "type": "boolean"
+          },
+          "transactions": {
+            "type": "integer"
+          },
+          "before": {
+            "type": "object",
+            "properties": {
+              "red": {
+                "type": "integer"
+              },
+              "amber": {
+                "type": "integer"
+              },
+              "green": {
+                "type": "integer"
+              }
+            },
+            "required": ["red", "amber", "green"]
+          },
+          "after": {
+            "type": "object",
+            "properties": {
+              "red": {
+                "type": "integer"
+              },
+              "amber": {
+                "type": "integer"
+              },
+              "green": {
+                "type": "integer"
+              }
+            },
+            "required": ["red", "amber", "green"]
+          },
+          "fixed": {
+            "type": "integer"
+          },
+          "remaining": {
+            "type": "integer"
+          },
+          "appliedParties": {
+            "type": "integer"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "type": ["string", "null"],
+                "format": "uuid"
+              },
+              "masterBatchId": {
+                "type": ["string", "null"],
+                "format": "uuid"
+              },
+              "matched": {
+                "type": "integer"
+              },
+              "ambiguous": {
+                "type": "integer"
+              },
+              "none": {
+                "type": "integer"
+              },
+              "open": {
+                "type": "integer"
+              }
+            },
+            "required": ["runId", "masterBatchId", "matched", "ambiguous", "none", "open"]
+          },
+          "xsd": {
+            "type": "object",
+            "properties": {
+              "checked": {
+                "type": "boolean"
+              },
+              "valid": {
+                "type": ["boolean", "null"]
+              },
+              "findings": {
+                "type": "integer"
+              }
+            },
+            "required": ["checked", "valid", "findings"]
+          },
+          "requestedBy": {
+            "type": ["string", "null"],
+            "format": "uuid"
+          },
+          "startedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobId",
+          "pack",
+          "messageVersion",
+          "signed",
+          "afterBuilt",
+          "transactions",
+          "before",
+          "after",
+          "fixed",
+          "remaining",
+          "appliedParties",
+          "links",
+          "xsd",
+          "requestedBy",
+          "startedAt"
+        ]
+      },
+      "PreflightResults": {
+        "type": "object",
+        "properties": {
+          "transactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PreflightTransaction"
+            }
+          },
+          "parties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": ["string", "null"]
+                },
+                "country": {
+                  "type": ["string", "null"]
+                },
+                "beforeXml": {
+                  "type": "string"
+                },
+                "afterXml": {
+                  "type": ["string", "null"]
+                }
+              },
+              "required": ["role", "name", "country", "beforeXml", "afterXml"]
+            }
+          },
+          "xsd": {
+            "type": "object",
+            "properties": {
+              "checked": {
+                "type": "boolean"
+              },
+              "valid": {
+                "type": ["boolean", "null"]
+              },
+              "findings": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "enum": ["reject", "warn"]
+                    },
+                    "detail": {
+                      "type": ["string", "null"]
+                    },
+                    "partyId": {
+                      "type": ["string", "null"]
+                    }
+                  },
+                  "required": ["code", "severity", "detail", "partyId"]
+                }
+              }
+            },
+            "required": ["checked", "valid", "findings"]
+          }
+        },
+        "required": ["transactions", "parties", "xsd"]
+      },
+      "PreflightTransaction": {
+        "type": "object",
+        "properties": {
+          "txId": {
+            "type": "string"
+          },
+          "pmtInfIndex": {
+            "type": "integer"
+          },
+          "txIndex": {
+            "type": "integer"
+          },
+          "endToEndId": {
+            "type": ["string", "null"]
+          },
+          "amount": {
+            "type": ["string", "null"]
+          },
+          "currency": {
+            "type": ["string", "null"]
+          },
+          "before": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "partyId": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "ruleId": {
+                  "type": "string"
+                },
+                "check": {
+                  "type": ["string", "null"]
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": ["reject", "strip", "warn"]
+                },
+                "messageKey": {
+                  "type": "string"
+                },
+                "params": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
+                },
+                "element": {
+                  "type": ["string", "null"]
+                },
+                "source": {
+                  "type": "string",
+                  "enum": ["rule", "placement"]
+                }
+              },
+              "required": [
+                "partyId",
+                "role",
+                "ruleId",
+                "check",
+                "severity",
+                "messageKey",
+                "params",
+                "element",
+                "source"
+              ]
+            }
+          },
+          "after": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "partyId": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "ruleId": {
+                  "type": "string"
+                },
+                "check": {
+                  "type": ["string", "null"]
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": ["reject", "strip", "warn"]
+                },
+                "messageKey": {
+                  "type": "string"
+                },
+                "params": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
+                },
+                "element": {
+                  "type": ["string", "null"]
+                },
+                "source": {
+                  "type": "string",
+                  "enum": ["rule", "placement"]
+                }
+              },
+              "required": [
+                "partyId",
+                "role",
+                "ruleId",
+                "check",
+                "severity",
+                "messageKey",
+                "params",
+                "element",
+                "source"
+              ]
+            }
+          },
+          "beforeStatus": {
+            "type": "string",
+            "enum": ["red", "amber", "green"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["red", "amber", "green"]
+          },
+          "parties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "partyId": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "link": {
+                  "type": "string",
+                  "enum": [
+                    "applied",
+                    "not_approved",
+                    "not_applied",
+                    "ambiguous",
+                    "none",
+                    "kept_original",
+                    "unlinked"
+                  ]
+                },
+                "masterRecordId": {
+                  "type": ["string", "null"]
+                },
+                "notAppliedReason": {
+                  "type": ["string", "null"]
+                },
+                "placed": {
+                  "type": ["array", "null"],
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "element": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["element", "value"]
+                  }
+                }
+              },
+              "required": [
+                "partyId",
+                "role",
+                "link",
+                "masterRecordId",
+                "notAppliedReason",
+                "placed"
+              ]
+            }
+          }
+        },
+        "required": [
+          "txId",
+          "pmtInfIndex",
+          "txIndex",
+          "endToEndId",
+          "amount",
+          "currency",
+          "before",
+          "after",
+          "beforeStatus",
+          "status",
+          "parties"
+        ]
+      },
       "DeadLetter": {
         "type": "object",
         "properties": {
@@ -5863,6 +6484,338 @@
           },
           "422": {
             "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{id}/batches/{batchId}/preflight": {
+      "post": {
+        "operationId": "startPreflight",
+        "summary": "Pre-flight a pain.001 payment file against one rule pack version",
+        "description": "Checks every transaction against the pack as uploaded (before) and with the approved or edited master-list addresses of linked parties applied (after), in the background. A queued job for the same batch and pack answers 200. Each run is a new, immutable row. Results say \"checked against <pack>@<version>\".",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "batchId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "packId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "packVersion": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": ["packId", "packVersion"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A pre-flight for this batch and pack is already queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "job": {
+                      "$ref": "#/components/schemas/PreflightJob"
+                    }
+                  },
+                  "required": ["job"]
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Pre-flight started; its chunk jobs are queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "job": {
+                      "$ref": "#/components/schemas/PreflightJob"
+                    }
+                  },
+                  "required": ["job"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Gone",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{id}/batches/{batchId}/preflight-runs": {
+      "get": {
+        "operationId": "listPreflightRuns",
+        "summary": "The payment file's facts, the packs on offer, the newest pre-flight job and its runs",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "batchId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Runs newest first; `job` is null before the first pre-flight",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreflightOverview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{id}/preflight-runs/{runId}": {
+      "get": {
+        "operationId": "getPreflightRun",
+        "summary": "One pre-flight run with its per-transaction results",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "runId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The run (immutable)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "run": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/PreflightRunSummary"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "batchId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "results": {
+                              "$ref": "#/components/schemas/PreflightResults"
+                            }
+                          },
+                          "required": ["batchId", "results"]
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["run"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {

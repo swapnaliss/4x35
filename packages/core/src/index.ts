@@ -20,6 +20,7 @@ export * from "./ingest/guard.js";
 export { CHUNK_SIZE, chunk } from "./jobs/chunk.js";
 export { type JsonValue, stableStringify } from "./json.js";
 export * from "./linking/index.js";
+export * from "./preflight/index.js";
 export {
   buildProposal,
   type Candidate,

@@ -248,3 +248,34 @@ describe("readPain001: versions, encodings and well-formedness", () => {
     );
   });
 });
+
+describe("transactions (M2-21)", () => {
+  const demo = (v: string) =>
+    new Uint8Array(
+      readFileSync(new URL(`../../../../data/demo/payroll.pain.001.001.${v}.xml`, import.meta.url)),
+    );
+
+  it("lists every CdtTrfTxInf with its EndToEndId, amount, agent BIC and account countries", () => {
+    for (const v of ["03", "09"]) {
+      const bytes = demo(v);
+      const read = readPain001(bytes);
+      if (!read.ok) throw new Error("demo file not read");
+      const text = utf8(bytes);
+      // Independent oracle: a plain text search per transaction block.
+      const blocks = [...text.matchAll(/<CdtTrfTxInf>([\s\S]*?)<\/CdtTrfTxInf>/g)].map((m) => m[1]);
+      expect(read.document.transactions).toHaveLength(blocks.length);
+      read.document.transactions.forEach((t, i) => {
+        const b = blocks[i] ?? "";
+        expect(t.pmtInfIndex).toBe(0);
+        expect(t.txIndex).toBe(i);
+        expect(t.endToEndId).toBe(/<EndToEndId>([^<]*)</.exec(b)?.[1]);
+        expect(t.amount).toBe(/<InstdAmt Ccy="[A-Z]{3}">([^<]*)</.exec(b)?.[1]);
+        expect(t.currency).toBe("EUR");
+        expect(t.debtorAgentBic).toBe("VLMRDEF1XXX");
+        expect(t.debtorAccountCountry).toBe("DE");
+        const iban = /<CdtrAcct>\s*<Id>\s*<IBAN>([A-Z]{2})/.exec(b)?.[1] ?? null;
+        expect(t.creditorAccountCountry).toBe(iban);
+      });
+    }
+  });
+});

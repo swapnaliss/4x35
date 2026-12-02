@@ -123,6 +123,13 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci
+      # M2-21: the pre-flight job validates the spliced after file against the pain.001 XSD (same
+      # cached, sha256-pinned fetch as landing-checks).
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: schemas/xsd/*.xsd
+          key: xsd-${{ hashFiles('schemas/xsd.lock.json') }}
+      - run: ./scripts/fetch-xsd.sh
       - run: npm run db:migrate
       - name: Second migrate applies nothing
         run: |
