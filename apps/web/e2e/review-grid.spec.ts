@@ -824,3 +824,143 @@ test("AC 1: a 500-record batch is cleared by keyboard only", async ({ page }) =>
   await expect(page.getByTestId("review-state-done")).toBeVisible({ timeout: 30_000 });
   expect(h.batch.status).toBe("reviewed");
 });
+
+/** A problem+json answer (test only) for a forced failure. */
+const problem = (status: number, reason: string, detail: string) => ({
+  status,
+  contentType: "application/problem+json",
+  body: JSON.stringify({
+    type: `https://4x35.dev/problems/${reason}`,
+    title: detail,
+    status,
+    detail,
+    instance: "trace-m2-18-e2e",
+  }),
+});
+
+test("Kiro review (R16.6, R17.7, R17.10, R18.8, R21.4): cancel, closed batch, decided row, chunk failure, row read failure", async ({
+  page,
+}) => {
+  test.setTimeout(600_000);
+  const s = await seed(page, `${RUN}k`);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const decisions: string[] = [];
+  page.on("request", (r) => {
+    if (r.method() === "POST" && r.url().endsWith("/decisions")) decisions.push(r.url());
+  });
+  const detailGlob = "**/api/v1/workspaces/*/records/*";
+
+  // R21.4: a failed row read shows an inline error with retry; original lines and actions stay.
+  await page.route(detailGlob, (route) =>
+    route.request().method() === "GET"
+      ? route.fulfill(problem(500, "internal", "The record could not be read."))
+      : route.fallback(),
+  );
+  await page.goto(reviewUrl(s, "?status=needs_review"));
+  await ready(page);
+  const first = dataRows(page).first();
+  const firstId = ((await first.getAttribute("data-testid")) ?? "").replace("review-row-", "");
+  await first.locator('[role="gridcell"]').nth(3).click();
+  await page.keyboard.press("Enter");
+  const region = page.getByTestId(`review-row-${firstId}-expanded`);
+  await expect(region.getByRole("button", { name: "Try again" })).toBeVisible({ timeout: 30_000 });
+  await expect(region.getByRole("heading", { name: "Original lines" })).toBeVisible();
+  await expect(region.getByTestId("review-unknown")).toBeVisible();
+  await page.unroute(detailGlob);
+  await region.getByRole("button", { name: "Try again" }).click();
+  await expect(region.getByRole("button", { name: "Try again" })).toHaveCount(0, {
+    timeout: 30_000,
+  });
+  await page.keyboard.press("Escape");
+
+  // R16.6: Esc cancels a pending second-`a` confirmation; nothing is sent.
+  const open = await allItems(page.request, s, "&status=needs_review");
+  let flagged: Item | undefined;
+  for (const it of open.slice(0, 40)) {
+    const d = (await (
+      await page.request.get(`/api/v1/workspaces/${s.ws}/records/${it.id}`)
+    ).json()) as { proposal: { fields: { provenance: { kind: string } }[] } | null };
+    if (
+      d.proposal?.fields.some((f) =>
+        ["dataset", "inferred", "external"].includes(f.provenance.kind),
+      )
+    ) {
+      flagged = it;
+      break;
+    }
+  }
+  expect(flagged, "a needs_review record with a dataset/inferred/external value").toBeDefined();
+  const f = flagged as Item;
+  await page.goto(reviewUrl(s, `?status=needs_review${f.country ? `&country=${f.country}` : ""}`));
+  await ready(page);
+  const fRow = page.getByTestId(`review-row-${f.id}`);
+  await fRow.scrollIntoViewIfNeeded();
+  await fRow.locator('[role="gridcell"]').nth(3).click();
+  await expect(fRow).toBeFocused();
+  const before = decisions.length;
+  await page.keyboard.press("a");
+  await expect(page.getByTestId(`review-confirm-${f.id}`)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId(`review-confirm-${f.id}`)).toHaveCount(0);
+  await expect(fRow).toHaveAttribute("data-status", "needs_review");
+  expect(decisions.length).toBe(before);
+
+  // R17.7: a 409 batch_not_in_review shows the message and rereads the batch health.
+  const decideGlob = "**/api/v1/workspaces/*/records/*/decisions";
+  await page.route(decideGlob, (route) =>
+    route.fulfill(problem(409, "batch_not_in_review", "The batch is not open for review.")),
+  );
+  let healthReads = 0;
+  page.on("request", (r) => {
+    if (r.method() === "GET" && r.url().endsWith("/health")) healthReads++;
+  });
+  await fRow.locator('[role="gridcell"]').nth(3).click();
+  await page.keyboard.press("u");
+  await expect(
+    page.getByText("The batch is not open for review any more, so nothing was changed."),
+  ).toBeVisible();
+  await expect.poll(() => healthReads, { timeout: 15_000 }).toBeGreaterThan(0);
+  await expect(fRow).toHaveAttribute("data-status", "needs_review");
+  await page.unroute(decideGlob);
+
+  // R17.10: `a` or `u` on a decided row sends nothing and says why.
+  await fRow.locator('[role="gridcell"]').nth(3).click();
+  await page.keyboard.press("u");
+  await expect(fRow).toHaveAttribute("data-status", "unknown", { timeout: 60_000 });
+  const sent = decisions.length;
+  await fRow.locator('[role="gridcell"]').nth(3).click();
+  await expect(fRow).toBeFocused();
+  await page.keyboard.press("a");
+  await page.keyboard.press("u");
+  await expect(page.getByTestId("review-live")).toContainText("is already decided");
+  await page.waitForTimeout(500);
+  expect(decisions.length).toBe(sent);
+
+  // R18.8: a chunk that fails as a whole keeps the results, shows the problem and retries the
+  // unsent records with the same Idempotency-Key.
+  await page.goto(reviewUrl(s));
+  await ready(page);
+  const auto = await allItems(page.request, s, "&status=auto_approvable");
+  expect(auto.length).toBeGreaterThan(0);
+  const bulkGlob = `**/api/v1/workspaces/*/batches/${s.batch}/bulk-approve`;
+  const keys: string[] = [];
+  await page.route(bulkGlob, (route) => {
+    keys.push(route.request().headers()["idempotency-key"] ?? "");
+    return keys.length === 1
+      ? route.fulfill(problem(503, "unavailable", "The service is busy. Try again."))
+      : route.continue();
+  });
+  await page.keyboard.press("Shift+A");
+  await expect(page.getByTestId("review-selected-count")).toHaveText(`Selected: ${auto.length}`);
+  await page.keyboard.press("Shift+Enter");
+  await page.getByTestId("review-bulk-confirm").click();
+  const results = page.getByRole("dialog", { name: "Bulk approve results" });
+  await expect(results.getByRole("alert")).toContainText(`Records not sent: ${auto.length}`);
+  await results.getByRole("button", { name: "Try the remaining records again" }).click();
+  await expect(page.getByTestId("review-bulk-result-ok")).toHaveText(String(auto.length), {
+    timeout: 60_000,
+  });
+  expect(keys).toHaveLength(2);
+  expect(keys[1]).toBe(keys[0]);
+  await page.unroute(bulkGlob);
+});
