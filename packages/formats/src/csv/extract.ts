@@ -16,6 +16,9 @@ export interface RecordSource {
 export const ADDRESS_COLUMNS = ["address1", "address2", "address3", "address4"] as const;
 export const NAME_COLUMN = "name";
 export const COUNTRY_COLUMN = "country";
+/** M2-20: the account columns linking reads (a master list's IBAN, or another account id). */
+export const IBAN_COLUMN = "iban";
+export const ACCOUNT_COLUMN = "account";
 /** Party role of a master-list record (the CSV names no role). */
 export const LIST_PARTY_ROLE = "party";
 
@@ -25,6 +28,10 @@ export interface CsvColumnMap {
   /** Address line columns in order. */
   readonly address: readonly string[];
   readonly country?: string;
+  /** M2-20: the IBAN column, copied to `location.account.iban` for linking. */
+  readonly iban?: string;
+  /** M2-20: another account id column, copied to `location.account.other`. */
+  readonly account?: string;
 }
 
 export interface ExtractedRecord {
@@ -36,6 +43,11 @@ export interface ExtractedRecord {
     readonly row: number;
     /** Headers of the non-empty address and country cells, in `originalLines` order. */
     readonly columns: readonly string[];
+    /**
+     * M2-20: the row's IBAN and account cells exactly as read, when the map names those columns
+     * (linking only; never an address line). Absent when neither column is mapped.
+     */
+    readonly account?: { readonly iban: string | null; readonly other: string | null };
   };
   readonly partyRole: string;
   readonly name: string | null;
@@ -53,8 +65,12 @@ export function defaultColumnMap(headers: readonly string[]): CsvColumnMap {
   };
   const name = header(NAME_COLUMN);
   const country = header(COUNTRY_COLUMN);
+  const iban = header(IBAN_COLUMN);
+  const account = header(ACCOUNT_COLUMN);
   return {
     ...(name === undefined ? {} : { name }),
+    ...(iban === undefined ? {} : { iban }),
+    ...(account === undefined ? {} : { account }),
     address: ADDRESS_COLUMNS.flatMap((a) => {
       const h = header(a);
       return h === undefined ? [] : [h];
@@ -75,6 +91,12 @@ export function extractRecords(
     .filter((c) => c.index >= 0);
   const nameIndex = columnMap.name === undefined ? -1 : at(columnMap.name);
   const countryIndex = columnMap.country === undefined ? -1 : at(columnMap.country);
+  const ibanIndex = columnMap.iban === undefined ? -1 : at(columnMap.iban);
+  const accountIndex = columnMap.account === undefined ? -1 : at(columnMap.account);
+  const cell = (row: { cells: readonly string[] }, i: number): string | null => {
+    const v = i >= 0 ? row.cells[i] : undefined;
+    return v === undefined || v.trim() === "" ? null : v;
+  };
   return table.rows
     .filter((row) => row.cells.some((c) => c.trim() !== ""))
     .map((row) => {
@@ -82,7 +104,15 @@ export function extractRecords(
       const countryCell = countryIndex >= 0 ? (row.cells[countryIndex] ?? "").trim() : "";
       const hint = /^[A-Za-z]{2}$/.test(countryCell) ? countryByAlpha2(countryCell) : undefined;
       return {
-        location: { kind: "cell", sheet, row: row.index, columns: used.map((c) => c.header) },
+        location: {
+          kind: "cell" as const,
+          sheet,
+          row: row.index,
+          columns: used.map((c) => c.header),
+          ...(ibanIndex >= 0 || accountIndex >= 0
+            ? { account: { iban: cell(row, ibanIndex), other: cell(row, accountIndex) } }
+            : {}),
+        },
         partyRole: LIST_PARTY_ROLE,
         name: nameIndex >= 0 ? (row.cells[nameIndex] ?? null) : null,
         originalLines: used.map((c) => row.cells[c.index] ?? ""),

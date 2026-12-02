@@ -24,6 +24,7 @@ import {
   sessionFor,
   testApp,
 } from "./identity-support.js";
+import { runLinkJobs, seedLinkFixture } from "./link-support.js";
 import { seedReviewBatch } from "./review-support.js";
 import { csvForm, syntheticCsv, uploadAndProcess } from "./slice-support.js";
 import { urlFor } from "./support.js";
@@ -343,6 +344,35 @@ describe.skipIf(!hasDatabase)("audit events (M1-08, real Postgres)", () => {
     });
     expect(bulk?.subject).toBe(`batch:${reviewBatch.batchId}`);
 
+    // Linking (M2-20): a link run asked for, then a person resolves the ambiguous party; each one row.
+    const lf = await seedLinkFixture(t.db, { workspaceId: w.id, userId: w.owner.id });
+    const requested = await expectOne("links.requested", async () => {
+      const res = await call(app, `/api/v1/workspaces/${w.id}/batches/${lf.paymentBatchId}/links`, {
+        method: "POST",
+        session: owner,
+        body: { masterBatchId: lf.masterBatchId },
+      });
+      expect(res.status).toBe(202);
+    });
+    expect(requested?.subject).toBe(`batch:${lf.paymentBatchId}`);
+    await runLinkJobs(t.db, lf.paymentBatchId);
+    const amb = (
+      await t.pool.query(
+        "select id from payment_file_links where payment_batch_id = $1 and status = 'ambiguous'",
+        [lf.paymentBatchId],
+      )
+    ).rows[0]?.id as string;
+    const resolved = await expectOne("link.resolved", async () => {
+      const res = await call(app, `/api/v1/workspaces/${w.id}/links/${amb}/resolve`, {
+        method: "POST",
+        session: owner,
+        body: { masterRecordId: null },
+      });
+      expect(res.status).toBe(200);
+    });
+    expect(resolved).toMatchObject({ actor_id: w.owner.id, actor_kind: "session" });
+    expect(resolved?.subject).toBe(`link:${amb}`);
+
     expect(Object.keys(seen).sort()).toEqual([...AUDIT_ACTIONS].sort());
     console.log(
       `AC 5: one row each for ${Object.keys(seen).length} actions: ${Object.keys(seen).join(", ")}`,
@@ -390,7 +420,7 @@ describe.skipIf(!hasDatabase)("audit events (M1-08, real Postgres)", () => {
     }
     for (const r of rows) {
       expect(r.subject).toMatch(
-        /^((user|invite|reset|batch|record|export|workspace|token):[0-9a-f-]{36}|login)$/,
+        /^((user|invite|reset|batch|record|export|workspace|token|link):[0-9a-f-]{36}|login)$/,
       );
       expect(r.data_hash).toMatch(/^[0-9a-f]{64}$/);
     }

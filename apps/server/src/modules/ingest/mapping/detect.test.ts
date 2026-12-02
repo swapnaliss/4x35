@@ -100,6 +100,8 @@ describe("detection on the M2-05 fixtures", () => {
       name: "Firmenname",
       address: ["Straße", "Hausnummer", "PLZ", "Ort", "Bundesland"],
       country: "Land",
+      // M2-20: the IBAN column reaches `location.account` for linking (never an address line).
+      iban: "IBAN",
     });
   });
 

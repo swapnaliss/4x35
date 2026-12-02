@@ -48,7 +48,8 @@ export default defineConfig({
     },
     {
       name: "app",
-      testMatch: /(thin-slice.*|public-pages|accuracy|column-mapping|health-report)\.spec\.ts/,
+      testMatch:
+        /(thin-slice.*|public-pages|accuracy|column-mapping|health-report|links)\.spec\.ts/,
       use: { baseURL: appURL, acceptDownloads: true },
     },
   ],

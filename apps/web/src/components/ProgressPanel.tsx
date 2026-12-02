@@ -29,6 +29,8 @@ export interface ProgressPanelProps {
   /** For `completed`: how long it took, already formatted (e.g. "42 s"). */
   duration?: string;
   headingLevel?: 2 | 3 | 4;
+  /** M2-20: the badge's text instead of the status vocabulary (e.g. "Queued"), already translated. */
+  badgeLabel?: string;
   /** The badge to show instead of the one the state implies (e.g. `review` for a finished batch whose records need review; M1-07). */
   badge?: Status;
   className?: string;
@@ -51,6 +53,7 @@ export function ProgressPanel({
   duration,
   headingLevel = 3,
   badge: badgeOverride,
+  badgeLabel,
   className,
 }: ProgressPanelProps) {
   const t = useT();
@@ -86,7 +89,7 @@ export function ProgressPanel({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Heading className="text-body font-semibold text-fg">{label}</Heading>
-        <StatusBadge status={badge} size="sm" />
+        <StatusBadge status={badge} size="sm" {...(badgeLabel ? { label: badgeLabel } : {})} />
       </div>
       <progress
         aria-label={label}

@@ -38,6 +38,7 @@ import {
   type TestSession,
   testApp,
 } from "./identity-support.js";
+import { seedLinkFixture, seedOpenLink } from "./link-support.js";
 import { seedReviewBatch } from "./review-support.js";
 import { csvForm, syntheticCsv, uploadAndProcess } from "./slice-support.js";
 import { urlFor } from "./support.js";
@@ -53,6 +54,10 @@ const REVIEW_ROUTES: readonly string[] = [
   DECISIONS,
   BULK_APPROVE,
 ];
+// Linking (M2-20): a fresh fixture per request; resolve needs a fresh open (ambiguous) link.
+const LINKS_GET = "GET /api/v1/workspaces/{id}/batches/{batchId}/links";
+const LINKS_POST = "POST /api/v1/workspaces/{id}/batches/{batchId}/links";
+const LINK_RESOLVE = "POST /api/v1/workspaces/{id}/links/{linkId}/resolve";
 const CALLERS: readonly Caller[] = ["anonymous", "other workspace owner", "reviewer", "owner"];
 
 /** Every route the app serves: the OpenAPI document and Hono's route table (plain app.get too). */
@@ -149,6 +154,14 @@ describe.skipIf(!hasDatabase)("authz matrix (M1-03, real Postgres)", () => {
         pack: { id: "core-minimal", version: "0.1.0" },
         form: "hybrid",
       };
+    } else if (key === LINKS_GET || key === LINKS_POST) {
+      const f = await seedLinkFixture(t.db, { workspaceId: w.id, userId: w.owner.id });
+      path = path.replace("{batchId}", f.paymentBatchId);
+      if (key === LINKS_POST) body = { masterBatchId: f.masterBatchId };
+    } else if (key === LINK_RESOLVE) {
+      const f = await seedOpenLink(t.db, { workspaceId: w.id, userId: w.owner.id });
+      path = path.replace("{linkId}", f.ambiguousLinkId);
+      body = { masterRecordId: null };
     } else if (REVIEW_ROUTES.includes(key)) {
       // A review batch of `w` with one record (M2-17): needs_review for a decision (an edit, which a
       // records:edit token may make too), auto_approvable for bulk approve.
@@ -258,6 +271,13 @@ describe.skipIf(!hasDatabase)("authz matrix (M1-03, real Postgres)", () => {
       ),
       exports: await q(
         "select count(*)::int as n from exports e join batches b on b.id = e.batch_id where b.workspace_id = $1",
+      ),
+      // Linking (M2-20): B's link runs and links (with their resolutions).
+      linkRuns: await q(
+        "select r.id, r.status from link_runs r join batches b on b.id = r.payment_batch_id where b.workspace_id = $1 order by r.id",
+      ),
+      links: await q(
+        "select l.id, l.resolution, l.master_record_id from payment_file_links l join batches b on b.id = l.payment_batch_id where b.workspace_id = $1 order by l.id",
       ),
       // Review (M2-17): B's decisions.
       decisions: await q(

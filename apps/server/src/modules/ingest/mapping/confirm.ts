@@ -105,13 +105,18 @@ export function assignmentsOf(
 
 /**
  * What `extractRecords` reads from a confirmed map, by column key: the name, the address-line
- * columns in `LINE_ORDER`, the country. IBAN and account stay in the stored map only.
+ * columns in `LINE_ORDER`, the country, and (M2-20) the IBAN and account columns, which go to
+ * `location.account` for linking and never onto an address line.
  */
 export function extractionMap(columnMap: Readonly<Record<string, string>>): CsvColumnMap {
   const name = columnMap.name;
   const country = columnMap.country;
+  const iban = columnMap.iban;
+  const account = columnMap.account;
   return {
     ...(name === undefined ? {} : { name }),
+    ...(iban === undefined ? {} : { iban }),
+    ...(account === undefined ? {} : { account }),
     address: LINE_ORDER.flatMap((r) => {
       const key = columnMap[r];
       return key === undefined ? [] : [key];

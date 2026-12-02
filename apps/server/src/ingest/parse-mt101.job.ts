@@ -40,7 +40,7 @@ export async function parseMt101Batch(tx: Tx, event: BatchUploaded): Promise<voi
     return fail(tx, workspaceId, batchId, QUOTA_REASON);
   }
   const values: Omit<RecordInsert, "batchId">[] = check.parties.map((p) => ({
-    location: { ...p.location },
+    location: { ...p.location, account: p.account },
     partyRole: p.partyRole,
     name: p.name,
     // The address lines exactly as read; option F lines keep their `2/` and `3/` codes (R2.8).
