@@ -289,7 +289,9 @@ describe.skipIf(!hasDatabase)("dataset lookup (M2-11, real Postgres + pg-boss)",
           unique: true,
           source: { start, end },
         },
-        confidence: null,
+        // M2-15: the stored field carries its confidence-table score (dataset, deterministic,
+        // validators agree = 0.7); dataset values are never auto-approvable whatever the score.
+        confidence: 0.7,
       });
     }
     expect(hakusan?.findings).toEqual([]);
