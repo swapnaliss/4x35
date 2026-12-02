@@ -1,5 +1,5 @@
 /**
- * handelsbanken@1.0.0 (M2-08): P1 (P-PACK-1), P2 (P-PACK-2), AC 2 and AC 6 via the shared bank-pack
+ * handelsbanken@1.1.0 (M2-08, bumped by BL-01 7301083196): P1 (P-PACK-1), P2 (P-PACK-2), AC 2 and AC 6 via the shared bank-pack
  * checks; the address is mandatory or optional per payment type (`address-required-when`); if given,
  * town and country; unstructured end dates "to be decided", so no stated date.
  */
@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { loadPack } from "../src/index.js";
 import { describeBankPack, labelOf } from "./helpers/bank-pack.js";
 
-const REF = "handelsbanken@1.0.0";
+const REF = "handelsbanken@1.1.0";
 const pack = loadPack(REF);
 const none: RuleAddress = { fields: {}, adrLine: [] };
 

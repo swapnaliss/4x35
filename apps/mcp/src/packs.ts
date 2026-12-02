@@ -7,6 +7,8 @@ import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  compareVersions,
+  latestOf,
   listPacks,
   loadPack,
   PackError,
@@ -30,29 +32,15 @@ export function defaultPacksDir(): string {
   }
 }
 
-const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?$/;
-
-/** Semver precedence for release versions; a pre-release sorts before its release. */
-export function compareVersions(a: string, b: string): number {
-  const pa = SEMVER.exec(a);
-  const pb = SEMVER.exec(b);
-  if (!pa || !pb) return a < b ? -1 : a > b ? 1 : 0;
-  for (let i = 1; i <= 3; i++) {
-    const d = Number(pa[i]) - Number(pb[i]);
-    if (d !== 0) return d;
-  }
-  const ra = pa[4];
-  const rb = pb[4];
-  if (ra === rb) return 0;
-  if (ra === undefined) return 1;
-  if (rb === undefined) return -1;
-  return ra < rb ? -1 : 1;
-}
+/** Semver precedence (shared with `@4x35/rulepacks`, which picks the latest version of a pack). */
+export { compareVersions };
 
 export interface PackStore {
   readonly dir: string;
-  /** Every bundled pack ref, sorted by `<id>@<version>`. */
+  /** Every bundled pack ref, every version, sorted by `<id>@<version>`. */
   readonly refs: () => PackRef[];
+  /** The highest bundled version of each pack id, sorted: what `list_packs` offers (BL-01 7301083196). */
+  readonly latest: () => PackRef[];
   /** `<id>` (the highest bundled version) or `<id>@<version>`; throws `ToolError` `pack.not_found`. */
   readonly resolve: (packId: string) => ResolvedPack;
 }
@@ -89,5 +77,5 @@ export function packStore(dir: string = defaultPacksDir()): PackStore {
       throw e;
     }
   };
-  return { dir, refs, resolve };
+  return { dir, refs, latest: () => latestOf(refs()), resolve };
 }

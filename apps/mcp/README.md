@@ -56,7 +56,7 @@ message-version, severity and party-role schemas are the ones `@4x35/core` share
 
 | Tool | Input | Result |
 |---|---|---|
-| `list_packs` | none | Every bundled pack: its id and version, its `extends` chain, its sources (URL and retrieved date), `effective_from`, the message versions with their forms and `AdrLine` overflow, and the rule count |
+| `list_packs` | none | The latest bundled version of each pack id (an older bundled version is not listed, but still resolves when named as `<id>@<version>`): its id and version, its `extends` chain, its sources (URL and retrieved date), `effective_from`, the message versions with their forms and `AdrLine` overflow, and the rule count |
 | `structure_address` | `lines` (1 to 4 strings), `countryHint?` (alpha-2), `packId` (`<id>` or `<id>@<version>`), `form` (`structured` or `hybrid`), `messageVersion` (`pain.001.001.03`, `.09` or `.12`) | The placed elements: each `element`, `index`, `value`, `provenance`, `confidence` (null here) and `placedFrom`. Also the findings (by stage: input, structuring, placement, rules), the rejected candidates, the detected country, `needsReview` and `checkedAgainst` |
 | `preflight_pain001` | `path` (a local file), `packId` | For each payment-information block and each transaction, every party's role, xpath, form and rule findings. Also per-transaction counts, a summary and `checkedAgainst` |
 | `explain_rule` | `packId`, `ruleId` | The rule in our own words (`note`), what it checks, its severity, parties and condition, and the source it cites: title, URL, document version and retrieved date |

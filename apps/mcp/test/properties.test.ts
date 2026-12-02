@@ -108,7 +108,11 @@ const input: fc.Arbitrary<StructureAddressInput> = fc
     }),
     form: fc.constantFrom(...TARGET_FORMS),
     messageVersion: fc.constantFrom(...MESSAGE_VERSIONS),
-    packId: fc.constantFrom("cbpr-plus-generic", "cbpr-plus-generic@1.0.0"),
+    packId: fc.constantFrom(
+      "cbpr-plus-generic",
+      "cbpr-plus-generic@1.1.0",
+      "cbpr-plus-generic@1.0.0",
+    ),
   })
   .map(({ countryHint, ...rest }) => (countryHint === undefined ? rest : { ...rest, countryHint }));
 

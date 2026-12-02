@@ -1,5 +1,5 @@
 /**
- * bnp-paribas@1.0.0 (M2-09): the shared bank-pack checks (P-PACK-1, P-PACK-2, severities,
+ * bnp-paribas@1.1.0 (M2-09, bumped by BL-01 7301083196): the shared bank-pack checks (P-PACK-1, P-PACK-2, severities,
  * evidence), the July 2026 date kept as a stated date only (AC 6), the beneficiary-address country
  * list, and a planted bug.
  * **Feature: packs-continental, Property P-PACK-1 and P-PACK-2 for bnp-paribas**
@@ -15,7 +15,7 @@ import {
 } from "./helpers/bank-pack.js";
 import { checkPackFixtures } from "./helpers/pack-fixtures.js";
 
-const REF = "bnp-paribas@1.0.0";
+const REF = "bnp-paribas@1.1.0";
 const pack = loadPack(REF);
 
 describeBankPack(REF);

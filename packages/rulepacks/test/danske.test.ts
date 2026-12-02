@@ -1,5 +1,5 @@
 /**
- * danske@1.0.0 (M2-08): P1 (P-PACK-1), P2 (P-PACK-2), AC 2 and AC 6 via the shared bank-pack checks;
+ * danske@1.1.0 (M2-08, bumped by BL-01 7301083196): P1 (P-PACK-1), P2 (P-PACK-2), AC 2 and AC 6 via the shared bank-pack checks;
  * AC 4 (a SEPA non-compliant creditor address is a `strip`, never a `reject`; a hybrid address with
  * no `AdrLine` yields `min-adrline`); and P1 planted bugs for the new `when` conditions.
  */
@@ -9,7 +9,7 @@ import { loadPack, type ResolvedPack } from "../src/index.js";
 import { describeBankPack, labelOf } from "./helpers/bank-pack.js";
 import { checkPackFixtures } from "./helpers/pack-fixtures.js";
 
-const REF = "danske@1.0.0";
+const REF = "danske@1.1.0";
 const pack = loadPack(REF);
 const V03 = "pain.001.001.03";
 const SEPA = { serviceLevel: "SEPA", debtorCountry: "DK", creditorCountry: "DE", currency: "EUR" };

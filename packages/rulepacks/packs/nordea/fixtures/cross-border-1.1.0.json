@@ -1,0 +1,354 @@
+{
+  "pack": "nordea@1.1.0",
+  "cases": [
+    {
+      "id": "ultimate-unstructured-cross-border.fail.ultimate-creditor",
+      "rule": "ultimate-unstructured-cross-border",
+      "party": "ultimate_creditor",
+      "context": {
+        "serviceLevel": "URGP",
+        "debtorCountry": "SE",
+        "creditorCountry": "DE",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {},
+        "adrLine": [
+          "Harbour Road 12",
+          "411 06 Goteborg"
+        ]
+      },
+      "expect": [
+        "ultimate-unstructured-cross-border",
+        "ultimate-unstructured-cross-border"
+      ]
+    },
+    {
+      "id": "ultimate-unstructured-cross-border.fail.ultimate-debtor",
+      "rule": "ultimate-unstructured-cross-border",
+      "party": "ultimate_debtor",
+      "context": {
+        "serviceLevel": "URGP",
+        "debtorCountry": "SE",
+        "creditorCountry": "DE",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {},
+        "adrLine": [
+          "Harbour Road 12",
+          "411 06 Goteborg"
+        ]
+      },
+      "expect": [
+        "ultimate-unstructured-cross-border",
+        "ultimate-unstructured-cross-border"
+      ]
+    },
+    {
+      "id": "ultimate-unstructured-cross-border.pass.domestic",
+      "rule": "ultimate-unstructured-cross-border",
+      "party": "ultimate_creditor",
+      "context": {
+        "debtorCountry": "FI",
+        "creditorCountry": "FI",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {},
+        "adrLine": [
+          "Harbour Road 12",
+          "411 06 Goteborg"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "ultimate-unstructured-cross-border.pass.town-and-country",
+      "rule": "ultimate-unstructured-cross-border",
+      "party": "ultimate_creditor",
+      "form": "unstructured",
+      "context": {
+        "serviceLevel": "URGP",
+        "debtorCountry": "SE",
+        "creditorCountry": "DE",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "PstCd": "411 06",
+          "TwnNm": "Goteborg",
+          "Ctry": "SE"
+        },
+        "adrLine": [
+          "Harbour Road 12"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "ultimate-unstructured-cross-border.pass.hybrid",
+      "rule": "ultimate-unstructured-cross-border",
+      "party": "ultimate_creditor",
+      "context": {
+        "serviceLevel": "URGP",
+        "debtorCountry": "SE",
+        "creditorCountry": "DE",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "PstCd": "411 06",
+          "TwnNm": "Goteborg",
+          "Ctry": "SE"
+        },
+        "adrLine": [
+          "Harbour Road 12"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "creditor-unstructured-cross-border.fail",
+      "rule": "creditor-unstructured-cross-border",
+      "party": "creditor",
+      "context": {
+        "serviceLevel": "URGP",
+        "debtorCountry": "SE",
+        "creditorCountry": "DE",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {},
+        "adrLine": [
+          "Harbour Road 12",
+          "411 06 Goteborg"
+        ]
+      },
+      "expect": [
+        "creditor-unstructured-cross-border",
+        "creditor-unstructured-cross-border",
+        "creditor-town-cross-border",
+        "creditor-country-required"
+      ]
+    },
+    {
+      "id": "creditor-unstructured-cross-border.pass.domestic",
+      "rule": "creditor-unstructured-cross-border",
+      "party": "creditor",
+      "context": {
+        "debtorCountry": "FI",
+        "creditorCountry": "FI",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {},
+        "adrLine": [
+          "Harbour Road 12",
+          "411 06 Goteborg"
+        ]
+      },
+      "expect": [
+        "creditor-country-required"
+      ]
+    },
+    {
+      "id": "creditor-town-cross-border.fail.structured",
+      "rule": "creditor-town-cross-border",
+      "party": "creditor",
+      "context": {
+        "serviceLevel": "URGP",
+        "debtorCountry": "SE",
+        "creditorCountry": "DE",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "StrtNm": "Harbour Road",
+          "BldgNb": "12",
+          "PstCd": "411 06",
+          "Ctry": "SE"
+        },
+        "adrLine": []
+      },
+      "expect": [
+        "structured-town-country",
+        "creditor-town-cross-border"
+      ]
+    },
+    {
+      "id": "creditor-town-cross-border.pass.structured",
+      "rule": "creditor-town-cross-border",
+      "party": "creditor",
+      "context": {
+        "serviceLevel": "URGP",
+        "debtorCountry": "SE",
+        "creditorCountry": "DE",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "StrtNm": "Harbour Road",
+          "BldgNb": "12",
+          "PstCd": "411 06",
+          "TwnNm": "Goteborg",
+          "Ctry": "SE"
+        },
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "creditor-town-cross-border.fail.hybrid",
+      "rule": "creditor-town-cross-border",
+      "party": "creditor",
+      "context": {
+        "serviceLevel": "URGP",
+        "debtorCountry": "SE",
+        "creditorCountry": "DE",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "PstCd": "411 06",
+          "Ctry": "SE"
+        },
+        "adrLine": [
+          "Harbour Road 12"
+        ]
+      },
+      "expect": [
+        "hybrid-town-country",
+        "creditor-town-cross-border"
+      ]
+    },
+    {
+      "id": "creditor-town-cross-border.pass.hybrid",
+      "rule": "creditor-town-cross-border",
+      "party": "creditor",
+      "context": {
+        "serviceLevel": "URGP",
+        "debtorCountry": "SE",
+        "creditorCountry": "DE",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "PstCd": "411 06",
+          "TwnNm": "Goteborg",
+          "Ctry": "SE"
+        },
+        "adrLine": [
+          "Harbour Road 12"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "creditor-town-cross-border.pass.domestic-no-town",
+      "rule": "creditor-town-cross-border",
+      "party": "creditor",
+      "context": {
+        "debtorCountry": "FI",
+        "creditorCountry": "FI",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "StrtNm": "Harbour Road",
+          "BldgNb": "12",
+          "PstCd": "411 06",
+          "Ctry": "SE"
+        },
+        "adrLine": []
+      },
+      "expect": [
+        "structured-town-country"
+      ]
+    },
+    {
+      "id": "creditor-country-required.fail.structured",
+      "rule": "creditor-country-required",
+      "party": "creditor",
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "StrtNm": "Harbour Road",
+          "BldgNb": "12",
+          "PstCd": "411 06",
+          "TwnNm": "Goteborg"
+        },
+        "adrLine": []
+      },
+      "expect": [
+        "structured-town-country",
+        "creditor-country-required"
+      ]
+    },
+    {
+      "id": "creditor-country-required.pass.structured",
+      "rule": "creditor-country-required",
+      "party": "creditor",
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "StrtNm": "Harbour Road",
+          "BldgNb": "12",
+          "PstCd": "411 06",
+          "TwnNm": "Goteborg",
+          "Ctry": "SE"
+        },
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "creditor-country-required.fail.hybrid",
+      "rule": "creditor-country-required",
+      "party": "creditor",
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "PstCd": "411 06",
+          "TwnNm": "Goteborg"
+        },
+        "adrLine": [
+          "Harbour Road 12"
+        ]
+      },
+      "expect": [
+        "hybrid-town-country",
+        "creditor-country-required"
+      ]
+    },
+    {
+      "id": "creditor-country-required.pass.hybrid",
+      "rule": "creditor-country-required",
+      "party": "creditor",
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "PstCd": "411 06",
+          "TwnNm": "Goteborg",
+          "Ctry": "SE"
+        },
+        "adrLine": [
+          "Harbour Road 12"
+        ]
+      },
+      "expect": []
+    }
+  ]
+}

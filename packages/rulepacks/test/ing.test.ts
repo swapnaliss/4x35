@@ -1,5 +1,5 @@
 /**
- * ing@1.0.0 (M2-09): the shared bank-pack checks (P-PACK-1, P-PACK-2, severities, evidence), the
+ * ing@1.1.0 (M2-09, bumped by BL-01 7301083196): the shared bank-pack checks (P-PACK-1, P-PACK-2, severities, evidence), the
  * ticket's named example (AC 5) and a planted bug.
  * **Feature: packs-continental, Property P-PACK-1 and P-PACK-2 for ing**
  */
@@ -14,7 +14,7 @@ import {
 } from "./helpers/bank-pack.js";
 import { checkPackFixtures } from "./helpers/pack-fixtures.js";
 
-const REF = "ing@1.0.0";
+const REF = "ing@1.1.0";
 const pack = loadPack(REF);
 
 describeBankPack(REF);

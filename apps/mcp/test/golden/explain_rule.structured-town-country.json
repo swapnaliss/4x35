@@ -3,7 +3,7 @@
  "result": {
   "pack": {
    "id": "cbpr-plus-generic",
-   "version": "1.0.0"
+   "version": "1.1.0"
   },
   "rule": {
    "id": "structured-town-country",
@@ -22,7 +22,7 @@
    },
    "note": "Structured form needs town and country. Reject: the source states both as mandatory.",
    "sourceRef": "epc153-22-v2-1-addresses#4",
-   "origin": "cbpr-plus-generic@1.0.0"
+   "origin": "cbpr-plus-generic@1.1.0"
   },
   "source": {
    "id": "epc153-22-v2-1-addresses",

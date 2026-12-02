@@ -682,3 +682,11 @@ written, so a few passages describe files mid-change.
     agent address when a BIC is given, and `RuleAddress` carries no BIC.
 - **Danske page date.** The capture says "last updated 17 November 2026". The ticket gives 9 Oct, an
   earlier version of the page.
+
+## Version 1.1.0 (BL-01 7301083196, 2026-12-02)
+
+All four Nordic packs move to `1.1.0` and extend `cbpr-plus-generic@1.1.0`, which drops
+`unstructured-max-three-lines` and splits `placeholder-value` (see `.kiro/specs/rule-packs/design.md`,
+"Version 1.1.0"). Because the generic three-line rule is gone, SEB's seven-line limit is no longer an
+override. In `seb@1.1.0` it is SEB's own rule, `seb-unstructured-max-seven-lines`, with the same check,
+params, severity and source. The `1.0.0` packs and their fixtures stay on disk unchanged.

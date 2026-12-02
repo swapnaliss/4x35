@@ -4,11 +4,11 @@
   "packs": [
    {
     "id": "bnp-paribas",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "title": "BNP Paribas: when an address is required and the beneficiary-address country list, on top of CBPR+ generic",
     "chain": [
-     "bnp-paribas@1.0.0",
-     "cbpr-plus-generic@1.0.0"
+     "bnp-paribas@1.1.0",
+     "cbpr-plus-generic@1.1.0"
     ],
     "sources": [
      {
@@ -85,14 +85,14 @@
       "adrLineOverflow": true
      }
     ],
-    "rules": 18
+    "rules": 19
    },
    {
     "id": "cbpr-plus-generic",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "title": "CBPR+ generic: structured and hybrid address rules and the PMPG practice list (public sources only)",
     "chain": [
-     "cbpr-plus-generic@1.0.0"
+     "cbpr-plus-generic@1.1.0"
     ],
     "sources": [
      {
@@ -165,15 +165,15 @@
       "adrLineOverflow": true
      }
     ],
-    "rules": 14
+    "rules": 15
    },
    {
     "id": "danske",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "title": "Danske Bank: postal address requirements, differences from CBPR+ generic",
     "chain": [
-     "danske@1.0.0",
-     "cbpr-plus-generic@1.0.0"
+     "danske@1.1.0",
+     "cbpr-plus-generic@1.1.0"
     ],
     "sources": [
      {
@@ -236,15 +236,15 @@
       "adrLineOverflow": true
      }
     ],
-    "rules": 23
+    "rules": 24
    },
    {
     "id": "deutsche-bank",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "title": "Deutsche Bank: address rules from its public payment address data page, on top of CBPR+ generic",
     "chain": [
-     "deutsche-bank@1.0.0",
-     "cbpr-plus-generic@1.0.0"
+     "deutsche-bank@1.1.0",
+     "cbpr-plus-generic@1.1.0"
     ],
     "sources": [
      {
@@ -315,15 +315,15 @@
       "adrLineOverflow": true
      }
     ],
-    "rules": 17
+    "rules": 18
    },
    {
     "id": "handelsbanken",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "title": "Handelsbanken file payments: address per payment type, differences from CBPR+ generic",
     "chain": [
-     "handelsbanken@1.0.0",
-     "cbpr-plus-generic@1.0.0"
+     "handelsbanken@1.1.0",
+     "cbpr-plus-generic@1.1.0"
     ],
     "sources": [
      {
@@ -394,15 +394,15 @@
       "adrLineOverflow": true
      }
     ],
-    "rules": 18
+    "rules": 19
    },
    {
     "id": "ing",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "title": "ING: SEPA Instant pain.001.001.09 usage guideline address restrictions, on top of CBPR+ generic",
     "chain": [
-     "ing@1.0.0",
-     "cbpr-plus-generic@1.0.0"
+     "ing@1.1.0",
+     "cbpr-plus-generic@1.1.0"
     ],
     "sources": [
      {
@@ -465,15 +465,15 @@
       "adrLineOverflow": true
      }
     ],
-    "rules": 15
+    "rules": 16
    },
    {
     "id": "nordea",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "title": "Nordea Corporate Access Payables: pain.001.001.09 address differences from CBPR+ generic",
     "chain": [
-     "nordea@1.0.0",
-     "cbpr-plus-generic@1.0.0"
+     "nordea@1.1.0",
+     "cbpr-plus-generic@1.1.0"
     ],
     "sources": [
      {
@@ -542,15 +542,15 @@
       "adrLineOverflow": true
      }
     ],
-    "rules": 18
+    "rules": 19
    },
    {
     "id": "seb",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "title": "SEB: discontinuation of unstructured addresses, differences from CBPR+ generic",
     "chain": [
-     "seb@1.0.0",
-     "cbpr-plus-generic@1.0.0"
+     "seb@1.1.0",
+     "cbpr-plus-generic@1.1.0"
     ],
     "sources": [
      {
@@ -621,15 +621,15 @@
       "adrLineOverflow": true
      }
     ],
-    "rules": 15
+    "rules": 17
    },
    {
     "id": "zkb",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "title": "Zuercher Kantonalbank: pain.001 structured and hybrid addresses, on top of CBPR+ generic",
     "chain": [
-     "zkb@1.0.0",
-     "cbpr-plus-generic@1.0.0"
+     "zkb@1.1.0",
+     "cbpr-plus-generic@1.1.0"
     ],
     "sources": [
      {
@@ -708,7 +708,7 @@
       "adrLineOverflow": true
      }
     ],
-    "rules": 15
+    "rules": 16
    }
   ]
  }

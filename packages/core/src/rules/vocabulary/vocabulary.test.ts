@@ -190,6 +190,15 @@ describe("vocabulary edge cases", () => {
     const lines = { fields: {}, adrLine: ["N/A"] };
     expect(run("placeholder-value", lines, { values: ["N/A"], exclude: ["AdrLine"] })).toEqual([]);
   });
+  it("placeholder-value with listedOnly flags listed values only (BL-01 7301083196)", () => {
+    const a = addr({ StrtNm: "   ", PstCd: "--", TwnNm: "n/a" });
+    const params = { values: ["N/A"], listedOnly: true };
+    expect(run("placeholder-value", a, params).map((v) => [v.element, v.params.reason])).toEqual([
+      ["TwnNm", "listed"],
+    ]);
+    expect(run("placeholder-value", { fields: {}, adrLine: ["-", "."] }, params)).toEqual([]);
+    expect(run("placeholder-value", a, { values: ["N/A"], listedOnly: false })).toHaveLength(3);
+  });
   it("town-is-postcode compares with the street only when asked (M2-07)", () => {
     const a = addr({ StrtNm: "Harbour Road", TwnNm: "harbour  road" });
     expect(run("town-is-postcode", a, {})).toEqual([]);

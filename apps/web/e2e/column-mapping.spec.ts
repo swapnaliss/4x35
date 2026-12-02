@@ -124,11 +124,11 @@ test("AC 5 keyboard: upload a CSV, accept the suggestions, pick a pack and a for
   const pack = page.getByTestId("mapping-pack").getByRole("combobox");
   await tabTo(page, pack);
   await page.keyboard.press("Space");
-  await expect(page.getByRole("option", { name: /cbpr-plus-generic@1\.0\.0/ })).toBeVisible();
+  await expect(page.getByRole("option", { name: /cbpr-plus-generic@1\.1\.0/ })).toBeVisible();
   // Radix focuses the chosen option once the list is open; then Arrow Down moves to the rule pack.
   await expect(page.getByRole("option", { name: /core-minimal@0\.1\.0/ })).toBeFocused();
   // Packs are listed by reference, so bank packs (M2-08, M2-09) can sit before the generic one.
-  const generic = page.getByRole("option", { name: /cbpr-plus-generic@1\.0\.0/ });
+  const generic = page.getByRole("option", { name: /cbpr-plus-generic@1\.1\.0/ });
   const published = await page.getByRole("option").count();
   for (let i = 1; i < published; i++) {
     await page.keyboard.press("ArrowDown");
@@ -136,7 +136,7 @@ test("AC 5 keyboard: upload a CSV, accept the suggestions, pick a pack and a for
   }
   await expect(generic).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(pack).toContainText("cbpr-plus-generic@1.0.0");
+  await expect(pack).toContainText("cbpr-plus-generic@1.1.0");
 
   // Target form: Tab into the radio group (Hybrid is checked), Arrow Up selects Structured.
   await tabTo(page, page.getByTestId("mapping-form"));
@@ -146,7 +146,7 @@ test("AC 5 keyboard: upload a CSV, accept the suggestions, pick a pack and a for
 
   // Confirm with the primary button (Ctrl+Enter is tested in the states run).
   const confirm = page.getByTestId("mapping-confirm");
-  await expect(confirm).toHaveText("Check 3 records against cbpr-plus-generic@1.0.0");
+  await expect(confirm).toHaveText("Check 3 records against cbpr-plus-generic@1.1.0");
   await tabTo(page, confirm);
   await page.keyboard.press("Enter");
 

@@ -110,7 +110,7 @@ the Checks but not their params; this is the design's own extrapolation, flagged
 | `no-duplication` | `{}` | fails per `AdrLine` entry equal (after NFC+trim) to a structured value |
 | `max-length` | `{ element: Element; max: number }` | fails if that element's value exceeds `max` |
 | `charset` | `{ charsetId: CharsetId }` | fails per field with a code point outside the named charset |
-| `placeholder-value` | `{ values: string[] }` | fails per field matching (case-insensitive, trimmed) a listed placeholder such as `"N/A"` |
+| `placeholder-value` | `{ values: string[], exclude?: element[], listedOnly?: boolean }` | fails per field matching (case-insensitive, trimmed) a listed placeholder such as `"N/A"`, or (unless `listedOnly`) a blank or punctuation-only value |
 | `country-in-town` | `{}` | fails if `TwnNm` contains a token that is a known country name/alias |
 | `town-is-postcode` | `{}` | fails if `TwnNm` matches a postcode-shaped pattern for the address's country |
 | `address-in-name` | `{}` | fails if the party `name` contains a token recognized as a street/number/postcode shape |
@@ -1029,3 +1029,37 @@ Kiro wrote the section above. Claude Code built it, and these are the difference
   also matched `Ctry` `NA`. `placeholder-value` now takes an optional `exclude` (elements not scanned), and
   the pack sets `exclude: ["Ctry"]`, because `country-code-valid` checks `Ctry`. Fixtures
   `placeholder-value.*.namibia*` cover it: 54 cases, 162 evaluations.
+
+### Version 1.1.0 (BL-01 7301083196, pre-gate M2, 2026-12-02)
+
+The M3-05 `rulepack-author` run found two rules in `cbpr-plus-generic@1.0.0` that cite more than their
+source states. The owner chose a versioned bump (option A). `1.0.0` stays on disk unchanged, with its own
+fixtures, and still loads by name. The eight bank packs that extend it move to `1.1.0` too.
+
+- **`unstructured-max-three-lines` is dropped.** No capture in `data/raw/evidence/` states a three-line
+  maximum for a fully unstructured address. PMPG sections 2 and 3 state only the 35-character lines.
+- **`placeholder-value` is split into three rules,** each citing what states it:
+
+  | Rule | Values | sourceRef |
+  |---|---|---|
+  | `placeholder-value` | `N/A`, `NOTPROVIDED` (`listedOnly`) | `pmpg-hybrid-grace-period-guide#2`: the two examples the guide gives |
+  | `placeholder-hk-postcode` | `999077` (`listedOnly`) | `geonames-postal-codes` |
+  | `placeholder-heuristic` | `NA`, `UNKNOWN`, `-`, `.`, and blank or punctuation-only values | `pmpg-hybrid-grace-period-guide#3`, the closest anchor. Its note says the list is our own heuristic: section 3 mentions "other placeholders" but lists none |
+
+  All three keep `exclude: ["Ctry"]`.
+- **`listedOnly` (new optional `placeholder-value` param).** The M2-07 merge above happened because every
+  `placeholder-value` rule also flags blank and punctuation-only values, so two rules reported `-` twice.
+  With `listedOnly: true`, a rule flags only its listed values. Only `placeholder-heuristic` reports
+  blank and punctuation-only values, so each placeholder value gives exactly one finding. The parameter
+  is optional and defaults to the old behaviour, so `1.0.0` evaluates as before.
+- **SEB.** `seb@1.0.0` overrode `unstructured-max-three-lines` with `max: 7`. In `seb@1.1.0` that limit is
+  SEB's own rule, `seb-unstructured-max-seven-lines`, with the same SEB source. No override names a rule
+  that the parent no longer has.
+- **Fixtures.** Each version keeps its own fixture files. The `pack` field says which version a file is
+  written for: `forms.json` is for `1.0.0` and `forms-1.1.0.json` is for `1.1.0`. A version's P-PACK-1
+  reads only its own files. `cbpr-plus-generic@1.1.0` has 52 cases and 156 evaluations, with 0
+  mismatches and 0 coverage gaps. `test/history.test.ts` keeps every `1.0.0` pack at 0 mismatches and
+  0 gaps.
+- **Pickers.** The mapping screen and the MCP `list_packs` tool offer only the latest version of each
+  pack id (`latestPacks` / `latestOf`). Any version on disk still resolves when it is named:
+  `findPack(id, version)` on the server, and `<id>@<version>` in MCP.

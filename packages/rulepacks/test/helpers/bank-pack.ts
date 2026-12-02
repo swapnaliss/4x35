@@ -1,5 +1,5 @@
 /**
- * Shared checks for a bank pack that extends `cbpr-plus-generic@1.0.0` (M2-08, `.kiro/specs/packs-nordic/`):
+ * Shared checks for a bank pack that extends `cbpr-plus-generic@1.1.0` (M2-08, `.kiro/specs/packs-nordic/`):
  * P1 = P-PACK-1 (fixture exactness and coverage of the pack's own rules), P2 = P-PACK-2 (exact
  * inheritance, fast-check), AC 2 (every source reference resolves to a cited, hashed capture) and
  * AC 6 (no date stated before Swift's 27 Aug 2026 deferral is presented as confirmed). M2-09 adds
@@ -87,8 +87,8 @@ export function describeBankPack(ref: string): void {
   const label = labelOf(ref);
 
   describe(`${label}: shared bank-pack checks`, () => {
-    it("extends cbpr-plus-generic@1.0.0 and states effective_from not_set", () => {
-      expect(pack.extends).toBe("cbpr-plus-generic@1.0.0");
+    it("extends cbpr-plus-generic@1.1.0 and states effective_from not_set", () => {
+      expect(pack.extends).toBe("cbpr-plus-generic@1.1.0");
       expect(pack.effective_from).toBe("not_set");
     });
 
@@ -104,7 +104,7 @@ export function describeBankPack(ref: string): void {
       expect(report.gaps).toEqual([]);
     });
 
-    it(`P2 (P-PACK-2): exact inheritance from cbpr-plus-generic@1.0.0, ${INHERITANCE_RUNS} runs`, () => {
+    it(`P2 (P-PACK-2): exact inheritance from cbpr-plus-generic@1.1.0, ${INHERITANCE_RUNS} runs`, () => {
       expect(INHERITANCE_RUNS).toBeGreaterThanOrEqual(300);
       expect(() => checkInheritance(ref, { numRuns: INHERITANCE_RUNS })).not.toThrow();
     });

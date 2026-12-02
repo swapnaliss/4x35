@@ -1,6 +1,7 @@
 /**
- * cbpr-plus-generic@1.0.0 (M2-07): P-PACK-1 over its fixtures, the ticket's named examples, the
- * severity table, the Swift-cutover date guard over every pack, and the charset evidence.
+ * cbpr-plus-generic@1.1.0 (M2-07; 1.1.0 by BL-01 7301083196): P-PACK-1 over its fixtures, the
+ * ticket's named examples, the severity table, the placeholder split, the Swift-cutover date guard
+ * over every pack, and the charset evidence.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -16,7 +17,7 @@ import {
   ruleIdsFor,
 } from "./helpers/pack-fixtures.js";
 
-const REF = "cbpr-plus-generic@1.0.0";
+const REF = "cbpr-plus-generic@1.1.0";
 const REPO = join(PACKS_DIR, "..", "..", "..");
 const pack = loadPack(REF);
 
@@ -32,7 +33,7 @@ describe(label, () => {
       `${label}: ${report.cases} fixtures, ${report.evaluations} evaluations, ` +
         `${report.mismatches.length} mismatches, ${report.gaps.length} coverage gaps`,
     );
-    expect(label).toBe("checked against cbpr-plus-generic@1.0.0");
+    expect(label).toBe("checked against cbpr-plus-generic@1.1.0");
     expect(report.label).toBe(label);
     expect(report.mismatches).toEqual([]);
     expect(report.gaps).toEqual([]);
@@ -122,9 +123,10 @@ describe(label, () => {
       "hybrid-max-two-lines": "reject",
       "hybrid-line-length": "reject",
       "no-duplication": "reject",
-      "unstructured-max-three-lines": "warn",
       "unstructured-line-length": "warn",
       "placeholder-value": "warn",
+      "placeholder-hk-postcode": "warn",
+      "placeholder-heuristic": "warn",
       "country-in-town": "warn",
       "town-is-postcode": "warn",
       "address-in-name": "warn",
@@ -135,6 +137,47 @@ describe(label, () => {
     for (const r of pack.rules) {
       expect(r.note.toLowerCase(), r.id).toContain(r.severity);
     }
+  });
+
+  describe("1.1.0 (BL-01 7301083196): every placeholder list cites what states it", () => {
+    const byId = Object.fromEntries(pack.rules.map((r) => [r.id, r]));
+    const ids = (address: RuleAddress) =>
+      evaluate(pack, "pain.001.001.09", "creditor", address, {}).map((f) => f.ruleId);
+
+    it("drops unstructured-max-three-lines: no captured source states a three-line maximum", () => {
+      expect(byId["unstructured-max-three-lines"]).toBeUndefined();
+      const four = { fields: {}, adrLine: ["Rua Nova 8", "1100 Lisboa", "Portugal", "Accounts"] };
+      expect(ids(four)).toEqual([]);
+    });
+
+    it("N/A and NOTPROVIDED cite PMPG section 2, 999077 cites GeoNames, the rest is a heuristic", () => {
+      expect(byId["placeholder-value"]).toMatchObject({
+        params: { values: ["N/A", "NOTPROVIDED"], listedOnly: true },
+        sourceRef: "pmpg-hybrid-grace-period-guide#2",
+      });
+      expect(byId["placeholder-hk-postcode"]).toMatchObject({
+        params: { values: ["999077"], listedOnly: true },
+        sourceRef: "geonames-postal-codes",
+      });
+      const heuristic = byId["placeholder-heuristic"];
+      expect(heuristic).toMatchObject({
+        params: { values: ["NA", "UNKNOWN", "-", "."] },
+        sourceRef: "pmpg-hybrid-grace-period-guide#3",
+      });
+      expect(heuristic?.params).not.toHaveProperty("listedOnly");
+      expect(heuristic?.note).toMatch(/^Our own heuristic, not a source list/);
+    });
+
+    it("each placeholder value is reported by exactly one rule (no double report)", () => {
+      const at = (PstCd: string) =>
+        ids({ fields: { PstCd, TwnNm: "Helsinki", Ctry: "FI" }, adrLine: [] });
+      expect(at("N/A")).toEqual(["placeholder-value"]);
+      expect(at("NOTPROVIDED")).toEqual(["placeholder-value"]);
+      expect(at("999077")).toEqual(["placeholder-hk-postcode"]);
+      for (const v of ["NA", "unknown", "-", ".", "   ", "--"]) {
+        expect(at(v), v).toEqual(["placeholder-heuristic"]);
+      }
+    });
   });
 
   it("every rule's sourceRef names a source whose evidence file exists (AC 2)", () => {
