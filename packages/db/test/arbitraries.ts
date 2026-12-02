@@ -302,6 +302,23 @@ export const entityGraph: fc.Arbitrary<EntityGraph> = fc
             confidence: nullable(
               fc.double({ min: 0, max: 1, noNaN: true }).map((x) => (x === 0 ? 0 : x)),
             ),
+            risk: nullable(fc.integer({ min: 0, max: 3002 })),
+            classification: nullable(
+              fc.record({
+                state: fc.constantFrom(
+                  "auto_approvable" as const,
+                  "needs_review" as const,
+                  "already_valid" as const,
+                ),
+                reasons: fc.array(fc.constantFrom("classify.reason.below_threshold"), {
+                  maxLength: 1,
+                }),
+                threshold: fc.constantFrom(0, 0.5, 0.8, 1),
+                tableVersion: fc.constant("1"),
+                pack: fc.constant("core-minimal@0.1.0"),
+                knownTown: fc.boolean().map((b) => (b ? [{ element: "TwnNm", index: 0 }] : [])),
+              }),
+            ),
             proposalAt: date,
             decision: fc.record({
               id: fc.uuid(),
@@ -326,33 +343,47 @@ export const entityGraph: fc.Arbitrary<EntityGraph> = fc
               at: date,
             }),
           })
-          .map(({ cands, proposalId, confidence, proposalAt, decision, audit, ...r }) => {
-            const record = RecordSchema.parse({
-              ...r,
-              id: recordId,
-              batchId: batch.id,
-              originalLines: lines,
-            });
-            const built = buildProposal(
-              { id: record.id, originalLines: lines.length === 0 ? ["x"] : lines },
-              batch.pack,
+          .map(
+            ({
               cands,
-            );
-            return {
-              workspace: w,
-              user: u,
-              membership: MembershipSchema.parse({ workspaceId: w.id, userId: u.id, role }),
-              batch,
-              record,
-              proposal: {
-                id: proposalId,
-                stored: storedProposal(built),
-                confidence,
-                createdAt: proposalAt,
-              },
-              decision: DecisionSchema.parse({ ...decision, recordId: record.id, proposalId }),
-              audit: AuditEventSchema.parse({ ...audit, workspaceId: w.id }),
-            };
-          }),
+              proposalId,
+              confidence,
+              risk,
+              classification,
+              proposalAt,
+              decision,
+              audit,
+              ...r
+            }) => {
+              const record = RecordSchema.parse({
+                ...r,
+                id: recordId,
+                batchId: batch.id,
+                originalLines: lines,
+              });
+              const built = buildProposal(
+                { id: record.id, originalLines: lines.length === 0 ? ["x"] : lines },
+                batch.pack,
+                cands,
+              );
+              return {
+                workspace: w,
+                user: u,
+                membership: MembershipSchema.parse({ workspaceId: w.id, userId: u.id, role }),
+                batch,
+                record,
+                proposal: {
+                  id: proposalId,
+                  stored: storedProposal(built),
+                  confidence,
+                  risk,
+                  classification,
+                  createdAt: proposalAt,
+                },
+                decision: DecisionSchema.parse({ ...decision, recordId: record.id, proposalId }),
+                audit: AuditEventSchema.parse({ ...audit, workspaceId: w.id }),
+              };
+            },
+          ),
       ),
   );

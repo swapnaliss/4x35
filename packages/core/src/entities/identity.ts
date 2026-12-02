@@ -7,6 +7,11 @@ export const WorkspaceSettingsSchema = z
     fourEyes: z.boolean(),
     /** The LLM labeller is opt-in per workspace and off by default (ADR 0014). */
     llmOptIn: z.boolean().default(false),
+    /**
+     * The confidence a Proposal needs to be auto-approvable (M2-15). Absent: the confidence table's
+     * default (`DEFAULT_AUTO_APPROVE_THRESHOLD`).
+     */
+    autoApproveThreshold: z.number().min(0).max(1).optional(),
     quotas: z.record(z.string(), z.number().int().nonnegative()).default({}),
   })
   .readonly();
