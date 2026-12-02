@@ -45,6 +45,7 @@ import {
   ApiError,
   api,
   conflictOf,
+  patient,
   type QueueItem,
   type QueuePage,
   type RecordDetail,
@@ -132,11 +133,13 @@ export function ReviewPage() {
   const list = useInfiniteQuery({
     queryKey: listKey,
     queryFn: ({ pageParam }) =>
-      api.records(workspaceId, batchId, {
-        ...filter.query,
-        limit: PAGE,
-        ...(pageParam ? { cursor: pageParam } : {}),
-      }),
+      patient(() =>
+        api.records(workspaceId, batchId, {
+          ...filter.query,
+          limit: PAGE,
+          ...(pageParam ? { cursor: pageParam } : {}),
+        }),
+      ),
     initialPageParam: "" as string,
     getNextPageParam: (p: QueuePage) => p.nextCursor ?? undefined,
     retry: false,
@@ -213,7 +216,17 @@ export function ReviewPage() {
   }, [list, filter.browser, win.lastVisible, rows.length, focused]);
 
   // Record reads for the rendered rows only, focused row first, at most six in flight.
-  const rendered = win.items.map((v) => rows[v.index]).filter((r): r is QueueItem => !!r);
+  // Reads start once scrolling settles (150 ms), so a fast scroll does not read every row.
+  const windowIds = win.items.map((v) => rows[v.index]?.id ?? "").join(",");
+  const [settledIds, setSettledIds] = useState("");
+  useEffect(() => {
+    const id = setTimeout(() => setSettledIds(windowIds), 150);
+    return () => clearTimeout(id);
+  }, [windowIds]);
+  const settled = new Set(settledIds.split(","));
+  const rendered = win.items
+    .map((v) => rows[v.index])
+    .filter((r): r is QueueItem => !!r && settled.has(r.id));
   const focusedRow = rows[focused];
   const wanted = focusedRow
     ? [focusedRow, ...rendered.filter((r) => r.id !== focusedRow.id)]
@@ -221,7 +234,7 @@ export function ReviewPage() {
   const details = useQueries({
     queries: wanted.map((r) => ({
       queryKey: detailKey(workspaceId, r.id, r.version),
-      queryFn: () => limited(() => api.record(workspaceId, r.id)),
+      queryFn: () => limited(() => patient(() => api.record(workspaceId, r.id))),
       staleTime: Number.POSITIVE_INFINITY,
       retry: 1,
     })),
@@ -281,7 +294,10 @@ export function ReviewPage() {
   const healthTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const refreshHealth = useCallback(() => {
     clearTimeout(healthTimer.current);
-    healthTimer.current = setTimeout(() => void qc.invalidateQueries({ queryKey: healthKey }), 600);
+    healthTimer.current = setTimeout(
+      () => void qc.invalidateQueries({ queryKey: healthKey }),
+      1500,
+    );
   }, [qc, healthKey]);
   useEffect(() => () => clearTimeout(healthTimer.current), []);
 
@@ -380,7 +396,7 @@ export function ReviewPage() {
       try {
         detail = await qc.fetchQuery({
           queryKey: detailKey(workspaceId, row.id, row.version),
-          queryFn: () => api.record(workspaceId, row.id),
+          queryFn: () => patient(() => api.record(workspaceId, row.id)),
         });
       } catch (e) {
         setRowBusy(row.id, null);
@@ -422,7 +438,9 @@ export function ReviewPage() {
       }),
     );
     try {
-      const res = await api.decide(workspaceId, row.id, "approve", prev.version, key);
+      const res = await patient(() =>
+        api.decide(workspaceId, row.id, "approve", prev.version, key),
+      );
       onDecided(row, res);
     } catch (e) {
       patch(row.id, prev);
@@ -440,7 +458,7 @@ export function ReviewPage() {
     setConfirming(null);
     setRowBusy(row.id, "unknown");
     try {
-      const res = await api.decide(workspaceId, row.id, "unknown", row.version, key);
+      const res = await patient(() => api.decide(workspaceId, row.id, "unknown", row.version, key));
       onDecided(row, res);
       setConflicts((m) => {
         const n = new Map(m);
@@ -485,7 +503,7 @@ export function ReviewPage() {
     async (ids: string[]) => {
       await Promise.all(
         ids.map(async (id) => {
-          const d = await limited(() => api.record(workspaceId, id));
+          const d = await limited(() => patient(() => api.record(workspaceId, id)));
           qc.setQueryData(detailKey(workspaceId, id, d.record.version), d);
           patch(id, { status: d.record.status, version: d.record.version });
         }),
