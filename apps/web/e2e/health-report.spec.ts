@@ -380,7 +380,7 @@ test.describe("health states", () => {
         await page.goto(healthUrl(s));
         await expect(page.getByTestId("health-progress")).toBeVisible();
         await expect(page.getByTestId("health-so-far")).toBeVisible();
-        await expect(page.getByText("220 of 500")).toBeVisible();
+        await expect(page.getByTestId("health-progress").getByText("220 of 500")).toBeVisible();
         await check(page, at("in-progress"));
         await page.unrouteAll({ behavior: "ignoreErrors" });
 
