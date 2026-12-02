@@ -461,6 +461,11 @@ more than two lines. The 229 gold rows with a `reject` finding are the same unde
 come from inherited generic rules (not broken down here); M2-24/M2-26 should look at them before the
 storyboard quotes an "after" number.
 
+These figures were measured on the `1.0.0` packs. `1.1.0` (BL-01 7301083196) drops the generic
+`unstructured-max-three-lines` rule and splits `placeholder-value`. Every pack moves to `1.1.0`, extending
+`cbpr-plus-generic@1.1.0`. The "any finding" column can change under `1.1.0`, so re-measure it before
+quoting it.
+
 ## As-built notes (M2-09)
 
 Claude Code built the code from the decisions in the prompt, in parallel with Kiro writing this spec.
