@@ -413,7 +413,8 @@ function Region(p: ReviewRowProps & { findings: ProposalFinding[]; lang: string 
   const empty = proposal ? emptyMandatory(proposal.findings) : [];
   const placed = (f: ProposalFinding) =>
     f.target !== null &&
-    fields.some((x) => x.element === f.target?.element && x.index === f.target.index);
+    (fields.some((x) => x.element === f.target?.element && x.index === f.target.index) ||
+      empty.includes(f.target.element));
   const recordLevel = p.findings.filter((f) => !placed(f));
   const band = bandOf(item.confidence);
 
@@ -571,6 +572,12 @@ function Region(p: ReviewRowProps & { findings: ProposalFinding[]; lang: string 
                     <StatusBadge status="empty" size="sm" />
                     <span>{t("reviewQueue.expand.leftEmpty")}</span>
                   </span>
+                  {p.findings
+                    .filter((x) => x.target?.element === el)
+                    .map((x, i) => (
+                      // biome-ignore lint/suspicious/noArrayIndexKey: findings are positional
+                      <FindingLine key={i} f={x} />
+                    ))}
                 </li>
               ))}
             </ul>
