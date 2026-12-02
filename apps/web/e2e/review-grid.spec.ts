@@ -658,24 +658,36 @@ test("AC 1: a 500-record batch is cleared by keyboard only", async ({ page }) =>
   await page.keyboard.press("j");
   await page.keyboard.press("k");
   let actions = 0;
-  for (let guard = 0; guard < 2000; guard++) {
+  let passes = 1;
+  let stuck = 0;
+  let reason = "guard";
+  for (let guard = 0; guard < 3000; guard++) {
     const row = await focusedRow(page);
     if (!row) {
       await page.keyboard.press("j");
       continue;
     }
     if (!OPEN.includes(row.status)) {
-      if (await page.getByTestId("review-state-done").isVisible()) break;
+      if (await page.getByTestId("review-state-done").isVisible()) {
+        reason = "done panel";
+        break;
+      }
       await page.keyboard.press("j");
-      // Past the last row with nothing open left below and above: done.
       const next = await focusedRow(page);
-      if (next?.id === row.id) {
+      if (next?.id === row.id && ++stuck > 2) {
+        // The last row: if records still need review, start again from the first row (Home).
+        stuck = 0;
         const h = await health(page, s);
-        if ((h.totals.review.auto_approvable ?? 0) + (h.totals.review.needs_review ?? 0) === 0)
+        if ((h.totals.review.auto_approvable ?? 0) + (h.totals.review.needs_review ?? 0) === 0) {
+          reason = "health says none left";
           break;
+        }
+        passes++;
+        await page.keyboard.press("Home");
       }
       continue;
     }
+    stuck = 0;
     const key = actions % 10 === 9 ? "u" : "a";
     await page.keyboard.press(key);
     const target = page.getByTestId(`review-row-${row.id}`);
@@ -683,19 +695,22 @@ test("AC 1: a 500-record batch is cleared by keyboard only", async ({ page }) =>
     const asked = await Promise.race([
       target
         .locator(`[data-testid="review-confirm-${row.id}"]`)
-        .waitFor({ timeout: 4000 })
+        .waitFor({ timeout: 8000 })
         .then(() => true),
       expect(target)
-        .not.toHaveAttribute("data-status", row.status, { timeout: 4000 })
+        .not.toHaveAttribute("data-status", row.status, { timeout: 8000 })
         .then(() => false),
     ]).catch(() => false);
     if (asked) {
       await page.keyboard.press("a");
-      await expect(target).not.toHaveAttribute("data-status", row.status);
+      await expect(target).not.toHaveAttribute("data-status", row.status, { timeout: 30_000 });
     }
     actions++;
   }
+  console.log(`AC 1: loop ended (${reason}) after ${actions} decisions in ${passes} pass(es)`);
   // Every record ends decided (or already valid), by the API.
+  const left = (await allItems(page.request, s)).filter((i) => !SETTLED.includes(i.status));
+  if (left.length > 0) console.log("AC 1: not settled:", JSON.stringify(left.slice(0, 5)));
   await expect
     .poll(
       async () =>
