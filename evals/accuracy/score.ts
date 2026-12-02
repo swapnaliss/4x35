@@ -481,7 +481,7 @@ export function reportMarkdown(r: AccuracyReport): string {
     "",
     "- **Field exact match**: of the fields where the reference or the pipeline has a value, the share where the proposed value equals the reference value exactly after Unicode NFC normalisation. An empty field is correct only when the reference is empty too.",
     `- **All mandatory correct**: records whose TwnNm and Ctry (the mandatory elements of \`${r.checkedAgainst[0]}\`) both match the reference.`,
-    "- **Auto-approvable**: records with no finding and no rejected value, so they would not go to review. There is no confidence threshold yet.",
+    `- **Auto-approvable**: records with no finding (the \`${r.checkedAgainst[0]}\` checks included) and no rejected value. They still need a person to approve them, in bulk. There is no confidence threshold yet.`,
     "- **Precision**: of the auto-approvable records, the share whose every scored field matches the reference.",
     "- **Invented**: proposed values with no valid provenance. It must be 0; the CI job fails otherwise.",
     "",
