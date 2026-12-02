@@ -180,6 +180,9 @@ function recordState(
   }
 }
 
+/** problem+json of an API error (status, title, detail, trace id), else the thrown value. */
+const problemOf = (e: unknown): unknown => (e instanceof ApiError ? e.problem : e);
+
 const isApplicable = (c: LinkCandidate) =>
   c.recordStatus === "approved" || c.recordStatus === "edited";
 const isOpen = (l: PaymentFileLink) => l.status !== "matched" && l.resolution === null;
@@ -246,7 +249,7 @@ export function LinkReview({
           {t("links.page.title")}
         </h1>
         <p className="text-body text-fg">
-          {run
+          {run?.status === "done"
             ? t("links.header.scopeAfter", {
                 masterBatchName:
                   run.masterBatchName ??
@@ -257,13 +260,13 @@ export function LinkReview({
         <p className="max-w-prose text-dense text-fg-muted">{t("links.header.rule")}</p>
       </header>
       {statusError ? (
-        <ErrorState problem={statusError} onRetry={onRetryStatus} headingLevel={2} />
+        <ErrorState problem={problemOf(statusError)} onRetry={onRetryStatus} headingLevel={2} />
       ) : null}
       {links.isPending ? (
         <LoadingState />
       ) : links.isError && !links.data ? (
         <ErrorState
-          problem={links.error}
+          problem={problemOf(links.error)}
           onRetry={() => void links.refetch()}
           retrying={links.isFetching}
           headingLevel={2}
@@ -279,6 +282,7 @@ export function LinkReview({
       ) : (
         <Results
           workspaceId={workspaceId}
+          batchId={batchId}
           data={links.data as Links}
           meId={me.user.id}
           refetch={async () => {
@@ -305,10 +309,15 @@ function LoadingState() {
         ))}
       </div>
       <p className="text-dense text-fg-muted">{t("links.loading.parties")}</p>
-      <div className="flex flex-col gap-2">
-        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-          <Skeleton key={i} variant="row" />
-        ))}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="flex flex-col gap-2 lg:col-span-5">
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+            <Skeleton key={i} variant="row" />
+          ))}
+        </div>
+        <p className="rounded-panel border border-line bg-panel p-4 text-dense text-fg-muted lg:col-span-7">
+          {t("links.pane.none")}
+        </p>
       </div>
     </section>
   );
@@ -361,7 +370,11 @@ function StartPanel({
             {t("links.start.selectLoading")}
           </p>
         ) : lists.isError ? (
-          <ErrorState problem={lists.error} onRetry={() => void lists.refetch()} headingLevel={3} />
+          <ErrorState
+            problem={problemOf(lists.error)}
+            onRetry={() => void lists.refetch()}
+            headingLevel={3}
+          />
         ) : masters.length === 0 ? (
           <EmptyState
             headingLevel={3}
@@ -439,8 +452,8 @@ function RunProgress({ run, updatedAt }: { run: NonNullable<Links["run"]>; updat
         steps: 2,
         name: run.chunksDone > 0 ? t("links.progress.running") : t("links.progress.queued"),
       }}
-      {...(run.chunks > 0 ? { done: run.chunksDone, total: run.chunks } : {})}
       state={stalled ? "stalled" : "running"}
+      badgeLabel={run.chunksDone > 0 ? t("links.progress.running") : t("links.progress.queued")}
       stalledSeconds={since}
       updated={formatClock(new Date(updatedAt || Date.now()))}
       headingLevel={2}
@@ -455,12 +468,14 @@ interface Pending {
 
 function Results({
   workspaceId,
+  batchId,
   data,
   meId,
   refetch,
   stale,
 }: {
   workspaceId: string;
+  batchId: string;
   data: Links;
   meId: string;
   refetch: () => Promise<void>;
@@ -709,7 +724,7 @@ function Results({
       {showPaneOnly ? null : (
         <>
           <section aria-label={t("links.counts.label")} className="flex flex-col gap-3">
-            <p className="text-headline font-semibold text-fg tabular">
+            <p className="order-first text-headline font-semibold text-fg tabular md:order-last">
               {t("links.counts.open", { count: formatNumber(counts.open) })}
             </p>
             <ul className="grid grid-cols-2 gap-2 md:grid-cols-4">
@@ -758,6 +773,12 @@ function Results({
                   resolved: resolvedCount,
                 })}
               </p>
+              <a
+                href={`/w/${workspaceId}/batches/${batchId}`}
+                className="focus-ring inline-flex min-h-target items-center rounded-control text-accent underline lg:min-h-7"
+              >
+                {t("links.empty.backToBatch")}
+              </a>
             </section>
           ) : null}
           {total > 0 ? (
@@ -854,6 +875,7 @@ function Results({
               id={paneId}
               link={selected}
               masterName={masterName}
+              masterHref={`/w/${workspaceId}/batches/${run.masterBatchId}`}
               pending={pending}
               hint={hint}
               labels={labels}
@@ -1046,7 +1068,8 @@ function PartyRow({
             ) : (
               <>
                 <span>{t("links.list.exactMatch")}</span>
-                <StatusBadge status="review" size="sm" label={t("links.list.notApplied")} />
+                <StatusBadge status="review" size="sm" />
+                <span>{t("links.list.notApplied")}</span>
               </>
             )
           ) : open ? (
@@ -1085,6 +1108,7 @@ function DecisionPane({
   id,
   link,
   masterName,
+  masterHref,
   pending,
   hint,
   labels,
@@ -1096,6 +1120,7 @@ function DecisionPane({
   id: string;
   link: PaymentFileLink;
   masterName: string;
+  masterHref: string;
   pending: Pending | null;
   hint: string;
   labels: ReturnType<typeof useLabels>;
@@ -1178,7 +1203,7 @@ function DecisionPane({
             if (o) onPick(o.choice);
           }
         }}
-        className="focus-ring flex flex-col gap-2 rounded-control"
+        className="group focus-ring flex flex-col gap-2 rounded-control"
       >
         {options.map((o, i) => {
           const c = o.candidate;
@@ -1202,22 +1227,31 @@ function DecisionPane({
               }}
               onKeyDown={() => {}}
               className={cn(
-                "flex min-h-target cursor-pointer gap-3 rounded-control border p-3",
-                i === active ? "outline-2 outline-offset-2 outline-ring" : "",
-                isChosen
-                  ? "border-accent bg-row-selected"
-                  : "border-line bg-panel hover:bg-row-hover",
+                "flex min-h-target gap-3 rounded-control border p-3",
+                // The active option's ring shows only while the listbox has focus.
+                i === active
+                  ? "group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-ring"
+                  : "",
+                link.status === "matched"
+                  ? "cursor-default border-line bg-panel"
+                  : isChosen
+                    ? "border-accent bg-row-selected"
+                    : "cursor-pointer border-line bg-panel hover:bg-row-hover",
                 readOnly && !isChosen ? "cursor-default" : "",
               )}
             >
-              <span
-                aria-hidden="true"
-                className="inline-flex h-6 min-w-6 items-center justify-center self-start rounded-chip border border-line-strong bg-panel-raised px-1 font-code text-cap text-fg-muted"
-              >
-                {o.key}
-              </span>
+              {link.status === "matched" ? null : (
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-6 min-w-6 items-center justify-center self-start rounded-chip border border-line-strong bg-panel-raised px-1 font-code text-cap text-fg-muted"
+                >
+                  {o.key}
+                </span>
+              )}
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="sr-only">{`${o.key}:`}</span>
+                {link.status === "matched" ? null : (
+                  <span className="sr-only">{t("links.pane.keycap", { key: o.key })}</span>
+                )}
                 {c ? (
                   <>
                     <div className="flex flex-wrap items-center gap-2">
@@ -1283,6 +1317,19 @@ function DecisionPane({
           );
         })}
       </div>
+      {link.status === "matched" ? (
+        <p className="text-dense text-fg-muted">{t("links.hint.matched")}</p>
+      ) : null}
+      {shown.some((c) => !isApplicable(c)) ? (
+        <p className="text-dense">
+          <a
+            href={masterHref}
+            className="focus-ring inline-flex min-h-target items-center rounded-control text-accent underline lg:min-h-7"
+          >
+            {t("links.pane.openList")}
+          </a>
+        </p>
+      ) : null}
       {hidden > 0 ? (
         <p className="text-dense text-fg-muted">{t("links.pane.moreHidden", { hidden })}</p>
       ) : null}

@@ -30,10 +30,20 @@ const ACCT_B = "70012345678";
 const ACCT_E = "40055501234";
 const ACCT_D = "99900011122";
 
-function masterCsv(tag: string): Buffer {
+/** Eleven list rows with one account and the same normalised name: more than 9 candidates. */
+const ACCT_W = "50077788899";
+function manyRows(tag: string): string[] {
+  return Array.from({ length: 11 }, (_, i) => {
+    const name = i % 2 === 0 ? `Wren Repeat ${tag} Oy` : `WREN  repeat ${tag} oy`;
+    return `${name},${ACCT_W},${i + 1} Toistokatu,00100 Helsinki,FI`;
+  });
+}
+
+function masterCsv(tag: string, many = false): Buffer {
   return Buffer.from(
     [
       "name,account,address1,address2,country",
+      ...(many ? manyRows(tag) : []),
       `Kestrel Lantern Works ${tag} GmbH,${IBAN_A},Laternengasse 12,99999 Beispielstadt,DE`,
       `Orchard Fictive ${tag} Ltd,${ACCT_B},1 Sample Road,Testville TE1 1AA,GB`,
       `ORCHARD  fictive ${tag} ltd,${ACCT_B},Unit 4 Sample Park,Testville TE1 2BB,GB`,
@@ -59,8 +69,9 @@ function creditor(n: number, name: string, account: string, iban: boolean): stri
       </CdtTrfTxInf>`;
 }
 
-function paymentXml(tag: string): Buffer {
+function paymentXml(tag: string, many = false): Buffer {
   const txs = [
+    ...(many ? [creditor(9, `Wren Repeat ${tag}`, ACCT_W, false)] : []),
     creditor(1, `Orchard Fictive ${tag}`, ACCT_B, false),
     creditor(2, `Kestrel Lantern Works ${tag}`, IBAN_A, true),
     creditor(3, `Bracken Example ${tag}`, ACCT_E, false),
@@ -131,17 +142,17 @@ interface Pair {
   readonly masterName: string;
 }
 
-async function pair(page: Page): Promise<Pair> {
+async function pair(page: Page, many = false): Promise<Pair> {
   const ws = await e2eWorkspace(page);
   const tag = randomBytes(3).toString("hex");
   const masterName = `links-master-${tag}.csv`;
-  const master = await upload(page, ws, masterName, "text/csv", masterCsv(tag));
+  const master = await upload(page, ws, masterName, "text/csv", masterCsv(tag, many));
   const payment = await upload(
     page,
     ws,
     `links-pay-${tag}.xml`,
     "application/xml",
-    paymentXml(tag),
+    paymentXml(tag, many),
   );
   return { ws, tag, master, payment, masterName };
 }
@@ -235,7 +246,7 @@ test("AC 6 keyboard: pick the list, link, resolve every open party with 1–9 an
   // 2 picks the second candidate; the live region confirms and focus moves to the next open party.
   await page.keyboard.press("2");
   await expect(
-    page.getByRole("status").filter({ hasText: /^Linked .* 3 parties left to decide\.$/ }),
+    page.getByRole("status").filter({ hasText: /^Linked .* Left to decide: 3\.$/ }),
   ).toBeAttached();
   await expect(waiting(page)).toHaveText("Waiting for a decision: 3");
   // The next several-match party: 1 picks its first candidate.
@@ -270,7 +281,7 @@ test("AC 6 keyboard: pick the list, link, resolve every open party with 1–9 an
 
 test.describe("link states", () => {
   test.describe.configure({ mode: "serial" });
-  let shared: { open: Pair; fresh: Pair; done: Pair } | undefined;
+  let shared: { open: Pair; fresh: Pair; done: Pair; many: Pair } | undefined;
 
   async function setup(page: Page) {
     await signIn(page);
@@ -283,18 +294,35 @@ test.describe("link states", () => {
     // Resolve every open party of `done` (keep the original addresses).
     const l = (await (
       await page.request.get(`/api/v1/workspaces/${done.ws}/batches/${done.payment}/links`)
-    ).json()) as { items: { id: string; status: string; resolution: unknown }[] };
-    for (const item of l.items.filter((i) => i.status !== "matched" && i.resolution === null)) {
+    ).json()) as {
+      items: {
+        id: string;
+        status: string;
+        resolution: unknown;
+        candidates: { recordId: string }[];
+      }[];
+    };
+    for (const [n, item] of l.items
+      .filter((i) => i.status !== "matched" && i.resolution === null)
+      .entries()) {
       const res = await page.request.post(
         `/api/v1/workspaces/${done.ws}/links/${item.id}/resolve`,
         {
-          data: { masterRecordId: null },
+          // The first several-match party is linked to a record; the others keep their address.
+          data: {
+            masterRecordId:
+              n === 0 && item.status === "ambiguous"
+                ? (item.candidates[0]?.recordId ?? null)
+                : null,
+          },
           headers: { "x-csrf-token": await csrf(page) },
         },
       );
       expect(res.status()).toBe(200);
     }
-    shared = { open, fresh, done };
+    const many = await pair(page, true);
+    await startViaApi(page, many);
+    shared = { open, fresh, done, many };
     return shared;
   }
 
@@ -345,7 +373,7 @@ test.describe("link states", () => {
           // The no-match filter: the only option is to keep the original address.
           await page.getByRole("tab", { name: /^No match/ }).click();
           await expect(
-            page.getByRole("option", { name: /^n: Keep the original address/ }),
+            page.getByRole("option", { name: /^Key n Keep the original address/ }),
           ).toBeVisible();
           await check(page, at("results-none"));
           // The matched filter: exact match, not applied until the list record is approved.
@@ -388,12 +416,166 @@ test.describe("link states", () => {
               title: "Internal Server Error",
               status: 500,
               detail: "The links could not be read. Try again.",
+              instance: "trace-0f4c2a9e7b1d4c3a",
             }),
           }),
         );
         await page.goto(url(s.open));
         await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
         await check(page, at("error"));
+        await page.unrouteAll({ behavior: "ignoreErrors" });
+
+        // More than 9 candidates: the first 9 and the hidden count.
+        await page.goto(url(s.many));
+        await expect(page.getByText(/^More matching records not shown: 2\./)).toBeVisible();
+        await check(page, at("many-candidates"));
+
+        // Keyboard focus: a party row, then a filter tab; the shortcuts dialog.
+        await page.goto(url(s.open));
+        await expect(waiting(page)).toBeVisible();
+        await tabTo(page, page.getByRole("grid"));
+        await check(page, at("focus-row"));
+        await page.keyboard.press("?");
+        await expect(page.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeVisible();
+        await check(page, at("shortcuts"));
+        await page.keyboard.press("Escape");
+        await tabTo(page, page.getByRole("tab", { selected: true }));
+        await check(page, at("focus-tab"));
+
+        // A pick in flight ("Saving"), then a failed save (error toast), then a conflict (409).
+        // The server never receives these picks: nothing is saved.
+        const resolveApi = "**/api/v1/workspaces/*/links/*/resolve";
+        let answer: (r: { status: number; body: object }) => void = () => {};
+        await page.route(resolveApi, async (route) => {
+          const a = await new Promise<{ status: number; body: object }>((r) => {
+            answer = r;
+          });
+          await route
+            .fulfill({
+              status: a.status,
+              contentType: "application/problem+json",
+              body: JSON.stringify(a.body),
+            })
+            .catch(() => {});
+        });
+        await tabTo(page, page.getByRole("grid"));
+        await page.keyboard.press("1");
+        await expect(page.getByText("Saving").first()).toBeVisible();
+        await check(page, at("saving"));
+        answer({
+          status: 500,
+          body: {
+            title: "Internal Server Error",
+            status: 500,
+            detail: "The choice was not saved.",
+          },
+        });
+        await expect(page.getByText(/^Could not save your choice for /).first()).toBeVisible();
+        await check(page, at("resolve-error"));
+        await page.keyboard.press("1");
+        answer({ status: 409, body: { title: "Conflict", status: 409, detail: "Resolved." } });
+        await expect(page.getByRole("button", { name: "Reload" })).toBeVisible();
+        await check(page, at("conflict"));
+        await page.unrouteAll({ behavior: "ignoreErrors" });
+
+        // A refresh that fails while results are on screen: the stale line.
+        await page.goto(url(s.open));
+        await expect(waiting(page)).toBeVisible();
+        await page.route(linksApi(s.open), (route) =>
+          route.fulfill({
+            status: 503,
+            contentType: "application/problem+json",
+            body: JSON.stringify({ title: "Service Unavailable", status: 503 }),
+          }),
+        );
+        await expect(page.getByText(/^Could not refresh\. Showing results from /)).toBeVisible({
+          timeout: 15_000,
+        });
+        await check(page, at("stale"));
+        await page.unrouteAll({ behavior: "ignoreErrors" });
+
+        // No parties to link, and a filter that matches nothing (the real answer, trimmed).
+        await page.route(linksApi(s.open), async (route) => {
+          const res = await route.fetch();
+          const body = (await res.json()) as {
+            counts: Record<string, number>;
+            items: unknown[];
+          };
+          body.items = [];
+          body.counts = { matched: 0, ambiguous: 0, none: 0, notApplied: 0, open: 0 };
+          await route.fulfill({ response: res, json: body });
+        });
+        await page.goto(url(s.open));
+        await expect(page.getByText("No parties to link")).toBeVisible();
+        await check(page, at("no-parties"));
+        await page.unrouteAll({ behavior: "ignoreErrors" });
+        await page.route(linksApi(s.open), async (route) => {
+          const res = await route.fetch();
+          const body = (await res.json()) as {
+            counts: Record<string, number>;
+            items: { status: string }[];
+          };
+          body.items = body.items.filter((i) => i.status !== "matched");
+          body.counts = { ...body.counts, matched: 0, notApplied: 0 };
+          await route.fulfill({ response: res, json: body });
+        });
+        await page.goto(`${url(s.open)}?status=matched`);
+        await expect(page.getByText("No parties in this view")).toBeVisible();
+        await check(page, at("filter-empty"));
+        await page.unrouteAll({ behavior: "ignoreErrors" });
+
+        // No master list in the workspace (the batches list answered without one).
+        await page.route(`**/api/v1/workspaces/${s.fresh.ws}/batches`, (route) =>
+          route.request().method() === "GET"
+            ? route.fulfill({ status: 200, json: { batches: [] } })
+            : route.continue(),
+        );
+        await page.goto(url(s.fresh));
+        await expect(
+          page.getByText("No supplier or employee list in this workspace"),
+        ).toBeVisible();
+        await check(page, at("no-master"));
+        await page.unrouteAll({ behavior: "ignoreErrors" });
+
+        // Start fails: the list is gone (404), or the role may not (403).
+        for (const [status, name] of [
+          [404, "start-gone"],
+          [403, "start-forbidden"],
+        ] as const) {
+          await page.route(linksApi(s.fresh), (route) =>
+            route.request().method() === "POST"
+              ? route.fulfill({
+                  status,
+                  contentType: "application/problem+json",
+                  body: JSON.stringify({
+                    title: status === 404 ? "Not Found" : "Forbidden",
+                    status,
+                  }),
+                })
+              : route.continue(),
+          );
+          await page.goto(url(s.fresh));
+          await page.getByRole("button", { name: "Link parties" }).click();
+          await expect(
+            status === 404
+              ? page.getByText("That list is no longer available in this workspace. Pick another.")
+              : page.getByText(/Error 403/).first(),
+          ).toBeVisible();
+          await check(page, at(name));
+          await page.unrouteAll({ behavior: "ignoreErrors" });
+        }
+
+        // The batch is gone (404 on its status).
+        await page.route(`**/api/v1/workspaces/*/batches/${s.open.payment}/status`, (route) =>
+          route.fulfill({
+            status: 404,
+            contentType: "application/problem+json",
+            body: JSON.stringify({ title: "Not Found", status: 404 }),
+          }),
+        );
+        await page.goto(url(s.open));
+        await expect(page.getByText(/^This batch is no longer available\./)).toBeVisible();
+        await check(page, at("gone"));
         await page.unrouteAll({ behavior: "ignoreErrors" });
 
         // Not a payment file: the master list's own links URL.

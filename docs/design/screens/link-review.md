@@ -75,8 +75,8 @@ Regions inside `main`, in reading and tab order:
    The selected row has the `--color-row-selected` fill; the focused row has the focus ring.
 7. **Decision pane** (right at 1440): for the selected party.
    - Heading: party name (`dir="auto"`), role, masked account, link status tag.
-   - The rule line for this party: "{{count}} records in {{masterBatchName}} have account ending
-     {{suffix}} and the same name." (ambiguous), "No record in {{masterBatchName}} has account ending
+   - The rule line for this party: "Records in {{masterBatchName}} with account ending {{suffix}}
+     and the same name: {{count}}." (ambiguous), "No record in {{masterBatchName}} has account ending
      {{suffix}} and the same name." (no match), "One record in {{masterBatchName}} has account ending
      {{suffix}} and the same name." (matched).
    - **Candidates** (ambiguous: up to 9; matched: the one record, read-only). Each candidate is an
@@ -97,8 +97,8 @@ Regions inside `main`, in reading and tab order:
    - **Keep the original address**: always the last option, keycap `n`. For a no-match party it is
      the only option, with the text "No record in the list has this account and name. Keep the
      address from the payment file as it is."
-   - More than 9 candidates: the first 9 in list order and the line "{{hidden}} more records match.
-     Only 9 are shown. If none of these is right, keep the original address and fix the list."
+   - More than 9 candidates: the first 9 in list order and the line "More matching records not shown:
+     {{hidden}}. Only 9 are shown. If none of these is right, keep the original address and fix the list."
 8. **Shortcut help line**: one muted line at the bottom of the decision pane (and above the list at
    375): "j / k: move between parties · 1 to 9: pick a record · n: keep the original address · ?:
    all shortcuts".
@@ -169,7 +169,7 @@ ErrorState, EmptyState, Skeleton, keyboard shortcuts Dialog, a visually hidden l
   rendered; there is nothing to choose.
 - **No parties need a decision** (no open ambiguous or no-match parties): a banner above the list
   (EmptyState, left-aligned, `approved` icon): title "No parties need a decision", body
-  "{{matched}} parties matched exactly. {{resolved}} were decided by a person. Pre-flight applies
+  "Matched exactly: {{matched}}. Decided by a person: {{resolved}}. Pre-flight applies
   only addresses from approved list records." with the action "Pre-flight the payment file". In
   the Several matches and No match tabs the same title replaces the list.
 - **Filter matches nothing** (for example Matched with 0): inline EmptyState "No parties in this
@@ -191,8 +191,8 @@ ErrorState, EmptyState, Skeleton, keyboard shortcuts Dialog, a visually hidden l
   indeterminate (the API reports no totals), with "Updated {{time}}". The page polls every 3 s while
   the tab is visible. After 30 s without a change, the stalled line: "No update for {{seconds}}
   seconds. The job is still queued; you can leave this page." When the run moves to `done` the
-  counts and list replace the panel and the live region says "Linking finished. {{open}} parties
-  need a decision."
+  counts and list replace the panel and the live region says "Linking finished. Waiting for a
+  decision: {{open}}."
 - A resolve in flight: the row and the chosen option show a 16px running icon with "Saving"; the row
   stays focusable; repeat picks on that party are blocked until it settles.
 
@@ -239,8 +239,8 @@ ErrorState, EmptyState, Skeleton, keyboard shortcuts Dialog, a visually hidden l
 - A pick is saved: the row's resolution state changes in place ("Linked to {{recordName}} by you,
   {{time}}" or "Original address kept by you, {{time}}"), the `review` badge leaves the row, the
   headline and the counts update, focus moves to the next open party, and the live region says
-  "Linked {{party}} to {{recordName}}. {{left}} parties left to decide." or "Kept the original
-  address for {{party}}. {{left}} parties left to decide."
+  "Linked {{party}} to {{recordName}}. Left to decide: {{left}}." or "Kept the original
+  address for {{party}}. Left to decide: {{left}}."
 - The last open party is decided: the "No parties need a decision" banner appears, focus moves to its
   title (`tabindex="-1"`), and the live region says "Every party has a decision."
 
@@ -323,7 +323,7 @@ the Select or any text field; they can be turned off in the shortcuts dialog (WC
 | `links.progress.queued` | Queued |
 | `links.progress.running` | Matching by account and name |
 | `links.progress.failed` | Stopped: {{reason}} |
-| `links.progress.done` | Linking finished. {{open}} parties need a decision. |
+| `links.progress.done` | Linking finished. Waiting for a decision: {{open}}. |
 | `links.counts.label` | Link results |
 | `links.counts.matched` | Matched: {{count}} |
 | `links.counts.ambiguous` | Several matches: {{count}} |
@@ -359,10 +359,10 @@ the Select or any text field; they can be turned off in the shortcuts dialog (WC
 | `links.list.notApplied` | Not applied until the list record is approved |
 | `links.list.saving` | Saving |
 | `links.list.rowPosition` | Row {{index}} of {{total}}. |
-| `links.list.rowLabel` | Row {{index}} of {{total}}. {{role}}. {{party}}, account ending {{suffix}}. {{status}}. {{resolution}} |
+| `links.list.rowPosition` | Row {{index}} of {{total}}. |
 | `links.pane.none` | Select a party to see its candidates. |
 | `links.pane.title` | Candidates for {{party}} |
-| `links.pane.ruleAmbiguous` | {{count}} records in {{masterBatchName}} have account ending {{suffix}} and the same name. |
+| `links.pane.ruleAmbiguous` | Records in {{masterBatchName}} with account ending {{suffix}} and the same name: {{count}}. |
 | `links.pane.ruleNone` | No record in {{masterBatchName}} has account ending {{suffix}} and the same name. |
 | `links.pane.ruleMatched` | One record in {{masterBatchName}} has account ending {{suffix}} and the same name. |
 | `links.pane.candidatesLabel` | Pick the record for {{party}} |
@@ -374,12 +374,12 @@ the Select or any text field; they can be turned off in the shortcuts dialog (WC
 | `links.pane.recordUnknown` | Marked unknown: its original address is kept |
 | `links.pane.recordStructuring` | Still being structured |
 | `links.pane.openRecord` | Open the record |
+| `links.pane.openList` | Open the list |
 | `links.pane.chosenBy` | Chosen by {{actor}}, {{time}} |
 | `links.pane.keepOriginal` | Keep the original address |
 | `links.pane.keepOriginalNone` | No record in the list has this account and name. Keep the address from the payment file as it is. |
 | `links.pane.keepOriginalAmbiguous` | None of these. Keep the address from the payment file as it is. |
-| `links.pane.moreHidden` | {{hidden}} more records match. Only 9 are shown. If none of these is right, keep the original address and fix the list. |
-| `links.pane.optionLabel` | {{n}}: {{name}}, account ending {{suffix}}. {{state}}. {{address}} |
+| `links.pane.moreHidden` | More matching records not shown: {{hidden}}. Only 9 are shown. If none of these is right, keep the original address and fix the list. |
 | `links.pane.keycap` | Key {{key}} |
 | `links.pane.back` | Back to parties |
 | `links.hint.noCandidate` | There is no record {{n}} for this party. |
@@ -402,8 +402,9 @@ the Select or any text field; they can be turned off in the shortcuts dialog (WC
 | `links.empty.noMasterBody` | Upload a list and review it first. Linking needs a list to match against. |
 | `links.empty.uploadList` | Upload a list |
 | `links.empty.noDecisionTitle` | No parties need a decision |
-| `links.empty.noDecisionBody` | {{matched}} parties matched exactly. {{resolved}} were decided by a person. Pre-flight applies only addresses from approved list records. |
+| `links.empty.noDecisionBody` | Matched exactly: {{matched}}. Decided by a person: {{resolved}}. Pre-flight applies only addresses from approved list records. |
 | `links.empty.preflight` | Pre-flight the payment file |
+| `links.empty.backToBatch` | Back to the batch |
 | `links.empty.noMatchTitle` | No parties in this view |
 | `links.empty.showAll` | Show all parties |
 | `links.empty.noPartiesTitle` | No parties to link |
@@ -417,8 +418,8 @@ the Select or any text field; they can be turned off in the shortcuts dialog (WC
 | `links.error.conflict` | Resolved by someone else. Reload to see their choice. |
 | `links.error.reload` | Reload |
 | `links.error.stale` | Could not refresh. Showing results from {{time}}. |
-| `links.success.linked` | Linked {{party}} to {{recordName}}. {{left}} parties left to decide. |
-| `links.success.kept` | Kept the original address for {{party}}. {{left}} parties left to decide. |
+| `links.success.linked` | Linked {{party}} to {{recordName}}. Left to decide: {{left}}. |
+| `links.success.kept` | Kept the original address for {{party}}. Left to decide: {{left}}. |
 | `links.success.allDone` | Every party has a decision. |
 | `links.success.changedByOther` | Decided by {{actor}}, {{time}} |
 
@@ -434,15 +435,17 @@ Shared keys used here and not repeated: `status.review.label`, `status.approved.
   `links.page.documentTitle`.
 - **Party list**: `role="grid"` with one column, `aria-label` from `links.list.label`,
   `aria-rowcount` = total parties in the current filter, roving `tabindex`, `aria-selected` on the
-  selected row. Each row's accessible name is `links.list.rowLabel`, for example: "Row 2 of 14.
-  Creditor. Kestrel Lantern Works GmbH, account ending 4931. Several matches (2). Needs review.
-  Open." A link inside a row (record name) is reached with Arrow Right, as in the review queue.
+  selected row. Each row's accessible name comes from its visible content in reading order, with a
+  visually hidden `links.list.rowPosition` in front, for example: "Row 2 of 14. Creditor. Kestrel
+  Lantern Works GmbH, account ending 4931. Several matches (2). Needs review. Open." No
+  `aria-label` overrides the visible text (axe label-content-name-mismatch, WCAG 2.5.3). A link inside a row (record name) is reached with Arrow Right, as in the review queue.
 - **Candidates**: `role="listbox"` with `aria-label` `links.pane.candidatesLabel`, single select,
   `aria-activedescendant` for focus; selection does not follow focus (Arrow keys only move), so a
   decision is never recorded by browsing. Options carry `aria-selected="true"` only for the
   recorded choice and `aria-disabled="true"` when the party is matched or already resolved. Each
-  option's accessible name is `links.pane.optionLabel` ("1: Kestrel Lantern Works GmbH, account
-  ending 4931. Approved. Laternengasse 12, 99999 Beispielstadt, Germany."). "Keep the original
+  option's accessible name comes from its visible content, with the keycap's visually hidden
+  `links.pane.keycap` in front ("Key 1. Kestrel Lantern Works GmbH, account ending 4931. Approved.
+  Laternengasse 12, 99999 Beispielstadt, Germany."). "Keep the original
   address" is the last option. "Open the record" links sit outside the options (after the listbox
   entry they belong to, via `aria-describedby` reference) so the listbox holds no nested controls.
 - **Masked accounts**: the bullets are `aria-hidden`; the accessible text is "Account ending
@@ -468,3 +471,42 @@ Shared keys used here and not repeated: `status.review.label`, `status.approved.
 - **Reduced motion**: status changes swap instantly; the running icon does not rotate.
 - **Zoom**: at 200% the 768 stacked layout applies; at 400% and 320px width the 375 layout applies
   with no horizontal scroll.
+
+## As built (M2-20)
+
+Agreed by the designer with the `ui-reviewer` for ticket M2-20. Where this section and the sections
+above differ, this section wins until the named ticket lands.
+
+1. **"Open the record" becomes "Open the list".** Record detail (M2-19) and the review queue (M2-18)
+   have no route yet. Each candidate whose record is not `approved` or `edited` gets the link "Open
+   the list" (`links.pane.openList`) to the master list's batch page `/w/:workspaceId/batches/:masterBatchId`,
+   placed after its option and outside the listbox (same position and `aria-describedby` reference
+   as specified for "Open the record"). When M2-19 lands, it switches to "Open the record"
+   (`links.pane.openRecord`) and the record detail route; Back keeps `?party=`.
+2. **No pre-flight action on the all-decided banner.** Pre-flight is M2-21. The "No parties need a
+   decision" banner shows the secondary link "Back to the batch" (`links.empty.backToBatch`, to
+   `/w/:workspaceId/batches/:batchId`) instead of "Pre-flight the payment file". M2-21 adds the
+   pre-flight action as the banner's primary action (BL-01 7340218808). The banner body still says
+   that pre-flight applies only approved addresses; that is a fact about the next step, not a
+   promise that it is available here.
+3. **No failed run state.** The run API reports only `queued` and `done`: a failed chunk job retries
+   3 times and then goes to the workspace owner's dead-letter list, which this screen cannot see.
+   So the screen has no `failed` ProgressPanel, no "Stopped" line and no "Try again" for the run, and
+   the "run failed after linking some parties" partial state does not occur. After 30 s without a
+   change the ProgressPanel shows the stalled line (`components.progressPanel.stalled`: the job is
+   still queued; you can leave this page). `links.progress.running` and `links.progress.failed` stay
+   in the table for when the API reports them. A failed *request* (the links GET or the start POST)
+   still shows its ErrorState as specified.
+4. **Counts without plural grammar** (copy rule until M3-10): `links.empty.noDecisionBody`,
+   `links.success.linked`, `links.success.kept`, `links.progress.done`, `links.pane.ruleAmbiguous`
+   and `links.pane.moreHidden` use the "Label: {{count}}" form. Keys unchanged; the text is updated
+   in the Copy table above.
+5. **Actor names.** The API returns only the actor id, so rows, the chosen mark and hints say "you"
+   (`links.list.actorYou`) for the signed-in user and "a workspace member"
+   (`links.list.actorMember`) for anyone else. The time is still shown. Real names come when the
+   API returns them; the copy keys do not change (`{{actor}}` takes the name).
+6. **Accessible names from visible text.** Rows and options take their accessible names from
+   their visible content (axe label-content-name-mismatch): a visually hidden
+   `links.list.rowPosition` before each row's content and the keycap's visually hidden
+   `links.pane.keycap` before each option's content. The former composite keys `links.list.rowLabel`
+   and `links.pane.optionLabel` are removed from the Copy table.
