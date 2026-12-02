@@ -303,7 +303,7 @@ Ticket M2-19. Requirements R23 to R31, design section "M2-19 design: record deta
   - _Requirements: R31.1, R31.2, R31.3, R31.4, R31.6, R25.8, R27.1, R28.1, R29.1_
   - AC2, AC3, AC4, AC5, AC6, AC7, AC8
 
-- [ ] 27. Run the `ui-reviewer` agent on the M2-19 screenshots (M2-19)
+- [x] 27. Run the `ui-reviewer` agent on the M2-19 screenshots (M2-19)
   - Run `ui-reviewer` on `.review/M2-19/` and fix findings until it returns PASS.
   - _Requirements: R31.7_
   - AC9
@@ -312,5 +312,5 @@ Ticket M2-19. Requirements R23 to R31, design section "M2-19 design: record deta
   - Add a row with the date, ticket M2-19, surface, what ran (spec update, tasks run), Kiro version and credits (from `/usage` before and after), in the table's existing format.
   - _Requirements: R31.5_
 
-- [ ] 29. Final checkpoint - Ensure all tests pass (M2-19)
+- [x] 29. Final checkpoint - Ensure all tests pass (M2-19)
   - Ensure all tests pass, ask the user if questions arise.
