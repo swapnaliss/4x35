@@ -344,7 +344,7 @@ function Next({ batch, workspaceId }: { batch: Batch; workspaceId: string }) {
       <Announce message={announce} />
       {batch.status === "ready_for_review" ? (
         <a
-          href={`/w/${workspaceId}/batches/${batch.id}/report`}
+          href={`/w/${workspaceId}/batches/${batch.id}/health`}
           className={`${button} bg-accent text-on-accent hover:bg-accent-hover`}
         >
           {t("batchStatus.done.openReport")}

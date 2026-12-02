@@ -235,7 +235,7 @@ for (const theme of THEMES) {
 
       // Health report and export.
       await page.goto(`/w/${f.full}/batches/${f.ready}/report`);
-      await expect(page.getByTestId("total-records")).toHaveText("50");
+      await expect(page.getByTestId("health-total")).toHaveText("50 records");
       await check(page, at("report"));
       await page.getByRole("button", { name: "Create export files" }).click();
       await expect(page.getByRole("heading", { level: 3, name: "Original file" })).toBeFocused();

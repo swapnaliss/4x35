@@ -556,6 +556,15 @@ Claude Code implemented the code and tests from the spec's tasks while Kiro wrot
 Tasks were marked `[x]` after the gate passed.
 **M2-17 total: 26.16 credits** (415.26 → 441.42). This is a pool delta and may include a concurrent worker (BL-01 7183592046).
 
+### M2-16 · health-report spec (full report)
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-02 | M2-16 | Spec | One headless `--mode spec` turn (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`) extended `.kiro/specs/health-report/` from the ticket, with the decisions from the start note supplied in the prompt: the `GET …/batches/{batchId}/health` contract, before (the batch's pack over the persisted original lines) and after (the stored Proposal findings plus `records.status`), fail = a reject or strip finding, structuring on the batch's pack (BL-01 7309124368), property H1 with a planned planted bug, the screen, its five states and the LLM opt-in panel. Output: EARS requirements for the M2-16 part with the 8 AC verbatim in a traceability table, `design.md` with P1 (H1), `tasks.md` tasks 7–21. The M1-07 part was kept as history. Kiro flagged its own additions to check (a 403 row, its definition of `complete`, a process requirement for the ux-designer). Claude Code implemented from the tasks | CLI 3.8.1 | 11.35 (pool delta, may include a concurrent worker) | 425.94 |
+
+Claude Code implements the code and tests from the spec's tasks; Kiro wrote the spec (it touched no other file). The screen spec (`docs/design/screens/health-report.md`, "Full report (M2-16)") was written by the `ux-designer` agent, not Kiro.
+**M2-16 total: 11.35 credits** (414.59 → 425.94; a pool delta that may include a concurrent worker, BL-01 7183592046).
+
 ### M2-20 · payment-file-link spec
 
 | Date | Ticket | Surface | What ran | Kiro | Credits | Balance |

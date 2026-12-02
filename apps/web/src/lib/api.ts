@@ -128,16 +128,52 @@ export interface BatchProgress {
   jobs: { queued: number; active: number; failed: number; dead: number };
 }
 
-export interface HealthReport {
-  batchId: string;
-  status: string;
-  form: "structured" | "hybrid";
-  pack: { id: string; version: string; ref: string; description: string };
-  checkedAgainst: string;
+/** M2-16: the review classification groups (every group sums to the record total, H1). */
+export const REVIEW_BUCKETS = [
+  "auto_approvable",
+  "needs_review",
+  "already_valid",
+  "reviewed",
+  "pending",
+] as const;
+export type ReviewBucket = (typeof REVIEW_BUCKETS)[number];
+
+export interface HealthCounts {
+  records: number;
+  before: { pass: number; fail: number };
+  after: { pass: number; fail: number; pending: number };
+  review: Record<ReviewBucket, number>;
+}
+
+/** `GET …/batches/{batchId}/health` (M2-16). */
+export interface BatchHealth {
+  batch: Batch;
+  progress: { total: number; structured: number; pending: number };
+  checkedAgainst: {
+    packId: string;
+    version: string;
+    ref: string;
+    title: string;
+    sourceTitle: string | null;
+    sourceUrl: string | null;
+    retrievedDate: string | null;
+    /** null = not set */
+    effectiveFrom: string | null;
+    ruleCount: number;
+    sources: { title: string; url: string; retrieved: string }[];
+  };
   complete: boolean;
-  totals: { records: number; checked: number; pass: number; fail: number };
-  byCountry: { country: string | null; records: number; pass: number; fail: number }[];
-  byCheck: { ruleId: string; description: string; records: number }[];
+  totals: HealthCounts;
+  byCountry: (HealthCounts & { country: string | null })[];
+  topRules: {
+    ruleId: string;
+    check: string | null;
+    severity: "reject" | "strip" | "warn";
+    messageKey: string;
+    before: number;
+    after: number;
+  }[];
+  llm: { optIn: boolean; canChange: boolean };
 }
 
 export interface ExportArtefact {
@@ -465,8 +501,16 @@ export const api = {
     });
     return (await res.json()) as { batch: Batch };
   },
-  report: (workspaceId: string, batchId: string) =>
-    getJson<HealthReport>(`/api/v1/workspaces/${workspaceId}/batches/${batchId}/report`),
+  health: (workspaceId: string, batchId: string) =>
+    getJson<BatchHealth>(`/api/v1/workspaces/${workspaceId}/batches/${batchId}/health`),
+  setLlmOptIn: async (workspaceId: string, llmOptIn: boolean, idempotencyKey: string) => {
+    const res = await request(`/api/v1/workspaces/${workspaceId}/settings`, {
+      method: "PATCH",
+      headers: { "idempotency-key": idempotencyKey },
+      body: JSON.stringify({ llmOptIn }),
+    });
+    return (await res.json()) as { llmOptIn: boolean; inferenceGeography: "global" };
+  },
   createExports: (workspaceId: string, batchId: string) =>
     sendJson<{ exports: ExportArtefact[] }>(
       `/api/v1/workspaces/${workspaceId}/batches/${batchId}/exports`,
