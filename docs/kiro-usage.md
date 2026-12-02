@@ -590,3 +590,13 @@ Tasks were marked `[x]` after the gate passed.
 
 Claude Code implements the code and tests from the spec's tasks; Kiro wrote the spec (it touched no other file).
 **M2-25 total so far: 4.82 credits** (409.77 → 414.59; a pool delta that may include a concurrent worker, BL-01 7183592046).
+
+### M2-18 · review spec (review grid UI)
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-02 | M2-18 | Spec | Planned: one headless `--mode spec` turn to append the M2-18 UI requirements to `.kiro/specs/review/`. **The call was refused by the first worker session's permission check before it ran**, so Claude Code drafted the M2-18 sections (Requirements 15 to 20 with the 10 AC verbatim, "M2-18 design", tasks 9 to 14), marked as Claude Code's. `/usage` read before it: 458.71 used of 4,000. | CLI 3.8.1 | 0 (no Kiro turn ran) | 458.71 (pool) |
+| 2026-12-02 | M2-18 | Spec | Resumed worker: one headless `--mode spec` review turn (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`), limited to `.kiro/specs/review/`, given the ticket, the screen spec and the drafted sections. Kiro rewrote Requirements 15 to 20 in EARS with glossary names, added R21 (row reads: at most 6 in flight, cached, inline failure, 429 retry) and R22 (focus, roving tabindex, live region, dialog focus), folded the scope items without an AC of their own into R16 to R19 (no shortcut in a text field or dialog, 409 with reload, single approve the only optimistic action, chunks of at most 1,000 with per-item results and refresh, the four states with links), kept the recorded decisions (no new dependency, per-row reads, 403 four-eyes) and the AC verbatim, and opened task 15 for requirements with no test. Claude Code then did task 15: one e2e test for R16.6, R17.7, R17.10, R18.8 and R21.4. | CLI 3.8.1 | 4.08 (pool delta, may include a concurrent worker) | 494.51 |
+
+The screen spec (`docs/design/screens/review-queue.md`, "M2-18 scope" and the sections it changed) was written by the `ux-designer` agent, not Kiro.
+**M2-18 total: 4.08 credits** (490.43 → 494.51; a pool delta that may include a concurrent worker, BL-01 7183592046).

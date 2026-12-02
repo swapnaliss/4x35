@@ -347,3 +347,26 @@ Four new rows covered: both GET routes reachable by a reviewer with `records:rea
 - **Bulk duplicates.** The same id twice in one bulk request: the first is `ok`, the second `conflict`.
 - **No migration.** `decisions`, `proposals.risk` and the indexes `proposals_record_created_idx` and `records_batch_status_idx` serve every query; AC 8 measured p95 31.3 ms on the local stack.
 - **Paths** follow the repo's convention (role routes live under `/api/v1/workspaces/{id}`), not the ticket's shorthand `/api/batches/...`.
+
+
+## M2-18 design: review grid (UI)
+
+Written by Claude Code (the Kiro turn was refused by the permission check; see `docs/kiro-usage.md`). Screen spec: `docs/design/screens/review-queue.md`.
+
+- **Files.** Route `apps/web/src/routes/batches/$batchId/review.tsx` (data, keyboard, decisions, states); `apps/web/src/components/review/` holds `ReviewRow.tsx` (row, compact proposal, expanded region), `BulkDialog.tsx`, `HelpDialog.tsx`, `FilterChips.tsx`, `ProvenanceBadge.tsx`, `model.ts` (pure helpers) and `useWindowedRows.ts`.
+- **Windowing without a dependency.** The ticket names `@tanstack/react-virtual` (latest 3.14.31 on the registry, published 2026-11-30). The worker did not hold the `package-lock.json` resource, so `useWindowedRows` implements the same shape (count, getKey, estimateSize, overscan, getScrollElement, measureElement, scrollToIndex, items, totalSize): prefix sums over measured heights (ResizeObserver), binary search for the window, the focused row always kept. Swapping in TanStack Virtual is a local change in the route; the deviation is for the manager to confirm.
+- **Per-row reads.** The list API has no fields or findings, so rendered rows read `GET …/records/{id}` through `useQueries`, key `["review-record", ws, id, version]`, with a module-level limiter of six. A decision answer seeds the new version's key.
+- **Optimistic approve.** `setQueryData` patches the row in the infinite query (no reordering); the previous `{status, version}` is restored on failure. 409 bodies keep `currentVersion` and `currentStatus` (`toProblem` extended). A `four_eyes` 403 disables approve for the session.
+- **Bulk.** The eligible list is frozen when sending starts; each chunk carries its own Idempotency-Key, reused by "Try the remaining records again".
+- **Keyboard scope.** One `onKeyDown` on the page root; events from text fields and dialogs are ignored.
+- **Confidence bands.** High ≥ 0.8 (the confidence table's default threshold), Medium ≥ 0.5, Low below, Not scored for null: an ordinal grouping, not accuracy.
+- **Return from record detail (M2-19).** The focused row id, selection, expanded rows and scroll position are kept in memory per batch and filter and restored on return.
+
+### Kiro review notes (M2-18 design)
+
+Reviewed and revised by Kiro (spec mode), 2026-12-02.
+
+- **Requirement coverage.** The design covers R15 to R22. New since the first draft: R16.2 and R16.3 (one `onKeyDown` ignores Text_Field and dialog targets), R17.7 to R17.11, R18.8 and R18.9 (chunk failure, disabled Esc and Cancel), R21.4 and R21.5 (row read failure, 429 retry in `apps/web/src/lib/api.ts` with at most 5 tries and 1 to 60 s).
+- **No properties.** M2-18 is UI. Its acceptance criteria are Playwright examples (`review-grid.spec.ts`), so no fast-check property is added. Bulk chunking (R18.5) and the filter split (R15.4) are pure helpers in `model.ts` and keep example unit tests.
+- **Deviation record.** The dependency-free Windowing_Hook replaces `@tanstack/react-virtual`. The BL-01 entry for the manager is not yet in `.github/plan/BL-01-backlog.md` (task 15.2).
+- **Four-eyes.** The grid learns it only from the first 403 `four_eyes` answer (R17.8).

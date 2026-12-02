@@ -244,3 +244,178 @@ Copied from `.github/plan/M2-17-review-api.md`:
 8. Review action p95 ≤ 300 ms over 200 sequential decisions on a 500-record batch on the local stack
    (measured and printed by the integration test).
 9. The authZ matrix test covers all four endpoints and passes.
+
+
+## M2-18: review grid (UI)
+
+Reviewed and revised by Kiro (spec mode), 2026-12-02.
+
+First drafted by Claude Code from the ticket (the headless Kiro turn for M2-18 was refused by the permission check, logged in `docs/kiro-usage.md`). The screen spec is `docs/design/screens/review-queue.md`. The ticket is `.github/plan/M2-18-review-grid.md`.
+
+Out of scope (ticket): record detail, edit form and provenance view (M2-19, including the `auto_approvable` to `needs_review` edge for token edits); linking review (M2-20); API changes beyond M2-17.
+
+Decisions taken before this revision (stated, not reopened):
+
+- The Windowing_Hook is dependency-free. This deviates from the ticket's `@tanstack/react-virtual` line and is recorded in BL-01 for the manager.
+- Rendered rows read `GET /records/{id}`, because the list API carries no fields or findings.
+- A 429 is retried after its `Retry-After`.
+- Four-eyes is learned from the 403 answer, not known in advance.
+
+Glossary additions:
+
+- **Review_Grid**: the windowed `role="grid"` at `/w/:workspaceId/batches/:batchId/review` (`apps/web/src/routes/batches/$batchId/review.tsx`).
+- **Grid_Row**: one record's `role="row"`; a card below 768px.
+- **Expanded_Row**: the extra `gridcell` (`aria-colspan` 9) inside a Grid_Row with the original lines, proposed fields, findings and reasons.
+- **Selection**: the records chosen for bulk approve, `{id, version, status, name}` as seen when chosen.
+- **Bulk_Dialog**: the bulk approve confirmation and results dialog.
+- **Help_Dialog**: the keyboard shortcuts dialog.
+- **Windowing_Hook**: `apps/web/src/components/review/useWindowedRows.ts`.
+- **Live_Region**: the one polite `role="status"` region of the screen.
+- **Review_Api_Client**: the web client functions `records`, `record`, `decide` and `bulkApprove` in `apps/web/src/lib/api.ts`.
+- **Text_Field**: an `input` other than checkbox, radio or button, a `textarea`, a `select`, or a `contenteditable` element.
+- **Needs_Individual_Value**: a field value with provenance `dataset`, `inferred` or `external`.
+- **Chunk**: one `bulk-approve` request of at most 1,000 items.
+- **Row_Read**: one `GET /records/{recordId}` for a rendered row.
+- **Review_E2E**: `apps/web/e2e/review-grid.spec.ts`.
+
+### Requirement 15: Grid, data and filters
+
+**User Story:** As an AP clerk, I want a risk-sorted, filterable grid that stays fast on large batches, so that I clear the queue quickly.
+
+#### Acceptance Criteria
+
+1. WHEN the Review_Grid opens, THE Review_Grid SHALL read `GET …/batches/{batchId}/records` in pages of 200 through TanStack Query (`useInfiniteQuery`) in the API's risk order.
+2. WHEN the rendered window comes within one page-height of the loaded end and a next cursor exists, THE Review_Grid SHALL fetch the next page.
+3. THE Review_Grid SHALL render through the Windowing_Hook only the visible rows plus overscan, and keep the focused row mounted.
+4. WHEN the URL carries `status`, `country`, `ruleId` or `sort`, THE Review_Grid SHALL send record statuses, two-letter countries and rule ids to the API, and SHALL apply `status=reviewed`, `status=pending` and `country=none` in the browser after reading every page.
+5. IF a URL filter value cannot be applied, THEN THE Review_Grid SHALL show it as a filter chip marked not applied with an explanatory note.
+6. WHEN the page is reloaded, THE Review_Grid SHALL show the same filtered rows, with the URL as the only filter state.
+7. THE Review_Grid SHALL show on each row the original lines, the proposed elements in compact form, a provenance badge per field, the status and the top finding.
+8. WHEN a row is expanded, THE Review_Grid SHALL show per-field reasons inline and a link to record detail (M2-19).
+
+### Requirement 16: Keyboard
+
+**User Story:** As an AP clerk, I want to clear the queue by keyboard without triggering shortcuts by accident, so that I work fast and safely.
+
+#### Acceptance Criteria
+
+1. WHILE focus is in the Review_Grid and no Text_Field or dialog has focus, THE Review_Grid SHALL act on `j`/`k` and Arrow Down/Up (move), `Enter` (expand), `a` (approve), `u` (mark unknown), `e` (open record detail), `x` (select), `Shift+A` (select every auto-approvable record in the current filter), `Shift+Enter` (bulk approve), Home, End, Page Up, Page Down and Esc.
+2. IF the key event target is a Text_Field, THEN THE Review_Grid SHALL ignore every single-key shortcut and change nothing (WCAG 2.1.4).
+3. IF the key event target is inside a dialog, THEN THE Review_Grid SHALL ignore every single-key shortcut.
+4. WHEN `?` is pressed or the "Keyboard shortcuts" button is activated, THE Help_Dialog SHALL open and list the keyboard map.
+5. WHEN `a` is pressed on a record holding a Needs_Individual_Value, THE Review_Grid SHALL mark those fields and require a second `a` on the same row before sending the approval.
+6. IF focus leaves the row or Esc is pressed, THEN THE Review_Grid SHALL cancel a pending second-`a` confirmation.
+7. WHEN `Shift+Enter` is pressed with an empty Selection, THE Review_Grid SHALL announce that nothing is selected in the Live_Region and open no dialog.
+8. WHERE the M2-19 route is registered, WHEN `e` is pressed, THE Review_Grid SHALL open record detail for the focused row.
+
+### Requirement 17: Single decisions
+
+**User Story:** As a reviewer, I want one-key approve and unknown with safe conflict handling, so that I never lose or overwrite a decision.
+
+#### Acceptance Criteria
+
+1. WHEN `a` or the Approve button approves a record, THE Review_Grid SHALL show the row as approved at once, advance focus to the next record that still needs review, and send `POST …/decisions` with `proposalVersion` equal to the row's `version`.
+2. WHEN the decision answer is 200, THE Review_Grid SHALL replace the row's status and version with the answer's `record`.
+3. IF an approve answers 409, 403 or any other error, THEN THE Review_Grid SHALL roll the row back to its previous status and version and return focus to that row.
+4. WHEN a decision answers 409 `version_conflict` or `illegal_transition`, THE Review_Grid SHALL show `currentVersion` and `currentStatus` on the row and offer "Load the latest version".
+5. WHEN "Load the latest version" is activated, THE Review_Grid SHALL reread the record and the list item, replace the row in place and clear the conflict message.
+6. WHEN `u` marks a record unknown, THE Review_Grid SHALL send `unknown`, update the row only after the 200 answer, and not update the row optimistically.
+7. WHEN a decision answers 409 `batch_not_in_review`, THE Review_Grid SHALL show an error message and refetch the batch health counts.
+8. WHEN a decision answers 403 `four_eyes`, THE Review_Grid SHALL disable Approve and Bulk approve for this batch in this session with the reason as a tooltip, and keep Mark unknown and Open full record available.
+9. IF a decision fails for any other reason, THEN THE Review_Grid SHALL show the problem detail and a retry that repeats the request with the same `Idempotency-Key`.
+10. IF the row's status is `approved`, `edited`, `unknown`, `already_valid`, `pending` or `proposed`, THEN THE Review_Grid SHALL send no decision for `a` or `u` and announce the reason in the Live_Region.
+11. THE Review_Grid SHALL apply no optimistic update to any action other than single approve.
+
+### Requirement 18: Bulk approve
+
+**User Story:** As an AP clerk, I want to bulk-approve the auto-approvable records in a confirmed, chunked and auditable way, so that I review only the rest.
+
+#### Acceptance Criteria
+
+1. WHEN `Shift+A` or the "Select auto-approvable" button is activated, THE Review_Grid SHALL read the remaining pages and add every loaded `auto_approvable` record of the current filter to the Selection.
+2. WHEN `Shift+Enter` or the Bulk approve button is activated with a non-empty Selection, THE Bulk_Dialog SHALL open stating the count of selected `auto_approvable` records and the line "Checked against <pack>@<version>".
+3. THE Bulk_Dialog SHALL list the selected records that are not `auto_approvable` as excluded and send none of them.
+4. WHEN the selection holds no `auto_approvable` record, THE Bulk_Dialog SHALL state that nothing is eligible and offer only Close.
+5. WHEN the user confirms, THE Bulk_Dialog SHALL send the eligible items in Chunks of at most 1,000, one request at a time, each Chunk with its own `Idempotency-Key`.
+6. WHEN a Chunk answer arrives, THE Bulk_Dialog SHALL show the API's per-item results (`ok`, `conflict`, `forbidden`, `not_auto_approvable`) and counts equal to the API's.
+7. WHEN any result is `conflict`, THE Bulk_Dialog SHALL list each conflicting record by name with a refresh action that rereads those records.
+8. IF a Chunk request fails as a whole, THEN THE Bulk_Dialog SHALL stop sending, keep the results so far, show the problem detail and offer a retry of the unsent and failed Chunks with the same `Idempotency-Key` for the failed Chunk.
+9. WHILE a Chunk request is in flight, THE Bulk_Dialog SHALL disable Esc and Cancel and show progress.
+10. WHEN the bulk results arrive, THE Review_Grid SHALL update each `ok` row to approved, drop decided rows from the Selection and announce the counts in the Live_Region.
+
+### Requirement 19: States and copy
+
+**User Story:** As an AP clerk, I want every screen state designed, so that I always know what to do next.
+
+#### Acceptance Criteria
+
+1. WHILE the first page or the health counts are loading, THE Review_Grid SHALL render the toolbar and Skeleton rows with a visible caption.
+2. WHEN the batch has nothing to review, THE Review_Grid SHALL render an empty state with a link to the health report.
+3. WHEN the batch status is `uploaded`, `parsing`, `parsed` or `structuring`, THE Review_Grid SHALL render a still-structuring state with a link to the health report and no row actions.
+4. WHEN the active filters match no record after the last page, THE Review_Grid SHALL render a no-match state with a clear-filters action.
+5. IF the list or health request fails, THEN THE Review_Grid SHALL render an error state with the problem title, detail, trace id and a retry action that refetches.
+6. WHEN the batch status is `reviewed` or no record remains `auto_approvable`, `needs_review` or pending, THE Review_Grid SHALL render an all-decided state with an onward link to export, and with a link to pre-flight once that route is registered.
+7. THE Review_Grid SHALL take every user-visible string from `apps/web/src/i18n/en.json` (synced from the screen spec Copy table).
+8. THE Review_Grid SHALL render reason codes through `classify.reason.<snake>` mapped to `reviewQueue.reason.<lowerCamel>`, with the raw code as fallback.
+9. THE Review_Grid SHALL show confidence only as a band word and SHALL state no bank outcome.
+
+### Requirement 20: Proof
+
+**User Story:** As a maintainer, I want the ticket's acceptance criteria proved on synthetic data, so that the screen is trustworthy.
+
+#### Acceptance Criteria
+
+1. THE Review_E2E SHALL prove AC 1 to 8 on freshly seeded synthetic batches and print the elapsed time of the keyboard-only run on 500 records.
+2. THE Review_E2E SHALL run axe at 375, 768 and 1440 in light and dark on every state.
+3. WHEN the `ui-reviewer` agent reviews screenshots at 375, 768 and 1440 in light and dark for all states, THE `ui-reviewer` SHALL return PASS (AC 10).
+4. THE `no-literal-strings` test SHALL pass for the route and component files (AC 9).
+
+### Requirement 21: Row reads and rate limiting
+
+**User Story:** As an AP clerk, I want per-row details to load without flooding the API, so that a fast keyboard run does not fail.
+
+#### Acceptance Criteria
+
+1. WHEN a row is in the rendered window, THE Review_Grid SHALL issue a Row_Read for it, with at most six Row_Reads in flight and the focused row first.
+2. THE Review_Grid SHALL cache each Row_Read by `(recordId, version)`.
+3. WHILE a row's Row_Read is in flight, THE Review_Grid SHALL show one Skeleton line in the proposal cell and the first rule id from the list item as its top finding.
+4. IF a Row_Read fails, THEN THE Review_Grid SHALL show an inline error with retry and keep the row's original lines and actions.
+5. IF a request answers 429, THEN THE Review_Api_Client SHALL wait the `Retry-After` seconds (at least 1, at most 60) and repeat the request, at most 5 tries, keeping the decision's `Idempotency-Key`.
+
+### Requirement 22: Accessibility
+
+**User Story:** As a keyboard and screen reader user, I want a grid that announces and shows focus, so that I can work without a mouse.
+
+#### Acceptance Criteria
+
+1. THE Review_Grid SHALL show a visible focus indicator on the active row.
+2. THE Review_Grid SHALL keep one row in the tab order (roving `tabindex`).
+3. WHEN a decision, selection or bulk result changes state, THE Live_Region SHALL announce it politely.
+4. WHEN a dialog opens, THE Bulk_Dialog and THE Help_Dialog SHALL trap focus and return it to the trigger on close.
+5. THE Review_Grid SHALL report zero axe violations of WCAG 2.2 AA in every state (AC 8).
+
+### Traceability (M2-18 acceptance criteria, verbatim)
+
+| AC | Text | Requirements |
+|---|---|---|
+| 1 | On a seeded 500-record synthetic batch, Playwright clears the queue by keyboard only (`Shift+A`, `Shift+Enter`, then `j`/`a`/`u` through the rest) and every record ends in a decided state; the test prints the elapsed time. | 16.1, 17.1, 17.6, 18.1, 18.5, 18.10, 20.1, 21.5 |
+| 2 | Scrolling the 500-record grid renders at most a window of rows in the DOM (asserted) and INP for `a` on a row is ≤ 200 ms in a Playwright performance trace on the local build. | 15.3, 17.1, 20.1 |
+| 3 | A forced 409 (a second session approves first) shows the conflict message and a working reload; the optimistic row state is rolled back. | 17.3, 17.4, 17.5 |
+| 4 | Bulk approve with 3 stale items shows 3 conflicts and approves the rest; counts match the API. | 18.5, 18.6, 18.7, 18.10 |
+| 5 | Filters from the URL (`?country=JP&status=needs_review`) restore the same view after reload. | 15.4, 15.5, 15.6 |
+| 6 | Loading, empty, error and all-decided states render (Playwright). | 19.1 to 19.6 |
+| 7 | Typing `a` inside a text input does not approve anything (Playwright). | 16.2, 16.3 |
+| 8 | axe: zero WCAG 2.2 AA violations on every state; visible focus on the active row. | 20.2, 22.1, 22.5 |
+| 9 | No hard-coded user-facing string in the route and component files. | 19.7, 20.4 |
+| 10 | `ui-reviewer` returns PASS on screenshots at 375/768/1440, light and dark, all states. | 20.3 |
+
+Requirements with no AC of their own (15.1, 15.2, 15.7, 15.8, 16.4 to 16.8, 17.2, 17.7 to 17.11, 18.1 to 18.4, 18.8, 18.9, 19.8, 19.9, 21.1 to 21.4, 22.2 to 22.4) come from the ticket's scope items 3 to 7 and the screen spec.
+
+### Kiro review notes
+
+- Every M2-18 criterion is now one EARS sentence with a Glossary system name; the old list items that were bare "THE ... SHALL" bundles of several behaviors were split (one thought each).
+- Added from ticket scope: no shortcut in a Text_Field or dialog (R16.2, R16.3), Help_Dialog (R16.4), bulk chunks, per-item results and conflict refresh (R18), single 409 showing the current version with reload (R17.4, R17.5), optimistic update only for single approve (R17.6, R17.11), all states with their links (R19).
+- Added the recorded decisions as requirements: Row_Reads (R21.1 to R21.4), the 429 retry (R21.5), four-eyes from the 403 (R17.8), the dependency-free Windowing_Hook (R15.3 and the decisions list).
+- Added R22 (accessibility) for AC 8, and split the old R20 proof into testable parts.
+- Added the traceability of every requirement; criteria without an AC are named.
+- Open item: the BL-01 entry for the windowing deviation is not present in `.github/plan/BL-01-backlog.md` as of this review. This spec edit could not add it.

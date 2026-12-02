@@ -198,7 +198,26 @@ Every test uses synthetic data only. Property tests use domain arbitraries from 
     { "id": 12, "tasks": ["6.4"] },
     { "id": 13, "tasks": ["6.5"] },
     { "id": 14, "tasks": ["7.1"] },
-    { "id": 15, "tasks": ["8"] }
+    { "id": 15, "tasks": ["8"] },
+    { "id": 16, "tasks": ["15.1", "15.2"] }
   ]
 }
 ```
+
+
+## Tasks (M2-18: review grid UI)
+
+- [x] 9. Screen spec extended for the ticket (keyboard map, inline expansion, bulk results, 409 copy, states) by the `ux-designer` agent (AC 10)
+- [x] 10. API client: `records`, `record`, `decide`, `bulkApprove`; the 409 fields in `toProblem` (`apps/web/src/lib/api.ts`, `problem.ts`) (AC 3, 4)
+- [x] 11. `useWindowedRows` and the grid rows (`components/review/*`) (AC 2, 8)
+- [x] 12. Route `review.tsx`: filters, keyboard, optimistic approve, mark unknown, bulk dialog, states; router entry (AC 1, 3, 4, 5, 6, 7)
+- [x] 13. Copy keys synced into `en.json`; no literal strings (AC 9)
+- [x] 14. `apps/web/e2e/review-grid.spec.ts` with axe captures in `.review/M2-18/`; ui-reviewer (AC 1–8, 10)
+
+- [x] 15. Close the gaps found in the Kiro review of the M2-18 requirements (M2-18)
+  - [x] 15.1 Check that `review-grid.spec.ts` or a unit test covers R16.6 (cancel the second `a`), R17.7 (`batch_not_in_review`), R17.10 (no send for a decided row), R18.8 (chunk failure and retry) and R21.4 (row read failure); add a test for each that is missing (M2-18)
+    - _Requirements: R16.6, R17.7, R17.10, R18.8, R21.4_
+  - [x] 15.2 Add the BL-01 entry for the dependency-free Windowing_Hook (deviation from `@tanstack/react-virtual`) for the manager (M2-18)
+    - _Requirements: R15.3_
+
+Kiro review of M2-18 (2026-12-02): tasks 9 to 14 stay `[x]`. Task 15 covers requirements added in that review; done by Claude Code: 15.1 adds the e2e test "Kiro review (R16.6, R17.7, R17.10, R18.8, R21.4)" in `review-grid.spec.ts` (none of the five was covered); 15.2 is BL-01 comment 7340826798 (filed on GitHub BL-01 #1, not in `.github/plan/BL-01-backlog.md`).
