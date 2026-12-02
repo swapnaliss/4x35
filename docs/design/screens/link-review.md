@@ -510,3 +510,11 @@ above differ, this section wins until the named ticket lands.
    `links.list.rowPosition` before each row's content and the keycap's visually hidden
    `links.pane.keycap` before each option's content. The former composite keys `links.list.rowLabel`
    and `links.pane.optionLabel` are removed from the Copy table.
+7. **One "Open the list" per pane** (ui-reviewer round 4, polish 7). Every candidate of a party
+   belongs to the same master list, so all of their links would go to the same batch page. The pane
+   shows one "Open the list" link after the listbox, and only when at least one shown candidate is
+   not `approved` or `edited`. The link goes per candidate when it becomes "Open the record" (M2-19).
+8. **Breadcrumb on the "no longer available" state** (polish 8). When the batch is gone (404/410),
+   its hash is unknown, so the middle crumb reads "Batch status" (`batchStatus.page.title`) and links
+   to the batch route, which shows its own not-found state. This is accepted until the shell has a
+   generic "Batch" crumb.
