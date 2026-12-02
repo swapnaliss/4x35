@@ -44,5 +44,7 @@ export {
   forWorkspace,
   type MemberRow,
   OutOfScopeError,
+  type ReviewPageQuery,
+  type ReviewPageRow,
   type WorkspaceRepositories,
 } from "./workspace.js";

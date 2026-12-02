@@ -542,3 +542,16 @@ Claude Code implements the code and tests from the spec's tasks; Kiro wrote the 
 
 Claude Code implements the code and tests from the spec's tasks; Kiro wrote the spec (it touched no other file).
 **M2-15 total: 5.33 credits** (386.34 → 391.67; a pool delta that may include a concurrent worker, BL-01 7183592046).
+
+### M2-17 · review spec
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-02 | M2-17 | Spec | Three headless `--mode spec` turns (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`). The first failed at start-up with `ModelRegistryUnavailableError` and wrote nothing. The second created `.kiro/specs/review/` with EARS `requirements.md` (R1–R14, the ticket's AC verbatim) and `.config.kiro` from the ticket, the sibling specs and ten decisions in the prompt: the `decide` contract and refusals, `proposalVersion` = `records.version`, the drawn transitions with the token-edit rule, the full-list edit with `human`/`external` provenance, the element map and charset findings, four-eyes, settled states and the batch move, the four endpoints with token cells, no migration, V1–V4 with planted bugs and the file layout. The third (`--resume`) wrote `design.md` against the drafted `decide.ts` and `tasks.md` (8 groups). Kiro flagged three points: R1.4 (planted bugs) came from the steering rule, not the ticket (kept); the refusal order in R2 differs from the code (noted in the as-built notes); and the token edit on an `auto_approvable` record has no drawn edge (logged as BL-01 7335850984). | CLI 3.8.0 | 26.16 (pool delta, may include a concurrent worker) | 441.42 |
+
+Claude Code implemented the code and tests from the spec's tasks while Kiro wrote the spec. Kiro touched no other file. Claude Code's review edits:
+- R8.3 and R8.4: the batch's move is named in the decision's audit event, not written as its own `batch.reviewed` or `batch.reopened` event;
+- "As-built notes (M2-17)" at the end of `design.md`.
+
+Tasks were marked `[x]` after the gate passed.
+**M2-17 total: 26.16 credits** (415.26 → 441.42). This is a pool delta and may include a concurrent worker (BL-01 7183592046).

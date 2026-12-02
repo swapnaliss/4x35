@@ -30,6 +30,10 @@ export const AUDIT_ACTIONS = [
   "token.revoked",
   // The optional LLM step (M2-14): an owner turned it on or off for the workspace.
   "workspace.llm_opt_in_changed",
+  // Review (M2-17): one decision on a record, or one bulk approve. The data names the batch's move to
+  // `reviewed` (every record settled) or back to `ready_for_review` when the decision caused one.
+  "decision.recorded",
+  "decision.bulk_approved",
 ] as const;
 /** Actions the server takes itself, with actor kind `system` and no actor id (M2-23). */
 export const SYSTEM_AUDIT_ACTIONS = ["batch.purged"] as const;
@@ -48,13 +52,13 @@ export interface AuditInput {
   /** `system` only for `SYSTEM_AUDIT_ACTIONS`, with a null actor. */
   readonly actorKind: "session" | "token" | "system";
   readonly action: AuditAction;
-  /** Ids only: `user:<uuid>`, `invite:<uuid>`, `batch:<uuid>`, `export:<uuid>`, `login`. */
+  /** Ids only: `user:<uuid>`, `invite:<uuid>`, `batch:<uuid>`, `record:<uuid>`, `export:<uuid>`, `login`. */
   readonly subject: string;
   readonly data: AuditData;
 }
 
 /** The subject forms the audit log accepts: a kind and a UUID, or a fixed word. */
-const SUBJECT = /^((user|invite|reset|batch|export|workspace|token):[0-9a-f-]{36}|login)$/;
+const SUBJECT = /^((user|invite|reset|batch|record|export|workspace|token):[0-9a-f-]{36}|login)$/;
 
 /** SHA-256 hex of the canonical JSON (keys sorted at every level) of `data`. */
 export function auditHash(

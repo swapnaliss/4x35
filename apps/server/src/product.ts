@@ -14,6 +14,7 @@ import { parseXlsxJob } from "./ingest/parse-xlsx.job.js";
 import { registerIngestRoutes } from "./ingest/routes.js";
 import { registerMappingRoutes } from "./modules/ingest/mapping/index.js";
 import { retentionPurgeJob, retentionSweepJob } from "./modules/retention/purge-job.js";
+import { registerReviewRoutes } from "./modules/review/routes.js";
 import { structureJob } from "./modules/structuring/structure.job.js";
 import { registerReportRoutes } from "./report/routes.js";
 import type { Clock } from "./security/rate-limit.js";
@@ -41,5 +42,7 @@ export function registerProductRoutes(
   registerStatusRoute(app, deps);
   registerReportRoutes(app, deps);
   registerExportRoutes(app, deps);
+  // Review (M2-17): the queue, record detail, decisions and bulk approve.
+  registerReviewRoutes(app, deps);
   registerDeadLetterRoutes(app, deps);
 }

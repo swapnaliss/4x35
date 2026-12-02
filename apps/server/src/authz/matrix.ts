@@ -115,6 +115,30 @@ export const AUTHZ_MATRIX: Readonly<Record<string, RouteClass>> = {
     token: null,
   },
 
+  // Review (M2-17): the queue and record detail read with `records:read`; a decision with
+  // `records:edit` (a token's edit is stored as `external`; a token's approve is refused 403 in the
+  // handler). Bulk approve is for a signed-in reviewer only: no token scope approves.
+  "GET /api/v1/workspaces/{id}/batches/{batchId}/records": {
+    access: "reviewer",
+    workspace: true,
+    token: "records:read",
+  },
+  "GET /api/v1/workspaces/{id}/records/{recordId}": {
+    access: "reviewer",
+    workspace: true,
+    token: "records:read",
+  },
+  "POST /api/v1/workspaces/{id}/records/{recordId}/decisions": {
+    access: "reviewer",
+    workspace: true,
+    token: "records:edit",
+  },
+  "POST /api/v1/workspaces/{id}/batches/{batchId}/bulk-approve": {
+    access: "reviewer",
+    workspace: true,
+    token: null,
+  },
+
   // Workspace settings (M2-14): the LLM opt-in, for the workspace's owners in a session; a token
   // never changes it.
   "PATCH /api/v1/workspaces/{id}/settings": { access: "owner", workspace: true, token: null },

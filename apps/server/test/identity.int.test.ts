@@ -58,6 +58,7 @@ import {
   type TestSession,
   testApp,
 } from "./identity-support.js";
+import { seedReviewBatch } from "./review-support.js";
 import { csvForm, syntheticCsv, uploadAndProcess } from "./slice-support.js";
 import { urlFor } from "./support.js";
 
@@ -509,6 +510,7 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
     const [method = "", template = ""] = key.split(" ");
     const target = await addMember(t.db, w.id, "csrf-target", "reviewer");
     let path = template.replace("{id}", w.id).replace("{userId}", target.id);
+    let recordId = "";
     if (key === "PUT /api/v1/workspaces/{id}/batches/{batchId}/mapping") {
       // A CSV batch of `w` waiting for its column map (M2-05).
       const { batch } = await ingestUpload(t.db, {
@@ -519,6 +521,17 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
         mapping: "review",
       });
       path = path.replace("{batchId}", batch.id);
+    } else if (key.includes("/decisions") || key.includes("/bulk-approve")) {
+      // A review batch of `w` with one record (M2-17): needs_review for the decision, auto_approvable
+      // for bulk approve. A rejected request changes nothing, so the version stays 0.
+      const rb = await seedReviewBatch(t.db, {
+        workspaceId: w.id,
+        userId: w.owner.id,
+        n: 1,
+        statuses: [key.includes("/bulk-approve") ? "auto_approvable" : "needs_review"],
+      });
+      recordId = rb.records[0]?.id ?? "";
+      path = path.replace("{batchId}", rb.batchId).replace("{recordId}", recordId);
     } else if (template.includes("{batchId}")) {
       // A processed batch of `w` (M1-07 routes).
       const s = await uploadAndProcess(t.db, w.id, w.owner.id);
@@ -540,6 +553,14 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
       }),
       "PATCH /api/v1/workspaces/{id}/members/{userId}": () => ({ role: "reviewer" }),
       "PATCH /api/v1/workspaces/{id}/settings": () => ({ llmOptIn: false }),
+      // Review (M2-17).
+      "POST /api/v1/workspaces/{id}/records/{recordId}/decisions": () => ({
+        action: "approve",
+        proposalVersion: 0,
+      }),
+      "POST /api/v1/workspaces/{id}/batches/{batchId}/bulk-approve": () => ({
+        items: [{ id: recordId, proposalVersion: 0 }],
+      }),
       "POST /api/v1/workspaces": () => ({ name: "Synthetic CSRF workspace" }),
       // A fresh multipart body per request: a FormData is consumed by one request.
       "POST /api/v1/workspaces/{id}/batches": () => csvForm(syntheticCsv()),
@@ -620,9 +641,13 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
       // Thin slice (M1-07).
       "POST /api/v1/workspaces",
       "POST /api/v1/workspaces/{id}/batches",
+      // Review (M2-17): bulk approve.
+      "POST /api/v1/workspaces/{id}/batches/{batchId}/bulk-approve",
       "POST /api/v1/workspaces/{id}/batches/{batchId}/exports",
       "POST /api/v1/workspaces/{id}/invites",
       "POST /api/v1/workspaces/{id}/members/{userId}/reset-link",
+      // Review (M2-17): a decision on one record.
+      "POST /api/v1/workspaces/{id}/records/{recordId}/decisions",
       "POST /api/v1/workspaces/{id}/tokens",
       // Column mapping (M2-05).
       "PUT /api/v1/workspaces/{id}/batches/{batchId}/mapping",

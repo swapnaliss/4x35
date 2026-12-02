@@ -55,6 +55,7 @@ export {
 } from "./provenance.js";
 export * from "./retention/cascade.js";
 export * from "./retention/eligible.js";
+export * from "./review/decide.js";
 export {
   type CheckFinding,
   CORE_MINIMAL,

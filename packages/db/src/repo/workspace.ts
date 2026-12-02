@@ -101,6 +101,26 @@ export interface BatchSummaryRow extends Omit<BatchRow, "original"> {
   readonly recordCount: number;
 }
 
+/** The review queue's filters and keyset cursor (M2-17). */
+export interface ReviewPageQuery {
+  readonly status?: string;
+  /** The latest Proposal's `Ctry` value. */
+  readonly country?: string;
+  /** A finding rule id on the latest Proposal. */
+  readonly ruleId?: string;
+  /** Rows after this (sort risk, record id) pair: the cursor of the previous page. */
+  readonly after?: { readonly risk: number; readonly id: string };
+  readonly limit: number;
+}
+
+/** One row of the review queue: the record and its latest Proposal (null before structuring). */
+export interface ReviewPageRow {
+  readonly record: RecordRow;
+  readonly proposal: ProposalRow | null;
+  /** The sort key: the latest Proposal's risk, -1 when it has none. */
+  readonly sortRisk: number;
+}
+
 /** Repositories bound to one workspace. Build with `forWorkspace`. */
 export interface WorkspaceRepositories {
   readonly workspaceId: string;
@@ -215,6 +235,25 @@ export interface WorkspaceRepositories {
     listByBatch(batchId: string): Promise<RecordRow[]>;
     /** Record count per status for one batch of this workspace (empty for any other batch). */
     countByStatus(batchId: string): Promise<{ status: string; n: number }[]>;
+    /** One record of this workspace, row-locked (`FOR UPDATE`) until the transaction ends (M2-17). */
+    lock(id: string): Promise<RecordRow | undefined>;
+    /**
+     * The given records of one batch of this workspace, row-locked in id order (M2-17 bulk approve).
+     * Ids of another batch or workspace, or not UUIDs, are simply absent.
+     */
+    lockInBatch(batchId: string, ids: readonly string[]): Promise<RecordRow[]>;
+    /**
+     * Compare-and-set (ADR 0004): sets the status and bumps the version by one only when the version
+     * is still `expected`. Returns the updated row, or undefined (stale version, or not here).
+     */
+    advance(id: string, expected: number, status: string): Promise<RecordRow | undefined>;
+    /**
+     * Approves records of this workspace at their versions in one statement (M2-17 bulk approve):
+     * `auto_approvable` → `approved`, version + 1. Returns the ids updated.
+     */
+    approveAutoApprovable(items: readonly { id: string; version: number }[]): Promise<string[]>;
+    /** The review queue of a batch (M2-17): latest Proposal risk DESC (none last), then record id. */
+    page(batchId: string, q: ReviewPageQuery): Promise<ReviewPageRow[]>;
   };
   readonly proposals: {
     insert(v: ProposalInsert): Promise<ProposalRow>;
@@ -222,9 +261,18 @@ export interface WorkspaceRepositories {
     listByBatch(batchId: string, pack: { id: string; version: string }): Promise<ProposalRow[]>;
     get(id: string): Promise<ProposalRow | undefined>;
     listByRecord(recordId: string): Promise<ProposalRow[]>;
+    /** The newest Proposal of a record of this workspace, or undefined (M2-17). */
+    latestByRecord(recordId: string): Promise<ProposalRow | undefined>;
+    /** The newest Proposal of each given record of one batch of this workspace (M2-17 bulk). */
+    latestByRecords(batchId: string, recordIds: readonly string[]): Promise<ProposalRow[]>;
   };
   readonly decisions: {
     insert(v: DecisionInsert): Promise<DecisionRow>;
+    /**
+     * Appends decisions for records of one batch of this workspace in one statement (M2-17 bulk
+     * approve). Throws `OutOfScopeError` before writing when any record or proposal is not here.
+     */
+    insertMany(batchId: string, v: readonly DecisionInsert[]): Promise<DecisionRow[]>;
     get(id: string): Promise<DecisionRow | undefined>;
     listByRecord(recordId: string): Promise<DecisionRow[]>;
   };
@@ -331,6 +379,10 @@ export function forWorkspace(ctx: WorkspaceContext, db: Executor): WorkspaceRepo
       .where(and(eq(batches.workspaceId, ws), extra))
       .$dynamic();
   };
+
+  /** The ids of this workspace's batches, as a subquery (record writes scope through it). */
+  const workspaceBatchIds = () =>
+    db.select({ id: batches.id }).from(batches).where(eq(batches.workspaceId, ws));
 
   const idemWhere = (key: string) =>
     and(eq(idempotencyKeys.workspaceId, ws), eq(idempotencyKeys.key, key));
@@ -704,6 +756,126 @@ export function forWorkspace(ctx: WorkspaceContext, db: Executor): WorkspaceRepo
               .where(and(eq(records.batchId, batchId), eq(batches.workspaceId, ws)))
               .groupBy(records.status)
           : [],
+      lock: async (id) =>
+        isUuid(id)
+          ? first(
+              await db
+                .select(recordCols)
+                .from(records)
+                .innerJoin(batches, eq(batches.id, records.batchId))
+                .where(and(eq(records.id, id), eq(batches.workspaceId, ws)))
+                .for("update", { of: records }),
+            )
+          : undefined,
+      lockInBatch: async (batchId, ids) => {
+        const valid = [...new Set(ids.filter(isUuid))];
+        if (!isUuid(batchId) || valid.length === 0) return [];
+        return db
+          .select(recordCols)
+          .from(records)
+          .innerJoin(batches, eq(batches.id, records.batchId))
+          .where(
+            and(
+              eq(records.batchId, batchId),
+              eq(batches.workspaceId, ws),
+              inArray(records.id, valid),
+            ),
+          )
+          .orderBy(asc(records.id))
+          .for("update", { of: records });
+      },
+      advance: async (id, expected, status) =>
+        isUuid(id)
+          ? first(
+              await db
+                .update(records)
+                .set({ status, version: sql`${records.version} + 1` })
+                .where(
+                  and(
+                    eq(records.id, id),
+                    eq(records.version, expected),
+                    inArray(records.batchId, workspaceBatchIds()),
+                  ),
+                )
+                .returning(),
+            )
+          : undefined,
+      approveAutoApprovable: async (items) => {
+        const valid = items.filter((i) => isUuid(i.id));
+        if (valid.length === 0) return [];
+        const pairs = sql.join(
+          valid.map((i) => sql`(${i.id}::uuid, ${i.version}::int)`),
+          sql`, `,
+        );
+        const rows = await db
+          .update(records)
+          .set({ status: "approved", version: sql`${records.version} + 1` })
+          .where(
+            and(
+              sql`(${records.id}, ${records.version}) in (${pairs})`,
+              eq(records.status, "auto_approvable"),
+              inArray(records.batchId, workspaceBatchIds()),
+            ),
+          )
+          .returning({ id: records.id });
+        return rows.map((r) => r.id);
+      },
+      page: async (batchId, q) => {
+        if (!isUuid(batchId)) return [];
+        const latest = db
+          .select()
+          .from(proposals)
+          .where(eq(proposals.recordId, records.id))
+          .orderBy(desc(proposals.createdAt), desc(proposals.id))
+          .limit(1)
+          .as("latest");
+        const sortRisk = sql<number>`coalesce(${latest.risk}, -1)`.mapWith(Number);
+        const filters: (SQL | undefined)[] = [
+          eq(records.batchId, batchId),
+          eq(batches.workspaceId, ws),
+          q.status === undefined ? undefined : eq(records.status, q.status),
+          q.country === undefined
+            ? undefined
+            : sql`exists (select 1 from jsonb_array_elements(${latest.fields}) f where f->>'element' = 'Ctry' and f->>'value' = ${q.country})`,
+          q.ruleId === undefined
+            ? undefined
+            : sql`${latest.findings} @> jsonb_build_array(jsonb_build_object('ruleId', ${q.ruleId}::text))`,
+          q.after === undefined
+            ? undefined
+            : isUuid(q.after.id)
+              ? sql`(coalesce(${latest.risk}, -1) < ${q.after.risk} or (coalesce(${latest.risk}, -1) = ${q.after.risk} and ${records.id} > ${q.after.id}::uuid))`
+              : sql`false`,
+        ];
+        const rows = await db
+          .select({
+            record: recordCols,
+            sortRisk,
+            p: {
+              id: latest.id,
+              recordId: latest.recordId,
+              packId: latest.packId,
+              packVersion: latest.packVersion,
+              fields: latest.fields,
+              findings: latest.findings,
+              rejected: latest.rejected,
+              confidence: latest.confidence,
+              risk: latest.risk,
+              classification: latest.classification,
+              createdAt: latest.createdAt,
+            },
+          })
+          .from(records)
+          .innerJoin(batches, eq(batches.id, records.batchId))
+          .leftJoinLateral(latest, sql`true`)
+          .where(and(...filters))
+          .orderBy(sql`coalesce(${latest.risk}, -1) desc`, asc(records.id))
+          .limit(q.limit);
+        return rows.map((r) => ({
+          record: r.record,
+          sortRisk: r.sortRisk,
+          proposal: r.p && r.p.id !== null ? (r.p as ProposalRow) : null,
+        }));
+      },
     },
 
     proposals: {
@@ -749,6 +921,36 @@ export function forWorkspace(ctx: WorkspaceContext, db: Executor): WorkspaceRepo
               .where(and(eq(proposals.recordId, recordId), eq(batches.workspaceId, ws)))
               .orderBy(asc(proposals.createdAt))
           : [],
+      latestByRecord: async (recordId) =>
+        isUuid(recordId)
+          ? first(
+              await db
+                .select(proposalCols)
+                .from(proposals)
+                .innerJoin(records, eq(records.id, proposals.recordId))
+                .innerJoin(batches, eq(batches.id, records.batchId))
+                .where(and(eq(proposals.recordId, recordId), eq(batches.workspaceId, ws)))
+                .orderBy(desc(proposals.createdAt), desc(proposals.id))
+                .limit(1),
+            )
+          : undefined,
+      latestByRecords: async (batchId, recordIds) => {
+        const valid = [...new Set(recordIds.filter(isUuid))];
+        if (!isUuid(batchId) || valid.length === 0) return [];
+        return db
+          .selectDistinctOn([proposals.recordId], proposalCols)
+          .from(proposals)
+          .innerJoin(records, eq(records.id, proposals.recordId))
+          .innerJoin(batches, eq(batches.id, records.batchId))
+          .where(
+            and(
+              eq(records.batchId, batchId),
+              eq(batches.workspaceId, ws),
+              inArray(proposals.recordId, valid),
+            ),
+          )
+          .orderBy(proposals.recordId, desc(proposals.createdAt), desc(proposals.id));
+      },
     },
 
     decisions: {
@@ -756,6 +958,36 @@ export function forWorkspace(ctx: WorkspaceContext, db: Executor): WorkspaceRepo
         if (!(await recordInScope(v.recordId))) throw new OutOfScopeError("record");
         if (!(await proposalInScope(v.proposalId))) throw new OutOfScopeError("proposal");
         return one(await db.insert(decisions).values(v).returning());
+      },
+      insertMany: async (batchId, v) => {
+        if (v.length === 0) return [];
+        const recordIds = [...new Set(v.map((d) => d.recordId))];
+        const proposalIds = [...new Set(v.map((d) => d.proposalId))];
+        if (!isUuid(batchId) || ![...recordIds, ...proposalIds].every(isUuid)) {
+          throw new OutOfScopeError("record");
+        }
+        const inRecords = await db
+          .select({ id: records.id })
+          .from(records)
+          .innerJoin(batches, eq(batches.id, records.batchId))
+          .where(
+            and(
+              eq(records.batchId, batchId),
+              eq(batches.workspaceId, ws),
+              inArray(records.id, recordIds),
+            ),
+          );
+        if (inRecords.length !== recordIds.length) throw new OutOfScopeError("record");
+        const inProposals = await db
+          .select({ id: proposals.id })
+          .from(proposals)
+          .innerJoin(records, eq(records.id, proposals.recordId))
+          .where(and(eq(records.batchId, batchId), inArray(proposals.id, proposalIds)));
+        if (inProposals.length !== proposalIds.length) throw new OutOfScopeError("proposal");
+        return db
+          .insert(decisions)
+          .values([...v])
+          .returning();
       },
       get: async (id) =>
         isUuid(id)
