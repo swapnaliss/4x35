@@ -14,6 +14,7 @@ import {
   batches,
   decisions,
   exportsTable,
+  linkRuns,
   paymentFileLinks,
   preflightRuns,
   proposals,
@@ -51,7 +52,10 @@ export interface RetentionPurge {
   lock(batchId: string): Promise<PurgeCandidate | undefined>;
   deleteExports(batchId: string): Promise<number>;
   deletePreflightRuns(batchId: string): Promise<number>;
-  /** Links whose payment batch is this batch, or whose master record belongs to it. */
+  /**
+   * Links whose payment batch is this batch, or whose master record belongs to it; then (M2-20) the
+   * link runs of the batch as payment file or master list. Returns the number of links.
+   */
   deletePaymentFileLinks(batchId: string): Promise<number>;
   /** Proposals and decisions of the batch's records (they go with the records). */
   countReview(batchId: string): Promise<{ proposals: number; decisions: number }>;
@@ -148,7 +152,17 @@ export function retentionPurge(ctx: WorkspaceContext, db: Executor): RetentionPu
             ),
           )
           .returning({ id: paymentFileLinks.id }),
-      ),
+      ).then(async (n) => {
+        await db
+          .delete(linkRuns)
+          .where(
+            and(
+              or(eq(linkRuns.paymentBatchId, batchId), eq(linkRuns.masterBatchId, batchId)),
+              inScope(batchId),
+            ),
+          );
+        return n;
+      }),
     countReview: async (batchId) => {
       const proposalsOf = sql`(select ${proposals.id} from ${proposals} where ${proposals.recordId} in ${recordsOf(batchId)})`;
       const [p] = await db

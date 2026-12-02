@@ -36,6 +36,7 @@ export type PreflightRunRow = typeof schema.preflightRuns.$inferSelect;
 export type PreflightRunInsert = typeof schema.preflightRuns.$inferInsert;
 export type PaymentFileLinkRow = typeof schema.paymentFileLinks.$inferSelect;
 export type PaymentFileLinkInsert = typeof schema.paymentFileLinks.$inferInsert;
+export type LinkRunRow = typeof schema.linkRuns.$inferSelect;
 export type IdempotencyKeyRow = typeof schema.idempotencyKeys.$inferSelect;
 export type JobTimingRow = typeof schema.jobTimings.$inferSelect;
 export type JobTimingInsert = typeof schema.jobTimings.$inferInsert;

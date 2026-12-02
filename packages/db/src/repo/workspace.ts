@@ -26,6 +26,7 @@ import {
   exportsTable,
   idempotencyKeys,
   invites,
+  linkRuns,
   llmUsage,
   memberships,
   passwordResets,
@@ -47,6 +48,7 @@ import type {
   ExportRow,
   IdempotencyKeyRow,
   InviteRow,
+  LinkRunRow,
   LlmUsageRow,
   MembershipRole,
   MembershipRow,
@@ -295,6 +297,59 @@ export interface WorkspaceRepositories {
     insert(v: PaymentFileLinkInsert): Promise<PaymentFileLinkRow>;
     get(id: string): Promise<PaymentFileLinkRow | undefined>;
     listByBatch(batchId: string): Promise<PaymentFileLinkRow[]>;
+    /**
+     * M2-20: inserts the links of one chunk of a run of this workspace; a (run, party record) pair
+     * already linked is left as it is (ON CONFLICT DO NOTHING: a replayed chunk changes nothing).
+     * Throws `OutOfScopeError` before writing when the run or any record is not here.
+     */
+    insertForRun(
+      runId: string,
+      v: readonly Omit<PaymentFileLinkInsert, "runId" | "paymentBatchId">[],
+    ): Promise<number>;
+    /** M2-20: the links of one run of this workspace, by party record id. */
+    listByRun(runId: string): Promise<PaymentFileLinkRow[]>;
+    /** M2-20: one link of this workspace, row-locked until the transaction ends. */
+    lock(id: string): Promise<PaymentFileLinkRow | undefined>;
+    /**
+     * M2-20: records a person's choice on an open link: the master record (one of its candidates)
+     * or null to keep the original address. Only an unresolved link changes; returns the row, or
+     * undefined (not here, or already resolved).
+     */
+    resolve(
+      id: string,
+      v: {
+        masterRecordId: string | null;
+        actorId: string;
+        actorKind: "session" | "token";
+        at: Date;
+      },
+    ): Promise<PaymentFileLinkRow | undefined>;
+  };
+  /** M2-20: link runs (a payment-file batch linked against a master-list batch). */
+  readonly linkRuns: {
+    /**
+     * Inserts the run unless the pair already has one; then returns that one (`created: false`).
+     * Both batches must be in this workspace (`OutOfScopeError` otherwise).
+     */
+    insertOrGet(v: {
+      paymentBatchId: string;
+      masterBatchId: string;
+      packRef: string;
+      chunks: number;
+      createdBy: string | null;
+    }): Promise<{ row: LinkRunRow; created: boolean }>;
+    get(id: string): Promise<LinkRunRow | undefined>;
+    /** The newest run of a payment batch of this workspace, or undefined. */
+    latestByBatch(paymentBatchId: string): Promise<LinkRunRow | undefined>;
+    /**
+     * Adds `chunk` to the run's done chunks (once) and moves it to `done` when every chunk is done.
+     * Returns the row and whether this call finished the run, or undefined when it is not here.
+     */
+    markChunkDone(
+      id: string,
+      chunk: number,
+      at: Date,
+    ): Promise<{ row: LinkRunRow; finished: boolean } | undefined>;
   };
   /** `Idempotency-Key` entries (ADR 0005, M1-04 middleware). */
   readonly idempotencyKeys: {
@@ -326,6 +381,17 @@ export function forWorkspace(ctx: WorkspaceContext, db: Executor): WorkspaceRepo
   const exportCols = getTableColumns(exportsTable);
   const preflightCols = getTableColumns(preflightRuns);
   const linkCols = getTableColumns(paymentFileLinks);
+  const runCols = getTableColumns(linkRuns);
+  const runInScope = async (runId: string) =>
+    isUuid(runId)
+      ? first(
+          await db
+            .select(runCols)
+            .from(linkRuns)
+            .innerJoin(batches, eq(batches.id, linkRuns.paymentBatchId))
+            .where(and(eq(linkRuns.id, runId), eq(batches.workspaceId, ws))),
+        )
+      : undefined;
 
   const batchInScope = async (batchId: string): Promise<boolean> =>
     isUuid(batchId) &&
@@ -1113,6 +1179,145 @@ export function forWorkspace(ctx: WorkspaceContext, db: Executor): WorkspaceRepo
               .innerJoin(batches, eq(batches.id, paymentFileLinks.paymentBatchId))
               .where(and(eq(paymentFileLinks.paymentBatchId, batchId), eq(batches.workspaceId, ws)))
           : [],
+      insertForRun: async (runId, v) => {
+        const run = await runInScope(runId);
+        if (!run) throw new OutOfScopeError("run");
+        if (v.length === 0) return 0;
+        const ids = [
+          ...new Set(
+            v.flatMap((l) => [l.partyRecordId, l.masterRecordId, ...(l.candidateIds ?? [])]),
+          ),
+        ].filter((x): x is string => typeof x === "string");
+        if (ids.some((id) => !isUuid(id))) throw new OutOfScopeError("record");
+        const here = await db
+          .select({ id: records.id })
+          .from(records)
+          .innerJoin(batches, eq(batches.id, records.batchId))
+          .where(and(inArray(records.id, ids), eq(batches.workspaceId, ws)));
+        if (here.length !== ids.length) throw new OutOfScopeError("record");
+        const out = await db
+          .insert(paymentFileLinks)
+          .values(v.map((l) => ({ ...l, runId, paymentBatchId: run.paymentBatchId })))
+          .onConflictDoNothing({ target: [paymentFileLinks.runId, paymentFileLinks.partyRecordId] })
+          .returning({ id: paymentFileLinks.id });
+        return out.length;
+      },
+      listByRun: async (runId) =>
+        isUuid(runId)
+          ? db
+              .select(linkCols)
+              .from(paymentFileLinks)
+              .innerJoin(batches, eq(batches.id, paymentFileLinks.paymentBatchId))
+              .where(and(eq(paymentFileLinks.runId, runId), eq(batches.workspaceId, ws)))
+              .orderBy(asc(paymentFileLinks.partyRecordId))
+          : [],
+      lock: async (id) =>
+        isUuid(id)
+          ? first(
+              await db
+                .select(linkCols)
+                .from(paymentFileLinks)
+                .innerJoin(batches, eq(batches.id, paymentFileLinks.paymentBatchId))
+                .where(and(eq(paymentFileLinks.id, id), eq(batches.workspaceId, ws)))
+                .for("update", { of: paymentFileLinks }),
+            )
+          : undefined,
+      resolve: async (id, v) => {
+        if (!isUuid(id)) return undefined;
+        if (v.masterRecordId !== null && !(await recordInScope(v.masterRecordId))) {
+          throw new OutOfScopeError("record");
+        }
+        return first(
+          await db
+            .update(paymentFileLinks)
+            .set({
+              masterRecordId: v.masterRecordId,
+              resolution: v.masterRecordId === null ? "keep_original" : "master_record",
+              resolvedBy: v.actorId,
+              resolvedActorKind: v.actorKind,
+              resolvedAt: v.at,
+            })
+            .where(
+              and(
+                eq(paymentFileLinks.id, id),
+                isNull(paymentFileLinks.resolution),
+                inArray(
+                  paymentFileLinks.paymentBatchId,
+                  db.select({ id: batches.id }).from(batches).where(eq(batches.workspaceId, ws)),
+                ),
+              ),
+            )
+            .returning(),
+        );
+      },
+    },
+
+    linkRuns: {
+      insertOrGet: async (v) => {
+        if (!(await batchInScope(v.paymentBatchId))) throw new OutOfScopeError("batch");
+        if (!(await batchInScope(v.masterBatchId))) throw new OutOfScopeError("batch");
+        const inserted = first(
+          await db
+            .insert(linkRuns)
+            .values({ ...v, status: v.chunks === 0 ? "done" : "queued" })
+            .onConflictDoNothing({ target: [linkRuns.paymentBatchId, linkRuns.masterBatchId] })
+            .returning(),
+        );
+        if (inserted) return { row: inserted, created: true };
+        const existing = first(
+          await db
+            .select()
+            .from(linkRuns)
+            .where(
+              and(
+                eq(linkRuns.paymentBatchId, v.paymentBatchId),
+                eq(linkRuns.masterBatchId, v.masterBatchId),
+              ),
+            ),
+        );
+        if (!existing) throw new Error("link run: conflict without a row");
+        return { row: existing, created: false };
+      },
+      get: (id) => runInScope(id),
+      latestByBatch: async (paymentBatchId) =>
+        isUuid(paymentBatchId)
+          ? first(
+              await db
+                .select(runCols)
+                .from(linkRuns)
+                .innerJoin(batches, eq(batches.id, linkRuns.paymentBatchId))
+                .where(
+                  and(eq(linkRuns.paymentBatchId, paymentBatchId), eq(batches.workspaceId, ws)),
+                )
+                .orderBy(desc(linkRuns.createdAt), desc(linkRuns.id))
+                .limit(1),
+            )
+          : undefined,
+      markChunkDone: async (id, chunk, at) => {
+        const run = await runInScope(id);
+        if (!run) return undefined;
+        const row = first(
+          await db
+            .update(linkRuns)
+            .set({
+              doneChunks: sql`case when ${chunk} = any(${linkRuns.doneChunks}) then ${linkRuns.doneChunks} else array_append(${linkRuns.doneChunks}, ${chunk}::integer) end`,
+            })
+            .where(eq(linkRuns.id, id))
+            .returning(),
+        );
+        if (!row) return undefined;
+        if (row.status === "queued" && new Set(row.doneChunks).size >= row.chunks) {
+          const done = first(
+            await db
+              .update(linkRuns)
+              .set({ status: "done", finishedAt: at })
+              .where(and(eq(linkRuns.id, id), eq(linkRuns.status, "queued")))
+              .returning(),
+          );
+          if (done) return { row: done, finished: true };
+        }
+        return { row, finished: false };
+      },
     },
 
     idempotencyKeys: {
