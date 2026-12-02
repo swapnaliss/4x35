@@ -282,11 +282,124 @@ Every task stays under `evals/hand-labelled/` (plus this spec directory). Hot fi
     { "id": 16, "tasks": ["11.3"] },
     { "id": 17, "tasks": ["11.4"] },
     { "id": 18, "tasks": ["12.1"] },
-    { "id": 19, "tasks": ["13"] }
+    { "id": 19, "tasks": ["13"] },
+    { "id": 20, "tasks": ["14", "15.1"] },
+    { "id": 21, "tasks": ["15.2"] },
+    { "id": 22, "tasks": ["15.3", "15.4", "16.1", "17", "18.1"] },
+    { "id": 23, "tasks": ["15.5", "15.6", "16.2", "18.2", "19.1"] },
+    { "id": 24, "tasks": ["15.7", "16.3", "16.4", "19.2"] },
+    { "id": 25, "tasks": ["16.5", "19.3"] },
+    { "id": 26, "tasks": ["20"] },
+    { "id": 27, "tasks": ["21"] },
+    { "id": 28, "tasks": ["22"] }
   ]
 }
 ```
 
 ## Scoring and report (M3-07)
 
-Reserved for M3-07. This section holds no tasks yet. M3-07 adds the scoring and report tasks here, with the properties P-ACC-1 and P-ACC-2.
+Ticket M3-07 (issue #56). Requirements R13 to R24 in `requirements.md`, design under "Scoring and report (M3-07)". The M3-06 tasks above are unchanged. Tasks marked `[x]` are already in the code and were checked against it. The gaps G1 to G5 in `design.md` are open tasks below.
+
+- [x] 14. Update the Kiro spec for scoring and report (M3-07)
+  - `requirements.md` has R13 to R24 and `design.md` has the M3-07 sections, with P-ACC-1 and P-ACC-2.
+  - _Requirements: R13.1, R13.2, R13.3, R13.4_
+
+- [x] 15. Score script and its tests (M3-07)
+  - [x] 15.1 Define the report types in `evals/accuracy/report.ts`
+    - `AccuracyReport`, `HAND_LABELLED_REFERENCE`, `LLM_ASSISTED_LABEL`, `SMALL_SAMPLE_BELOW`.
+    - _Requirements: R16.1, R16.2, R16.3, R16.4_
+
+  - [x] 15.2 Implement `evals/accuracy/score.ts`
+    - Pure `scoreSets()`, `gitAt()`, the provenance re-check `inventedFields`, the metrics, the CLI `main()` with exit codes 0, 1 and 2, and `npm run eval:accuracy`.
+    - Pipeline is `core-minimal@0.1.0`, no dataset, no LLM, no network.
+    - _Requirements: R14.1, R14.2, R14.3, R14.4, R14.5, R14.6, R15.1, R15.2, R15.3, R15.4, R15.5, R15.6, R15.7, R15.8, R15.9, R17.1, R17.2, R17.3, R17.4, R17.5, R18.1, R18.2, R18.3, R18.5_
+
+  - [x] 15.3 Write example tests for determinism and the stamp (`p-acc-1.test.ts`)
+    - Two CLI runs write identical files. `accuracy.md` ignores the commit stamp. `gitAt` returns the last input commit and its date. A pipeline whose output changes between runs is caught.
+    - _Requirements: R17.6, R17.7, R17.9, R24.6, R24.8_
+
+  - [x] 15.4 Write example tests for invented values (`p-acc-2.test.ts`)
+    - The real pipeline invents nothing on either set. One value with no provenance exits 1. A span that does not hold its value counts as invented. A valid span exits 0.
+    - _Requirements: R18.3, R18.4, R18.5, R24.5, R24.6_
+
+  - [x] 15.5 Raise the P-ACC-1 property test to the steering floor (gap G2)
+    - **Property 4: P-ACC-1 scoring is deterministic**
+    - Keep the test name `P-ACC-1 the report bytes do not depend on record order`. Change `numRuns` from 25 to at least 100.
+    - Add the domain arbitraries to the record inputs: whitespace runs of 3 or more, tabs, NBSP, NFC and NFD, CJK, Devanagari, Arabic, Cyrillic, Latin with diacritics, and lengths around 15/16/17, 34/35/36 and 69/70/71. Reuse `evals/hand-labelled/test/arbitraries.ts` where it fits.
+    - **Validates: P-ACC-1**
+    - _Requirements: R13.3, R17.8, R24.1, R24.2, R24.3_
+
+  - [x] 15.6 Write the P-ACC-2 fast-check test (gap G1)
+    - **Property 5: P-ACC-2 the invented count is the number of values without valid provenance**
+    - Test name contains `P-ACC-2`. `numRuns` at least 100, with the 15.5 arbitraries.
+    - Generate record sets and inject 0 to n values with no valid provenance at random positions, using the injectable pipeline. Assert the invented count equals the number injected, in total and per country, and that the CLI exit code is 1 when it is above 0 and 0 when it is 0. A field backed by a valid span is never counted.
+    - **Validates: P-ACC-2**
+    - _Requirements: R13.3, R18.2, R18.3, R18.6, R24.1, R24.2, R24.3_
+
+  - [x] 15.7 Record the planted bugs with counterexample and seed (gap G3)
+    - P-ACC-1: make the scorer depend on record order or on a call counter. Run the test, confirm it fails, write the shrunk counterexample and the fast-check seed in the Evidence line, restore the real code, rerun green.
+    - P-ACC-2: make the validator accept every field, and separately make the exit code ignore the invented count. Same steps.
+    - Evidence P-ACC-1 (planted: no record sort in `scoreSet` and no country sort in `formResult`; with only one of the two removed the property still holds, because each sort covers the other): `P-ACC-1 property on domain inputs` failed, seed `-1757707304`, shrunk counterexample: synthetic records `s-000` (AE) and `s-001` (AT), one line of 15 spaces each, reversed, so the country rows came out AT before AE. Restored, rerun green.
+    - Evidence P-ACC-2 (planted 1: `inventedFields` accepts a field with no provenance): `P-ACC-2 property on domain inputs` failed, seed `-1544208717`, shrunk counterexample: one record `h-000` (AE, one line of 15 spaces) with 1 injected value; invented counted 0, expected 1. Planted 2 (`main` returns 0 when invented > 0): `one value with no provenance makes the job exit non-zero` and `a span that does not hold its value counts as invented` failed. Both restored, rerun green (23 tests). The seed-4035 `fc.check` test keeps a provenance-only count as a standing planted bug.
+    - **Validates: P-ACC-1, P-ACC-2**
+    - _Requirements: R13.4, R24.4, R24.5_
+
+- [x] 16. Report rendering, README snippet and wording checks (M3-07)
+  - [x] 16.1 Implement the Markdown writer and the committed report
+    - `reportMarkdown()` and `reportJson()` in `score.ts`. Commit `evals/reports/accuracy.json` and `evals/reports/accuracy.md`. Separate tables, hand-labelled first, Reference_Label in every hand-labelled caption, small-sample marker, no commit hash and no date in the Markdown.
+    - _Requirements: R16.5, R16.6, R16.7, R16.8, R16.9, R16.10, R16.11, R16.12, R16.13, R17.6_
+
+  - [x] 16.2 Implement `evals/accuracy/readme-snippet.ts` with `--check`
+    - Fills the text between the `accuracy:begin` and `accuracy:end` markers from `accuracy.md`. `--check` writes nothing and exits 1 on a difference.
+    - _Requirements: R22.1, R22.2, R22.3, R22.4_
+
+  - [x] 16.3 Write report example tests (`report.test.ts`)
+    - One row per country with n, separate tables, reference in every hand-labelled caption, LLM block never blended, partial-postcode notes, README section equals `accuracy.md`, `withSection` changes only the marked text, no bank-acceptance wording in the Markdown.
+    - _Requirements: R16.4, R16.9, R16.10, R16.13, R22.3, R23.1, R23.2, R24.7_
+
+  - [x] 16.4 Write tests for `readme-snippet.ts` as a command (gap G4)
+    - Write mode changes only the text between the markers. `--check` exits 0 on a match and 1 on a difference and writes nothing. No path gives exit 2. Missing markers throw.
+    - _Requirements: R22.1, R22.2, R22.4_
+
+  - [x] 16.5 Write the banned-phrase scan (gap G5)
+    - Scan `accuracy.md`, every string value in `accuracy.json` and the Accuracy_Page i18n strings for banned phrases such as "accepted by", "will be accepted", "bank-approved" and "guarantee". Fail on a match. Check that the scan fails on a planted phrase.
+    - The web i18n part runs after task 20 has added the keys.
+    - _Requirements: R23.1, R23.2, R23.3_
+
+- [x] 17. Add the `accuracy` job to CI (M3-07)
+  - Job `accuracy` in `.github/workflows/ci.yml`: checkout with `fetch-depth: 0`, `npm run eval:accuracy`, job summary with `if: always()`, then `git diff --exit-code -- evals/reports/accuracy.md` and `readme-snippet.ts --check README.md`. No secret, no LLM call.
+  - _Requirements: R19.1, R19.2, R19.3, R19.4, R19.5, R19.6_
+
+- [x] 18. Server route (M3-07)
+  - [x] 18.1 Implement `apps/server/src/accuracy/route.ts`
+    - `GET /api/v1/accuracy`, public entry in the authorization matrix, `Cache-Control: public, max-age=300`, zod schema, `report: null` when absent, version only for another `schemaVersion`, 500 problem on a bad file, `timeToClear500Rows` from `load.json`. `COPY evals/reports/` in the Dockerfile runtime image.
+    - _Requirements: R20.1, R20.2, R20.3, R20.4, R20.5, R20.6, R20.7, R20.8_
+
+  - [x] 18.2 Write route tests (`apps/server/test/accuracy.test.ts`)
+    - Public access, committed report served unchanged, `report: null`, `load.json` value, newer `schemaVersion`, 500 problem on a bad report, entry in the OpenAPI document.
+    - _Requirements: R20.1, R20.2, R20.4, R20.5, R20.6, R20.7_
+
+- [x] 19. Accuracy page in `apps/web` (M3-07)
+  - [x] 19.1 Build the `/accuracy` route and i18n keys
+    - `apps/web/src/routes/accuracy.tsx` to `docs/design/screens/accuracy.md`. Public, TanStack Query on `GET /api/v1/accuracy`. Hand-labelled first, synthetic separate, deterministic headline, LLM-assisted blocks secondary and labelled, "not measured" note, "Time to clear 500 rows" or "not yet measured". States: loading, empty, error, unsupported format. Every string is an i18n key, and the Reference_Label has one key. The page formats `pct` and recomputes nothing.
+    - _Requirements: R21.1, R21.2, R21.3, R21.4, R21.5, R21.6, R21.7, R21.8_
+
+  - [x] 19.2 Write page tests and the axe check
+    - Replay the real response from `apps/web/test/accuracy-fixture.ts`, which reads the committed `evals/reports/accuracy.json`. Hold no copy of the report. Test each state, table captions and header scopes, keyboard-only use, and axe WCAG 2.2 AA in the loading, empty, error and loaded states.
+    - _Requirements: R21.9, R21.10, R21.11, R21.13_
+
+  - [x] 19.3 Run the `ui-reviewer` agent on the page
+    - Fix every finding and rerun until it returns PASS.
+    - _Requirements: R21.12_
+
+- [x] 20. Checkpoint - scoring, report, route and page are green
+  - Run `npx vitest run evals/accuracy`, the server accuracy test and the web accuracy tests. Ensure all tests pass, ask the user if questions arise.
+  - _Requirements: R24.1, R24.6_
+
+- [x] 21. Log the Kiro spec session in `docs/kiro-usage.md` (M3-07)
+  - Add one row: date, ticket M3-07, surface, what ran, Kiro version, credits from `/usage` before and after.
+  - _Requirements: R13.1_
+
+- [x] 22. Final checkpoint - ensure all tests pass
+  - Run `./scripts/landing-checks.sh`. Ensure all tests pass, ask the user if questions arise.
+  - _Requirements: R14.1, R19.1, R22.3_

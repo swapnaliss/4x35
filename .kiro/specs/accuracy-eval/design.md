@@ -536,7 +536,318 @@ Why the strength holds: the old test was the composition *file layer ∘ mapping
 
 ## Scoring and report (M3-07)
 
-Reserved for M3-07. This section holds no design yet. M3-07 adds the scoring and report design here, with the properties P-ACC-1 and P-ACC-2.
+Ticket M3-07 (issue #56). Requirements R13 to R24. The M3-06 sections above are unchanged. This section describes the scoring, the report, the route, the page, the CI job and the tests as built. Where an earlier sketch and the code differed, the code won and this text changed.
+
+### Decisions already taken (not reopened)
+
+- **Headline = deterministic pipeline** (owner decision, #56 comment 7317858855). Accuracy is per country, with n. LLM-assisted results are a separate, secondary block labelled "agreement with a Claude-drafted reference" (`LLM_ASSISTED_LABEL`). No figure blends the two. `llmAssisted.status` is `"not-measured"` in CI, so CI spends nothing. M3-11 owns live LLM accuracy and fills the block with no change of shape.
+- **Reference wording** (ADR 0020 amendment, #55). Every hand-labelled figure names its reference "Claude-drafted, owner sample-reviewed". The words live in one constant, `HAND_LABELLED_REFERENCE` in `evals/accuracy/report.ts`, and in one i18n key in `apps/web` (`accuracy.reference.handLabelled`).
+- **`labelledBy` names the subset.** Each block lists the `labelledBy` values of the records it covers (`claude-draft`, `claude-draft+owner-reviewed`). A later owner-labelled split is one more block of the same shape. No UI is built for such a split.
+- **Self-contained scorer.** The M2-25 harness `evals/run.ts` (issue #47) does not exist yet. `score.ts` stands alone and exports the pure `scoreSets()` for it.
+- **Pipeline.** Core `runPipeline` with `pack: CORE_MINIMAL` (`core-minimal@0.1.0`) and `charset: null`. The dataset stage is off (it needs Postgres, and the gold credits no dataset value). There is no LLM port.
+
+### Layout (as built)
+
+```
+evals/accuracy/
+  score.ts               # scoreSets() (pure), gitAt(), main() CLI, loaders, markdown writer
+  report.ts              # AccuracyReport type, HAND_LABELLED_REFERENCE, LLM_ASSISTED_LABEL, SMALL_SAMPLE_BELOW
+  readme-snippet.ts      # fills / checks the README Accuracy section
+  tsconfig.json
+  vitest.config.ts
+  test/
+    p-acc-1.test.ts
+    p-acc-2.test.ts
+    report.test.ts
+evals/reports/
+  accuracy.json          # committed
+  accuracy.md            # committed
+  load.json              # written by M3-08; read when present
+apps/server/src/accuracy/route.ts    # GET /api/v1/accuracy and its zod schema
+apps/server/test/accuracy.test.ts
+apps/web/...                         # /accuracy page, i18n keys, test fixture built from accuracy.json
+docs/design/screens/accuracy.md      # the page's screen spec
+```
+
+There is no `git.ts`, `lib/` folder or `report-schema.ts`. `gitAt()` lives in `score.ts`. The zod schema that mirrors the report lives in `route.ts`.
+
+### Data flow
+
+```
+gold.jsonl (v1) ──┐
+                  ├─ load ─ sort by id ─ pipeline (once per record) ─┬─ scoreRecord per form ─ metrics ─┐
+data/demo/gold.jsonl ┘                                              └─ inventedFields ─────────────────┤
+gitAt(): last commit that changed an input, + its date ─────────────────────────────────── at ────────┤
+                                                              scoreSets ─ AccuracyReport ─┬─ accuracy.json
+                                                                                          └─ accuracy.md ─ README / job summary
+accuracy.json + load.json ─ GET /api/v1/accuracy ─ /accuracy page
+```
+
+`scoreSets({ handLabelled, synthetic, at, pipeline? })` does no I/O. It reads no clock, no file and no git. `main()` loads the sets, calls `gitAt()`, calls `scoreSets()` and writes the two files. A test can therefore score any records, with any pipeline, without a file system.
+
+### Report shape (`accuracy.json`)
+
+The shape is exactly the `AccuracyReport` type in `evals/accuracy/report.ts`. Keys are written in the order below, with two-space indentation and a final newline.
+
+```jsonc
+{
+  "schemaVersion": 1,
+  "commit": "<40 hex>[-dirty] | unknown",   // last commit that changed an input of the report
+  "commitDate": "YYYY-MM-DD | unknown",     // that commit's date
+  "checkedAgainst": ["core-minimal@0.1.0"],
+  "transformTable": "<TRANSFORM_TABLE_VERSION>",
+  "pipeline": { "dataset": "off", "llm": "off" },
+  "autoApprovableRule": "core-minimal-clean",
+  "threshold": null,
+  "smallSampleBelow": 10,
+  "handLabelled": Set,
+  "synthetic": Set
+}
+// Set
+{
+  "id": "hand-labelled | synthetic",
+  "source": "evals/hand-labelled/v1/gold.jsonl | data/demo/gold.jsonl",
+  "version": "v1 | seed-4035",
+  "n": 0, "countries": 0,
+  "reference": {
+    "kind": "claude-draft-owner-sample-reviewed | generator",
+    "labelledBy": { "<value>": 0 },        // records per labelledBy value; synthetic: { "generator": n }
+    "ownerReviewedSample": 20 | null       // hand-labelled: 20; synthetic: null
+  },
+  "invented": 0,                           // over the records of the set, counted once
+  "deterministic": Block,                  // mode "deterministic", status "measured"
+  "llmAssisted": Block                     // mode "llm-assisted", status "not-measured", forms []
+}
+// Block
+{ "mode": "...", "status": "measured | not-measured", "labelledBy": ["..."], "forms": [FormResult] }
+// FormResult
+{ "form": "structured | hybrid", "elements": ["..."], "notScored": ["AdrLine"] | [], "total": Metrics, "countries": [CountryRow] }
+// CountryRow = { "country": "DE", "notes": ["partial-postcode"] | [], ...Metrics }
+// Metrics
+{ "n": 0, "smallSample": false, "fieldExact": Rate, "allMandatoryCorrect": Rate,
+  "autoApprovable": Rate, "autoApprovablePrecision": Rate, "invented": 0 }
+// Rate
+{ "count": 0, "of": 0, "pct": 0.0 | null }
+```
+
+- The hand-labelled set has a `structured` and a `hybrid` form. The synthetic set has `structured` only.
+- `labelledBy` of a synthetic block is `["generator"]`. Its reference kind is `generator`, so it carries no "Claude-drafted" wording. The synthetic reference is the generator's own gold, so it measures the parsers against the generator's templates (ADR 0020).
+- `pct` is rounded to one decimal as `Math.round(count / of * 1000) / 10`. It is `null` when `of` is 0.
+- `invented` in a form's `total` and rows repeats the record-level count, because the pipeline runs once per record and not once per form.
+- The `partial-postcode` note is set on GB, NL and CA rows of the hand-labelled set only (BL-01 7307012748).
+
+### Commit stamp and determinism (P-ACC-1)
+
+`gitAt(cwd)` returns `{ commit, commitDate }`:
+
+- `commit` is the last commit that changed any of `INPUT_PATHS`: `packages/core/src`, `packages/synth/src`, `evals/accuracy`, `evals/hand-labelled/v1/gold.jsonl` and `data/demo/gold.jsonl`. The command is `git log -1 --format="%H %cs" -- <paths>`.
+- `commit` gets the suffix `-dirty` when `git status --porcelain -- <paths>` is not empty.
+- `commitDate` is that commit's date (`%cs`).
+- If git fails, or no reachable commit touched an input (a shallow clone), both are `"unknown"`. The code never guesses.
+
+The stamp never comes from the wall clock and never from HEAD. The report files and the README are outputs, not inputs. So a commit that only adds the regenerated report leaves the stamp, and therefore the report bytes, unchanged. A squash merge also keeps them.
+
+Other rules that make the bytes stable: records are sorted by id, countries by code (plain code-unit comparison, not locale), keys are written in fixed order, and rates are rounded as above.
+
+### Metric definitions (as built)
+
+For one form of one set, and a group of records (all, or one country):
+
+| Metric | Definition |
+|---|---|
+| Value of an element | the first proposed non-empty value of that element, by index, after NFC |
+| Scored element | an element of the form's list where the reference or the proposal is non-empty |
+| `fieldExact` | scored elements whose proposed value equals the reference value after NFC, over all scored elements of the group. An empty proposal is correct only when the reference is empty. |
+| `allMandatoryCorrect` | records where `TwnNm` and `Ctry` both match the reference, over n. An element that is empty on both sides matches. |
+| `autoApprovable` | records that pass `core-minimal-clean`, over n |
+| `autoApprovablePrecision` | auto-approvable records where every scored element matches, over auto-approvable records. `of: 0` and `pct: null` when there are none. |
+| `smallSample` | n of the group is below 10 (set on every row, including the total) |
+
+- `core-minimal-clean` means: `checkCoreMinimal` on the proposed fields and the form returns no finding, the proposal has no finding, no rejected candidate, and no field has `origin: "llm"`.
+- Structured scores the 12 `STRUCTURED_ELEMENTS` (`StrtNm`, `BldgNb`, `BldgNm`, `Flr`, `PstBx`, `Room`, `PstCd`, `TwnNm`, `TwnLctnNm`, `DstrctNm`, `CtrySubDvsn`, `Ctry`).
+- Hybrid scores `HYBRID_ELEMENTS`: `PstCd`, `TwnNm`, `CtrySubDvsn`, `Ctry`. `AdrLine` is listed under `notScored` because the pipeline has no AdrLine assembler yet.
+- Hand-labelled references come from the gold record's `structured` and `hybrid.fields`. Synthetic references are `surfaceForm(element, value, renderOps)` of M2-24 for every element, and the ISO code for `Ctry`.
+- The gold's `must_stay_empty` list needs no special case. An empty reference with a non-empty proposal is a scored, incorrect field.
+- A gold record with an empty hybrid `TwnNm` is scored like any record, not excluded.
+
+### Invented values (P-ACC-2)
+
+`inventedFields(lines, fields)` re-checks every proposed field against the record input, independent of the pipeline's own checks. A field is invented when:
+
+- it has no provenance object, or
+- core `proposeField(recordInput(lines), { element, index }, value, provenance)` returns a rejection (it returns a result, it does not throw), or
+- its provenance is `inferred` from another field that is not among the proposed fields.
+
+`ProposedField` is not branded, so a test can feed any value. The `Pipeline` type is `(record) => Promise<ProposalView>`, where the view holds `fields`, `findings` (a count) and `rejected` (a count). `scoreSets` and `main` accept a pipeline, so a test injects a pipeline that returns a value with no provenance.
+
+### CLI and exit codes
+
+`npm run eval:accuracy` runs `main()`. Option `--out <dir>` changes the output folder (default `evals/reports/`).
+
+| Code | Condition |
+|---|---|
+| 0 | both files written, invented is 0 in both sets |
+| 1 | both files written, invented is above 0 in either set; the log says "FAIL" and names P-ACC-2 |
+| 2 | any other error (an unreadable set, a bad JSON line); no file is written, because loading and scoring finish before the first write |
+
+### Markdown report (`accuracy.md`)
+
+Generated by `reportMarkdown()`. It carries no commit hash and no date. It points to `evals/reports/accuracy.json` and the `/accuracy` page for them. The reason: the README copies this file byte for byte, and a squash merge changes the hash.
+
+Order of content:
+
+1. A "generated, do not edit" comment, then one paragraph: "Checked against `core-minimal@0.1.0`", the pipeline mode (LLM off, dataset lookup off), the transform table version, the small-sample rule.
+2. "Headline: deterministic pipeline on the hand-labelled set v1". The reference paragraph names `HAND_LABELLED_REFERENCE`, the draft size and the owner-reviewed sample. Then one table per form (structured, then hybrid), each captioned with the reference.
+3. "LLM-assisted on the hand-labelled set v1: agreement with a Claude-drafted reference". It says "Not measured here" while `status` is `not-measured`, and prints tables after the deterministic block when measured.
+4. "Synthetic set (reported separately)", with one structured table.
+5. "What the columns mean".
+
+A table has the columns Country, n, Field exact match, All mandatory correct, Auto-approvable, Precision, Invented, Note. The first row is "All", then one row per country by code. A rate prints as `92.3% (37/40)`, or as `–` when `pct` is null. The Note column holds "small sample" and the country notes.
+
+### README section (`readme-snippet.ts`)
+
+The README Accuracy section sits between the markers `<!-- accuracy:begin -->` and `<!-- accuracy:end -->`. Its body equals `evals/reports/accuracy.md` byte for byte.
+
+- `readme-snippet.ts README.md` replaces the text between the markers and nothing else.
+- `readme-snippet.ts --check README.md` writes nothing and exits 1 when the section differs. It exits 0 when they match.
+- It exits 2 when no README path is given. It throws when the markers are missing.
+
+### Server route (`GET /api/v1/accuracy`)
+
+`registerAccuracyRoutes` in `apps/server/src/accuracy/route.ts`.
+
+- **Public.** The authorization matrix classifies `GET /api/v1/accuracy` as public. The report holds no personal data.
+- **Body.** `{ report, timeToClear500Rows }` with status 200.
+  - `report` is the `AccuracyReport`, or `{ schemaVersion }` only when `schemaVersion` is not 1, or `null` when `accuracy.json` does not exist.
+  - `timeToClear500Rows` is `{ seconds }`, or `null` when `load.json` is absent or has no such key. `seconds` is read from `evals/reports/load.json` (M3-08), key `timeToClear500Rows.seconds`, a positive number.
+- **Header.** `Cache-Control: public, max-age=300`.
+- **Errors.** A report with `schemaVersion` 1 that fails the zod schema, or a `load.json` that does not parse, is a server error: status 500, `application/problem+json`, no file content. A missing file is the empty state, not an error. Any other read error is a 500.
+- **Files** are read on each request. They change only on deploy. The reports folder defaults to `evals/reports/` at the repository root (`DEFAULT_REPORTS_DIR`), the same depth from `src/` and `dist/`; a test passes its own folder.
+- **Schema.** The zod schema in `route.ts` mirrors `report.ts`. It types the `form`, `mode`, `status` and note strings loosely (`z.string()`, enums for `mode` and `status`), so a newer minor value still parses.
+- **Docker.** The runtime image copies `evals/reports/`, so the route finds the files.
+
+### Web page (`/accuracy`)
+
+Built to `docs/design/screens/accuracy.md`. It is public, reads the route with TanStack Query, and shows the hand-labelled results first, then the synthetic results in a separate section, then the AI-assisted blocks as a secondary section. It shows n per country, the date (`commitDate`) and the commit, and plain-language notes on "exact match", the reference label and the small-sample marker. The reference label comes from one i18n key. "Time to clear 500 rows" shows the value when `timeToClear500Rows` is present, and "not yet measured" otherwise. The states are loading, empty ("no report yet"), error, unsupported format (`{ schemaVersion }` only), and the partial cases in the screen spec (an AI block "not measured", an unknown note id). The page does not recompute any percentage: it formats `pct`.
+
+The web tests build the server's real response from the committed `evals/reports/accuracy.json` (`apps/web/test/accuracy-fixture.ts`). The server test asserts that the route serves the same file unchanged, so the two cannot drift. No copy of the report exists in `apps/web`.
+
+### CI (`accuracy` job in `.github/workflows/ci.yml`)
+
+The job checks out with `fetch-depth: 0`, because the stamp needs `git log` over the input paths. It uses no secret and makes no LLM call. Steps:
+
+1. `npm run eval:accuracy`. It exits non-zero when invented is above 0.
+2. "Job summary", with `if: always()`: append `evals/reports/accuracy.md` to `$GITHUB_STEP_SUMMARY` when the file exists, so a failing run still shows the table.
+3. "Committed report and README match this code": `git diff --exit-code -- evals/reports/accuracy.md`, then `npx tsx evals/accuracy/readme-snippet.ts --check README.md`.
+
+Only `accuracy.md` is diffed against the commit. `accuracy.json` is not, because it holds the commit stamp. Step 3 runs only when step 1 succeeded.
+
+### Wording
+
+The report, the page and the i18n strings say "checked against `<pack>@<version>`" where a pack is named. They make no claim that a bank accepts or rejects a file. Tests scan for banned phrases (R23.3).
+
+## Correctness Properties (M3-07)
+
+*A property is a characteristic or behavior that should hold true across all valid executions of a system-essentially, a formal statement about what the system should do. Properties serve as the bridge between human-readable specifications and machine-verifiable correctness guarantees.*
+
+Prework: P-ACC-1 and P-ACC-2 are the properties. The metric definitions, the exit codes, the route, the page, the README check and the commit stamp are example, smoke or accessibility tests.
+
+The ticket gives no `numRuns` for either property. The steering floor is 100.
+
+### Property 4: P4 P-ACC-1 scoring is deterministic
+
+FOR ALL sets of scored records and all orderings of them, THE Score_Script SHALL satisfy: `scoreSets()` called with the same records, the same pipeline and the same commit stamp returns byte-identical Report_Json text and Report_Markdown text.
+
+The test shuffles the records of each set and compares `reportJson(r) + reportMarkdown(r)` against the bytes of the unshuffled run. Two supporting example tests sit beside it. Two CLI runs write identical files. `accuracy.md` is identical for two different commit stamps (R17.9) while `accuracy.json` is not.
+
+**Validates: Requirements 14.4, 15.9, 17.4, 17.5, 17.7, 17.8, 17.9**
+
+*Planted bug (recorded as a test):* a pipeline whose output changes between runs (a stateful pipeline that drops every field after the tenth call). The byte comparison sees the difference, so the oracle can fail. The test is `planted bug: a pipeline whose output changes between runs is caught`.
+
+### Property 5: P5 P-ACC-2 the invented count is the number of values without valid provenance
+
+FOR ALL sets of scored records and any injected fields with no valid provenance (a value with no provenance object, a `span` that does not hold its value), THE Score_Script SHALL satisfy: the invented count equals the number of injected fields, in total and per country, and the exit code of `main()` is non-zero when that number is above 0 and zero when it is 0. A field backed by a valid `span` is never counted.
+
+**Validates: Requirements 18.1, 18.2, 18.3, 18.5, 18.6**
+
+*Planted bug:* a validator that accepts every field, or an exit code that ignores the invented count. The injected field is then not counted, or the exit code is 0, and the property fails.
+
+### Test mapping (as built) and gaps
+
+| Property | Test (file) | Kind | `numRuns` |
+|---|---|---|---|
+| P-ACC-1 | `P-ACC-1 the report bytes do not depend on record order` (`evals/accuracy/test/p-acc-1.test.ts`) | fast-check, `fc.shuffledSubarray` over the first 40 records of each set | 25 |
+| P-ACC-2 | the four examples in `evals/accuracy/test/p-acc-2.test.ts` | example only | none |
+
+Other tests in those files: two CLI runs are byte-identical; `accuracy.md` ignores the commit stamp; `gitAt` returns a 40-hex commit (optionally `-dirty`) and a `YYYY-MM-DD` date; the real pipeline invents nothing on either set; one value with no provenance exits 1; a span that does not hold its value counts as invented; a value with a valid span exits 0.
+
+Gaps between this spec's requirements and the tests as built. They are recorded, not hidden, and need a code change in a follow-up commit:
+
+| # | Gap | Requirement |
+|---|---|---|
+| G1 | P-ACC-2 has no fast-check test yet. Its four example tests cover the injected value, the exit code and the no-false-positive case, but not generated records or injection positions. | R13.3, R24.1 |
+| G2 | The P-ACC-1 test runs 25 times, below the floor of 100 (R24.3). It shuffles real records, not the domain arbitraries of R24.2 (whitespace runs, tabs, NBSP, NFC and NFD, CJK, Devanagari, Arabic, Cyrillic, boundary lengths). | R24.2, R24.3 |
+| G3 | No planted-bug record gives a counterexample and a seed. The planted-bug test for P-ACC-1 is an example. P-ACC-2 has no "validator accepts every field" bug recorded. | R13.4, R24.4, R24.5 |
+| G4 | No test covers `readme-snippet.ts` (write and `--check`). Only the CI step runs the check. | R22 |
+| G5 | No banned-phrase scan exists under `evals/` or `apps/server/`. The web tests were not checked for one. | R23.3 |
+
+## Testing strategy (M3-07)
+
+PBT applies to the pure scoring path. It does not apply to the route, the page, the CI job or the README check, which use example, smoke and accessibility tests.
+
+| Test | File | Kind | Covers |
+|---|---|---|---|
+| `P-ACC-1 the report bytes do not depend on record order` | `evals/accuracy/test/p-acc-1.test.ts` | property | R17.5, R17.8 |
+| two CLI runs write byte-identical files | same | example | R14.1, R17.7 |
+| `accuracy.md` does not depend on the commit stamp | same | example | R17.6, R17.9 |
+| `gitAt` returns the last input commit and its date | same | example | R17.1 to R17.3 |
+| planted bug: a pipeline whose output changes between runs | same | example | R24.4 |
+| P-ACC-2 examples (real pipeline invents nothing; one value with no provenance exits 1; a bad span counts; a valid span exits 0) | `evals/accuracy/test/p-acc-2.test.ts` | example | R18.1 to R18.5 |
+| one row per country with n; separate tables, hand-labelled first, reference in every hand-labelled caption; deterministic and LLM-assisted blocks never blended | `evals/accuracy/test/report.test.ts` | example | R16.4 to R16.12, R24.7 |
+| route is public; serves the committed report unchanged; `report: null` when no file; `timeToClear500Rows` from `load.json` | `apps/server/test/accuracy.test.ts` | example | R20.1 to R20.7 |
+| README section equals `accuracy.md`; `--check` exits 1 on a difference | none yet (the CI step runs the check; gap G4) | example | R22 |
+| page states, i18n keys, captions and header scopes, keyboard, axe WCAG 2.2 AA, replay of the real response | `apps/web` tests | component, Playwright | R21 |
+| banned phrases absent from markdown, JSON strings and i18n | none found under `evals/` or `apps/server/` (gap G5) | example | R23 |
+| `ui-reviewer` PASS | manual gate | review | R21.12 |
+
+Each property test carries the tag `Feature: accuracy-eval, Property <n>: <text>` and its property id in the test name.
+
+## Requirements Traceability (M3-07)
+
+| Requirement | Design element | Test |
+|---|---|---|
+| R13.1 to R13.4 | Property 4, Property 5, Test mapping, gaps G1 to G3 | one test per property id |
+| R14.1, R14.2 | `main()`, `deterministicPipeline` | double-run example |
+| R14.3, R15.8 | per-form element lists, `notScored` | `report.test.ts` |
+| R14.4 | pure `scoreSets()` | P-ACC-1 |
+| R14.5 | exit code 2 | CLI handler |
+| R14.6, R15.1 to R15.7, R15.9 | Metric definitions | P-ACC-1, `report.test.ts` |
+| R16.1 to R16.13 | Report shape, Markdown report | `report.test.ts` |
+| R17.1 to R17.4 | Commit stamp | `gitAt` example |
+| R17.5 to R17.9 | Determinism rules, Markdown report | P-ACC-1, stamp example |
+| R18.1 to R18.6 | Invented values, exit codes | P-ACC-2 examples |
+| R19.1 to R19.6 | CI | CI run on the PR |
+| R20.1 to R20.8 | Server route, Docker | `apps/server/test/accuracy.test.ts` |
+| R21.1 to R21.13 | Web page | `apps/web` tests, `ui-reviewer` |
+| R22.1 to R22.4 | README section | README check |
+| R23.1 to R23.3 | Wording | banned-phrase test |
+| R24.1 to R24.8 | Test mapping, gaps | all of the above |
+
+## Open points (M3-07)
+
+| # | Finding | How this design handles it |
+|---|---|---|
+| S1 | The ticket suggests R12 onward, but R12 is the M3-06 documentation requirement. | The M3-07 requirements start at R13. |
+| S2 | The M3-06 properties are P1 to P3, and the ticket names P-ACC-1 and P-ACC-2. | Numbered P4 and P5 with the ticket id kept verbatim. |
+| S3 | `proposeField` signature and rejection form. | Resolved. It returns a result (`ok` or not). `inventedFields` also counts a missing provenance and an `inferred` source field that is absent. |
+| S4 | The shape of the M2-24 set and of `surfaceForm`. | Resolved. `data/demo/gold.jsonl` records have `elements` and `renderOps`; the reference is `surfaceForm(element, value, renderOps)`, and the ISO code for `Ctry`. A missing file makes the CLI exit 2. |
+| S5 | `load.json` has no shape until M3-08. | The route reads only `timeToClear500Rows.seconds` (a positive number). M3-08 writes that key. |
+| S6 | The committed report's commit and a PR job's checkout differ. | The stamp is the last input-changing commit, not HEAD, so a merge commit gives the same stamp. CI diffs only `accuracy.md`. |
+| S7 | A gold record with an empty hybrid `TwnNm`. | Scored like any record. |
+| S8 | Edits outside this folder: `package.json` script, Dockerfile, authorization matrix, `apps/server`, `apps/web`, `.github/workflows/ci.yml`, README. | Listed under each part above. `.github/workflows/*` is a hot file. No dependency was added. |
+| S9 | An uncommitted change to an input gives a commit that does not describe the code. | The `-dirty` suffix marks it. CI runs on a clean checkout. |
+| S10 | The synthetic block is not printed in the LLM-assisted section of `accuracy.md`. | Only the hand-labelled LLM block is printed. The JSON keeps both blocks. A measured synthetic LLM block needs a markdown change in M3-11. |
+| S11 | The route's zod schema is looser than the `AccuracyReport` type (`form`, notes as strings). | Intended: a newer value still parses. A shape change needs a `schemaVersion` bump. |
 
 ## Amendment 2026-12-01: Claude-drafted labels
 

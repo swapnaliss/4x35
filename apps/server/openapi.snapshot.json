@@ -125,6 +125,1262 @@
         },
         "required": ["type", "title", "status"]
       },
+      "Accuracy": {
+        "type": "object",
+        "properties": {
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccuracyReport"
+              },
+              {
+                "$ref": "#/components/schemas/AccuracyReportUnsupported"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeToClear500Rows": {
+            "$ref": "#/components/schemas/TimeToClear500Rows"
+          }
+        },
+        "required": ["report", "timeToClear500Rows"]
+      },
+      "AccuracyReport": {
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "type": "number",
+            "enum": [1]
+          },
+          "commit": {
+            "type": "string"
+          },
+          "commitDate": {
+            "type": "string"
+          },
+          "checkedAgainst": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "transformTable": {
+            "type": "string"
+          },
+          "pipeline": {
+            "type": "object",
+            "properties": {
+              "dataset": {
+                "type": "string"
+              },
+              "llm": {
+                "type": "string"
+              }
+            },
+            "required": ["dataset", "llm"]
+          },
+          "autoApprovableRule": {
+            "type": "string"
+          },
+          "threshold": {
+            "type": ["number", "null"]
+          },
+          "smallSampleBelow": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "handLabelled": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": ["hand-labelled", "synthetic"]
+              },
+              "source": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "n": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "countries": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reference": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string"
+                  },
+                  "labelledBy": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "ownerReviewedSample": {
+                    "type": ["integer", "null"],
+                    "minimum": 0
+                  }
+                },
+                "required": ["kind", "labelledBy", "ownerReviewedSample"]
+              },
+              "invented": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "deterministic": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": ["deterministic", "llm-assisted"]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": ["measured", "not-measured"]
+                  },
+                  "labelledBy": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "forms": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "form": {
+                          "type": "string"
+                        },
+                        "elements": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "notScored": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "total": {
+                          "type": "object",
+                          "properties": {
+                            "n": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "smallSample": {
+                              "type": "boolean"
+                            },
+                            "fieldExact": {
+                              "type": "object",
+                              "properties": {
+                                "count": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "of": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "pct": {
+                                  "type": ["number", "null"],
+                                  "minimum": 0,
+                                  "maximum": 100
+                                }
+                              },
+                              "required": ["count", "of", "pct"]
+                            },
+                            "allMandatoryCorrect": {
+                              "type": "object",
+                              "properties": {
+                                "count": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "of": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "pct": {
+                                  "type": ["number", "null"],
+                                  "minimum": 0,
+                                  "maximum": 100
+                                }
+                              },
+                              "required": ["count", "of", "pct"]
+                            },
+                            "autoApprovable": {
+                              "type": "object",
+                              "properties": {
+                                "count": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "of": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "pct": {
+                                  "type": ["number", "null"],
+                                  "minimum": 0,
+                                  "maximum": 100
+                                }
+                              },
+                              "required": ["count", "of", "pct"]
+                            },
+                            "autoApprovablePrecision": {
+                              "type": "object",
+                              "properties": {
+                                "count": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "of": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "pct": {
+                                  "type": ["number", "null"],
+                                  "minimum": 0,
+                                  "maximum": 100
+                                }
+                              },
+                              "required": ["count", "of", "pct"]
+                            },
+                            "invented": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "n",
+                            "smallSample",
+                            "fieldExact",
+                            "allMandatoryCorrect",
+                            "autoApprovable",
+                            "autoApprovablePrecision",
+                            "invented"
+                          ]
+                        },
+                        "countries": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "country": {
+                                "type": "string"
+                              },
+                              "notes": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "n": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "smallSample": {
+                                "type": "boolean"
+                              },
+                              "fieldExact": {
+                                "type": "object",
+                                "properties": {
+                                  "count": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "of": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "pct": {
+                                    "type": ["number", "null"],
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  }
+                                },
+                                "required": ["count", "of", "pct"]
+                              },
+                              "allMandatoryCorrect": {
+                                "type": "object",
+                                "properties": {
+                                  "count": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "of": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "pct": {
+                                    "type": ["number", "null"],
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  }
+                                },
+                                "required": ["count", "of", "pct"]
+                              },
+                              "autoApprovable": {
+                                "type": "object",
+                                "properties": {
+                                  "count": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "of": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "pct": {
+                                    "type": ["number", "null"],
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  }
+                                },
+                                "required": ["count", "of", "pct"]
+                              },
+                              "autoApprovablePrecision": {
+                                "type": "object",
+                                "properties": {
+                                  "count": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "of": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "pct": {
+                                    "type": ["number", "null"],
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  }
+                                },
+                                "required": ["count", "of", "pct"]
+                              },
+                              "invented": {
+                                "type": "integer",
+                                "minimum": 0
+                              }
+                            },
+                            "required": [
+                              "country",
+                              "notes",
+                              "n",
+                              "smallSample",
+                              "fieldExact",
+                              "allMandatoryCorrect",
+                              "autoApprovable",
+                              "autoApprovablePrecision",
+                              "invented"
+                            ]
+                          }
+                        }
+                      },
+                      "required": ["form", "elements", "notScored", "total", "countries"]
+                    }
+                  }
+                },
+                "required": ["mode", "status", "labelledBy", "forms"]
+              },
+              "llmAssisted": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": ["deterministic", "llm-assisted"]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": ["measured", "not-measured"]
+                  },
+                  "labelledBy": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "forms": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "form": {
+                          "type": "string"
+                        },
+                        "elements": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "notScored": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "total": {
+                          "type": "object",
+                          "properties": {
+                            "n": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "smallSample": {
+                              "type": "boolean"
+                            },
+                            "fieldExact": {
+                              "type": "object",
+                              "properties": {
+                                "count": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "of": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "pct": {
+                                  "type": ["number", "null"],
+                                  "minimum": 0,
+                                  "maximum": 100
+                                }
+                              },
+                              "required": ["count", "of", "pct"]
+                            },
+                            "allMandatoryCorrect": {
+                              "type": "object",
+                              "properties": {
+                                "count": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "of": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "pct": {
+                                  "type": ["number", "null"],
+                                  "minimum": 0,
+                                  "maximum": 100
+                                }
+                              },
+                              "required": ["count", "of", "pct"]
+                            },
+                            "autoApprovable": {
+                              "type": "object",
+                              "properties": {
+                                "count": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "of": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "pct": {
+                                  "type": ["number", "null"],
+                                  "minimum": 0,
+                                  "maximum": 100
+                                }
+                              },
+                              "required": ["count", "of", "pct"]
+                            },
+                            "autoApprovablePrecision": {
+                              "type": "object",
+                              "properties": {
+                                "count": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "of": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "pct": {
+                                  "type": ["number", "null"],
+                                  "minimum": 0,
+                                  "maximum": 100
+                                }
+                              },
+                              "required": ["count", "of", "pct"]
+                            },
+                            "invented": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "n",
+                            "smallSample",
+                            "fieldExact",
+                            "allMandatoryCorrect",
+                            "autoApprovable",
+                            "autoApprovablePrecision",
+                            "invented"
+                          ]
+                        },
+                        "countries": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "country": {
+                                "type": "string"
+                              },
+                              "notes": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "n": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "smallSample": {
+                                "type": "boolean"
+                              },
+                              "fieldExact": {
+                                "type": "object",
+                                "properties": {
+                                  "count": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "of": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "pct": {
+                                    "type": ["number", "null"],
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  }
+                                },
+                                "required": ["count", "of", "pct"]
+                              },
+                              "allMandatoryCorrect": {
+                                "type": "object",
+                                "properties": {
+                                  "count": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "of": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "pct": {
+                                    "type": ["number", "null"],
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  }
+                                },
+                                "required": ["count", "of", "pct"]
+                              },
+                              "autoApprovable": {
+                                "type": "object",
+                                "properties": {
+                                  "count": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "of": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "pct": {
+                                    "type": ["number", "null"],
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  }
+                                },
+                                "required": ["count", "of", "pct"]
+                              },
+                              "autoApprovablePrecision": {
+                                "type": "object",
+                                "properties": {
+                                  "count": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "of": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "pct": {
+                                    "type": ["number", "null"],
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  }
+                                },
+                                "required": ["count", "of", "pct"]
+                              },
+                              "invented": {
+                                "type": "integer",
+                                "minimum": 0
+                              }
+                            },
+                            "required": [
+                              "country",
+                              "notes",
+                              "n",
+                              "smallSample",
+                              "fieldExact",
+                              "allMandatoryCorrect",
+                              "autoApprovable",
+                              "autoApprovablePrecision",
+                              "invented"
+                            ]
+                          }
+                        }
+                      },
+                      "required": ["form", "elements", "notScored", "total", "countries"]
+                    }
+                  }
+                },
+                "required": ["mode", "status", "labelledBy", "forms"]
+              }
+            },
+            "required": [
+              "id",
+              "source",
+              "version",
+              "n",
+              "countries",
+              "reference",
+              "invented",
+              "deterministic",
+              "llmAssisted"
+            ]
+          },
+          "synthetic": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": ["hand-labelled", "synthetic"]
+              },
+              "source": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "n": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "countries": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reference": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string"
+                  },
+                  "labelledBy": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "ownerReviewedSample": {
+                    "type": ["integer", "null"],
+                    "minimum": 0
+                  }
+                },
+                "required": ["kind", "labelledBy", "ownerReviewedSample"]
+              },
+              "invented": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "deterministic": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": ["deterministic", "llm-assisted"]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": ["measured", "not-measured"]
+                  },
+                  "labelledBy": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "forms": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "form": {
+                          "type": "string"
+                        },
+                        "elements": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "notScored": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "total": {
+                          "type": "object",
+                          "properties": {
+                            "n": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "smallSample": {
+                              "type": "boolean"
+                            },
+                            "fieldExact": {
+                              "type": "object",
+                              "properties": {
+                                "count": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "of": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "pct": {
+                                  "type": ["number", "null"],
+                                  "minimum": 0,
+                                  "maximum": 100
+                                }
+                              },
+                              "required": ["count", "of", "pct"]
+                            },
+                            "allMandatoryCorrect": {
+                              "type": "object",
+                              "properties": {
+                                "count": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "of": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "pct": {
+                                  "type": ["number", "null"],
+                                  "minimum": 0,
+                                  "maximum": 100
+                                }
+                              },
+                              "required": ["count", "of", "pct"]
+                            },
+                            "autoApprovable": {
+                              "type": "object",
+                              "properties": {
+                                "count": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "of": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "pct": {
+                                  "type": ["number", "null"],
+                                  "minimum": 0,
+                                  "maximum": 100
+                                }
+                              },
+                              "required": ["count", "of", "pct"]
+                            },
+                            "autoApprovablePrecision": {
+                              "type": "object",
+                              "properties": {
+                                "count": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "of": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "pct": {
+                                  "type": ["number", "null"],
+                                  "minimum": 0,
+                                  "maximum": 100
+                                }
+                              },
+                              "required": ["count", "of", "pct"]
+                            },
+                            "invented": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "n",
+                            "smallSample",
+                            "fieldExact",
+                            "allMandatoryCorrect",
+                            "autoApprovable",
+                            "autoApprovablePrecision",
+                            "invented"
+                          ]
+                        },
+                        "countries": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "country": {
+                                "type": "string"
+                              },
+                              "notes": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "n": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "smallSample": {
+                                "type": "boolean"
+                              },
+                              "fieldExact": {
+                                "type": "object",
+                                "properties": {
+                                  "count": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "of": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "pct": {
+                                    "type": ["number", "null"],
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  }
+                                },
+                                "required": ["count", "of", "pct"]
+                              },
+                              "allMandatoryCorrect": {
+                                "type": "object",
+                                "properties": {
+                                  "count": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "of": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "pct": {
+                                    "type": ["number", "null"],
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  }
+                                },
+                                "required": ["count", "of", "pct"]
+                              },
+                              "autoApprovable": {
+                                "type": "object",
+                                "properties": {
+                                  "count": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "of": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "pct": {
+                                    "type": ["number", "null"],
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  }
+                                },
+                                "required": ["count", "of", "pct"]
+                              },
+                              "autoApprovablePrecision": {
+                                "type": "object",
+                                "properties": {
+                                  "count": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "of": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "pct": {
+                                    "type": ["number", "null"],
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  }
+                                },
+                                "required": ["count", "of", "pct"]
+                              },
+                              "invented": {
+                                "type": "integer",
+                                "minimum": 0
+                              }
+                            },
+                            "required": [
+                              "country",
+                              "notes",
+                              "n",
+                              "smallSample",
+                              "fieldExact",
+                              "allMandatoryCorrect",
+                              "autoApprovable",
+                              "autoApprovablePrecision",
+                              "invented"
+                            ]
+                          }
+                        }
+                      },
+                      "required": ["form", "elements", "notScored", "total", "countries"]
+                    }
+                  }
+                },
+                "required": ["mode", "status", "labelledBy", "forms"]
+              },
+              "llmAssisted": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": ["deterministic", "llm-assisted"]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": ["measured", "not-measured"]
+                  },
+                  "labelledBy": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "forms": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "form": {
+                          "type": "string"
+                        },
+                        "elements": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "notScored": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "total": {
+                          "type": "object",
+                          "properties": {
+                            "n": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "smallSample": {
+                              "type": "boolean"
+                            },
+                            "fieldExact": {
+                              "type": "object",
+                              "properties": {
+                                "count": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "of": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "pct": {
+                                  "type": ["number", "null"],
+                                  "minimum": 0,
+                                  "maximum": 100
+                                }
+                              },
+                              "required": ["count", "of", "pct"]
+                            },
+                            "allMandatoryCorrect": {
+                              "type": "object",
+                              "properties": {
+                                "count": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "of": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "pct": {
+                                  "type": ["number", "null"],
+                                  "minimum": 0,
+                                  "maximum": 100
+                                }
+                              },
+                              "required": ["count", "of", "pct"]
+                            },
+                            "autoApprovable": {
+                              "type": "object",
+                              "properties": {
+                                "count": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "of": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "pct": {
+                                  "type": ["number", "null"],
+                                  "minimum": 0,
+                                  "maximum": 100
+                                }
+                              },
+                              "required": ["count", "of", "pct"]
+                            },
+                            "autoApprovablePrecision": {
+                              "type": "object",
+                              "properties": {
+                                "count": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "of": {
+                                  "type": "integer",
+                                  "minimum": 0
+                                },
+                                "pct": {
+                                  "type": ["number", "null"],
+                                  "minimum": 0,
+                                  "maximum": 100
+                                }
+                              },
+                              "required": ["count", "of", "pct"]
+                            },
+                            "invented": {
+                              "type": "integer",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "n",
+                            "smallSample",
+                            "fieldExact",
+                            "allMandatoryCorrect",
+                            "autoApprovable",
+                            "autoApprovablePrecision",
+                            "invented"
+                          ]
+                        },
+                        "countries": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "country": {
+                                "type": "string"
+                              },
+                              "notes": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "n": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "smallSample": {
+                                "type": "boolean"
+                              },
+                              "fieldExact": {
+                                "type": "object",
+                                "properties": {
+                                  "count": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "of": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "pct": {
+                                    "type": ["number", "null"],
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  }
+                                },
+                                "required": ["count", "of", "pct"]
+                              },
+                              "allMandatoryCorrect": {
+                                "type": "object",
+                                "properties": {
+                                  "count": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "of": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "pct": {
+                                    "type": ["number", "null"],
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  }
+                                },
+                                "required": ["count", "of", "pct"]
+                              },
+                              "autoApprovable": {
+                                "type": "object",
+                                "properties": {
+                                  "count": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "of": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "pct": {
+                                    "type": ["number", "null"],
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  }
+                                },
+                                "required": ["count", "of", "pct"]
+                              },
+                              "autoApprovablePrecision": {
+                                "type": "object",
+                                "properties": {
+                                  "count": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "of": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "pct": {
+                                    "type": ["number", "null"],
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  }
+                                },
+                                "required": ["count", "of", "pct"]
+                              },
+                              "invented": {
+                                "type": "integer",
+                                "minimum": 0
+                              }
+                            },
+                            "required": [
+                              "country",
+                              "notes",
+                              "n",
+                              "smallSample",
+                              "fieldExact",
+                              "allMandatoryCorrect",
+                              "autoApprovable",
+                              "autoApprovablePrecision",
+                              "invented"
+                            ]
+                          }
+                        }
+                      },
+                      "required": ["form", "elements", "notScored", "total", "countries"]
+                    }
+                  }
+                },
+                "required": ["mode", "status", "labelledBy", "forms"]
+              }
+            },
+            "required": [
+              "id",
+              "source",
+              "version",
+              "n",
+              "countries",
+              "reference",
+              "invented",
+              "deterministic",
+              "llmAssisted"
+            ]
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "commit",
+          "commitDate",
+          "checkedAgainst",
+          "transformTable",
+          "pipeline",
+          "autoApprovableRule",
+          "threshold",
+          "smallSampleBelow",
+          "handLabelled",
+          "synthetic"
+        ]
+      },
+      "AccuracyReportUnsupported": {
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "type": "integer"
+          }
+        },
+        "required": ["schemaVersion"]
+      },
+      "TimeToClear500Rows": {
+        "type": ["object", "null"],
+        "properties": {
+          "seconds": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": ["seconds"]
+      },
       "Me": {
         "type": "object",
         "properties": {
@@ -887,6 +2143,34 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Legal"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accuracy": {
+      "get": {
+        "operationId": "getAccuracyReport",
+        "summary": "The committed accuracy report for the public accuracy page",
+        "responses": {
+          "200": {
+            "description": "The report, or null when none is committed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Accuracy"
                 }
               }
             }

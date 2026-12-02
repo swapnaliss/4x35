@@ -15,6 +15,8 @@ export default defineConfig({
       "integrations/*",
       // M3-06: the hand-labelled accuracy set's scripts and tests (not an npm workspace).
       "evals/hand-labelled",
+      // M3-07: the accuracy eval (scorer, report, README snippet).
+      "evals/accuracy",
       {
         test: {
           name: "integration",

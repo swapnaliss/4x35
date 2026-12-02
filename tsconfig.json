@@ -36,6 +36,9 @@
     },
     {
       "path": "evals/hand-labelled"
+    },
+    {
+      "path": "evals/accuracy"
     }
   ]
 }

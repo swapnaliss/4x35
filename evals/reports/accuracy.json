@@ -1,0 +1,2111 @@
+{
+  "schemaVersion": 1,
+  "commit": "83c1ed72eb62f7dd2896d018ca08a16feb7c2bda",
+  "commitDate": "2026-12-02",
+  "checkedAgainst": [
+    "core-minimal@0.1.0"
+  ],
+  "transformTable": "transform-table@2",
+  "pipeline": {
+    "dataset": "off",
+    "llm": "off"
+  },
+  "autoApprovableRule": "core-minimal-clean",
+  "threshold": null,
+  "smallSampleBelow": 10,
+  "handLabelled": {
+    "id": "hand-labelled",
+    "source": "evals/hand-labelled/v1/gold.jsonl",
+    "version": "v1",
+    "n": 211,
+    "countries": 20,
+    "reference": {
+      "kind": "claude-draft-owner-sample-reviewed",
+      "labelledBy": {
+        "claude-draft": 211
+      },
+      "ownerReviewedSample": 20
+    },
+    "invented": 0,
+    "deterministic": {
+      "mode": "deterministic",
+      "status": "measured",
+      "labelledBy": [
+        "claude-draft"
+      ],
+      "forms": [
+        {
+          "form": "structured",
+          "elements": [
+            "StrtNm",
+            "BldgNb",
+            "BldgNm",
+            "Flr",
+            "PstBx",
+            "Room",
+            "PstCd",
+            "TwnNm",
+            "TwnLctnNm",
+            "DstrctNm",
+            "CtrySubDvsn",
+            "Ctry"
+          ],
+          "notScored": [],
+          "total": {
+            "n": 211,
+            "smallSample": false,
+            "fieldExact": {
+              "count": 495,
+              "of": 1177,
+              "pct": 42.1
+            },
+            "allMandatoryCorrect": {
+              "count": 69,
+              "of": 211,
+              "pct": 32.7
+            },
+            "autoApprovable": {
+              "count": 70,
+              "of": 211,
+              "pct": 33.2
+            },
+            "autoApprovablePrecision": {
+              "count": 36,
+              "of": 70,
+              "pct": 51.4
+            },
+            "invented": 0
+          },
+          "countries": [
+            {
+              "country": "AE",
+              "notes": [],
+              "n": 13,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 26,
+                "of": 74,
+                "pct": 35.1
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 13,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 13,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "AT",
+              "notes": [],
+              "n": 6,
+              "smallSample": true,
+              "fieldExact": {
+                "count": 4,
+                "of": 30,
+                "pct": 13.3
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 6,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 6,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "AU",
+              "notes": [],
+              "n": 6,
+              "smallSample": true,
+              "fieldExact": {
+                "count": 4,
+                "of": 36,
+                "pct": 11.1
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 6,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 6,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "BE",
+              "notes": [],
+              "n": 6,
+              "smallSample": true,
+              "fieldExact": {
+                "count": 4,
+                "of": 30,
+                "pct": 13.3
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 6,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 6,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "BR",
+              "notes": [],
+              "n": 13,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 52,
+                "of": 77,
+                "pct": 67.5
+              },
+              "allMandatoryCorrect": {
+                "count": 7,
+                "of": 13,
+                "pct": 53.8
+              },
+              "autoApprovable": {
+                "count": 7,
+                "of": 13,
+                "pct": 53.8
+              },
+              "autoApprovablePrecision": {
+                "count": 4,
+                "of": 7,
+                "pct": 57.1
+              },
+              "invented": 0
+            },
+            {
+              "country": "CA",
+              "notes": [
+                "partial-postcode"
+              ],
+              "n": 6,
+              "smallSample": true,
+              "fieldExact": {
+                "count": 4,
+                "of": 36,
+                "pct": 11.1
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 6,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 6,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "CH",
+              "notes": [],
+              "n": 6,
+              "smallSample": true,
+              "fieldExact": {
+                "count": 4,
+                "of": 29,
+                "pct": 13.8
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 6,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 6,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "CN",
+              "notes": [],
+              "n": 13,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 48,
+                "of": 79,
+                "pct": 60.8
+              },
+              "allMandatoryCorrect": {
+                "count": 5,
+                "of": 13,
+                "pct": 38.5
+              },
+              "autoApprovable": {
+                "count": 5,
+                "of": 13,
+                "pct": 38.5
+              },
+              "autoApprovablePrecision": {
+                "count": 2,
+                "of": 5,
+                "pct": 40
+              },
+              "invented": 0
+            },
+            {
+              "country": "DE",
+              "notes": [],
+              "n": 13,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 36,
+                "of": 66,
+                "pct": 54.5
+              },
+              "allMandatoryCorrect": {
+                "count": 7,
+                "of": 13,
+                "pct": 53.8
+              },
+              "autoApprovable": {
+                "count": 7,
+                "of": 13,
+                "pct": 53.8
+              },
+              "autoApprovablePrecision": {
+                "count": 5,
+                "of": 7,
+                "pct": 71.4
+              },
+              "invented": 0
+            },
+            {
+              "country": "ES",
+              "notes": [],
+              "n": 13,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 43,
+                "of": 68,
+                "pct": 63.2
+              },
+              "allMandatoryCorrect": {
+                "count": 7,
+                "of": 13,
+                "pct": 53.8
+              },
+              "autoApprovable": {
+                "count": 7,
+                "of": 13,
+                "pct": 53.8
+              },
+              "autoApprovablePrecision": {
+                "count": 6,
+                "of": 7,
+                "pct": 85.7
+              },
+              "invented": 0
+            },
+            {
+              "country": "FR",
+              "notes": [],
+              "n": 11,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 29,
+                "of": 51,
+                "pct": 56.9
+              },
+              "allMandatoryCorrect": {
+                "count": 5,
+                "of": 11,
+                "pct": 45.5
+              },
+              "autoApprovable": {
+                "count": 5,
+                "of": 11,
+                "pct": 45.5
+              },
+              "autoApprovablePrecision": {
+                "count": 5,
+                "of": 5,
+                "pct": 100
+              },
+              "invented": 0
+            },
+            {
+              "country": "GB",
+              "notes": [
+                "partial-postcode"
+              ],
+              "n": 13,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 9,
+                "of": 67,
+                "pct": 13.4
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 13,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 13,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "HK",
+              "notes": [],
+              "n": 13,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 43,
+                "of": 79,
+                "pct": 54.4
+              },
+              "allMandatoryCorrect": {
+                "count": 9,
+                "of": 13,
+                "pct": 69.2
+              },
+              "autoApprovable": {
+                "count": 9,
+                "of": 13,
+                "pct": 69.2
+              },
+              "autoApprovablePrecision": {
+                "count": 4,
+                "of": 9,
+                "pct": 44.4
+              },
+              "invented": 0
+            },
+            {
+              "country": "IN",
+              "notes": [],
+              "n": 11,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 29,
+                "of": 70,
+                "pct": 41.4
+              },
+              "allMandatoryCorrect": {
+                "count": 5,
+                "of": 11,
+                "pct": 45.5
+              },
+              "autoApprovable": {
+                "count": 5,
+                "of": 11,
+                "pct": 45.5
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 5,
+                "pct": 0
+              },
+              "invented": 0
+            },
+            {
+              "country": "IT",
+              "notes": [],
+              "n": 13,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 39,
+                "of": 74,
+                "pct": 52.7
+              },
+              "allMandatoryCorrect": {
+                "count": 7,
+                "of": 13,
+                "pct": 53.8
+              },
+              "autoApprovable": {
+                "count": 7,
+                "of": 13,
+                "pct": 53.8
+              },
+              "autoApprovablePrecision": {
+                "count": 6,
+                "of": 7,
+                "pct": 85.7
+              },
+              "invented": 0
+            },
+            {
+              "country": "JP",
+              "notes": [],
+              "n": 10,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 38,
+                "of": 71,
+                "pct": 53.5
+              },
+              "allMandatoryCorrect": {
+                "count": 7,
+                "of": 10,
+                "pct": 70
+              },
+              "autoApprovable": {
+                "count": 7,
+                "of": 10,
+                "pct": 70
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 7,
+                "pct": 0
+              },
+              "invented": 0
+            },
+            {
+              "country": "NL",
+              "notes": [
+                "partial-postcode"
+              ],
+              "n": 13,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 13,
+                "of": 62,
+                "pct": 21
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 13,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 13,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "PL",
+              "notes": [],
+              "n": 6,
+              "smallSample": true,
+              "fieldExact": {
+                "count": 4,
+                "of": 32,
+                "pct": 12.5
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 6,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 6,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "SG",
+              "notes": [],
+              "n": 13,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 20,
+                "of": 67,
+                "pct": 29.9
+              },
+              "allMandatoryCorrect": {
+                "count": 6,
+                "of": 13,
+                "pct": 46.2
+              },
+              "autoApprovable": {
+                "count": 4,
+                "of": 13,
+                "pct": 30.8
+              },
+              "autoApprovablePrecision": {
+                "count": 2,
+                "of": 4,
+                "pct": 50
+              },
+              "invented": 0
+            },
+            {
+              "country": "US",
+              "notes": [],
+              "n": 13,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 46,
+                "of": 79,
+                "pct": 58.2
+              },
+              "allMandatoryCorrect": {
+                "count": 4,
+                "of": 13,
+                "pct": 30.8
+              },
+              "autoApprovable": {
+                "count": 7,
+                "of": 13,
+                "pct": 53.8
+              },
+              "autoApprovablePrecision": {
+                "count": 2,
+                "of": 7,
+                "pct": 28.6
+              },
+              "invented": 0
+            }
+          ]
+        },
+        {
+          "form": "hybrid",
+          "elements": [
+            "PstCd",
+            "TwnNm",
+            "CtrySubDvsn",
+            "Ctry"
+          ],
+          "notScored": [
+            "AdrLine"
+          ],
+          "total": {
+            "n": 211,
+            "smallSample": false,
+            "fieldExact": {
+              "count": 316,
+              "of": 642,
+              "pct": 49.2
+            },
+            "allMandatoryCorrect": {
+              "count": 69,
+              "of": 211,
+              "pct": 32.7
+            },
+            "autoApprovable": {
+              "count": 70,
+              "of": 211,
+              "pct": 33.2
+            },
+            "autoApprovablePrecision": {
+              "count": 65,
+              "of": 70,
+              "pct": 92.9
+            },
+            "invented": 0
+          },
+          "countries": [
+            {
+              "country": "AE",
+              "notes": [],
+              "n": 13,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 11,
+                "of": 35,
+                "pct": 31.4
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 13,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 13,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "AT",
+              "notes": [],
+              "n": 6,
+              "smallSample": true,
+              "fieldExact": {
+                "count": 4,
+                "of": 16,
+                "pct": 25
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 6,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 6,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "AU",
+              "notes": [],
+              "n": 6,
+              "smallSample": true,
+              "fieldExact": {
+                "count": 4,
+                "of": 24,
+                "pct": 16.7
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 6,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 6,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "BE",
+              "notes": [],
+              "n": 6,
+              "smallSample": true,
+              "fieldExact": {
+                "count": 4,
+                "of": 16,
+                "pct": 25
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 6,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 6,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "BR",
+              "notes": [],
+              "n": 13,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 33,
+                "of": 49,
+                "pct": 67.3
+              },
+              "allMandatoryCorrect": {
+                "count": 7,
+                "of": 13,
+                "pct": 53.8
+              },
+              "autoApprovable": {
+                "count": 7,
+                "of": 13,
+                "pct": 53.8
+              },
+              "autoApprovablePrecision": {
+                "count": 7,
+                "of": 7,
+                "pct": 100
+              },
+              "invented": 0
+            },
+            {
+              "country": "CA",
+              "notes": [
+                "partial-postcode"
+              ],
+              "n": 6,
+              "smallSample": true,
+              "fieldExact": {
+                "count": 4,
+                "of": 22,
+                "pct": 18.2
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 6,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 6,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "CH",
+              "notes": [],
+              "n": 6,
+              "smallSample": true,
+              "fieldExact": {
+                "count": 4,
+                "of": 19,
+                "pct": 21.1
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 6,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 6,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "CN",
+              "notes": [],
+              "n": 13,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 28,
+                "of": 43,
+                "pct": 65.1
+              },
+              "allMandatoryCorrect": {
+                "count": 5,
+                "of": 13,
+                "pct": 38.5
+              },
+              "autoApprovable": {
+                "count": 5,
+                "of": 13,
+                "pct": 38.5
+              },
+              "autoApprovablePrecision": {
+                "count": 4,
+                "of": 5,
+                "pct": 80
+              },
+              "invented": 0
+            },
+            {
+              "country": "DE",
+              "notes": [],
+              "n": 13,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 23,
+                "of": 37,
+                "pct": 62.2
+              },
+              "allMandatoryCorrect": {
+                "count": 7,
+                "of": 13,
+                "pct": 53.8
+              },
+              "autoApprovable": {
+                "count": 7,
+                "of": 13,
+                "pct": 53.8
+              },
+              "autoApprovablePrecision": {
+                "count": 7,
+                "of": 7,
+                "pct": 100
+              },
+              "invented": 0
+            },
+            {
+              "country": "ES",
+              "notes": [],
+              "n": 13,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 27,
+                "of": 39,
+                "pct": 69.2
+              },
+              "allMandatoryCorrect": {
+                "count": 7,
+                "of": 13,
+                "pct": 53.8
+              },
+              "autoApprovable": {
+                "count": 7,
+                "of": 13,
+                "pct": 53.8
+              },
+              "autoApprovablePrecision": {
+                "count": 7,
+                "of": 7,
+                "pct": 100
+              },
+              "invented": 0
+            },
+            {
+              "country": "FR",
+              "notes": [],
+              "n": 11,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 21,
+                "of": 31,
+                "pct": 67.7
+              },
+              "allMandatoryCorrect": {
+                "count": 5,
+                "of": 11,
+                "pct": 45.5
+              },
+              "autoApprovable": {
+                "count": 5,
+                "of": 11,
+                "pct": 45.5
+              },
+              "autoApprovablePrecision": {
+                "count": 5,
+                "of": 5,
+                "pct": 100
+              },
+              "invented": 0
+            },
+            {
+              "country": "GB",
+              "notes": [
+                "partial-postcode"
+              ],
+              "n": 13,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 7,
+                "of": 37,
+                "pct": 18.9
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 13,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 13,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "HK",
+              "notes": [],
+              "n": 13,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 20,
+                "of": 29,
+                "pct": 69
+              },
+              "allMandatoryCorrect": {
+                "count": 9,
+                "of": 13,
+                "pct": 69.2
+              },
+              "autoApprovable": {
+                "count": 9,
+                "of": 13,
+                "pct": 69.2
+              },
+              "autoApprovablePrecision": {
+                "count": 8,
+                "of": 9,
+                "pct": 88.9
+              },
+              "invented": 0
+            },
+            {
+              "country": "IN",
+              "notes": [],
+              "n": 11,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 19,
+                "of": 31,
+                "pct": 61.3
+              },
+              "allMandatoryCorrect": {
+                "count": 5,
+                "of": 11,
+                "pct": 45.5
+              },
+              "autoApprovable": {
+                "count": 5,
+                "of": 11,
+                "pct": 45.5
+              },
+              "autoApprovablePrecision": {
+                "count": 5,
+                "of": 5,
+                "pct": 100
+              },
+              "invented": 0
+            },
+            {
+              "country": "IT",
+              "notes": [],
+              "n": 13,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 27,
+                "of": 48,
+                "pct": 56.3
+              },
+              "allMandatoryCorrect": {
+                "count": 7,
+                "of": 13,
+                "pct": 53.8
+              },
+              "autoApprovable": {
+                "count": 7,
+                "of": 13,
+                "pct": 53.8
+              },
+              "autoApprovablePrecision": {
+                "count": 7,
+                "of": 7,
+                "pct": 100
+              },
+              "invented": 0
+            },
+            {
+              "country": "JP",
+              "notes": [],
+              "n": 10,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 23,
+                "of": 32,
+                "pct": 71.9
+              },
+              "allMandatoryCorrect": {
+                "count": 7,
+                "of": 10,
+                "pct": 70
+              },
+              "autoApprovable": {
+                "count": 7,
+                "of": 10,
+                "pct": 70
+              },
+              "autoApprovablePrecision": {
+                "count": 7,
+                "of": 7,
+                "pct": 100
+              },
+              "invented": 0
+            },
+            {
+              "country": "NL",
+              "notes": [
+                "partial-postcode"
+              ],
+              "n": 13,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 11,
+                "of": 37,
+                "pct": 29.7
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 13,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 13,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "PL",
+              "notes": [],
+              "n": 6,
+              "smallSample": true,
+              "fieldExact": {
+                "count": 4,
+                "of": 18,
+                "pct": 22.2
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 6,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 6,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "SG",
+              "notes": [],
+              "n": 13,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 12,
+                "of": 28,
+                "pct": 42.9
+              },
+              "allMandatoryCorrect": {
+                "count": 6,
+                "of": 13,
+                "pct": 46.2
+              },
+              "autoApprovable": {
+                "count": 4,
+                "of": 13,
+                "pct": 30.8
+              },
+              "autoApprovablePrecision": {
+                "count": 4,
+                "of": 4,
+                "pct": 100
+              },
+              "invented": 0
+            },
+            {
+              "country": "US",
+              "notes": [],
+              "n": 13,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 30,
+                "of": 51,
+                "pct": 58.8
+              },
+              "allMandatoryCorrect": {
+                "count": 4,
+                "of": 13,
+                "pct": 30.8
+              },
+              "autoApprovable": {
+                "count": 7,
+                "of": 13,
+                "pct": 53.8
+              },
+              "autoApprovablePrecision": {
+                "count": 4,
+                "of": 7,
+                "pct": 57.1
+              },
+              "invented": 0
+            }
+          ]
+        }
+      ]
+    },
+    "llmAssisted": {
+      "mode": "llm-assisted",
+      "status": "not-measured",
+      "labelledBy": [
+        "claude-draft"
+      ],
+      "forms": []
+    }
+  },
+  "synthetic": {
+    "id": "synthetic",
+    "source": "data/demo/gold.jsonl",
+    "version": "seed-4035",
+    "n": 500,
+    "countries": 30,
+    "reference": {
+      "kind": "generator",
+      "labelledBy": {
+        "generator": 500
+      },
+      "ownerReviewedSample": null
+    },
+    "invented": 0,
+    "deterministic": {
+      "mode": "deterministic",
+      "status": "measured",
+      "labelledBy": [
+        "generator"
+      ],
+      "forms": [
+        {
+          "form": "structured",
+          "elements": [
+            "StrtNm",
+            "BldgNb",
+            "BldgNm",
+            "Flr",
+            "PstBx",
+            "Room",
+            "PstCd",
+            "TwnNm",
+            "TwnLctnNm",
+            "DstrctNm",
+            "CtrySubDvsn",
+            "Ctry"
+          ],
+          "notScored": [],
+          "total": {
+            "n": 500,
+            "smallSample": false,
+            "fieldExact": {
+              "count": 1080,
+              "of": 2593,
+              "pct": 41.7
+            },
+            "allMandatoryCorrect": {
+              "count": 127,
+              "of": 500,
+              "pct": 25.4
+            },
+            "autoApprovable": {
+              "count": 132,
+              "of": 500,
+              "pct": 26.4
+            },
+            "autoApprovablePrecision": {
+              "count": 99,
+              "of": 132,
+              "pct": 75
+            },
+            "invented": 0
+          },
+          "countries": [
+            {
+              "country": "AE",
+              "notes": [],
+              "n": 20,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 50,
+                "of": 94,
+                "pct": 53.2
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 20,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 20,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "AT",
+              "notes": [],
+              "n": 15,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 11,
+                "of": 68,
+                "pct": 16.2
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "AU",
+              "notes": [],
+              "n": 15,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 12,
+                "of": 89,
+                "pct": 13.5
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "BE",
+              "notes": [],
+              "n": 15,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 11,
+                "of": 69,
+                "pct": 15.9
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "BR",
+              "notes": [],
+              "n": 20,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 68,
+                "of": 113,
+                "pct": 60.2
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 20,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 20,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "CA",
+              "notes": [],
+              "n": 15,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 11,
+                "of": 92,
+                "pct": 12
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "CH",
+              "notes": [],
+              "n": 15,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 11,
+                "of": 70,
+                "pct": 15.7
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "CN",
+              "notes": [],
+              "n": 20,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 89,
+                "of": 116,
+                "pct": 76.7
+              },
+              "allMandatoryCorrect": {
+                "count": 1,
+                "of": 20,
+                "pct": 5
+              },
+              "autoApprovable": {
+                "count": 1,
+                "of": 20,
+                "pct": 5
+              },
+              "autoApprovablePrecision": {
+                "count": 1,
+                "of": 1,
+                "pct": 100
+              },
+              "invented": 0
+            },
+            {
+              "country": "DE",
+              "notes": [],
+              "n": 20,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 57,
+                "of": 89,
+                "pct": 64
+              },
+              "allMandatoryCorrect": {
+                "count": 11,
+                "of": 20,
+                "pct": 55
+              },
+              "autoApprovable": {
+                "count": 11,
+                "of": 20,
+                "pct": 55
+              },
+              "autoApprovablePrecision": {
+                "count": 11,
+                "of": 11,
+                "pct": 100
+              },
+              "invented": 0
+            },
+            {
+              "country": "DK",
+              "notes": [],
+              "n": 15,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 10,
+                "of": 67,
+                "pct": 14.9
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "ES",
+              "notes": [],
+              "n": 15,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 60,
+                "of": 71,
+                "pct": 84.5
+              },
+              "allMandatoryCorrect": {
+                "count": 12,
+                "of": 15,
+                "pct": 80
+              },
+              "autoApprovable": {
+                "count": 12,
+                "of": 15,
+                "pct": 80
+              },
+              "autoApprovablePrecision": {
+                "count": 12,
+                "of": 12,
+                "pct": 100
+              },
+              "invented": 0
+            },
+            {
+              "country": "FI",
+              "notes": [],
+              "n": 15,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 14,
+                "of": 70,
+                "pct": 20
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "FR",
+              "notes": [],
+              "n": 15,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 55,
+                "of": 71,
+                "pct": 77.5
+              },
+              "allMandatoryCorrect": {
+                "count": 11,
+                "of": 15,
+                "pct": 73.3
+              },
+              "autoApprovable": {
+                "count": 11,
+                "of": 15,
+                "pct": 73.3
+              },
+              "autoApprovablePrecision": {
+                "count": 11,
+                "of": 11,
+                "pct": 100
+              },
+              "invented": 0
+            },
+            {
+              "country": "GB",
+              "notes": [],
+              "n": 20,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 89,
+                "of": 99,
+                "pct": 89.9
+              },
+              "allMandatoryCorrect": {
+                "count": 16,
+                "of": 20,
+                "pct": 80
+              },
+              "autoApprovable": {
+                "count": 18,
+                "of": 20,
+                "pct": 90
+              },
+              "autoApprovablePrecision": {
+                "count": 15,
+                "of": 18,
+                "pct": 83.3
+              },
+              "invented": 0
+            },
+            {
+              "country": "HK",
+              "notes": [],
+              "n": 20,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 71,
+                "of": 140,
+                "pct": 50.7
+              },
+              "allMandatoryCorrect": {
+                "count": 9,
+                "of": 20,
+                "pct": 45
+              },
+              "autoApprovable": {
+                "count": 9,
+                "of": 20,
+                "pct": 45
+              },
+              "autoApprovablePrecision": {
+                "count": 7,
+                "of": 9,
+                "pct": 77.8
+              },
+              "invented": 0
+            },
+            {
+              "country": "IE",
+              "notes": [],
+              "n": 15,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 10,
+                "of": 71,
+                "pct": 14.1
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "IN",
+              "notes": [],
+              "n": 20,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 56,
+                "of": 106,
+                "pct": 52.8
+              },
+              "allMandatoryCorrect": {
+                "count": 11,
+                "of": 20,
+                "pct": 55
+              },
+              "autoApprovable": {
+                "count": 11,
+                "of": 20,
+                "pct": 55
+              },
+              "autoApprovablePrecision": {
+                "count": 3,
+                "of": 11,
+                "pct": 27.3
+              },
+              "invented": 0
+            },
+            {
+              "country": "IT",
+              "notes": [],
+              "n": 15,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 49,
+                "of": 69,
+                "pct": 71
+              },
+              "allMandatoryCorrect": {
+                "count": 10,
+                "of": 15,
+                "pct": 66.7
+              },
+              "autoApprovable": {
+                "count": 10,
+                "of": 15,
+                "pct": 66.7
+              },
+              "autoApprovablePrecision": {
+                "count": 9,
+                "of": 10,
+                "pct": 90
+              },
+              "invented": 0
+            },
+            {
+              "country": "JP",
+              "notes": [],
+              "n": 20,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 50,
+                "of": 126,
+                "pct": 39.7
+              },
+              "allMandatoryCorrect": {
+                "count": 13,
+                "of": 20,
+                "pct": 65
+              },
+              "autoApprovable": {
+                "count": 13,
+                "of": 20,
+                "pct": 65
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 13,
+                "pct": 0
+              },
+              "invented": 0
+            },
+            {
+              "country": "KR",
+              "notes": [],
+              "n": 15,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 12,
+                "of": 88,
+                "pct": 13.6
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "MX",
+              "notes": [],
+              "n": 15,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 5,
+                "of": 77,
+                "pct": 6.5
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "MY",
+              "notes": [],
+              "n": 15,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 12,
+                "of": 85,
+                "pct": 14.1
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "NL",
+              "notes": [],
+              "n": 15,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 62,
+                "of": 70,
+                "pct": 88.6
+              },
+              "allMandatoryCorrect": {
+                "count": 11,
+                "of": 15,
+                "pct": 73.3
+              },
+              "autoApprovable": {
+                "count": 13,
+                "of": 15,
+                "pct": 86.7
+              },
+              "autoApprovablePrecision": {
+                "count": 11,
+                "of": 13,
+                "pct": 84.6
+              },
+              "invented": 0
+            },
+            {
+              "country": "NO",
+              "notes": [],
+              "n": 15,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 11,
+                "of": 69,
+                "pct": 15.9
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "PH",
+              "notes": [],
+              "n": 15,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 6,
+                "of": 77,
+                "pct": 7.8
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "PL",
+              "notes": [],
+              "n": 15,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 9,
+                "of": 69,
+                "pct": 13
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "SE",
+              "notes": [],
+              "n": 15,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 11,
+                "of": 68,
+                "pct": 16.2
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "SG",
+              "notes": [],
+              "n": 20,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 68,
+                "of": 114,
+                "pct": 59.6
+              },
+              "allMandatoryCorrect": {
+                "count": 9,
+                "of": 20,
+                "pct": 45
+              },
+              "autoApprovable": {
+                "count": 9,
+                "of": 20,
+                "pct": 45
+              },
+              "autoApprovablePrecision": {
+                "count": 7,
+                "of": 9,
+                "pct": 77.8
+              },
+              "invented": 0
+            },
+            {
+              "country": "TW",
+              "notes": [],
+              "n": 15,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 12,
+                "of": 68,
+                "pct": 17.6
+              },
+              "allMandatoryCorrect": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovable": {
+                "count": 0,
+                "of": 15,
+                "pct": 0
+              },
+              "autoApprovablePrecision": {
+                "count": 0,
+                "of": 0,
+                "pct": null
+              },
+              "invented": 0
+            },
+            {
+              "country": "US",
+              "notes": [],
+              "n": 20,
+              "smallSample": false,
+              "fieldExact": {
+                "count": 88,
+                "of": 118,
+                "pct": 74.6
+              },
+              "allMandatoryCorrect": {
+                "count": 13,
+                "of": 20,
+                "pct": 65
+              },
+              "autoApprovable": {
+                "count": 14,
+                "of": 20,
+                "pct": 70
+              },
+              "autoApprovablePrecision": {
+                "count": 12,
+                "of": 14,
+                "pct": 85.7
+              },
+              "invented": 0
+            }
+          ]
+        }
+      ]
+    },
+    "llmAssisted": {
+      "mode": "llm-assisted",
+      "status": "not-measured",
+      "labelledBy": [
+        "generator"
+      ],
+      "forms": []
+    }
+  }
+}

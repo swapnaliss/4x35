@@ -37,6 +37,9 @@ export const AUTHZ_MATRIX: Readonly<Record<string, RouteClass>> = {
   // Privacy and attributions pages (M3-12): retention facts and the data-source registry.
   "GET /api/v1/legal": { access: "public", workspace: false, token: null },
 
+  // The public accuracy page (M3-07): the committed accuracy report, no personal data.
+  "GET /api/v1/accuracy": { access: "public", workspace: false, token: null },
+
   // Identity (M1-03).
   "POST /api/v1/auth/login": { access: "public", workspace: false, token: null },
   "POST /api/v1/auth/logout": { access: "session", workspace: false, token: null },
