@@ -24,6 +24,7 @@ import {
   fieldRows,
   INDIVIDUAL,
   isDecided,
+  mandatoryGaps,
   reapply,
   reasonOf,
 } from "../../../../components/record/model";
@@ -296,8 +297,16 @@ export function RecordDetailBody({
     const reason = reasonOfError(e);
     if (e instanceof ApiError && e.status === 409 && reason === "version_conflict") {
       if (action === "edit" && mine && base) {
+        const rowsAtOpen = base.rows;
         await reload();
-        setConflict({ mine, rows: base.rows });
+        // The panel takes the edit strip's place (spec "409 conflict"): no inputs or Save until
+        // the person keeps their edit (open records) or reopens (decided ones).
+        setEditing(false);
+        setValues({});
+        setBase(null);
+        setSaveError(null);
+        editKey.current = null;
+        setConflict({ mine, rows: rowsAtOpen });
         return;
       }
       await reload();
@@ -632,7 +641,12 @@ export function RecordDetailBody({
             onFocusRow={setActiveKey}
           />
           <div className="max-lg:hidden flex flex-col gap-6">
-            <FindingsList findings={d.proposal?.findings ?? []} pack={pack} />
+            <FindingsList
+              findings={d.proposal?.findings ?? []}
+              pack={pack}
+              gaps={mandatoryGaps(d.context, d.proposal?.fields ?? [], d.proposal?.findings ?? [])}
+              form={formWord}
+            />
             <HistoryList
               decisions={d.decisions}
               meId={me.user.id}

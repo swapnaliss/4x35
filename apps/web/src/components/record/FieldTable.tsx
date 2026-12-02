@@ -2,11 +2,14 @@
 // per element occurrence the form and message version allow, with value, provenance, reason and
 // length. In edit mode the value becomes an Input with a counter and live findings (length, pack
 // charset, mandatory empty) that never block and never cut. Cards below 768px.
+import { Fragment } from "react";
 import { useT } from "../../i18n";
 import type { EditContext, ProposalFinding } from "../../lib/api";
 import { cn } from "../../lib/cn";
 import { IconEmpty, IconFail, IconWarning } from "../icons";
 import { ProvenanceChip, type ProvenanceKind } from "../ProvenanceChip";
+import { findingText } from "../review/model";
+import { StatusBadge } from "../StatusBadge";
 import { Button } from "../ui/Button";
 import { type FieldRow, findingsOf, INDIVIDUAL, liveCheck } from "./model";
 
@@ -98,7 +101,8 @@ export function FieldTable(p: FieldTableProps) {
               fail: false,
             });
           }
-          if (editable && check.mandatoryEmpty) {
+          const packSaysEmpty = rowFindings.some((fd) => fd.check === "required-elements");
+          if (check.mandatoryEmpty && (editable || (!f && !packSaysEmpty))) {
             messages.push({
               id: `${id}-mandatory`,
               text: t("recordDetail.findings.mandatoryEmpty", { element: row.element, form }),
@@ -106,9 +110,44 @@ export function FieldTable(p: FieldTableProps) {
             });
           }
           const reason = p.reasons[row.key] ?? "";
+          const viewMessages = editable ? [] : messages;
+          const reasonBody = (
+            <>
+              <span className="max-md:block max-md:pb-2">
+                <span className="sr-only lg:hidden">{t("recordDetail.fields.reason")}: </span>
+                {reason}
+                {kind && INDIVIDUAL.has(kind) && !editable && (
+                  <span className="sr-only"> {t("components.provenanceChip.needsApproval")}</span>
+                )}
+              </span>
+              {!editable &&
+                rowFindings.map((fd) => (
+                  <span
+                    key={`${fd.ruleId}-${fd.message}`}
+                    className="mt-1 flex flex-wrap items-start gap-2"
+                  >
+                    <StatusBadge
+                      status={fd.severity === "warn" ? "warning" : "fail"}
+                      size="sm"
+                      {...(fd.severity === "strip"
+                        ? { label: t("healthReport.topRules.severityStrip") }
+                        : {})}
+                    />
+                    <span>{findingText(fd)}</span>
+                  </span>
+                ))}
+              {viewMessages.map((m) => (
+                <span key={m.id} className="mt-1 flex flex-wrap items-start gap-2">
+                  <StatusBadge status={m.fail ? "fail" : "warning"} size="sm" />
+                  <span>{m.text}</span>
+                </span>
+              ))}
+            </>
+          );
+          const columns = p.editing ? 5 : 4;
           const isFirst = editable && firstInput;
           if (editable) firstInput = false;
-          return (
+          const main = (
             <tr
               key={row.key}
               data-testid={`field-row-${row.element}-${row.index}`}
@@ -118,7 +157,7 @@ export function FieldTable(p: FieldTableProps) {
               onFocus={() => p.onActive(row.key)}
               onMouseEnter={() => p.onActive(row.key)}
               className={cn(
-                "focus-ring border-b border-line",
+                "focus-ring border-b border-line md:max-lg:border-b-0",
                 "max-md:block max-md:rounded-panel max-md:border max-md:bg-panel max-md:p-3",
                 p.activeKey === row.key && "bg-row-selected",
               )}
@@ -178,7 +217,7 @@ export function FieldTable(p: FieldTableProps) {
                 ) : (
                   <span
                     data-testid="field-empty"
-                    className="inline-flex items-center gap-1 rounded-chip border border-dashed border-st-empty-line bg-st-empty-bg px-1.5 text-cap font-medium text-st-empty"
+                    className="inline-flex items-center gap-1 whitespace-nowrap rounded-chip border border-dashed border-st-empty-line bg-st-empty-bg px-1.5 text-cap font-medium text-st-empty"
                   >
                     <IconEmpty />
                     {t("recordDetail.fields.leftEmpty")}
@@ -200,27 +239,8 @@ export function FieldTable(p: FieldTableProps) {
                   <span className="text-cap text-fg-muted">{t(`provenance.${kind}.label`)}</span>
                 )}
               </td>
-              <td
-                data-testid="field-reason"
-                className={cn(cell, "text-fg max-lg:table-row max-md:block")}
-              >
-                <span className="max-lg:block max-lg:pb-2 max-lg:pl-3 max-md:pl-0">
-                  <span className="sr-only lg:hidden">{t("recordDetail.fields.reason")}: </span>
-                  {reason}
-                  {kind && INDIVIDUAL.has(kind) && !editable && (
-                    <span className="sr-only"> {t("components.provenanceChip.needsApproval")}</span>
-                  )}
-                </span>
-                {!editable &&
-                  rowFindings.map((fd) => (
-                    <span
-                      key={`${fd.ruleId}-${fd.message}`}
-                      className="mt-1 flex items-start gap-1 text-st-fail max-lg:pl-3 max-md:pl-0"
-                    >
-                      <IconFail className="mt-0.5 shrink-0" />
-                      <span>{fd.message}</span>
-                    </span>
-                  ))}
+              <td data-testid="field-reason" className={cn(cell, "text-fg md:max-lg:hidden")}>
+                {reasonBody}
               </td>
               <td className={cell}>
                 {row.max !== null && (
@@ -228,7 +248,7 @@ export function FieldTable(p: FieldTableProps) {
                     id={`${id}-counter`}
                     data-testid="field-length"
                     className={cn(
-                      "tabular font-code text-cap",
+                      "tabular whitespace-nowrap font-code text-cap",
                       over ? "text-st-fail" : "text-fg-muted",
                     )}
                   >
@@ -258,6 +278,22 @@ export function FieldTable(p: FieldTableProps) {
                 </td>
               )}
             </tr>
+          );
+          return (
+            <Fragment key={row.key}>
+              {main}
+              <tr
+                className={cn(
+                  "hidden border-b border-line md:max-lg:table-row",
+                  p.activeKey === row.key && "bg-row-selected",
+                )}
+                onMouseEnter={() => p.onActive(row.key)}
+              >
+                <td colSpan={columns} className="px-3 pb-2 align-top text-fg">
+                  {reasonBody}
+                </td>
+              </tr>
+            </Fragment>
           );
         })}
       </tbody>

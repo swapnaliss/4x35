@@ -106,6 +106,24 @@ export function outsideCharset(value: string, context: EditContext): string[] {
 
 export const MANDATORY_HYBRID = ["TwnNm", "Ctry"] as const;
 
+/**
+ * Hybrid-mandatory elements (TwnNm, Ctry) the shown Proposal leaves empty and no stored finding
+ * names. An edit does not re-run the pack (BL-01), so the page never says "meets every rule" while
+ * one of these is empty.
+ */
+export function mandatoryGaps(
+  context: EditContext,
+  fields: readonly { element: string }[],
+  findings: readonly ProposalFinding[],
+): string[] {
+  if (context.form !== "hybrid") return [];
+  return MANDATORY_HYBRID.filter(
+    (el) =>
+      !fields.some((f) => f.element === el) &&
+      !findings.some((f) => f.check === "required-elements" && f.params?.element === el),
+  );
+}
+
 /** Live findings of one Input while the person types: never blocking, never cutting. */
 export interface LiveCheck {
   used: number;

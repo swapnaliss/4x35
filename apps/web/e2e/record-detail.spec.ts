@@ -360,14 +360,16 @@ test("AC 2: provenance label, highlighted span text, dataset citation and the no
     if (sourced) {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+      // A key press first, so the browser treats the focus as keyboard focus (:focus-visible).
       await page.getByTestId("record-back").focus();
-      for (let i = 0; i < 40; i++) {
-        await page.keyboard.press("Tab");
-        const onSpan = await page.evaluate(
-          () => document.activeElement?.getAttribute("data-testid") === "ruler-span",
-        );
-        if (onSpan) break;
-      }
+      await page.keyboard.press("Shift");
+      // A focused span turns into the highlight (`ruler-highlight`), so select either.
+      const span = page
+        .locator('[data-testid="ruler-span"], [data-testid="ruler-highlight"]')
+        .first();
+      await span.focus();
+      await expect(span).toBeFocused();
+      await expect(page.getByTestId("ruler-highlight").first()).toBeVisible();
       await check(page, `focus-ruler-${key}-1440-light`);
     }
     await page.setViewportSize({ width: 1440, height: 900 });

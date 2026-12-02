@@ -10,9 +10,14 @@ import { actorName } from "./model";
 export function FindingsList({
   findings,
   pack,
+  gaps = [],
+  form = "",
 }: {
   findings: readonly ProposalFinding[];
   pack: string;
+  /** Mandatory elements left empty that no stored finding names (`mandatoryGaps`). */
+  gaps?: readonly string[];
+  form?: string;
 }) {
   const t = useT();
   const sorted = sortFindings(findings);
@@ -24,7 +29,7 @@ export function FindingsList({
       <p data-testid="findings-checked-against" className="text-dense text-fg-muted">
         {t("recordDetail.findings.checkedAgainst", { pack })}
       </p>
-      {sorted.length === 0 ? (
+      {sorted.length === 0 && gaps.length === 0 ? (
         <p className="text-dense">{t("recordDetail.findings.none", { pack })}</p>
       ) : (
         <ul className="flex flex-col gap-2" data-testid="record-findings">
@@ -58,6 +63,26 @@ export function FindingsList({
                   })}
                 </a>
               )}
+            </li>
+          ))}
+          {gaps.map((element) => (
+            <li
+              key={`gap-${element}`}
+              data-rule="mandatory-empty"
+              className="flex flex-col gap-1 rounded-control border border-line bg-panel p-2"
+            >
+              <span className="flex flex-wrap items-center gap-2">
+                <StatusBadge status="fail" size="sm" />
+              </span>
+              <span className="text-dense">
+                {t("recordDetail.findings.mandatoryEmpty", { element, form })}
+              </span>
+              <a
+                href={`#rd-${element}-0-label`}
+                className="focus-ring w-fit rounded-control text-dense text-accent underline"
+              >
+                {t("recordDetail.findings.element", { element: elementLabel(element, 0) })}
+              </a>
             </li>
           ))}
         </ul>
