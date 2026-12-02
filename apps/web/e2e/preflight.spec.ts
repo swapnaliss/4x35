@@ -380,7 +380,8 @@ test.describe("pre-flight states", () => {
         await page.getByRole("tab", { name: /^Still failing/ }).click();
         await check(page, at("filter-failing"));
         await page.getByRole("tab", { name: /^All/ }).click();
-        await rowsOf(page).first().click();
+        // The applied party's transaction: before and after XML, the changed lines, the record link.
+        await rowsOf(page).filter({ hasText: "Kestrel" }).click();
         if (width === 1440) {
           await expect(page.getByRole("complementary")).toBeVisible();
         } else {
@@ -466,7 +467,7 @@ test.describe("pre-flight states", () => {
 
         // A signed file, the .12 note and a failed schema check of the corrected file.
         await editOverview(page, s.done, (b) => {
-          b.batch = { ...b.batch, signed: true, messageVersion: "pain.001.001.12" };
+          b.batch = { ...b.batch, signed: true };
         });
         await page.route(`**/api/v1/workspaces/*/preflight-runs/*`, async (route) => {
           const res = await route.fetch();
@@ -506,6 +507,32 @@ test.describe("pre-flight states", () => {
         await check(page, at("signed-xsd-failed"));
         await page.unrouteAll({ behavior: "ignoreErrors" });
 
+        // pain.001.001.12: "after" is computed, no corrected file is built, so no schema check.
+        await editOverview(page, s.done, (b) => {
+          b.batch = { ...b.batch, messageVersion: "pain.001.001.12" };
+        });
+        await page.route(`**/api/v1/workspaces/*/preflight-runs/*`, async (route) => {
+          const res = await route.fetch();
+          const body = (await res.json()) as {
+            run: { summary: Record<string, unknown>; results: { xsd: Record<string, unknown> } };
+          };
+          body.run.summary = {
+            ...body.run.summary,
+            messageVersion: "pain.001.001.12",
+            afterBuilt: false,
+            xsd: { checked: false, valid: null, findings: 0 },
+          };
+          body.run.results.xsd = { checked: false, valid: null, findings: [] };
+          await route.fulfill({ response: res, json: body });
+        });
+        await page.goto(url(s.done));
+        await expect(
+          page.getByText(/^Schema check not run: no corrected file is built/),
+        ).toBeVisible();
+        await expect(page.getByText(/^pain\.001\.001\.12: the After column shows/)).toBeVisible();
+        await check(page, at("v12"));
+        await page.unrouteAll({ behavior: "ignoreErrors" });
+
         // No pack covers the version; no transactions with an address.
         await editOverview(page, s.fresh, (b) => {
           b.packs = [];
@@ -531,6 +558,7 @@ test.describe("pre-flight states", () => {
               title: "Conflict",
               status: 409,
               detail: "The payment file is still being read. Try again when it is parsed.",
+              instance: "trace-3a9d0c41e2b84f07",
             }),
           }),
         );

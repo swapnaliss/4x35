@@ -463,7 +463,7 @@ export function Preflight({ workspaceId, batchId, statusError, onRetryStatus }: 
             selectId={selectId}
             data={data}
             chosen={chosen}
-            hasRun={shown !== null || running}
+            hasRun={shown !== null || job !== null}
             starting={start.isPending}
             error={start.error}
             note={note}
@@ -503,7 +503,7 @@ export function Preflight({ workspaceId, batchId, statusError, onRetryStatus }: 
               <EmptyState
                 icon={<IconLinkMatched />}
                 title={t("preflight.idle.title")}
-                body={t("preflight.idle.body")}
+                {...(packs.length > 0 ? { body: t("preflight.idle.body") } : {})}
               />
               <LinkPanel workspaceId={workspaceId} linksHref={linksHref} links={links} />
             </>
@@ -608,74 +608,69 @@ function RunPanel({
   return (
     <section
       aria-label={t("preflight.pack.label")}
-      className="flex flex-col gap-3 rounded-panel border border-line bg-panel p-4 md:flex-row md:items-start md:gap-4"
+      className="flex flex-col gap-3 rounded-panel border border-line bg-panel p-4"
     >
-      <div className="flex min-w-0 flex-col gap-2 md:flex-1 xl:max-w-[360px] xl:flex-none">
-        <Select
-          id={selectId}
-          label={t("preflight.pack.label")}
-          placeholder={t("preflight.pack.placeholder")}
-          hint={
-            none ? t("preflight.pack.none", { version }) : t("preflight.pack.hint", { version })
-          }
-          disabled={none}
-          options={data.packs.map((p) => {
-            const s = p.sources[0];
-            return {
-              value: p.ref,
-              label: t("preflight.pack.option", { title: p.title }),
-              description: t("preflight.pack.optionDetail", {
-                packRef: p.ref,
-                sourceTitle: s?.title ?? "",
-                date: s ? localDate(s.retrieved).text : "",
-              }),
-            };
-          })}
-          {...(chosen ? { value: chosen.ref } : {})}
-          onValueChange={onChoose}
-        />
-        {source && date ? (
-          <p className="text-dense text-fg-muted">
-            {withSlots(t("preflight.pack.source", { sourceTitle: "§src§", date: "§date§" }), {
-              "§src§": (
-                <a
-                  href={source.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="focus-ring rounded-control text-accent underline"
-                >
-                  {source.title}
-                  <IconExternal aria-hidden="true" className="ml-1 inline align-text-bottom" />
-                  <span className="sr-only">{t("preflight.pack.newTab")}</span>
-                </a>
-              ),
-              "§date§": (
-                <time dateTime={source.retrieved} title={date.full}>
-                  {date.text}
-                </time>
-              ),
+      <div className="flex flex-col gap-3 md:flex-row md:items-start md:gap-4">
+        <div className="flex min-w-0 flex-col gap-2 md:flex-1 xl:max-w-[360px] xl:flex-none">
+          <Select
+            id={selectId}
+            label={t("preflight.pack.label")}
+            placeholder={t("preflight.pack.placeholder")}
+            hint={
+              none ? t("preflight.pack.none", { version }) : t("preflight.pack.hint", { version })
+            }
+            disabled={none}
+            options={data.packs.map((p) => {
+              const s = p.sources[0];
+              return {
+                value: p.ref,
+                label: t("preflight.pack.option", { title: p.title }),
+                description: t("preflight.pack.optionDetail", {
+                  packRef: p.ref,
+                  sourceTitle: s?.title ?? "",
+                  date: s ? localDate(s.retrieved).text : "",
+                }),
+              };
             })}
-          </p>
-        ) : null}
-      </div>
-      <div className="md:pt-6">
-        {blocked !== undefined ? <Tooltip content={blocked}>{button}</Tooltip> : button}
+            {...(chosen ? { value: chosen.ref } : {})}
+            onValueChange={onChoose}
+          />
+          {source && date ? (
+            <p className="text-dense text-fg-muted">
+              {withSlots(t("preflight.pack.source", { sourceTitle: "§src§", date: "§date§" }), {
+                "§src§": (
+                  <a
+                    href={source.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="focus-ring rounded-control text-accent underline"
+                  >
+                    {source.title}
+                    <IconExternal aria-hidden="true" className="ml-1 inline align-text-bottom" />
+                    <span className="sr-only">{t("preflight.pack.newTab")}</span>
+                  </a>
+                ),
+                "§date§": (
+                  <time dateTime={source.retrieved} title={date.full}>
+                    {date.text}
+                  </time>
+                ),
+              })}
+            </p>
+          ) : null}
+        </div>
+        <div className="md:pt-6">
+          {blocked !== undefined ? <Tooltip content={blocked}>{button}</Tooltip> : button}
+        </div>
       </div>
       {note ? (
-        <p role="status" className="text-dense text-fg md:basis-full">
+        <p role="status" className="text-dense text-fg">
           {note}
         </p>
       ) : (
         <span role="status" className="sr-only" />
       )}
-      {error ? (
-        <ErrorState
-          problem={problemOf(error)}
-          assertive
-          headingLevel={3}
-          className="md:basis-full"
-        />
-      ) : null}
+      {error ? <ErrorState problem={problemOf(error)} assertive headingLevel={3} /> : null}
     </section>
   );
 }
@@ -730,6 +725,11 @@ function JobProgress({
       <ProgressPanel
         label={t("preflight.progress.title", { file, pack: job.pack.ref })}
         step={{ current: 1, steps: 1, name: stepName }}
+        unnumbered
+        counter={t("preflight.progress.count", {
+          done: formatNumber(job.transactionsDone),
+          total: formatNumber(job.transactions),
+        })}
         done={job.transactionsDone}
         total={job.transactions}
         state={stalled ? "stalled" : "running"}
@@ -737,12 +737,6 @@ function JobProgress({
         updated={formatClock(new Date(updatedAt || Date.now()))}
         headingLevel={2}
       />
-      <p className="sr-only">
-        {t("preflight.progress.count", {
-          done: formatNumber(job.transactionsDone),
-          total: formatNumber(job.transactions),
-        })}
-      </p>
     </div>
   );
 }
@@ -771,6 +765,7 @@ function FailedRun({
           problem={{
             title: t("preflight.error.unreadableTitle"),
             detail: t("preflight.error.unreadableBody"),
+            instance: job.id,
           }}
           lead={when}
           headingLevel={2}
@@ -793,6 +788,7 @@ function FailedRun({
           problem={{
             title: t("preflight.error.versionTitle"),
             detail: t("preflight.error.versionBody", { packRef: job.pack.ref, version }),
+            instance: job.id,
           }}
           lead={when}
           headingLevel={2}
@@ -810,6 +806,7 @@ function FailedRun({
       problem={{
         title: t("preflight.error.otherTitle"),
         detail: t("preflight.error.otherBody", { reason: job.failureReason ?? "" }),
+        instance: job.id,
       }}
       lead={when}
       onRetry={onRun}
@@ -934,7 +931,7 @@ function Summary({ run, version }: { run: PreflightRun; version: string }) {
       <Row badge={<StatusBadge status="pass" />}>
         <span className="tabular">{formatNumber(c.green)}</span>
       </Row>
-      <Row badge={<StatusBadge status="warning" description={amber} />}>
+      <Row badge={<StatusBadge status="warning" />}>
         <span className="tabular">{formatNumber(c.amber)}</span>
       </Row>
       <Row badge={<StatusBadge status="fail" />}>
@@ -992,7 +989,7 @@ function Summary({ run, version }: { run: PreflightRun; version: string }) {
               </div>
               {xsd.status === "fail" && xsdFindings.length > 0 ? (
                 <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
-                  <summary className="focus-ring min-h-target cursor-pointer rounded-chip py-2 text-dense text-fg underline lg:min-h-6 lg:py-0">
+                  <summary className="focus-ring block min-h-target cursor-pointer rounded-chip py-3 text-dense text-fg underline lg:min-h-6 lg:py-0">
                     {open ? t("preflight.xsd.hide") : t("preflight.xsd.show")}
                   </summary>
                   <ol className="mt-2 flex list-decimal flex-col gap-1 pl-5">
@@ -1140,7 +1137,7 @@ function Results({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Summary run={run} version={version} />
         <LinkPanel workspaceId={workspaceId} linksHref={linksHref} links={links} run={run} />
       </div>
@@ -1724,6 +1721,7 @@ function ShortcutsDialog({
     ["p", "preflight.shortcuts.pack"],
     ["r", "preflight.shortcuts.run"],
     ["l", "preflight.shortcuts.links"],
+    ["?", "preflight.shortcuts.open"],
   ];
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
