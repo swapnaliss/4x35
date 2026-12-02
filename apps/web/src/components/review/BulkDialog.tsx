@@ -191,57 +191,61 @@ export function BulkDialog({
             <p className="text-body">
               <WithCode text={t("reviewQueue.bulk.scope", { pack })} />
             </p>
-            <ul className="flex flex-col gap-1 text-body">
+            <div className="flex flex-col gap-3 text-body">
               {lines
                 .filter((l) => count(l.r) > 0)
                 .map((l) => {
                   const [before, after] = t(l.key, { count: "\u0000" }).split("\u0000");
                   return (
-                    <li key={l.r}>
-                      {before}
-                      <span
-                        data-testid={`review-bulk-result-${l.id}`}
-                        className="font-semibold tabular"
-                      >
-                        {count(l.r)}
-                      </span>
-                      {after}
-                    </li>
+                    <section key={l.r} className="flex flex-col items-start gap-2">
+                      <p>
+                        {before}
+                        <span
+                          data-testid={`review-bulk-result-${l.id}`}
+                          className="font-semibold tabular"
+                        >
+                          {count(l.r)}
+                        </span>
+                        {after}
+                      </p>
+                      {l.r === "conflict" && conflicts.length > 0 ? (
+                        <>
+                          <ul className="flex max-h-48 w-full list-disc flex-col gap-1 overflow-y-auto pl-5">
+                            {conflicts.map((c) => (
+                              <li key={c.id} dir="auto">
+                                {c.name ?? ""}
+                              </li>
+                            ))}
+                          </ul>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            loading={refreshing}
+                            disabled={refreshed}
+                            data-testid="review-bulk-refresh"
+                            onClick={async () => {
+                              setRefreshing(true);
+                              try {
+                                await onRefresh(conflicts.map((c) => c.id));
+                                setRefreshed(true);
+                              } finally {
+                                setRefreshing(false);
+                              }
+                            }}
+                          >
+                            {refreshed
+                              ? t("reviewQueue.bulk.refreshed")
+                              : t("reviewQueue.bulk.refresh")}
+                          </Button>
+                        </>
+                      ) : null}
+                      {l.r === "forbidden" ? (
+                        <p className="text-dense text-fg-muted">{fourEyesNote}</p>
+                      ) : null}
+                    </section>
                   );
                 })}
-            </ul>
-            {conflicts.length > 0 ? (
-              <section className="flex flex-col items-start gap-2">
-                <ul className="flex max-h-48 w-full list-disc flex-col gap-1 overflow-y-auto pl-5 text-body">
-                  {conflicts.map((c) => (
-                    <li key={c.id} dir="auto">
-                      {c.name ?? ""}
-                    </li>
-                  ))}
-                </ul>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  loading={refreshing}
-                  disabled={refreshed}
-                  data-testid="review-bulk-refresh"
-                  onClick={async () => {
-                    setRefreshing(true);
-                    try {
-                      await onRefresh(conflicts.map((c) => c.id));
-                      setRefreshed(true);
-                    } finally {
-                      setRefreshing(false);
-                    }
-                  }}
-                >
-                  {refreshed ? t("reviewQueue.bulk.refreshed") : t("reviewQueue.bulk.refresh")}
-                </Button>
-              </section>
-            ) : null}
-            {count("forbidden") > 0 ? (
-              <p className="text-dense text-fg-muted">{fourEyesNote}</p>
-            ) : null}
+            </div>
             {run.error ? (
               <p role="alert" className="text-body text-st-fail">
                 {t("reviewQueue.bulk.chunkFailed", {
@@ -292,7 +296,13 @@ export function BulkDialog({
           )}
           {excludedList}
           <p className="text-body">
-            <WithCode text={t("reviewQueue.bulk.scope", { pack })} />
+            <WithCode
+              text={
+                eligible.length > 0
+                  ? t("reviewQueue.bulk.scope", { pack })
+                  : t("reviewQueue.expand.scope", { pack })
+              }
+            />
           </p>
           {busy ? (
             <div className="flex flex-col gap-1">

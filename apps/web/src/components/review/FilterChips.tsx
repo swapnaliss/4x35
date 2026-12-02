@@ -87,7 +87,9 @@ export function FilterChips({
                 }
               >
                 {c.applied ? null : <IconWarning aria-hidden="true" className="text-st-warning" />}
-                <span className={c.param === "ruleId" ? "font-code" : undefined}>{text}</span>
+                <span>
+                  {c.param === "ruleId" ? <RuleText text={text} ruleId={c.value} /> : text}
+                </span>
                 <button
                   type="button"
                   data-remove=""
@@ -129,5 +131,18 @@ export function FilterChips({
         </p>
       ) : null}
     </div>
+  );
+}
+
+/** Only the rule id in mono, not the whole chip label. */
+function RuleText({ text, ruleId }: { text: string; ruleId: string }) {
+  const at = text.indexOf(ruleId);
+  if (at < 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, at)}
+      <code className="font-code">{ruleId}</code>
+      {text.slice(at + ruleId.length)}
+    </>
   );
 }
