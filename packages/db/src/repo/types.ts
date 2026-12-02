@@ -34,6 +34,9 @@ export type ExportRow = typeof schema.exportsTable.$inferSelect;
 export type ExportInsert = typeof schema.exportsTable.$inferInsert;
 export type PreflightRunRow = typeof schema.preflightRuns.$inferSelect;
 export type PreflightRunInsert = typeof schema.preflightRuns.$inferInsert;
+/** A run without its per-transaction results (the run list, M2-21). */
+export type PreflightRunSummaryRow = Omit<PreflightRunRow, "results">;
+export type PreflightJobRow = typeof schema.preflightJobs.$inferSelect;
 export type PaymentFileLinkRow = typeof schema.paymentFileLinks.$inferSelect;
 export type PaymentFileLinkInsert = typeof schema.paymentFileLinks.$inferInsert;
 export type LinkRunRow = typeof schema.linkRuns.$inferSelect;

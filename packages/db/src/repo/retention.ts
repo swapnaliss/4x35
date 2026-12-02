@@ -16,6 +16,7 @@ import {
   exportsTable,
   linkRuns,
   paymentFileLinks,
+  preflightJobs,
   preflightRuns,
   proposals,
   records,
@@ -51,6 +52,7 @@ export interface RetentionPurge {
   /** The batch row-locked (`FOR UPDATE`) until the transaction ends, or undefined. */
   lock(batchId: string): Promise<PurgeCandidate | undefined>;
   deleteExports(batchId: string): Promise<number>;
+  /** The batch's pre-flight runs, and (M2-21) its pre-flight jobs. Returns the number of runs. */
   deletePreflightRuns(batchId: string): Promise<number>;
   /**
    * Links whose payment batch is this batch, or whose master record belongs to it; then (M2-20) the
@@ -137,7 +139,12 @@ export function retentionPurge(ctx: WorkspaceContext, db: Executor): RetentionPu
           .delete(preflightRuns)
           .where(and(eq(preflightRuns.batchId, batchId), inScope(batchId)))
           .returning({ id: preflightRuns.id }),
-      ),
+      ).then(async (n) => {
+        await db
+          .delete(preflightJobs)
+          .where(and(eq(preflightJobs.batchId, batchId), inScope(batchId)));
+        return n;
+      }),
     deletePaymentFileLinks: (batchId) =>
       deleted(
         db
