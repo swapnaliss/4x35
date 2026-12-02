@@ -522,7 +522,11 @@ test.describe("link states", () => {
         await expect(page.getByText(/^Could not save your choice for /).first()).toBeVisible();
         await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
         await check(page, at("resolve-error"));
+        // The failed save has settled: focus back on the party row, then pick again.
+        await expect(page.getByText("Saving")).toHaveCount(0);
+        await page.locator("[role='gridcell'][tabindex='0']").focus();
         await page.keyboard.press("1");
+        await expect(page.getByText("Saving").first()).toBeVisible();
         answer({ status: 409, body: { title: "Conflict", status: 409, detail: "Resolved." } });
         await expect(page.getByRole("button", { name: "Reload" })).toBeVisible();
         await check(page, at("conflict"));
