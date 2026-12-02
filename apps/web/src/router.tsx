@@ -1,6 +1,13 @@
 // Routes of the web app (M1-07, docs/design/screens/app-shell.md "Thin slice"), code-based
 // TanStack Router.
-import { createRootRoute, createRoute, createRouter, Link, Outlet } from "@tanstack/react-router";
+import {
+  createRootRoute,
+  createRoute,
+  createRouter,
+  Link,
+  Outlet,
+  redirect,
+} from "@tanstack/react-router";
 import { Shell } from "./app/Shell";
 import { PageHeading } from "./app/ui";
 import { useT } from "./i18n";
@@ -8,8 +15,8 @@ import { AcceptInvitePage } from "./routes/accept-invite";
 import { AccuracyPage } from "./routes/accuracy";
 import { AttributionsPage } from "./routes/attributions";
 import { BatchStatusPage } from "./routes/batch-status";
+import { HealthPage } from "./routes/batches/$batchId/health";
 import { MappingPage } from "./routes/batches/$batchId/mapping";
-import { HealthReportPage } from "./routes/health-report";
 import { PrivacyPage } from "./routes/privacy";
 import { TokensPage } from "./routes/settings/tokens";
 import { SignInPage } from "./routes/sign-in";
@@ -88,10 +95,24 @@ const mapping = createRoute({
   path: "/w/$workspaceId/batches/$batchId/mapping",
   component: MappingPage,
 });
+// M2-16: the full health report. The M1-07 `/report` route redirects here (replace, so Back does not
+// bounce) and keeps its `#export` fragment.
+const health = createRoute({
+  getParentRoute: () => root,
+  path: "/w/$workspaceId/batches/$batchId/health",
+  component: HealthPage,
+});
 const report = createRoute({
   getParentRoute: () => root,
   path: "/w/$workspaceId/batches/$batchId/report",
-  component: HealthReportPage,
+  beforeLoad: ({ params, location }) => {
+    throw redirect({
+      to: "/w/$workspaceId/batches/$batchId/health",
+      params,
+      replace: true,
+      ...(location.hash ? { hash: location.hash } : {}),
+    });
+  },
 });
 
 // M3-01: the workspace's API tokens (owners), docs/design/screens/api-tokens.md.
@@ -113,6 +134,7 @@ const routeTree = root.addChildren([
   workspace,
   batchStatus,
   mapping,
+  health,
   report,
 ]);
 
