@@ -618,3 +618,11 @@ and the ui-review were built from tasks 10 and 12 after the resume); Kiro wrote 
 
 The screen spec (`docs/design/screens/record-detail.md`, "M2-19 scope", "Edit mode", "States" and the copy table) was updated by the `ux-designer` agent, not Kiro; Claude Code added three copy keys to it (`header.recordNav`, `header.unnamed`, `fields.captionNoVersion`).
 **M2-19 total: 9.33 credits** (494.51 → 503.84; a pool delta that may include a concurrent worker, BL-01 7183592046).
+
+### M2-22 · export spec
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-02 | M2-22 | Spec | One headless `--mode spec` turn (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`) extended `.kiro/specs/export/` (M1-07's spec) for M2-22 from the ticket's AC, `docs/design/screens/export.md`, ADRs 0008/0009 and the export code on the branch. Output: `requirements.md` (M2-22 requirements in EARS with AC traceability), `design.md` (core planners, E1–E4 with planted bugs and seeds 2201/2202/2204, the `export.build` job path above 500 records, migration 0013, API contracts, screen), `tasks.md` (tasks 10–40, 14 waves; existing code marked "verify"). Kiro listed open points: no 10 s time budget in code (the integration test asserts it), `newMsgId` is a boolean (the server generates the MsgId), the legacy download path is kept, per-artefact failure/retry on the screen (built in ui-review round 2 from task R22.3), and English export notes instead of i18n keys (to BL-01). The spec was written after the code was on the branch, so its tasks mark those parts "verify" | CLI 3.8.x | 25.50 (pool delta 503.84 → 529.34; may include concurrent workers) | 529.34 |
+
+Claude Code implements the code and tests; Kiro wrote the spec (it touched no other file).

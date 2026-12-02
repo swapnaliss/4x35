@@ -190,14 +190,18 @@ describe.skipIf(!hasDatabase)("thin slice (M1-07, real Postgres + pg-boss)", () 
     const { exports } = (await res.json()) as {
       exports: { id: string; kind: string; sha256: string }[];
     };
-    expect(exports.map((e) => e.kind)).toEqual(["original", "findings-csv"]);
-    const original = exports[0];
+    // M2-22 adds the corrected list and the audit report to the same export.
+    expect(exports.map((e) => e.kind)).toEqual(
+      expect.arrayContaining(["original", "findings-csv", "corrected-list", "audit-csv"]),
+    );
+    const original = exports.find((e) => e.kind === "original");
     expect(original?.sha256).toBe(sha(fixtureBytes()));
     const dl = await call(app, `${base(a)}/${sliceBatch}/exports/${original?.id}`, {
       session: reviewer,
     });
     expect(dl.status).toBe(200);
-    expect(dl.headers.get("content-disposition")).toMatch(/^attachment; filename="4x35-/);
+    // M2-22: the download keeps the uploaded file's name.
+    expect(dl.headers.get("content-disposition")).toMatch(/^attachment; filename="/);
     const bytes = new Uint8Array(await dl.arrayBuffer());
     expect(sha(bytes)).toBe(sha(fixtureBytes()));
     expect(Buffer.from(bytes).equals(Buffer.from(fixtureBytes()))).toBe(true);

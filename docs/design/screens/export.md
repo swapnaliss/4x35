@@ -185,6 +185,57 @@ Artefacts are ready: each shows `pass` "Ready", size and SHA-256. After a downlo
 | `export.artefact.downloading` | Downloading |
 | `export.artefact.hashLabel` | SHA-256 starting {{hash}} |
 
+### Added for M2-22
+
+| Key | en |
+|---|---|
+| `export.m2.intro` | Download what was done: the corrected file in its original layout and an audit report. Your upload is kept unchanged. |
+| `export.m2.create` | Create export |
+| `export.m2.creating` | Creating export |
+| `export.m2.queued` | Building the export in the background. This page updates when it is ready. |
+| `export.m2.created` | Export created. Download each file below. |
+| `export.m2.createAgain` | Create a new export |
+| `export.m2.newEachTime` | Each export makes new files. Earlier exports are kept, never overwritten. |
+| `export.m2.latest` | Latest export |
+| `export.m2.noExportYet` | No export has been created for this batch yet. |
+| `export.m2.undecided` | {{count}} records are not reviewed yet. You can export now: they are kept as the original. |
+| `export.m2.signatureTitle` | This payment file is signed |
+| `export.m2.signatureBody` | Correcting its addresses invalidates the XML signature. Sign the corrected file again before you send it. |
+| `export.m2.signatureConfirm` | I understand that the signature will no longer be valid |
+| `export.m2.newMsgId` | Give the corrected file a new MsgId (recorded in the audit report) |
+| `export.m2.signatureNeeded` | Confirm the signature warning to create the export. |
+| `export.m2.readOnly` | pain.001.001.12 files are read-only here, so no corrected file is offered. The audit report is still available. |
+| `export.m2.noPreflight` | Run a pre-flight first: the corrected payment file is built from the latest pre-flight. |
+| `export.m2.notReady` | The batch is still being checked. Export opens when the report is ready. |
+| `export.m2.goPreflight` | Go to pre-flight |
+| `export.m2.backToReview` | Back to review |
+| `export.m2.downloadPayment` | Download corrected payment file |
+| `export.m2.downloadList` | Download corrected list |
+| `export.m2.downloadAuditCsv` | Download audit report (CSV) |
+| `export.m2.downloadAuditJson` | Download audit report (JSON) |
+| `export.m2.originalContents` | The bytes you uploaded, unchanged. |
+| `export.m2.auditRecords` | {{count}} decided records, checked against {{pack}} |
+| `export.m2.notOffered` | Not offered: {{reason}} |
+| `export.m2.mt101Format` | MT101, address fields only |
+| `export.m2.listColumns` | New columns: {{columns}} |
+| `export.m2.actorYou` | You |
+| `export.m2.actorReviewer` | A reviewer |
+| `export.m2.actorToken` | An API token |
+| `export.m2.files` | Files |
+| `export.m2.historyEmpty` | No earlier exports. |
+| `export.m2.panelPreflight` | Last pre-flight, checked against {{pack}} |
+| `export.m2.before` | Before |
+| `export.m2.after` | After |
+| `export.m2.shortcutsTitle` | Keyboard shortcuts |
+| `export.m2.shortcutsToggle` | Single-key shortcuts |
+| `export.m2.shortcutsShow` | Show keyboard shortcuts |
+| `export.m2.keyPayment` | Download the corrected payment file |
+| `export.m2.keyList` | Download the corrected list |
+| `export.m2.keyAudit` | Download the audit report (CSV) |
+| `export.m2.keyBack` | Back to pre-flight or review |
+| `export.m2.keyHelp` | Show all shortcuts |
+| `export.m2.close` | Close |
+
 ## Accessibility
 
 - Each artefact is a list item with a heading (`h2`) naming it; its readiness badge, description

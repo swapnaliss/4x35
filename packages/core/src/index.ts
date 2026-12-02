@@ -7,6 +7,7 @@ export const WORKSPACE = "@4x35/core";
 export * from "./attribution/sources.js";
 export * from "./elements.js";
 export * from "./entities/index.js";
+export * from "./export/audit-report.js";
 export {
   csvLine,
   ESCAPE_MARK,
@@ -15,6 +16,8 @@ export {
   quoteCsv,
   unescapeCell,
 } from "./export/escape-cell.js";
+export * from "./export/master-list.js";
+export * from "./export/payment-file.js";
 export * from "./identity/scopes.js";
 export * from "./ingest/guard.js";
 export { CHUNK_SIZE, chunk } from "./jobs/chunk.js";

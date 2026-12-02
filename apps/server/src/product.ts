@@ -6,12 +6,13 @@ import type { OpenAPIHono } from "@hono/zod-openapi";
 import { registerDeadLetterRoutes } from "./admin/dead-letters.routes.js";
 import type { AppEnv } from "./app.js";
 import { registerStatusRoute } from "./batches/status.js";
-import { registerExportRoutes } from "./export/routes.js";
 import { parseCsvJob } from "./ingest/parse-csv.job.js";
 import { parseMt101Job } from "./ingest/parse-mt101.job.js";
 import { parsePain001Job } from "./ingest/parse-pain001.job.js";
 import { parseXlsxJob } from "./ingest/parse-xlsx.job.js";
 import { registerIngestRoutes } from "./ingest/routes.js";
+import { exportJob } from "./modules/export/job.js";
+import { registerExportRoutes } from "./modules/export/routes.js";
 import { registerMappingRoutes } from "./modules/ingest/mapping/index.js";
 import { linkJob } from "./modules/linking/job.js";
 import { registerLinkingRoutes } from "./modules/linking/routes.js";
@@ -39,6 +40,8 @@ export const PRODUCT_JOBS = [
   linkJob.kind,
   // M2-21: one chunk (≤ 200 transactions) of a pre-flight.
   preflightJob.kind,
+  // M2-22: an export of a batch of more than 500 records.
+  exportJob.kind,
 ] as const;
 
 export function registerProductRoutes(

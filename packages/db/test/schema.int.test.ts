@@ -134,7 +134,7 @@ describe.skipIf(!hasDatabase)("M1-02 schema on Postgres 17", () => {
     });
     await t.db.insert(exportsTable).values({
       batchId: b.id,
-      kind: "payment_file",
+      kind: "payment-file",
       bytes: new Uint8Array([60, 63]),
       sha256: sha("b"),
       actorId: randomUUID(),

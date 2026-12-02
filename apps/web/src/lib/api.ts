@@ -178,11 +178,69 @@ export interface BatchHealth {
 
 export interface ExportArtefact {
   id: string;
-  kind: "original" | "findings-csv";
+  /** M1-07: `original`, `findings-csv`; M2-22 adds the corrected and audit artefacts. */
+  kind: string;
   sha256: string;
   size: number;
   at: string;
 }
+
+/** One stored export artefact (M2-22, `GET …/batches/{batchId}/exports`). */
+export interface ExportFile extends ExportArtefact {
+  setId: string;
+  fileName: string;
+  actorId: string;
+  actorKind: string;
+  meta: Record<string, unknown>;
+}
+
+/** The artefacts of one export request, newest set first. */
+export interface ExportSet {
+  id: string;
+  at: string;
+  actorId: string;
+  actorKind: string;
+  artefacts: ExportFile[];
+}
+
+export interface ExportOverview {
+  batch: {
+    id: string;
+    fileName: string | null;
+    format: "csv" | "xlsx" | "pain001" | "mt101";
+    kind: string;
+    status: string;
+    form: string;
+    sha256: string;
+    packRef: string;
+    messageVersion: string | null;
+    signed: boolean;
+    records: number;
+  };
+  counts: { approved: number; edited: number; unknown: number; pending: number; total: number };
+  preflight: {
+    runId: string;
+    pack: string;
+    at: string;
+    transactions: number;
+    remaining: number;
+    appliedParties: number;
+    parties: number;
+    before: PreflightCounts;
+    after: PreflightCounts;
+  } | null;
+  paymentFile: {
+    offered: boolean;
+    reason: "version_read_only" | "no_preflight" | "not_payment_file" | null;
+  };
+  refusal: string | null;
+  inRequest: boolean;
+  sets: ExportSet[];
+}
+
+export type CreateExportResult =
+  | { setId: string; exports: ExportFile[] }
+  | { setId: string; status: "queued" };
 
 /** API token scopes (M3-01), in the fixed order the settings screen shows them. */
 export const TOKEN_SCOPES = [
@@ -881,6 +939,27 @@ export const api = {
     sendJson<{ exports: ExportArtefact[] }>(
       `/api/v1/workspaces/${workspaceId}/batches/${batchId}/exports`,
     ),
+  exportOverview: (workspaceId: string, batchId: string) =>
+    getJson<ExportOverview>(`/api/v1/workspaces/${workspaceId}/batches/${batchId}/exports`),
+  createExport: async (
+    workspaceId: string,
+    batchId: string,
+    body: { confirmSignature?: boolean; newMsgId?: boolean },
+    idempotencyKey: string,
+  ): Promise<CreateExportResult> => {
+    const res = await request(`/api/v1/workspaces/${workspaceId}/batches/${batchId}/exports`, {
+      method: "POST",
+      body: JSON.stringify(body),
+      headers: { "Idempotency-Key": idempotencyKey },
+    });
+    return (await res.json()) as CreateExportResult;
+  },
+  downloadExport: async (workspaceId: string, exportId: string) => {
+    const res = await request(`/api/v1/workspaces/${workspaceId}/exports/${exportId}/download`);
+    const disposition = res.headers.get("content-disposition") ?? "";
+    const name = /filename="([^"]+)"/.exec(disposition)?.[1] ?? "export";
+    return { blob: await res.blob(), name };
+  },
   download: async (workspaceId: string, batchId: string, exportId: string) => {
     const res = await request(
       `/api/v1/workspaces/${workspaceId}/batches/${batchId}/exports/${exportId}`,

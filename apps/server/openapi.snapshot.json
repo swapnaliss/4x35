@@ -2339,16 +2339,22 @@
           "llm"
         ]
       },
-      "Export": {
+      "ExportArtefact": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid"
           },
-          "kind": {
+          "setId": {
             "type": "string",
-            "enum": ["original", "findings-csv"]
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
           },
           "sha256": {
             "type": "string"
@@ -2358,9 +2364,229 @@
           },
           "at": {
             "type": "string"
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actorKind": {
+            "type": "string"
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": {}
           }
         },
-        "required": ["id", "kind", "sha256", "size", "at"]
+        "required": [
+          "id",
+          "setId",
+          "kind",
+          "fileName",
+          "sha256",
+          "size",
+          "at",
+          "actorId",
+          "actorKind",
+          "meta"
+        ]
+      },
+      "ExportOverview": {
+        "type": "object",
+        "properties": {
+          "batch": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "fileName": {
+                "type": ["string", "null"]
+              },
+              "format": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "form": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string"
+              },
+              "packRef": {
+                "type": "string"
+              },
+              "messageVersion": {
+                "type": ["string", "null"]
+              },
+              "signed": {
+                "type": "boolean"
+              },
+              "records": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "fileName",
+              "format",
+              "kind",
+              "status",
+              "form",
+              "sha256",
+              "packRef",
+              "messageVersion",
+              "signed",
+              "records"
+            ]
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "approved": {
+                "type": "integer"
+              },
+              "edited": {
+                "type": "integer"
+              },
+              "unknown": {
+                "type": "integer"
+              },
+              "pending": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": ["approved", "edited", "unknown", "pending", "total"]
+          },
+          "preflight": {
+            "type": ["object", "null"],
+            "properties": {
+              "runId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "pack": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string"
+              },
+              "transactions": {
+                "type": "integer"
+              },
+              "remaining": {
+                "type": "integer"
+              },
+              "appliedParties": {
+                "type": "integer"
+              },
+              "parties": {
+                "type": "integer"
+              },
+              "before": {
+                "type": "object",
+                "properties": {
+                  "red": {
+                    "type": "integer"
+                  },
+                  "amber": {
+                    "type": "integer"
+                  },
+                  "green": {
+                    "type": "integer"
+                  }
+                },
+                "required": ["red", "amber", "green"]
+              },
+              "after": {
+                "type": "object",
+                "properties": {
+                  "red": {
+                    "type": "integer"
+                  },
+                  "amber": {
+                    "type": "integer"
+                  },
+                  "green": {
+                    "type": "integer"
+                  }
+                },
+                "required": ["red", "amber", "green"]
+              }
+            },
+            "required": [
+              "runId",
+              "pack",
+              "at",
+              "transactions",
+              "remaining",
+              "appliedParties",
+              "parties",
+              "before",
+              "after"
+            ]
+          },
+          "paymentFile": {
+            "type": "object",
+            "properties": {
+              "offered": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": ["string", "null"],
+                "enum": ["version_read_only", "no_preflight", "not_payment_file", null]
+              }
+            },
+            "required": ["offered", "reason"]
+          },
+          "refusal": {
+            "type": ["string", "null"]
+          },
+          "inRequest": {
+            "type": "boolean"
+          },
+          "sets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExportSet"
+            }
+          }
+        },
+        "required": ["batch", "counts", "preflight", "paymentFile", "refusal", "inRequest", "sets"]
+      },
+      "ExportSet": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "at": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actorKind": {
+            "type": "string"
+          },
+          "artefacts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExportArtefact"
+            }
+          }
+        },
+        "required": ["id", "at", "actorId", "actorKind", "artefacts"]
       },
       "ReviewQueueItem": {
         "type": "object",
@@ -5433,7 +5659,8 @@
     "/api/v1/workspaces/{id}/batches/{batchId}/exports": {
       "post": {
         "operationId": "createExports",
-        "summary": "Export the original file (unchanged) and the findings CSV",
+        "summary": "Export the batch: corrected file or list, audit report (CSV and JSON), original",
+        "description": "Optional JSON body `{confirmSignature, newMsgId}`. Every artefact is a new `exports` row sharing one `setId`; the original upload is never modified. A batch of more than 500 records is built by a job (202 with the `setId`; poll the overview). Results are \"checked against <pack>@<version>\".",
         "parameters": [
           {
             "schema": {
@@ -5456,20 +5683,55 @@
         ],
         "responses": {
           "201": {
-            "description": "Both artefacts, stored as new exports",
+            "description": "Every artefact, stored as new exports",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "setId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
                     "exports": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/Export"
+                        "$ref": "#/components/schemas/ExportArtefact"
                       }
                     }
                   },
-                  "required": ["exports"]
+                  "required": ["setId", "exports"]
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "The export is being built by a job",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "setId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["queued"]
+                    }
+                  },
+                  "required": ["setId", "status"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -5513,6 +5775,181 @@
                 }
               }
             }
+          },
+          "410": {
+            "description": "Gone",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "listExports",
+        "summary": "What an export of the batch includes, and its previous exports (newest first)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "batchId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The overview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportOverview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{id}/exports/{exportId}/download": {
+      "get": {
+        "operationId": "downloadExportArtefact",
+        "summary": "Download one export artefact (attachment, original file name plus a suffix)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "exportId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The artefact's bytes",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
           }
         }
       }
@@ -5520,7 +5957,7 @@
     "/api/v1/workspaces/{id}/batches/{batchId}/exports/{exportId}": {
       "get": {
         "operationId": "downloadExport",
-        "summary": "Download one export's bytes",
+        "summary": "Download one export's bytes (M1-07 path)",
         "parameters": [
           {
             "schema": {
@@ -5554,10 +5991,20 @@
           "200": {
             "description": "The artefact",
             "content": {
-              "text/csv": {
+              "application/octet-stream": {
                 "schema": {
                   "type": "string",
                   "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }

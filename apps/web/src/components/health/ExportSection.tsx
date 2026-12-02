@@ -26,7 +26,8 @@ export function ExportSection({ workspaceId, batch }: { workspaceId: string; bat
     setProblem(undefined);
     try {
       const r = await api.createExports(workspaceId, batch.id);
-      setArtefacts(r.exports);
+      // M2-22 builds more artefacts per export; this section shows its two (the screen shows all).
+      setArtefacts(r.exports.filter((e) => e.kind === "original" || e.kind === "findings-csv"));
       toast(t("export.thin.created"));
     } catch (err) {
       setProblem(err instanceof ApiError ? err.problem : {});

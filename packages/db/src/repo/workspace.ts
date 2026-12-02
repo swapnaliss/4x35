@@ -290,6 +290,8 @@ export interface WorkspaceRepositories {
     insert(v: ExportInsert): Promise<ExportRow>;
     get(id: string): Promise<ExportRow | undefined>;
     listByBatch(batchId: string): Promise<ExportRow[]>;
+    /** The artefacts of one export request (M2-22), oldest first; empty when not here. */
+    listBySet(setId: string): Promise<ExportRow[]>;
   };
   /** Pre-flight runs: insert and read only; the table refuses UPDATE (0012, M2-21). */
   readonly preflightRuns: {
@@ -1169,6 +1171,15 @@ export function forWorkspace(ctx: WorkspaceContext, db: Executor): WorkspaceRepo
               .from(exportsTable)
               .innerJoin(batches, eq(batches.id, exportsTable.batchId))
               .where(and(eq(exportsTable.batchId, batchId), eq(batches.workspaceId, ws)))
+          : [],
+      listBySet: async (setId) =>
+        isUuid(setId)
+          ? db
+              .select(exportCols)
+              .from(exportsTable)
+              .innerJoin(batches, eq(batches.id, exportsTable.batchId))
+              .where(and(eq(exportsTable.setId, setId), eq(batches.workspaceId, ws)))
+              .orderBy(exportsTable.at, exportsTable.id)
           : [],
     },
 
