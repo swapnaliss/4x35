@@ -1,5 +1,5 @@
 /**
- * deutsche-bank@1.0.0 (M2-09): the shared bank-pack checks (P-PACK-1, P-PACK-2, severities,
+ * deutsche-bank@1.1.0 (M2-09, bumped by BL-01 7301083196): the shared bank-pack checks (P-PACK-1, P-PACK-2, severities,
  * evidence; the shared P-PACK-2 planted resolvers), the ticket's named examples (AC 4), the
  * inherited rules the page restates, and a P-PACK-1 planted bug.
  * **Feature: packs-continental, Property P-PACK-1 and P-PACK-2 for deutsche-bank**
@@ -15,7 +15,7 @@ import {
 } from "./helpers/bank-pack.js";
 import { checkPackFixtures } from "./helpers/pack-fixtures.js";
 
-const REF = "deutsche-bank@1.0.0";
+const REF = "deutsche-bank@1.1.0";
 const pack = loadPack(REF);
 
 describeBankPack(REF);
@@ -40,7 +40,7 @@ describe(labelOf(REF), () => {
     expect(byId["hybrid-town-country"]?.origin).toBe(REF);
     expect(byId["hybrid-max-two-lines"]?.origin).toBe(REF);
     expect(byId["hybrid-max-two-lines"]?.params).toEqual({ max: 2 });
-    expect(byId["no-duplication"]?.origin).toBe("cbpr-plus-generic@1.0.0");
+    expect(byId["no-duplication"]?.origin).toBe("cbpr-plus-generic@1.1.0");
     expect(pack.rules.filter((r) => r.id === "hybrid-max-two-lines")).toHaveLength(1);
   });
 

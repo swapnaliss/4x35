@@ -1,5 +1,5 @@
 /**
- * nordea@1.0.0 (M2-08): P1 (P-PACK-1), P2 (P-PACK-2), AC 2 and AC 6 via the shared bank-pack checks;
+ * nordea@1.1.0 (M2-08, bumped by BL-01 7301083196): P1 (P-PACK-1), P2 (P-PACK-2), AC 2 and AC 6 via the shared bank-pack checks;
  * AC 5 (a cross-border unstructured ultimate creditor yields `reject`; the same party on a domestic
  * payment does not); pain.001.001.09 only; the pre-deferral date is never `confirmed`.
  */
@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { loadPack } from "../src/index.js";
 import { describeBankPack, labelOf } from "./helpers/bank-pack.js";
 
-const REF = "nordea@1.0.0";
+const REF = "nordea@1.1.0";
 const pack = loadPack(REF);
 const V09 = "pain.001.001.09";
 const lines: RuleAddress = { fields: {}, adrLine: ["Harbour Road 12", "411 06 Goteborg"] };

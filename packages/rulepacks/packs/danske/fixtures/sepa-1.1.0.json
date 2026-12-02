@@ -1,0 +1,382 @@
+{
+  "pack": "danske@1.1.0",
+  "cases": [
+    {
+      "id": "sepa-structured-town-country.pass.no-address",
+      "rule": "sepa-structured-town-country",
+      "party": "creditor",
+      "context": {
+        "serviceLevel": "SEPA",
+        "debtorCountry": "DK",
+        "creditorCountry": "DE",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {},
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "sepa-structured-town-country.pass",
+      "rule": "sepa-structured-town-country",
+      "party": "creditor",
+      "context": {
+        "serviceLevel": "SEPA",
+        "debtorCountry": "DK",
+        "creditorCountry": "DE",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "StrtNm": "Harbour Road",
+          "BldgNb": "12",
+          "PstCd": "411 06",
+          "TwnNm": "Goteborg",
+          "Ctry": "SE"
+        },
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "sepa-structured-town-country.fail.no-town",
+      "rule": "sepa-structured-town-country",
+      "party": "creditor",
+      "context": {
+        "serviceLevel": "SEPA",
+        "debtorCountry": "DK",
+        "creditorCountry": "DE",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "StrtNm": "Harbour Road",
+          "BldgNb": "12",
+          "PstCd": "411 06",
+          "Ctry": "SE"
+        },
+        "adrLine": []
+      },
+      "expect": [
+        "sepa-structured-town-country"
+      ]
+    },
+    {
+      "id": "sepa-structured-no-adrline.fail",
+      "rule": "sepa-structured-no-adrline",
+      "party": "creditor",
+      "form": "structured",
+      "context": {
+        "serviceLevel": "SEPA",
+        "debtorCountry": "DK",
+        "creditorCountry": "DE",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "StrtNm": "Harbour Road",
+          "BldgNb": "12",
+          "PstCd": "411 06",
+          "TwnNm": "Goteborg",
+          "Ctry": "SE"
+        },
+        "adrLine": [
+          "Harbour Road 12"
+        ]
+      },
+      "expect": [
+        "sepa-structured-no-adrline"
+      ]
+    },
+    {
+      "id": "sepa-structured-no-adrline.pass",
+      "rule": "sepa-structured-no-adrline",
+      "party": "creditor",
+      "form": "structured",
+      "context": {
+        "serviceLevel": "SEPA",
+        "debtorCountry": "DK",
+        "creditorCountry": "DE",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "StrtNm": "Harbour Road",
+          "BldgNb": "12",
+          "PstCd": "411 06",
+          "TwnNm": "Goteborg",
+          "Ctry": "SE"
+        },
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "sepa-hybrid-town-country.fail",
+      "rule": "sepa-hybrid-town-country",
+      "party": "creditor",
+      "context": {
+        "serviceLevel": "SEPA",
+        "debtorCountry": "DK",
+        "creditorCountry": "DE",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "PstCd": "411 06",
+          "Ctry": "SE"
+        },
+        "adrLine": [
+          "Harbour Road 12"
+        ]
+      },
+      "expect": [
+        "sepa-hybrid-town-country"
+      ]
+    },
+    {
+      "id": "sepa-hybrid-town-country.pass",
+      "rule": "sepa-hybrid-town-country",
+      "party": "creditor",
+      "context": {
+        "serviceLevel": "SEPA",
+        "debtorCountry": "DK",
+        "creditorCountry": "DE",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "PstCd": "411 06",
+          "TwnNm": "Goteborg",
+          "Ctry": "SE"
+        },
+        "adrLine": [
+          "Harbour Road 12"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "sepa-hybrid-max-two-lines.fail",
+      "rule": "sepa-hybrid-max-two-lines",
+      "party": "creditor",
+      "context": {
+        "serviceLevel": "SEPA",
+        "debtorCountry": "DK",
+        "creditorCountry": "DE",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "PstCd": "411 06",
+          "TwnNm": "Goteborg",
+          "Ctry": "SE"
+        },
+        "adrLine": [
+          "Harbour Road 12",
+          "Building C",
+          "Floor 3"
+        ]
+      },
+      "expect": [
+        "sepa-hybrid-max-two-lines"
+      ]
+    },
+    {
+      "id": "sepa-hybrid-max-two-lines.pass",
+      "rule": "sepa-hybrid-max-two-lines",
+      "party": "creditor",
+      "context": {
+        "serviceLevel": "SEPA",
+        "debtorCountry": "DK",
+        "creditorCountry": "DE",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "PstCd": "411 06",
+          "TwnNm": "Goteborg",
+          "Ctry": "SE"
+        },
+        "adrLine": [
+          "Harbour Road 12",
+          "Building C"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "sepa-no-duplication.fail",
+      "rule": "sepa-no-duplication",
+      "party": "creditor",
+      "context": {
+        "serviceLevel": "SEPA",
+        "debtorCountry": "DK",
+        "creditorCountry": "DE",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "PstCd": "411 06",
+          "TwnNm": "Goteborg",
+          "Ctry": "SE"
+        },
+        "adrLine": [
+          "Harbour Road 12 Goteborg"
+        ]
+      },
+      "expect": [
+        "sepa-no-duplication"
+      ]
+    },
+    {
+      "id": "sepa-no-duplication.pass",
+      "rule": "sepa-no-duplication",
+      "party": "creditor",
+      "context": {
+        "serviceLevel": "SEPA",
+        "debtorCountry": "DK",
+        "creditorCountry": "DE",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "PstCd": "411 06",
+          "TwnNm": "Goteborg",
+          "Ctry": "SE"
+        },
+        "adrLine": [
+          "Harbour Road 12"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "sepa-hybrid-min-adrline.fail",
+      "rule": "sepa-hybrid-min-adrline",
+      "party": "creditor",
+      "form": "hybrid",
+      "context": {
+        "serviceLevel": "SEPA",
+        "debtorCountry": "DK",
+        "creditorCountry": "DE",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "PstCd": "411 06",
+          "TwnNm": "Goteborg",
+          "Ctry": "SE"
+        },
+        "adrLine": []
+      },
+      "expect": [
+        "sepa-hybrid-min-adrline"
+      ]
+    },
+    {
+      "id": "sepa-hybrid-min-adrline.pass",
+      "rule": "sepa-hybrid-min-adrline",
+      "party": "creditor",
+      "form": "hybrid",
+      "context": {
+        "serviceLevel": "SEPA",
+        "debtorCountry": "DK",
+        "creditorCountry": "DE",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "PstCd": "411 06",
+          "TwnNm": "Goteborg",
+          "Ctry": "SE"
+        },
+        "adrLine": [
+          "Harbour Road 12"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "sepa-unstructured.fail.creditor",
+      "rule": "sepa-unstructured",
+      "party": "creditor",
+      "context": {
+        "serviceLevel": "SEPA",
+        "debtorCountry": "DK",
+        "creditorCountry": "DE",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {},
+        "adrLine": [
+          "Harbour Road 12",
+          "411 06 Goteborg"
+        ]
+      },
+      "expect": [
+        "sepa-unstructured",
+        "sepa-unstructured"
+      ]
+    },
+    {
+      "id": "sepa-unstructured.pass.outside-sepa",
+      "rule": "sepa-unstructured",
+      "party": "creditor",
+      "context": {
+        "serviceLevel": "URGP",
+        "debtorCountry": "DK",
+        "creditorCountry": "DE",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {},
+        "adrLine": [
+          "Harbour Road 12",
+          "411 06 Goteborg"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "sepa-unstructured.pass.town-and-country",
+      "rule": "sepa-unstructured",
+      "party": "creditor",
+      "form": "unstructured",
+      "context": {
+        "serviceLevel": "SEPA",
+        "debtorCountry": "DK",
+        "creditorCountry": "DE",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "PstCd": "411 06",
+          "TwnNm": "Goteborg",
+          "Ctry": "SE"
+        },
+        "adrLine": [
+          "Harbour Road 12"
+        ]
+      },
+      "expect": []
+    }
+  ]
+}

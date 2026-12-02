@@ -1,5 +1,5 @@
 /**
- * zkb@1.0.0 (M2-09): the shared bank-pack checks (P-PACK-1, P-PACK-2, severities, evidence), the
+ * zkb@1.1.0 (M2-09, bumped by BL-01 7301083196): the shared bank-pack checks (P-PACK-1, P-PACK-2, severities, evidence), the
  * fact sheet's date kept as a stated date only (AC 6), hybrid accepted, and a planted bug.
  * **Feature: packs-continental, Property P-PACK-1 and P-PACK-2 for zkb**
  */
@@ -14,7 +14,7 @@ import {
 } from "./helpers/bank-pack.js";
 import { checkPackFixtures } from "./helpers/pack-fixtures.js";
 
-const REF = "zkb@1.0.0";
+const REF = "zkb@1.1.0";
 const pack = loadPack(REF);
 
 describeBankPack(REF);

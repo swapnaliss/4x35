@@ -1,0 +1,338 @@
+{
+  "pack": "bnp-paribas@1.1.0",
+  "cases": [
+    {
+      "id": "unstructured-town-country.fail.unstructured",
+      "rule": "unstructured-town-country",
+      "party": "creditor",
+      "address": {
+        "name": "Erable Logistique Inc",
+        "fields": {},
+        "adrLine": [
+          "1250 Rue Sherbrooke Ouest",
+          "Montreal QC H3G 1H6"
+        ]
+      },
+      "expect": [
+        "unstructured-town-country",
+        "unstructured-town-country"
+      ]
+    },
+    {
+      "id": "unstructured-town-country.pass.unstructured.agent",
+      "rule": "unstructured-town-country",
+      "party": "creditor_agent",
+      "address": {
+        "name": "Banque Fictive du Quebec",
+        "fields": {},
+        "adrLine": [
+          "1250 Rue Sherbrooke Ouest",
+          "Montreal QC H3G 1H6"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "debtor-address-non-eea-creditor.fail.structured",
+      "rule": "debtor-address-non-eea-creditor",
+      "party": "debtor",
+      "context": {
+        "debtorCountry": "FR",
+        "creditorCountry": "US"
+      },
+      "address": {
+        "name": "Atelier Lumiere SARL",
+        "fields": {},
+        "adrLine": []
+      },
+      "expect": [
+        "debtor-address-non-eea-creditor",
+        "structured-town-country",
+        "structured-town-country"
+      ]
+    },
+    {
+      "id": "debtor-address-non-eea-creditor.fail.hybrid",
+      "rule": "debtor-address-non-eea-creditor",
+      "party": "debtor",
+      "form": "hybrid",
+      "context": {
+        "debtorCountry": "FR",
+        "creditorCountry": "CH"
+      },
+      "address": {
+        "name": "Atelier Lumiere SARL",
+        "fields": {},
+        "adrLine": []
+      },
+      "expect": [
+        "debtor-address-non-eea-creditor",
+        "hybrid-town-country",
+        "hybrid-town-country"
+      ]
+    },
+    {
+      "id": "debtor-address-non-eea-creditor.pass.structured",
+      "rule": "debtor-address-non-eea-creditor",
+      "party": "debtor",
+      "context": {
+        "creditorCountry": "US"
+      },
+      "address": {
+        "name": "Atelier Lumiere SARL",
+        "fields": {
+          "StrtNm": "Boulevard des Italiens",
+          "BldgNb": "16",
+          "PstCd": "75009",
+          "TwnNm": "Paris",
+          "Ctry": "FR"
+        },
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "debtor-address-non-eea-creditor.pass.hybrid",
+      "rule": "debtor-address-non-eea-creditor",
+      "party": "debtor",
+      "context": {
+        "creditorCountry": "US"
+      },
+      "address": {
+        "name": "Atelier Lumiere SARL",
+        "fields": {
+          "PstCd": "75009",
+          "TwnNm": "Paris",
+          "Ctry": "FR"
+        },
+        "adrLine": [
+          "16 Boulevard des Italiens"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "debtor-address-non-eea-creditor.pass.structured.eea-creditor",
+      "rule": "debtor-address-non-eea-creditor",
+      "party": "debtor",
+      "context": {
+        "creditorCountry": "NO"
+      },
+      "address": {
+        "name": "Atelier Lumiere SARL",
+        "fields": {},
+        "adrLine": []
+      },
+      "expect": [
+        "structured-town-country",
+        "structured-town-country"
+      ]
+    },
+    {
+      "id": "sdd-debtor-address-non-eea-bank.fail.structured",
+      "rule": "sdd-debtor-address-non-eea-bank",
+      "party": "debtor",
+      "context": {
+        "debtorAgentCountry": "GB"
+      },
+      "address": {
+        "name": "Atelier Lumiere SARL",
+        "fields": {},
+        "adrLine": []
+      },
+      "expect": [
+        "sdd-debtor-address-non-eea-bank",
+        "structured-town-country",
+        "structured-town-country"
+      ]
+    },
+    {
+      "id": "sdd-debtor-address-non-eea-bank.fail.hybrid",
+      "rule": "sdd-debtor-address-non-eea-bank",
+      "party": "debtor",
+      "form": "hybrid",
+      "context": {
+        "debtorAgentCountry": "CH"
+      },
+      "address": {
+        "name": "Atelier Lumiere SARL",
+        "fields": {},
+        "adrLine": []
+      },
+      "expect": [
+        "hybrid-town-country",
+        "hybrid-town-country",
+        "sdd-debtor-address-non-eea-bank"
+      ]
+    },
+    {
+      "id": "sdd-debtor-address-non-eea-bank.pass.structured",
+      "rule": "sdd-debtor-address-non-eea-bank",
+      "party": "debtor",
+      "context": {
+        "debtorAgentCountry": "GB"
+      },
+      "address": {
+        "name": "Atelier Lumiere SARL",
+        "fields": {
+          "StrtNm": "Boulevard des Italiens",
+          "BldgNb": "16",
+          "PstCd": "75009",
+          "TwnNm": "Paris",
+          "Ctry": "FR"
+        },
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "sdd-debtor-address-non-eea-bank.pass.hybrid",
+      "rule": "sdd-debtor-address-non-eea-bank",
+      "party": "debtor",
+      "context": {
+        "debtorAgentCountry": "GB"
+      },
+      "address": {
+        "name": "Atelier Lumiere SARL",
+        "fields": {
+          "PstCd": "75009",
+          "TwnNm": "Paris",
+          "Ctry": "FR"
+        },
+        "adrLine": [
+          "16 Boulevard des Italiens"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "sdd-debtor-address-non-eea-bank.pass.structured.eea-bank",
+      "rule": "sdd-debtor-address-non-eea-bank",
+      "party": "debtor",
+      "context": {
+        "debtorAgentCountry": "IT"
+      },
+      "address": {
+        "name": "Atelier Lumiere SARL",
+        "fields": {},
+        "adrLine": []
+      },
+      "expect": [
+        "structured-town-country",
+        "structured-town-country"
+      ]
+    },
+    {
+      "id": "beneficiary-address-country.fail.structured.canada",
+      "rule": "beneficiary-address-country",
+      "party": "creditor",
+      "context": {
+        "creditorCountry": "CA"
+      },
+      "address": {
+        "name": "Erable Logistique Inc",
+        "fields": {},
+        "adrLine": []
+      },
+      "expect": [
+        "beneficiary-address-country",
+        "structured-town-country",
+        "structured-town-country"
+      ]
+    },
+    {
+      "id": "beneficiary-address-country.fail.hybrid.singapore",
+      "rule": "beneficiary-address-country",
+      "party": "creditor",
+      "form": "hybrid",
+      "context": {
+        "creditorCountry": "SG"
+      },
+      "address": {
+        "name": "Erable Logistique Inc",
+        "fields": {},
+        "adrLine": []
+      },
+      "expect": [
+        "beneficiary-address-country",
+        "hybrid-town-country",
+        "hybrid-town-country"
+      ]
+    },
+    {
+      "id": "beneficiary-address-country.fail.structured.angola-ao",
+      "rule": "beneficiary-address-country",
+      "party": "creditor",
+      "context": {
+        "creditorCountry": "AO"
+      },
+      "address": {
+        "name": "Erable Logistique Inc",
+        "fields": {},
+        "adrLine": []
+      },
+      "expect": [
+        "beneficiary-address-country",
+        "structured-town-country",
+        "structured-town-country"
+      ]
+    },
+    {
+      "id": "beneficiary-address-country.pass.structured",
+      "rule": "beneficiary-address-country",
+      "party": "creditor",
+      "context": {
+        "creditorCountry": "CA"
+      },
+      "address": {
+        "name": "Erable Logistique Inc",
+        "fields": {
+          "StrtNm": "Rue Sherbrooke Ouest",
+          "BldgNb": "1250",
+          "PstCd": "H3G 1H6",
+          "TwnNm": "Montreal",
+          "Ctry": "CA"
+        },
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "beneficiary-address-country.pass.hybrid",
+      "rule": "beneficiary-address-country",
+      "party": "creditor",
+      "context": {
+        "creditorCountry": "CA"
+      },
+      "address": {
+        "name": "Erable Logistique Inc",
+        "fields": {
+          "PstCd": "H3G 1H6",
+          "TwnNm": "Montreal",
+          "Ctry": "CA"
+        },
+        "adrLine": [
+          "1250 Rue Sherbrooke Ouest"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "beneficiary-address-country.pass.structured.not-listed",
+      "rule": "beneficiary-address-country",
+      "party": "creditor",
+      "context": {
+        "creditorCountry": "US"
+      },
+      "address": {
+        "name": "Erable Logistique Inc",
+        "fields": {},
+        "adrLine": []
+      },
+      "expect": [
+        "structured-town-country",
+        "structured-town-country"
+      ]
+    }
+  ]
+}

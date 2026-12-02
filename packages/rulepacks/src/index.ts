@@ -237,3 +237,40 @@ export function listPacks(packsDir: string = PACKS_DIR): PackRef[] {
     )
     .sort((a, b) => refString(a).localeCompare(refString(b)));
 }
+
+const SEMVER_PARTS = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?$/;
+
+/** Semver precedence for release versions; a pre-release sorts before its release. */
+export function compareVersions(a: string, b: string): number {
+  const pa = SEMVER_PARTS.exec(a);
+  const pb = SEMVER_PARTS.exec(b);
+  if (!pa || !pb) return a < b ? -1 : a > b ? 1 : 0;
+  for (let i = 1; i <= 3; i++) {
+    const d = Number(pa[i]) - Number(pb[i]);
+    if (d !== 0) return d;
+  }
+  const ra = pa[4];
+  const rb = pb[4];
+  if (ra === rb) return 0;
+  if (ra === undefined) return 1;
+  if (rb === undefined) return -1;
+  return ra < rb ? -1 : 1;
+}
+
+/**
+ * The highest version of each pack id among `refs`, sorted by `<id>@<version>` (BL-01 7301083196).
+ * Pickers offer only these; an older version on disk still loads when it is asked for by version.
+ */
+export function latestOf(refs: readonly PackRef[]): PackRef[] {
+  const best = new Map<string, PackRef>();
+  for (const r of refs) {
+    const seen = best.get(r.id);
+    if (seen === undefined || compareVersions(r.version, seen.version) > 0) best.set(r.id, r);
+  }
+  return [...best.values()].sort((a, b) => refString(a).localeCompare(refString(b)));
+}
+
+/** `listPacks`, keeping only the highest version of each pack id. */
+export function latestPacks(packsDir: string = PACKS_DIR): PackRef[] {
+  return latestOf(listPacks(packsDir));
+}

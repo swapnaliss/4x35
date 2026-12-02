@@ -1,0 +1,129 @@
+{
+  "pack": "danske@1.1.0",
+  "cases": [
+    {
+      "id": "beneficiary-address-required.fail.structured",
+      "rule": "beneficiary-address-required",
+      "party": "creditor",
+      "context": {
+        "serviceLevel": "URGP",
+        "debtorCountry": "DK",
+        "creditorCountry": "RS",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {},
+        "adrLine": []
+      },
+      "expect": [
+        "beneficiary-address-required"
+      ]
+    },
+    {
+      "id": "beneficiary-address-required.pass.structured",
+      "rule": "beneficiary-address-required",
+      "party": "creditor",
+      "context": {
+        "serviceLevel": "URGP",
+        "debtorCountry": "DK",
+        "creditorCountry": "RS",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "StrtNm": "Knez Mihailova",
+          "BldgNb": "5",
+          "PstCd": "11000",
+          "TwnNm": "Beograd",
+          "Ctry": "RS"
+        },
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "beneficiary-address-required.fail.hybrid",
+      "rule": "beneficiary-address-required",
+      "party": "creditor",
+      "form": "hybrid",
+      "context": {
+        "serviceLevel": "URGP",
+        "debtorCountry": "DK",
+        "creditorCountry": "RS",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {},
+        "adrLine": []
+      },
+      "expect": [
+        "beneficiary-address-required",
+        "hybrid-town-country",
+        "hybrid-town-country",
+        "hybrid-min-adrline"
+      ]
+    },
+    {
+      "id": "beneficiary-address-required.pass.hybrid",
+      "rule": "beneficiary-address-required",
+      "party": "creditor",
+      "context": {
+        "serviceLevel": "URGP",
+        "debtorCountry": "DK",
+        "creditorCountry": "RS",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "PstCd": "11000",
+          "TwnNm": "Beograd",
+          "Ctry": "RS"
+        },
+        "adrLine": [
+          "Knez Mihailova 5"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "beneficiary-address-required.fail.sepa-to-serbia",
+      "rule": "beneficiary-address-required",
+      "party": "creditor",
+      "context": {
+        "serviceLevel": "SEPA",
+        "debtorCountry": "DK",
+        "creditorCountry": "RS",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {},
+        "adrLine": []
+      },
+      "expect": [
+        "beneficiary-address-required"
+      ]
+    },
+    {
+      "id": "beneficiary-address-required.pass.not-listed",
+      "rule": "beneficiary-address-required",
+      "party": "creditor",
+      "context": {
+        "serviceLevel": "URGP",
+        "debtorCountry": "DK",
+        "creditorCountry": "DE",
+        "currency": "EUR"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {},
+        "adrLine": []
+      },
+      "expect": []
+    }
+  ]
+}

@@ -5,6 +5,9 @@
  * fixture expects. Shared by the bank packs (M2-08, M2-09): call `checkPackFixtures("<id>@<ver>")`.
  *
  * Fixtures: `packs/<id>/fixtures/*.json`, each `{ pack, cases: [...] }` (see `fixtureFileSchema`).
+ * Every version of a pack keeps its own files there; the `pack` field, not the file name, says which
+ * version a file is written for (by convention `forms.json` for 1.0.0, `forms-1.1.0.json` for 1.1.0).
+ * A version's check reads only its own files, so an older version stays checkable.
  * `expect` is the exact multiset of rule ids the whole pack yields for the case, on every version.
  * `context` takes `partyBic` and `debtorAgentCountry` too (M2-09).
  */
@@ -80,6 +83,8 @@ export function loadFixtures(pack: ResolvedPack, packsDir: string = PACKS_DIR): 
       throw new Error(`${file}: ${parsed.error.issues[0]?.path.join(".")}: invalid fixture`);
     }
     if (parsed.data.pack !== refString(pack)) {
+      // Another version of the same pack: its own check reads this file. Any other pack is an error.
+      if (parsed.data.pack.startsWith(`${pack.id}@`)) continue;
       throw new Error(`${file}: written for ${parsed.data.pack}, not ${refString(pack)}`);
     }
     for (const c of parsed.data.cases) {
@@ -91,6 +96,7 @@ export function loadFixtures(pack: ResolvedPack, packsDir: string = PACKS_DIR): 
       out.push({ ...c, file });
     }
   }
+  if (out.length === 0) throw new Error(`${refString(pack)}: no fixture file is written for it`);
   return out;
 }
 

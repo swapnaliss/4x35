@@ -2,6 +2,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  compareVersions,
+  latestOf,
+  latestPacks,
   listPacks,
   loadPack,
   PACKS_DIR,
@@ -135,14 +138,23 @@ describe("loader: extends resolution", () => {
       "_test-child@0.0.1",
       "_test@0.0.1",
       "bnp-paribas@1.0.0",
+      "bnp-paribas@1.1.0",
       "cbpr-plus-generic@1.0.0",
+      "cbpr-plus-generic@1.1.0",
       "danske@1.0.0",
+      "danske@1.1.0",
       "deutsche-bank@1.0.0",
+      "deutsche-bank@1.1.0",
       "handelsbanken@1.0.0",
+      "handelsbanken@1.1.0",
       "ing@1.0.0",
+      "ing@1.1.0",
       "nordea@1.0.0",
+      "nordea@1.1.0",
       "seb@1.0.0",
+      "seb@1.1.0",
       "zkb@1.0.0",
+      "zkb@1.1.0",
     ]);
   });
 
@@ -173,5 +185,56 @@ describe("loader: extends resolution", () => {
     expect(
       codeOf(() => resolvePack({ id: "_test", version: "0.0.1" }, memory({ "_test@0.0.1": p }))),
     ).toBe("pack.identity_mismatch");
+  });
+});
+
+describe("loader: latest version per pack id (BL-01 7301083196)", () => {
+  const BANKS = [
+    "bnp-paribas",
+    "cbpr-plus-generic",
+    "danske",
+    "deutsche-bank",
+    "handelsbanken",
+    "ing",
+    "nordea",
+    "seb",
+    "zkb",
+  ];
+
+  it("latestPacks offers one ref per pack id: the highest version", () => {
+    expect(latestPacks().map((r) => `${r.id}@${r.version}`)).toEqual([
+      "_test-child@0.0.1",
+      "_test@0.0.1",
+      ...BANKS.map((b) => `${b}@1.1.0`),
+    ]);
+  });
+
+  it("an older version on disk still loads when asked for by version", () => {
+    for (const b of BANKS) {
+      const old = loadPack(`${b}@1.0.0`);
+      expect(old.version).toBe("1.0.0");
+      if (b !== "cbpr-plus-generic") expect(old.extends).toBe("cbpr-plus-generic@1.0.0");
+    }
+    const generic = loadPack("cbpr-plus-generic@1.0.0");
+    expect(generic.rules.map((r) => r.id)).toContain("unstructured-max-three-lines");
+    const seb = loadPack("seb@1.0.0").rules.find((r) => r.id === "unstructured-max-three-lines");
+    expect(seb).toMatchObject({ params: { max: 7 }, origin: "seb@1.0.0" });
+  });
+
+  it("orders versions by semver precedence, not by text", () => {
+    const refs = [
+      { id: "a", version: "1.9.0" },
+      { id: "a", version: "1.10.0" },
+      { id: "a", version: "1.10.0-rc.1" },
+      { id: "b", version: "0.0.1" },
+    ];
+    expect(latestOf(refs)).toEqual([
+      { id: "a", version: "1.10.0" },
+      { id: "b", version: "0.0.1" },
+    ]);
+    expect(latestOf([...refs].reverse())).toEqual(latestOf(refs));
+    expect(compareVersions("1.10.0", "1.9.0")).toBeGreaterThan(0);
+    expect(compareVersions("1.0.0-rc.1", "1.0.0")).toBeLessThan(0);
+    expect(compareVersions("1.1.0", "1.1.0")).toBe(0);
   });
 });

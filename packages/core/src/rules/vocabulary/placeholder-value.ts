@@ -1,6 +1,8 @@
 /**
  * `placeholder-value`: no value is a placeholder: blank (whitespace only), without any letter or
  * digit, or one of the pack's listed placeholders (compared without case or surrounding space).
+ * With `listedOnly`, only the listed placeholders are flagged, so a pack can give each list its own
+ * rule and source while one rule alone reports blank and punctuation-only values (BL-01 7301083196).
  */
 import { z } from "zod";
 import { STRUCTURED_ELEMENTS } from "../element-map.js";
@@ -16,13 +18,17 @@ export const placeholderValue = defineCheck({
     values: z.array(z.string().min(1)).min(1),
     /** Elements not scanned, e.g. `Ctry`, where `NA` is Namibia and `country-code-valid` applies. */
     exclude: z.array(mapElementSchema).optional(),
+    /** Flag listed values only: no `blank` or `no_letter_or_digit` finding from this rule. */
+    listedOnly: z.boolean().optional(),
   }),
-  run: ({ address }, { values, exclude }) => {
+  run: ({ address }, { values, exclude, listedOnly }) => {
     const listed = new Set(values.map(folded));
     const skip = new Set(exclude ?? []);
     const reason = (v: string): string | undefined => {
-      if (v.trim().length === 0) return "blank";
-      if (!/[\p{L}\p{N}]/u.test(v)) return "no_letter_or_digit";
+      if (listedOnly !== true) {
+        if (v.trim().length === 0) return "blank";
+        if (!/[\p{L}\p{N}]/u.test(v)) return "no_letter_or_digit";
+      }
       return listed.has(folded(v)) ? "listed" : undefined;
     };
     const out: Violation[] = [];

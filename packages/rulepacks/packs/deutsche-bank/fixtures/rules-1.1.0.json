@@ -1,0 +1,326 @@
+{
+  "pack": "deutsche-bank@1.1.0",
+  "cases": [
+    {
+      "id": "hybrid-town-country.pass.hybrid",
+      "rule": "hybrid-town-country",
+      "party": "creditor",
+      "address": {
+        "name": "Kranich Werkzeuge GmbH",
+        "fields": {
+          "StrtNm": "Wacholderweg",
+          "BldgNb": "52a",
+          "PstCd": "80331",
+          "TwnNm": "Munich",
+          "Ctry": "DE"
+        },
+        "adrLine": [
+          "Hinterhaus links"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "hybrid-town-country.fail.hybrid.no-town",
+      "rule": "hybrid-town-country",
+      "party": "creditor",
+      "address": {
+        "name": "Kranich Werkzeuge GmbH",
+        "fields": {
+          "StrtNm": "Wacholderweg",
+          "BldgNb": "52a",
+          "PstCd": "80331",
+          "Ctry": "DE"
+        },
+        "adrLine": [
+          "Hinterhaus links"
+        ]
+      },
+      "expect": [
+        "hybrid-town-country"
+      ]
+    },
+    {
+      "id": "hybrid-max-two-lines.pass.hybrid.two-lines",
+      "rule": "hybrid-max-two-lines",
+      "party": "ultimate_creditor",
+      "address": {
+        "fields": {
+          "StrtNm": "Wacholderweg",
+          "BldgNb": "52a",
+          "PstCd": "80331",
+          "TwnNm": "Munich",
+          "Ctry": "DE"
+        },
+        "adrLine": [
+          "Hinterhaus links",
+          "Dritter Hof"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "hybrid-max-two-lines.fail.hybrid.three-lines",
+      "rule": "hybrid-max-two-lines",
+      "party": "ultimate_creditor",
+      "address": {
+        "fields": {
+          "StrtNm": "Wacholderweg",
+          "BldgNb": "52a",
+          "PstCd": "80331",
+          "TwnNm": "Munich",
+          "Ctry": "DE"
+        },
+        "adrLine": [
+          "Hinterhaus links",
+          "Dritter Hof",
+          "Gartenhaus"
+        ]
+      },
+      "expect": [
+        "hybrid-max-two-lines"
+      ]
+    },
+    {
+      "id": "building-number-element.pass.structured",
+      "rule": "building-number-element",
+      "party": "creditor",
+      "address": {
+        "name": "Kranich Werkzeuge GmbH",
+        "fields": {
+          "StrtNm": "Wacholderweg",
+          "BldgNb": "52a",
+          "PstCd": "80331",
+          "TwnNm": "Munich",
+          "Ctry": "DE"
+        },
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "building-number-element.fail.structured.wacholderweg",
+      "rule": "building-number-element",
+      "party": "creditor",
+      "address": {
+        "name": "Kranich Werkzeuge GmbH",
+        "fields": {
+          "StrtNm": "Wacholderweg 52a",
+          "PstCd": "80331",
+          "TwnNm": "Munich",
+          "Ctry": "DE"
+        },
+        "adrLine": []
+      },
+      "expect": [
+        "building-number-element"
+      ]
+    },
+    {
+      "id": "building-number-element.pass.hybrid",
+      "rule": "building-number-element",
+      "party": "debtor",
+      "address": {
+        "name": "Kranich Werkzeuge GmbH",
+        "fields": {
+          "StrtNm": "Wacholderweg",
+          "BldgNb": "52a",
+          "PstCd": "80331",
+          "TwnNm": "Munich",
+          "Ctry": "DE"
+        },
+        "adrLine": [
+          "Hinterhaus links"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "building-number-element.fail.hybrid.line",
+      "rule": "building-number-element",
+      "party": "debtor",
+      "address": {
+        "name": "Kranich Werkzeuge GmbH",
+        "fields": {
+          "PstCd": "80331",
+          "TwnNm": "Munich",
+          "Ctry": "DE"
+        },
+        "adrLine": [
+          "Wacholderweg 52a"
+        ]
+      },
+      "expect": [
+        "building-number-element"
+      ]
+    },
+    {
+      "id": "building-number-element.pass.hybrid.long-number",
+      "rule": "building-number-element",
+      "party": "debtor",
+      "address": {
+        "name": "Kranich Werkzeuge GmbH",
+        "fields": {
+          "StrtNm": "Wacholderweg",
+          "TwnNm": "Munich",
+          "Ctry": "DE"
+        },
+        "adrLine": [
+          "Hinterhaus 80331"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "ultimate-structured-or-hybrid.fail.unstructured",
+      "rule": "ultimate-structured-or-hybrid",
+      "party": "ultimate_creditor",
+      "address": {
+        "name": "Fischer Bau KG",
+        "fields": {},
+        "adrLine": [
+          "Wacholderweg 52a",
+          "80331 Munich"
+        ]
+      },
+      "expect": [
+        "building-number-element",
+        "ultimate-structured-or-hybrid",
+        "ultimate-structured-or-hybrid"
+      ]
+    },
+    {
+      "id": "ultimate-structured-or-hybrid.pass.unstructured.creditor",
+      "rule": "ultimate-structured-or-hybrid",
+      "party": "creditor",
+      "address": {
+        "name": "Fischer Bau KG",
+        "fields": {},
+        "adrLine": [
+          "Wacholderweg 52a",
+          "80331 Munich"
+        ]
+      },
+      "expect": [
+        "building-number-element"
+      ]
+    },
+    {
+      "id": "ultimate-structured-or-hybrid.pass.unstructured.no-number",
+      "rule": "ultimate-structured-or-hybrid",
+      "party": "debtor",
+      "address": {
+        "name": "Fischer Bau KG",
+        "fields": {},
+        "adrLine": [
+          "Am Wacholderweg",
+          "Munich"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "agent-town-country-without-bic.pass.structured.with-bic",
+      "rule": "agent-town-country-without-bic",
+      "party": "debtor_agent",
+      "context": {
+        "partyBic": true
+      },
+      "address": {
+        "name": "Musterbank AG",
+        "fields": {
+          "Ctry": "DE"
+        },
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "agent-town-country-without-bic.fail.structured.no-bic",
+      "rule": "agent-town-country-without-bic",
+      "party": "debtor_agent",
+      "context": {
+        "partyBic": false
+      },
+      "address": {
+        "name": "Musterbank AG",
+        "fields": {
+          "Ctry": "DE"
+        },
+        "adrLine": []
+      },
+      "expect": [
+        "agent-town-country-without-bic"
+      ]
+    },
+    {
+      "id": "agent-town-country-without-bic.pass.structured.bic-unknown",
+      "rule": "agent-town-country-without-bic",
+      "party": "debtor_agent",
+      "address": {
+        "name": "Musterbank AG",
+        "fields": {
+          "Ctry": "DE"
+        },
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "agent-town-country-without-bic.pass.hybrid.no-bic",
+      "rule": "agent-town-country-without-bic",
+      "party": "creditor_agent",
+      "context": {
+        "partyBic": false
+      },
+      "address": {
+        "name": "Musterbank AG",
+        "fields": {
+          "TwnNm": "Frankfurt am Main",
+          "Ctry": "DE"
+        },
+        "adrLine": [
+          "Taunusanlage 12"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "agent-town-country-without-bic.fail.hybrid.no-bic",
+      "rule": "agent-town-country-without-bic",
+      "party": "creditor_agent",
+      "context": {
+        "partyBic": false
+      },
+      "address": {
+        "name": "Musterbank AG",
+        "fields": {
+          "Ctry": "DE"
+        },
+        "adrLine": [
+          "Taunusanlage 12, Frankfurt"
+        ]
+      },
+      "expect": [
+        "agent-town-country-without-bic"
+      ]
+    },
+    {
+      "id": "agent-town-country-without-bic.pass.hybrid.with-bic",
+      "rule": "agent-town-country-without-bic",
+      "party": "creditor_agent",
+      "form": "hybrid",
+      "context": {
+        "partyBic": true
+      },
+      "address": {
+        "name": "Musterbank AG",
+        "fields": {},
+        "adrLine": [
+          "Taunusanlage 12"
+        ]
+      },
+      "expect": []
+    }
+  ]
+}
