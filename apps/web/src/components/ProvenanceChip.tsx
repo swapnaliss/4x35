@@ -40,7 +40,7 @@ export const PROVENANCE_ICON: Record<ProvenanceKind, ComponentType<IconProps>> =
   external: IconExternal,
 };
 
-const STYLE: Record<ProvenanceKind, string> = {
+export const PROVENANCE_STYLE: Record<ProvenanceKind, string> = {
   span: "bg-pv-span-bg text-pv-span border-pv-span-line",
   transform: "bg-pv-transform-bg text-pv-transform border-pv-transform-line",
   dataset: "bg-pv-dataset-bg text-pv-dataset border-pv-dataset-line",
@@ -58,6 +58,8 @@ export interface ProvenanceChipProps {
    */
   reason: string;
   className?: string;
+  /** M2-18: -1 keeps the chip out of the tab order (a collapsed or unfocused grid row). */
+  tabIndex?: number;
 }
 
 /**
@@ -65,7 +67,7 @@ export interface ProvenanceChipProps {
  * dashed for the others (shape, not only colour). Hover or focus shows the reason in a tooltip;
  * Enter or a tap opens it as a popover (touch has no hover); Esc closes either.
  */
-export function ProvenanceChip({ kind, reason, className }: ProvenanceChipProps) {
+export function ProvenanceChip({ kind, reason, className, tabIndex }: ProvenanceChipProps) {
   const t = useT();
   const locked = NEVER_AUTO_APPROVABLE.has(kind);
   const label = t(`provenance.${kind}.label`);
@@ -92,12 +94,13 @@ export function ProvenanceChip({ kind, reason, className }: ProvenanceChipProps)
           <button
             type="button"
             data-provenance={kind}
+            {...(tabIndex !== undefined ? { tabIndex } : {})}
             data-auto-approvable={locked ? "false" : "true"}
             aria-label={name}
             className={cn(
               "focus-ring inline-flex min-h-target items-center gap-1 rounded-chip border px-1.5 text-cap font-medium lg:min-h-6",
               locked ? "border-dashed" : "border-solid",
-              STYLE[kind],
+              PROVENANCE_STYLE[kind],
               className,
             )}
           >

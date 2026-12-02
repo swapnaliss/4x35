@@ -356,8 +356,154 @@ export interface Accuracy {
   timeToClear500Rows: { seconds: number } | null;
 }
 
+/** Record states (core `RECORD_STATES`, docs/architecture.md §2). */
+export const RECORD_STATUSES = [
+  "pending",
+  "proposed",
+  "auto_approvable",
+  "needs_review",
+  "already_valid",
+  "approved",
+  "edited",
+  "unknown",
+] as const;
+export type RecordStatus = (typeof RECORD_STATUSES)[number];
+
+/** One row of `GET …/batches/{batchId}/records` (M2-17). */
+export interface QueueItem {
+  id: string;
+  status: RecordStatus;
+  version: number;
+  partyRole: string;
+  name: string | null;
+  originalLines: string[];
+  country: string | null;
+  risk: number | null;
+  /** An ordinal score in 0..1, not accuracy. */
+  confidence: number | null;
+  reasons: string[];
+  ruleIds: string[];
+}
+
+export interface QueuePage {
+  items: QueueItem[];
+  nextCursor: string | null;
+}
+
+export interface QueueQuery {
+  status?: RecordStatus;
+  country?: string;
+  ruleId?: string;
+  cursor?: string;
+  limit?: number;
+}
+
+export interface ProposalField {
+  element: string;
+  index: number;
+  value: string;
+  provenance: { kind: "span" | "transform" | "dataset" | "inferred" | "human" | "external" };
+  confidence: number | null;
+  origin?: "llm";
+}
+
+/** A stored finding: pack findings also carry `messageKey` and `params` (M2-16 handoff). */
+export interface ProposalFinding {
+  ruleId: string;
+  severity: "reject" | "strip" | "warn";
+  target: { element: string; index: number } | null;
+  message: string;
+  messageKey?: string;
+  params?: Record<string, string | number>;
+  check?: string;
+}
+
+export interface ReviewRecord {
+  id: string;
+  batchId: string;
+  status: RecordStatus;
+  version: number;
+  partyRole: string;
+  name: string | null;
+  originalLines: string[];
+  countryHint: string | null;
+}
+
+/** `GET …/records/{recordId}` (M2-17). */
+export interface RecordDetail {
+  record: ReviewRecord;
+  proposal: {
+    id: string;
+    pack: string;
+    fields: ProposalField[];
+    findings: ProposalFinding[];
+    confidence: number | null;
+    risk: number | null;
+    reasons: string[];
+    createdAt: string;
+  } | null;
+  decisions: { id: string; action: string; actorKind: string; actorId: string; at: string }[];
+}
+
+export type ReviewAction = "approve" | "edit" | "unknown" | "reopen";
+
+export interface DecisionResult {
+  record: ReviewRecord;
+  batch: { id: string; status: string };
+}
+
+export type BulkResult = "ok" | "conflict" | "forbidden" | "not_auto_approvable";
+
+export interface BulkAnswer {
+  batch: { id: string; status: string };
+  results: { id: string; result: BulkResult; version?: number }[];
+}
+
+/** The 409 body of a decision (M2-17): the record's current version and status. */
+export function conflictOf(e: unknown): { currentVersion: number; currentStatus: RecordStatus } | null {
+  if (!(e instanceof ApiError) || e.status !== 409) return null;
+  const p = e.problem;
+  return typeof p.currentVersion === "number" && typeof p.currentStatus === "string"
+    ? { currentVersion: p.currentVersion, currentStatus: p.currentStatus as RecordStatus }
+    : null;
+}
+
 export const api = {
   me: () => getJson<Me>("/api/v1/me"),
+  records: (workspaceId: string, batchId: string, q: QueueQuery) => {
+    const params = new URLSearchParams({ sort: "risk" });
+    for (const [k, v] of Object.entries(q)) if (v !== undefined) params.set(k, String(v));
+    return getJson<QueuePage>(
+      `/api/v1/workspaces/${workspaceId}/batches/${batchId}/records?${params}`,
+    );
+  },
+  record: (workspaceId: string, recordId: string) =>
+    getJson<RecordDetail>(`/api/v1/workspaces/${workspaceId}/records/${recordId}`),
+  decide: async (
+    workspaceId: string,
+    recordId: string,
+    action: ReviewAction,
+    proposalVersion: number,
+  ) => {
+    const res = await request(`/api/v1/workspaces/${workspaceId}/records/${recordId}/decisions`, {
+      method: "POST",
+      headers: { "idempotency-key": crypto.randomUUID() },
+      body: JSON.stringify({ action, proposalVersion }),
+    });
+    return (await res.json()) as DecisionResult;
+  },
+  bulkApprove: async (
+    workspaceId: string,
+    batchId: string,
+    items: { id: string; proposalVersion: number }[],
+  ) => {
+    const res = await request(`/api/v1/workspaces/${workspaceId}/batches/${batchId}/bulk-approve`, {
+      method: "POST",
+      headers: { "idempotency-key": crypto.randomUUID() },
+      body: JSON.stringify({ items }),
+    });
+    return (await res.json()) as BulkAnswer;
+  },
   legal: () => getJson<Legal>("/api/v1/legal"),
   accuracy: () => getJson<Accuracy>("/api/v1/accuracy"),
   login: (email: string, password: string) =>
