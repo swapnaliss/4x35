@@ -171,7 +171,6 @@ export const ReviewRow = memo(function ReviewRow(p: ReviewRowProps) {
       data-status={item.status}
       aria-rowindex={p.index + 2}
       aria-selected={p.selected}
-      aria-expanded={p.expanded}
       aria-label={label}
       tabIndex={p.focused ? 0 : -1}
       onFocus={() => {
@@ -211,7 +210,7 @@ export const ReviewRow = memo(function ReviewRow(p: ReviewRowProps) {
         </label>
       </div>
       {/* biome-ignore lint/a11y/useSemanticElements: grid cell */}
-      <div role="gridcell" tabIndex={-1} className="hidden md:block">
+      <div role="gridcell" tabIndex={-1} className="absolute top-2 right-3 md:static">
         <button
           type="button"
           tabIndex={-1}

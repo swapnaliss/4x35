@@ -196,11 +196,11 @@ async function check(page: Page, name: string): Promise<void> {
   const violations = results.violations.map(
     (v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
   );
-  expect(violations, violations.join("\n")).toEqual([]);
+  expect.soft(violations, `${name}: ${violations.join("\n")}`).toEqual([]);
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
-  expect(overflow, `${name} scrolls sideways`).toBeLessThanOrEqual(0);
+  expect.soft(overflow, `${name} scrolls sideways`).toBeLessThanOrEqual(0);
 }
 
 /** The focused element draws a visible indicator (outline or inset ring shadow). */
