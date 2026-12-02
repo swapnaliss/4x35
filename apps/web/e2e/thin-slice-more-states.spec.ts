@@ -323,7 +323,7 @@ for (const theme of ["light", "dark"] as const) {
       await page.unrouteAll({ behavior: "ignoreErrors" });
 
       // ---- health report ---------------------------------------------------------------------
-      release = await hold(page, `**/api/v1/workspaces/*/batches/${f.ready}/report`);
+      release = await hold(page, `**/api/v1/workspaces/*/batches/${f.ready}/health`);
       await page.goto(`${base}/report`);
       await expect(page.getByText("Loading the health report")).toBeVisible();
       await check(page, at("report-loading"));
@@ -331,9 +331,15 @@ for (const theme of ["light", "dark"] as const) {
       await page.goto(`/w/${f.ws}/batches/${f.empty}/report`);
       await expect(page.getByRole("heading", { name: "No addresses to check" })).toBeVisible();
       await check(page, at("report-empty"));
-      await page.route(`**/batches/${f.ready}/status`, rewrite({ active: 1 }));
+      // M2-16: a working batch shows its progress on the health report itself.
+      await page.route(`**/batches/${f.ready}/health`, async (route) => {
+        const res = await route.fetch();
+        const body = (await res.json()) as { batch: { status: string } };
+        body.batch.status = "structuring";
+        await route.fulfill({ response: res, json: body });
+      });
       await page.goto(`${base}/report`);
-      await expect(page.getByText("This batch is still being checked.")).toBeVisible();
+      await expect(page.getByTestId("health-progress")).toBeVisible();
       await check(page, at("report-not-ready"));
       await page.unrouteAll({ behavior: "ignoreErrors" });
 
