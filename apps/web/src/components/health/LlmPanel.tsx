@@ -30,9 +30,10 @@ export function LlmPanel({
   const pending = useRef<{ want: boolean; key: string } | undefined>(undefined);
   const errorRef = useRef<HTMLDivElement>(null);
 
+  // A new server value (a later poll or refetch) replaces the local one; a confirmed change stays.
   useEffect(() => {
-    if (!busy) setValue(optIn);
-  }, [optIn, busy]);
+    setValue(optIn);
+  }, [optIn]);
   useEffect(() => {
     if (problem !== undefined) errorRef.current?.querySelector<HTMLElement>("button")?.focus();
   }, [problem]);

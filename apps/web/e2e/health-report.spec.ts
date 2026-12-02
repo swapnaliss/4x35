@@ -68,7 +68,7 @@ async function seed(page: Page): Promise<{ ws: string; batch: string; health: He
   });
   expect([200, 201]).toContain(up.status());
   const batch = (await up.json()) as { batch: { id: string; mapping: string } };
-  const id = batch.batch.id;
+  let id = batch.batch.id;
   if (batch.batch.mapping === "pending") {
     const put = await page.request.put(`/api/v1/workspaces/${ws}/batches/${id}/mapping`, {
       data: {
@@ -85,7 +85,14 @@ async function seed(page: Page): Promise<{ ws: string; batch: string; health: He
       },
       headers: { "x-csrf-token": await csrf(page) },
     });
-    expect(put.status()).toBe(200);
+    // A rerun: the same file already confirmed for this pack and form answers 409 with that batch.
+    if (put.status() === 409) {
+      const dup = (await put.json()) as { batchId?: string };
+      expect(dup.batchId).toBeTruthy();
+      id = dup.batchId as string;
+    } else {
+      expect(put.status()).toBe(200);
+    }
   }
   let health: Health | undefined;
   await expect
@@ -212,18 +219,25 @@ test("AC 4: keyboard only: sort the country table and toggle the span labeller; 
   page,
 }) => {
   const s = await seed(page);
+  // Start from the default (off), whatever an earlier run left.
+  const reset = await page.request.patch(`/api/v1/workspaces/${s.ws}/settings`, {
+    data: { llmOptIn: false },
+    headers: { "x-csrf-token": await csrf(page) },
+  });
+  expect(reset.status()).toBe(200);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(healthUrl(s));
   await expect(page.getByRole("heading", { level: 1, name: "Health report" })).toBeFocused();
 
   // Default sort: Fail before, highest first.
-  const beforeHead = page.getByRole("columnheader", { name: /Fail before/ });
+  const table = page.locator('section[aria-labelledby="health-country-title"]');
+  const beforeHead = table.getByRole("columnheader", { name: /Fail before/ });
   await expect(beforeHead).toHaveAttribute("aria-sort", "descending");
-  const countryBtn = page.getByRole("button", { name: /^Country/ });
+  const countryBtn = table.getByRole("button", { name: /^Country/ });
   await tabTo(page, countryBtn);
   await expectVisibleFocus(page);
   await page.keyboard.press("Enter");
-  const countryHead = page.getByRole("columnheader", { name: /^Country/ });
+  const countryHead = table.getByRole("columnheader", { name: /^Country/ });
   await expect(countryHead).toHaveAttribute("aria-sort", "ascending");
   await expect(countryBtn).toBeFocused();
   await page.keyboard.press("Space");
@@ -235,10 +249,10 @@ test("AC 4: keyboard only: sort the country table and toggle the span labeller; 
     s.health.byCountry.some((c) => c.country === null) ? "health-country-none" : /health-country-/,
   );
   // Records column: Tab onwards, Enter sorts highest first.
-  const recordsBtn = page.getByRole("button", { name: /^Records/ });
+  const recordsBtn = table.getByRole("button", { name: /^Records/ });
   await tabTo(page, recordsBtn);
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("columnheader", { name: /^Records/ })).toHaveAttribute(
+  await expect(table.getByRole("columnheader", { name: /^Records/ })).toHaveAttribute(
     "aria-sort",
     "descending",
   );
@@ -255,6 +269,7 @@ test("AC 4: keyboard only: sort the country table and toggle the span labeller; 
   await page.keyboard.press("Space");
   await expect(toggle).toHaveAttribute("aria-checked", "true");
   await expect(page.getByTestId("health-llm-state")).toContainText("Span labeller: on");
+  await expect(toggle).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(toggle).toHaveAttribute("aria-checked", "false");
   const after = (await (
