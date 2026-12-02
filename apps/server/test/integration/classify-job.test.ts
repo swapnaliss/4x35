@@ -16,6 +16,7 @@ import {
   type Element,
   type RecordLocation,
   type TargetForm,
+  unconsumedInput,
 } from "@4x35/core";
 import { forWorkspace, withTx } from "@4x35/db";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -27,6 +28,7 @@ import {
 import type { App } from "../../src/app.js";
 import { type JobRuntime, startBoss } from "../../src/jobs/boss.js";
 import {
+  classifyInput,
   readerFindingCodes,
   STRUCTURE_COUNTRY_JOB,
   sourceElements,
@@ -66,6 +68,7 @@ interface Row {
   form: TargetForm;
   original_lines: string[];
   location: RecordLocation;
+  name: string | null;
   fields: {
     element: Element;
     index: number;
@@ -134,7 +137,7 @@ describe.skipIf(!hasDatabase)("classify job (M2-15, real Postgres + pg-boss)", (
   const rows = async (): Promise<Row[]> =>
     (
       await t.pool.query<Row>(
-        `select r.id as record_id, r.batch_id, r.status, b.form, r.original_lines, r.location,
+        `select r.id as record_id, r.batch_id, r.status, b.form, r.original_lines, r.location, r.name,
                 p.fields, p.findings, p.rejected, p.confidence, p.risk, p.classification
            from records r
            join batches b on b.id = r.batch_id
@@ -156,6 +159,11 @@ describe.skipIf(!hasDatabase)("classify job (M2-15, real Postgres + pg-boss)", (
         knownTown: r.classification?.knownTown ?? [],
         source: sourceElements({ originalLines: r.original_lines, location: r.location }),
         sourceFindings: readerFindingCodes(r.location),
+        input: classifyInput({
+          originalLines: r.original_lines,
+          location: r.location,
+          name: r.name,
+        }),
       },
     );
 
@@ -172,7 +180,7 @@ describe.skipIf(!hasDatabase)("classify job (M2-15, real Postgres + pg-boss)", (
       counts[r.status] = (counts[r.status] ?? 0) + 1;
       expect(r.classification?.state).toBe(r.status);
       expect(r.classification?.threshold).toBe(DEFAULT_AUTO_APPROVE_THRESHOLD);
-      expect(r.classification?.tableVersion).toBe("1");
+      expect(r.classification?.tableVersion).toBe("2");
       expect(r.classification?.pack).toBe("core-minimal@0.1.0");
       expect(typeof r.confidence).toBe("number");
       expect(r.confidence).toBeGreaterThanOrEqual(0);
@@ -181,6 +189,17 @@ describe.skipIf(!hasDatabase)("classify job (M2-15, real Postgres + pg-boss)", (
       for (const f of r.fields) expect(typeof f.confidence).toBe("number");
       if (r.status === "needs_review") expect(r.classification?.reasons.length).toBeGreaterThan(0);
       else expect(r.classification?.reasons).toEqual([]);
+      // Table v2, C6: a stored record with input text no field consumed is never auto-approvable.
+      const loose = unconsumedInput(
+        { fields: r.fields },
+        classifyInput({ originalLines: r.original_lines, location: r.location, name: r.name }),
+      );
+      if (loose.length > 0) {
+        expect(r.status, r.record_id).not.toBe("auto_approvable");
+        if (r.status === "needs_review") {
+          expect(r.classification?.reasons).toContain("classify.reason.unconsumed_input");
+        }
+      }
     }
     // Exactly one state per record: the three counts add up to 20.
     expect(CLASSIFIED_STATES.reduce((n, s) => n + (counts[s] ?? 0), 0)).toBe(20);

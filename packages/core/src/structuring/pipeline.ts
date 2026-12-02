@@ -154,7 +154,8 @@ export function missingRequired(
   return need.filter((e) => !have.has(e));
 }
 
-function parserLines(originalLines: readonly string[]): ParserLine[] {
+/** The record's lines in NFC with their offsets into the NFC record input (what spans index). */
+export function parserLines(originalLines: readonly string[]): ParserLine[] {
   let at = 0;
   return originalLines.map((raw, index) => {
     const text = nfc(raw);

@@ -1,6 +1,7 @@
 /**
  * M2-15 AC 1: properties C1-C5 of `.kiro/specs/confidence/design.md` (P1-P5), 1,000 runs each, and
- * each one run against a planted bug that it must catch.
+ * each one run against a planted bug that it must catch. Table v2 (owner decisions 2026-12-02)
+ * adds P6 (C6: an incomplete record is never auto-approvable).
  *
  * Inputs are real Proposals built by `buildProposal` from four-line records: Latin (with
  * diacritics and whitespace runs), CJK, Cyrillic, Devanagari and Arabic towns, towns around the
@@ -24,7 +25,9 @@ import {
   mandatoryElements,
   type Proposal,
   type ProvenanceKind,
+  type Span,
   type TargetForm,
+  unconsumedInput,
 } from "../src/index.js";
 import {
   type FieldPlan,
@@ -32,6 +35,7 @@ import {
   layout,
   proposalFor,
   type RecordSpec,
+  textOf,
 } from "./classify-support.js";
 
 const RUNS = 1000;
@@ -141,6 +145,10 @@ const thresholdArb = fc.oneof(
 interface Input {
   readonly spec: RecordSpec;
   readonly plan: FieldPlan;
+  /** Elements whose text the record holds with no candidate (C6); none unless a property adds it. */
+  readonly textOnly?: readonly PlanElement[];
+  /** The record input is left out of the evidence (C6). */
+  readonly noInput?: boolean;
   readonly findings: readonly Finding[];
   readonly evidence: ClassifyEvidence;
   readonly pack: ClassifyPack;
@@ -189,9 +197,15 @@ const cleanArb: fc.Arbitrary<Input> = fc.record({
 const inputArb: fc.Arbitrary<Input> = fc.oneof(noisyArb, cleanArb);
 
 type Classifier = typeof classify;
-const proposalOf = (i: Input): Proposal => proposalFor(i.plan, i.findings, i.spec);
+const proposalOf = (i: Input): Proposal =>
+  proposalFor(i.plan, i.findings, i.spec, [], i.textOnly ?? []);
+/** The record's lines: the plan's elements plus `textOnly` (what `proposalFor` laid out). */
+const linesOf = (i: Input): string[] => layout(i.spec, textOf(i.plan, i.textOnly ?? [])).lines;
+/** The evidence with the record input, unless the input says to leave it out. */
+const evidenceOf = (i: Input): ClassifyEvidence =>
+  i.noInput ? i.evidence : { ...i.evidence, input: { originalLines: linesOf(i) } };
 const run = (cls: Classifier, i: Input, p: ClassifiableProposal = proposalOf(i)) =>
-  cls(p, i.pack, i.form, i.threshold, i.evidence);
+  cls(p, i.pack, i.form, i.threshold, evidenceOf(i));
 
 /** The Proposal's fields as candidates again (with their origin), minus the one at `drop`. */
 function rebuildWithout(i: Input, p: Proposal, drop: number): Proposal {
@@ -203,12 +217,7 @@ function rebuildWithout(i: Input, p: Proposal, drop: number): Proposal {
       provenance: f.provenance,
       ...(f.origin === "llm" ? { origin: "llm" as const } : {}),
     }));
-  return buildProposal(
-    { id: "r-1", originalLines: layout(i.spec).lines },
-    p.pack,
-    candidates,
-    i.findings,
-  );
+  return buildProposal({ id: "r-1", originalLines: linesOf(i) }, p.pack, candidates, i.findings);
 }
 
 /** An independent oracle for C3: does every validator of this LLM field agree? */
@@ -328,7 +337,7 @@ const P5 = (cls: Classifier) =>
       version: i.pack.version,
       mandatory: (form) => [...i.pack.mandatory(form)].reverse(),
     };
-    const evidence = Object.freeze(structuredClone(i.evidence));
+    const evidence = Object.freeze(structuredClone(evidenceOf(i)));
     const q: ClassifiableProposal = {
       fields: shuffle(p.fields, s1),
       findings: shuffle(p.findings, s2),
@@ -342,15 +351,49 @@ const P5 = (cls: Classifier) =>
     return true;
   });
 
+// --- C6 ------------------------------------------------------------------------------------------
+// An element's text in the record with no candidate for it, or no record input at all.
+const c6Arb = fc
+  .tuple(inputArb, fc.subarray([...PLAN_ELEMENTS], { minLength: 1 }), fc.boolean())
+  .map(([i, dropped, noInput]): Input => {
+    const plan = Object.fromEntries(
+      Object.entries(i.plan).filter(([e]) => !dropped.includes(e as PlanElement)),
+    ) as FieldPlan;
+    return noInput ? { ...i, noInput } : { ...i, plan, textOnly: dropped };
+  });
+/** An independent oracle for C6: a letter or digit of the input outside every cited span. */
+function hasLooseText(p: Proposal, lines: readonly string[]): boolean {
+  const text = lines.join("\n").normalize("NFC");
+  const covered = new Set<number>();
+  for (const f of p.fields) {
+    const q = f.provenance as { span?: Span; source?: Span; from?: { span?: Span } };
+    const s = q.span ?? q.source ?? q.from?.span;
+    if (s) for (let k = s.start; k < s.end; k += 1) covered.add(k);
+  }
+  for (let k = 0; k < text.length; k += 1) {
+    if (!covered.has(k) && /[\p{L}\p{N}]/u.test(text.charAt(k))) return true;
+  }
+  return false;
+}
+const P6 = (cls: Classifier) =>
+  fc.property(c6Arb, (i) => {
+    const p = proposalOf(i);
+    fc.pre(i.noInput === true || hasLooseText(p, linesOf(i)));
+    return run(cls, i, p).state !== "auto_approvable";
+  });
+
 // --- planted bugs ----------------------------------------------------------------------------------
-const bugs: Record<"P1" | "P2" | "P3" | "P4" | "P5", Classifier> = {
-  // P1: a dataset value is scored as a span.
+const bugs: Record<Id, Classifier> = {
+  // P1: a dataset value is scored as a span (its corroborating input span kept as the span, so C6
+  // still sees the text as consumed).
   P1: (p, ...rest) =>
     classify(
       {
         ...p,
         fields: p.fields.map((f) =>
-          f.provenance.kind === "dataset" ? { ...f, provenance: { kind: "span" } } : f,
+          f.provenance.kind === "dataset"
+            ? { ...f, provenance: { kind: "span", span: f.provenance.source } as const }
+            : f,
         ),
       },
       ...rest,
@@ -376,9 +419,30 @@ const bugs: Record<"P1" | "P2" | "P3" | "P4" | "P5", Classifier> = {
     const first = c.fields.find((f) => m.has(f.element));
     return { ...c, confidence: first?.confidence ?? 0 };
   },
+  // P6: coverage is counted per line: a line holding any field counts as consumed whole, and a
+  // missing input is taken as complete.
+  P6: (p, pack, form, threshold, evidence) => {
+    const c = classify(p, pack, form, threshold, evidence);
+    const input = evidence?.input;
+    const lineOf = (at: number) =>
+      input ? input.originalLines.join("\n").slice(0, at).split("\n").length - 1 : -1;
+    const fieldLines = new Set(
+      p.fields.flatMap((f) => {
+        const q = f.provenance as { span?: Span; source?: Span; from?: { span?: Span } };
+        const s = q.span ?? q.source ?? q.from?.span;
+        return s ? [lineOf(s.start)] : [];
+      }),
+    );
+    const loose = input
+      ? unconsumedInput(p, input).filter((s) => !fieldLines.has(lineOf(s.start)))
+      : [];
+    if (loose.length > 0 || !c.reasons.includes("classify.reason.unconsumed_input")) return c;
+    const reasons = c.reasons.filter((r) => r !== "classify.reason.unconsumed_input");
+    return { ...c, reasons, state: reasons.length === 0 ? "auto_approvable" : c.state };
+  },
 };
 
-type Id = "P1" | "P2" | "P3" | "P4" | "P5";
+type Id = "P1" | "P2" | "P3" | "P4" | "P5" | "P6";
 /** Runs one property; returns fast-check's report when it fails, else null. */
 function runProperty(
   id: Id,
@@ -399,6 +463,8 @@ function runProperty(
       return report(fc.check(P4(cls), p));
     case "P5":
       return report(fc.check(P5(cls), p));
+    case "P6":
+      return report(fc.check(P6(cls), p));
   }
 }
 const NAMES = {
@@ -407,11 +473,12 @@ const NAMES = {
   P3: "P3 C3 LLM field without agreeing validators never auto_approvable",
   P4: "P4 C4 adding a finding or removing a field never raises confidence",
   P5: "P5 C5 classification is a pure function of its inputs",
+  P6: "P6 C6 a record with input no field consumed (or no input) never auto_approvable",
 } as const;
-const SEEDS = { P1: 1501, P2: 1502, P3: 1503, P4: 1504, P5: 1505 } as const;
+const SEEDS = { P1: 1501, P2: 1502, P3: 1503, P4: 1504, P5: 1505, P6: 1506 } as const;
 
-describe("confidence properties (M2-15 C1-C5)", () => {
-  for (const id of ["P1", "P2", "P3", "P4", "P5"] as const) {
+describe("confidence properties (M2-15 C1-C5, table v2 C6)", () => {
+  for (const id of ["P1", "P2", "P3", "P4", "P5", "P6"] as const) {
     it(`${NAMES[id]} (${RUNS} runs)`, () => {
       expect(runProperty(id, classify, { numRuns: RUNS, maxSkipsPerRun: 100 })).toBeNull();
     });
