@@ -105,8 +105,22 @@ describe.skipIf(!hasDatabase)("thin slice (M1-07, real Postgres + pg-boss)", () 
     expect(st.progress.records.pending).toBe(0);
     // M2-13: the DE GB FR NL ES IT parsers settle TwnNm for 23 records (4 DE, 3 GB, 4 FR, 4 NL, 4 ES,
     // 4 IT); the other 27 (no country, or a country without an M2-13 parser) still lack TwnNm.
-    expect(st.progress.records.needs_review).toBe(27);
-    expect(st.progress.records.auto_approvable).toBe(23);
+    // Table v2, C6 (owner decision 2026-12-02, #47): every row is `<n> Sample Street / Unit <n> /
+    // <postcode> <town> / <country>`, and no parser consumes both address lines (DE reads `Unit 1`
+    // as the street and drops `1 Sample Street`; FR leaves both), so none of the 23 is complete and
+    // all 50 need review. The pack check below still passes those 23.
+    expect(st.progress.records.needs_review).toBe(50);
+    expect(st.progress.records.auto_approvable).toBe(0);
+    const reasons = (
+      await t.pool.query<{ reasons: string[] }>(
+        `select p.classification->'reasons' as reasons
+           from records r join proposals p on p.record_id = r.id
+          where r.batch_id = $1`,
+        [batch.id],
+      )
+    ).rows.map((r) => r.reasons);
+    expect(reasons).toHaveLength(50);
+    expect(reasons.filter((r) => r.includes("classify.reason.unconsumed_input"))).toHaveLength(50);
 
     const rep = await call(app, `${base(a)}/${batch.id}/report`, { session: reviewer });
     expect(rep.status).toBe(200);
