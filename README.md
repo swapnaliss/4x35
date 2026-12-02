@@ -84,6 +84,8 @@ Reference: Claude-drafted, owner sample-reviewed. Claude (Opus 5.5) drafted the 
 | SG | 13 | 42.9% (12/28) | 46.2% (6/13) | 30.8% (4/13) | 100.0% (4/4) | 0 |  |
 | US | 13 | 58.8% (30/51) | 30.8% (4/13) | 15.4% (2/13) | 100.0% (2/2) | 0 |  |
 
+In-sample: precision on this set. The auto-approval rules of `classify, confidence table v2` were tuned on the hand-labelled set's failures, so the precision figures above measure them on the data they were built from. On the synthetic set, which was not used for tuning, the precision of auto-approved structured records is 100.0% (81/81) (generator's gold, see below).
+
 ### LLM-assisted on the hand-labelled set v1: agreement with a Claude-drafted reference
 
 Not measured here: this eval runs with the LLM off and spends nothing. LLM-assisted results are measured separately and are never blended with the figures above. The optional LLM labeller is also a Claude model, so on this set its accuracy is agreement with a Claude-drafted reference, not accuracy against human ground truth.
