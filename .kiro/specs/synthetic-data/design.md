@@ -122,7 +122,7 @@ splitmix32 turns the seed into the four sfc32 words. The first 12 draws are disc
 
 ```ts
 export type Element = "StrtNm" | "BldgNb" | "BldgNm" | "Flr" | "Room" | "PstBx"
-  | "PstCd" | "TwnNm" | "DstrctNm" | "CtrySubDvsn" | "Ctry";
+  | "PstCd" | "TwnNm" | "TwnLctnNm" | "CtrySubDvsn" | "Ctry";
 
 export type RenderOp =
   | { op: "upper" }
@@ -161,11 +161,11 @@ export function generate(seed: number, rows: number): DemoSet;
 
 **Gold row draw (per row, from `rng.fork(id)`).**
 1. Draw the town and postcode pair from the country's Dataset_Extract (or the hand list for HK and TW). Complete a truncated postcode (GB outward code, CA forward sortation area, NL digits, IE routing key) with a synthetic suffix drawn to match the Chromium_Pattern, with letters and digits restricted to what the pattern accepts. TW postcodes are drawn from the pattern. AE and HK draw no postcode. Every PstCd that is kept is tested against the anchored Chromium_Pattern; a pair the pattern rejects is redrawn.
-2. Draw StrtNm and BldgNb from `lists/streets.ts` and the Rng. Draw BldgNm, Flr, Room and DstrctNm only where the Country_Template has a slot for them. Draw CtrySubDvsn from the extract's administrative code where the template has a state or province slot (for example US, CA, AU, ES, IT, MX, BR, IN).
+2. Draw StrtNm and BldgNb from `lists/streets.ts` and the Rng. Draw BldgNm, Flr, Room and TwnLctnNm only where the Country_Template has a slot for them. Draw CtrySubDvsn from the extract's administrative code where the template has a state or province slot (for example US, CA, AU, ES, IT, MX, BR, IN).
 3. Draw `name` (person or company) from the name lists, and `account` with `makeIban` or `accountNumber`.
 4. Draw the Render_Ops (below). The Renderer then fixes `lines`.
 
-**Elements eligible for `omit`.** PstCd, BldgNb, CtrySubDvsn, DstrctNm, Flr and Room. StrtNm and TwnNm are never omitted, so every row keeps an anchor. A country that has no postcode (AE, HK) has no PstCd to omit and gets no `omit` op for it.
+**Elements eligible for `omit`.** PstCd, BldgNb, CtrySubDvsn, TwnLctnNm, Flr and Room. StrtNm and TwnNm are never omitted, so every row keeps an anchor. A country that has no postcode (AE, HK) has no PstCd to omit and gets no `omit` op for it.
 
 **Ctry.** `elements.Ctry` is set to the generation country only when the row has a `country` op. A row without it has no country text and no Ctry. This is the never-invent rule applied to the gold (R9.1, R9.2).
 
@@ -374,3 +374,7 @@ Claude Code implemented the tasks from this spec. These are the differences from
   - `test/synth.property.test.ts`: P1–P4 at 200 runs, plus the four planted bugs.
   - `test/examples.test.ts`: the rng, IBAN, chromium postcode patterns over a 2,000-row set, the country sequence, CLI arguments and the checker plants.
   - `test/outputs.test.ts`: AC 2–6 on the committed files, through the `@4x35/formats` readers.
+
+## As-built notes (M2-25)
+
+- The Japanese town area (chō/machi, from Japan Post) is gold **TwnLctnNm**, not DstrctNm (BL-01 7335033309). ISO 20022 defines TwnLctnNm as a location within the town; the JP parser proposes it there, and the independent hand-labelled set v1 labels it there. DstrctNm is no longer a Gold_Elements key. The rename is in place (same list positions), so the RNG draws, every rendered line and every input file of `data/demo/` are unchanged. Only `gold.jsonl` changed (20 JP rows, key name only).
