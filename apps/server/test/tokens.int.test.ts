@@ -27,6 +27,7 @@ import {
   sessionFor,
   type TestSession,
 } from "./identity-support.js";
+import { seedReviewBatch } from "./review-support.js";
 import { csvForm, syntheticCsv, uploadAndProcess } from "./slice-support.js";
 import { urlFor } from "./support.js";
 
@@ -181,12 +182,28 @@ describe.skipIf(!hasDatabase)("API tokens (M3-01, real Postgres)", () => {
     const tokens = new Map<string, string>();
     for (const s of subsets) tokens.set(s.join(","), (await issue(s)).token);
     const slice = await uploadAndProcess(t.db, a.id, a.owner.id);
+    // A review record of A (M2-17) for the {recordId} routes. A token edit keeps it needs_review and
+    // bumps its version, so each decision is sent at the version read just before it.
+    const review = await seedReviewBatch(t.db, {
+      workspaceId: a.id,
+      userId: a.owner.id,
+      n: 1,
+      statuses: ["needs_review"],
+    });
+    const recordId = review.records[0]?.id ?? "";
+    const versionOf = async () =>
+      (
+        (await t.pool.query("select version from records where id = $1", [recordId])).rows[0] as {
+          version: number;
+        }
+      ).version;
     const routes = Object.entries(AUTHZ_MATRIX);
     const pathOf = (template: string) =>
       template
         .replace("{id}", a.id)
         .replace("{batchId}", slice.batchId)
         .replace("{exportId}", slice.exportIds[0] ?? "")
+        .replace("{recordId}", recordId)
         .replace("{userId}", a.reviewer.id)
         .replace("{tokenId}", "00000000-0000-4000-8000-000000000000");
     const seen: string[] = [];
@@ -200,9 +217,15 @@ describe.skipIf(!hasDatabase)("API tokens (M3-01, real Postgres)", () => {
           const body =
             method === "POST" && template.endsWith("/batches")
               ? csvForm(syntheticCsv())
-              : method === "GET" || method === "DELETE"
-                ? undefined
-                : {};
+              : template.endsWith("/decisions")
+                ? {
+                    action: "edit",
+                    proposalVersion: await versionOf(),
+                    fields: [{ element: "TwnNm", index: 0, value: "Testville" }],
+                  }
+                : method === "GET" || method === "DELETE"
+                  ? undefined
+                  : {};
           const res = await call(app, pathOf(template), {
             method,
             headers: { authorization: `Bearer ${token}` },
