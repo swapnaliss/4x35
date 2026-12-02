@@ -565,6 +565,17 @@ Tasks were marked `[x]` after the gate passed.
 Claude Code implements the code and tests from the spec's tasks; Kiro wrote the spec (it touched no other file). The screen spec (`docs/design/screens/health-report.md`, "Full report (M2-16)") was written by the `ux-designer` agent, not Kiro.
 **M2-16 total: 11.35 credits** (414.59 → 425.94; a pool delta that may include a concurrent worker, BL-01 7183592046).
 
+### M2-20 · payment-file-link spec
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-02 | M2-20 | Spec | One headless `--mode spec` turn (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`) created `.kiro/specs/payment-file-link/` with EARS `requirements.md` (the ticket's AC verbatim), `design.md` (L1–L4 each with a planted bug, migration 0011, the job, the three endpoints, the test plan), `tasks.md` (10 task groups) and `.config.kiro`, from the ticket, ADR 0022, the architecture, the steering, the `review` and `ingest-pain001` specs, the new screen spec and seven decisions in the prompt: `normaliseName` and the closed legal-form list, `accountKey` (an IBAN recognised by checksum in either field), the party scope, the account on master and MT101 locations, `link_runs` and the new link columns with grants, the `linking.link` job and the PaymentFileLinked audit row, the routes with token cells. Kiro reported 15 gaps between the ticket, the decisions and the screen spec (paths, the job name, the run states, response fields, the master-list picker, the 482/6/6 creditor scope and the debtor, the event mapping), left as design "Open points". | CLI 3.8.0 | 17.14 (pool delta, may include a concurrent worker) | 458.71 |
+
+Claude Code implemented the code and tests from the spec's tasks while Kiro wrote the spec. Kiro touched no other file. Claude Code's review edits: "Open points resolved and as-built notes (M2-20)" at the end of `design.md` (run states, response fields, the picker, the demo fixture, the account capture, the purge, the resolve refusals).
+
+Tasks were marked `[x]` after the gate passed.
+**M2-20 total: 17.14 credits** (441.57 → 458.71). This is a pool delta and may include a concurrent worker (BL-01 7183592046).
+
 ### Classify tightening (owner decisions 2026-12-02, #37 and #47)
 
 | Date | Ticket | Surface | What ran | Kiro | Credits | Balance |

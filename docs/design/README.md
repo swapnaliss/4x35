@@ -445,6 +445,7 @@ Product name and the document title pattern (M1-07; the placeholder keys were re
 | Review queue (hero) | [`screens/review-queue.md`](screens/review-queue.md) | M2 |
 | Record detail | [`screens/record-detail.md`](screens/record-detail.md) | M2 |
 | Pre-flight | [`screens/preflight.md`](screens/preflight.md) | M2 |
+| Link review (payment-file parties ↔ master list) | [`screens/link-review.md`](screens/link-review.md) | M2-20 |
 | Export | [`screens/export.md`](screens/export.md) | M1-07, M2 |
 | Privacy and attributions (public) | [`screens/privacy-and-attributions.md`](screens/privacy-and-attributions.md) | M3-12 |
 | API tokens (owners: create, copy once, revoke) | [`screens/api-tokens.md`](screens/api-tokens.md) | M3-01 |

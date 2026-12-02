@@ -27,6 +27,7 @@ import {
   sessionFor,
   type TestSession,
 } from "./identity-support.js";
+import { seedLinkFixture } from "./link-support.js";
 import { seedReviewBatch } from "./review-support.js";
 import { csvForm, syntheticCsv, uploadAndProcess } from "./slice-support.js";
 import { urlFor } from "./support.js";
@@ -198,8 +199,12 @@ describe.skipIf(!hasDatabase)("API tokens (M3-01, real Postgres)", () => {
         }
       ).version;
     const routes = Object.entries(AUTHZ_MATRIX);
-    const pathOf = (template: string) =>
-      template
+    // M2-20: starting a link run needs a payment file and a master list of `a`.
+    const lf = await seedLinkFixture(t.db, { workspaceId: a.id, userId: a.owner.id });
+    const linkStart = (method: string, template: string) =>
+      method === "POST" && template.endsWith("/links");
+    const pathOf = (template: string, method = "GET") =>
+      (linkStart(method, template) ? template.replace("{batchId}", lf.paymentBatchId) : template)
         .replace("{id}", a.id)
         .replace("{batchId}", slice.batchId)
         .replace("{exportId}", slice.exportIds[0] ?? "")
@@ -214,8 +219,9 @@ describe.skipIf(!hasDatabase)("API tokens (M3-01, real Postgres)", () => {
         async ([key, cls], scopes) => {
           const [method = "", template = ""] = key.split(" ");
           const token = tokens.get(scopes.join(",")) ?? "";
-          const body =
-            method === "POST" && template.endsWith("/batches")
+          const body = linkStart(method, template)
+            ? { masterBatchId: lf.masterBatchId }
+            : method === "POST" && template.endsWith("/batches")
               ? csvForm(syntheticCsv())
               : template.endsWith("/decisions")
                 ? {
@@ -226,7 +232,7 @@ describe.skipIf(!hasDatabase)("API tokens (M3-01, real Postgres)", () => {
                 : method === "GET" || method === "DELETE"
                   ? undefined
                   : {};
-          const res = await call(app, pathOf(template), {
+          const res = await call(app, pathOf(template, method), {
             method,
             headers: { authorization: `Bearer ${token}` },
             ...(body === undefined ? {} : { body }),

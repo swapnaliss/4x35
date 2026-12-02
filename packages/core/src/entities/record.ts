@@ -23,6 +23,8 @@ export const RecordLocationSchema = z.discriminatedUnion("kind", [
       )
       .readonly()
       .optional(),
+    // M2-20: the row's IBAN and account cells exactly as read, for linking (never an address line).
+    account: z.object({ iban: z.string().nullable(), other: z.string().nullable() }).optional(),
   }),
   z.object({
     kind: z.literal("xml"),
@@ -66,6 +68,8 @@ export const RecordLocationSchema = z.discriminatedUnion("kind", [
     option: z.string().regex(/^[A-Z]?$/),
     byteStart: z.number().int().nonnegative(),
     byteEnd: z.number().int().nonnegative(),
+    // M2-20: the party's account (the field's first line without its "/"), or null; for linking.
+    account: z.string().nullable().optional(),
   }),
 ]);
 export type RecordLocation = z.infer<typeof RecordLocationSchema>;

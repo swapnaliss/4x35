@@ -215,3 +215,30 @@ export const IconSortNone = (p: IconProps) => (
     <path d="M5 6l3-3 3 3M5 10l3 3 3-3" />
   </Svg>
 );
+
+// ---- Link status (M2-20, link-review.md) --------------------------------------------------------
+
+/** matched: two joined rings. */
+export const IconLinkMatched = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="5.5" cy="8" r="3.5" />
+    <circle cx="10.5" cy="8" r="3.5" />
+  </Svg>
+);
+
+/** several matches: one line forking into two. */
+export const IconLinkAmbiguous = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M2 8h5M7 8l5-4.5M7 8l5 4.5" />
+    <circle cx="13" cy="3.5" r="1" />
+    <circle cx="13" cy="12.5" r="1" />
+  </Svg>
+);
+
+/** no match: a ring with a diagonal stroke. */
+export const IconLinkNone = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="8" cy="8" r="5.5" />
+    <path d="M4.2 11.8l7.6-7.6" />
+  </Svg>
+);

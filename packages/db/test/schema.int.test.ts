@@ -477,6 +477,7 @@ describe.skipIf(!hasDatabase)("M1-02 schema on Postgres 17", () => {
       "invites",
       "job_timings",
       "jp_post", // M2-11
+      "link_runs", // M2-20
       "llm_cache", // M2-14
       "llm_usage", // M2-14
       "memberships",
