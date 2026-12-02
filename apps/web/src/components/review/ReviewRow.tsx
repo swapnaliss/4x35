@@ -707,8 +707,9 @@ function ReasonFallback({ code }: { code: string }) {
 
 function confirmText(t: ReturnType<typeof useT>, fields: readonly ProposalField[]): string {
   const f = fields.find((x) => INDIVIDUAL.has(x.provenance.kind));
+  if (!f) return t("reviewQueue.actions.confirmIndividualGeneric");
   return t("reviewQueue.actions.confirmIndividual", {
-    kind: f ? t(`provenance.${f.provenance.kind}.label`) : "",
-    element: f?.element ?? "",
+    kind: t(`provenance.${f.provenance.kind}.label`),
+    element: f.element,
   });
 }
