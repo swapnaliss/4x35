@@ -259,7 +259,11 @@ export function BulkDialog({
   return (
     <Dialog open={open} onOpenChange={close}>
       <DialogContent
-        title={t("reviewQueue.bulk.title", { count: formatNumber(eligible.length) })}
+        title={
+          eligible.length > 0
+            ? t("reviewQueue.bulk.title", { count: formatNumber(eligible.length) })
+            : t("reviewQueue.bulk.nothingTitle")
+        }
         busy={busy}
         footer={
           eligible.length > 0 ? (

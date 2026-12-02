@@ -12,6 +12,7 @@ import { useEndOnUnauthorized } from "../../../app/session";
 import { Announce, formatNumber, PageHeading, shortHash, WithCode } from "../../../app/ui";
 import { EmptyState } from "../../../components/EmptyState";
 import { ErrorState } from "../../../components/ErrorState";
+import { IconRunning } from "../../../components/icons";
 import {
   BulkDialog,
   type BulkItemResult,
@@ -997,6 +998,7 @@ export function ReviewPage() {
               <EmptyState
                 align="start"
                 headingLevel={2}
+                icon={<IconRunning aria-hidden="true" className="text-st-running" />}
                 title={t("reviewQueue.empty.notReadyTitle")}
                 body={t("reviewQueue.empty.notReadyBody")}
                 action={<HealthLink workspaceId={workspaceId} batchId={batchId} />}

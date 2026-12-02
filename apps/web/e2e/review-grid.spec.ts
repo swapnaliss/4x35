@@ -250,6 +250,129 @@ test("AC 5: filters from the URL restore the same view after a reload", async ({
   await expect(page).toHaveURL(/status=needs_review/);
 });
 
+test("AC 6, 8: states render at 375/768/1440 light and dark with zero axe violations", async ({
+  page,
+}) => {
+  test.setTimeout(600_000);
+  const s = await seedA(page);
+  page.on("pageerror", (e) => console.log(`pageerror: ${e.message}\n${e.stack ?? ""}`));
+  page.on("console", (m) => {
+    if (m.type() === "error" && !m.text().includes("Failed to load resource"))
+      console.log(`console: ${m.text()}`);
+  });
+  for (const state of STATES) {
+    for (const width of WIDTHS) {
+      for (const theme of THEMES) {
+        await page.unrouteAll({ behavior: "ignoreErrors" });
+        // 48 page loads exceed the per-user API limit (300/min) on their own: fresh buckets per capture.
+        await resetLimits();
+        await state.setup(page, s);
+        await page.setViewportSize({ width, height: 900 });
+        await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+        await page.goto(reviewUrl(s, state.q ?? ""));
+        await expect(page.getByTestId(state.expectId)).toBeVisible({ timeout: 30_000 });
+        if (state.name === "ready") {
+          // The active row: keyboard focus with a visible ring.
+          await page.keyboard.press("j");
+          await page.keyboard.press("k");
+          await expectVisibleFocus(page);
+        }
+        await page.waitForTimeout(300);
+        await check(page, `review-${state.name}-${width}-${theme}`);
+      }
+    }
+  }
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  // Expanded row, help dialog and bulk confirm dialog.
+  for (const width of WIDTHS) {
+    for (const theme of THEMES) {
+      await resetLimits();
+      await page.setViewportSize({ width, height: 900 });
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+      await page.goto(reviewUrl(s, "?status=needs_review"));
+      await ready(page);
+      await page.keyboard.press("j");
+      await page.keyboard.press("k");
+      await page.keyboard.press("Enter");
+      await expect(page.locator('[data-testid$="-expanded"]').first()).toBeVisible();
+      await expect(page.locator('[data-testid$="-expanded"] h3').first()).toBeVisible();
+      await page.waitForTimeout(500);
+      await expectVisibleFocus(page);
+      await check(page, `review-expanded-${width}-${theme}`);
+      await page.keyboard.press("?");
+      await expect(page.getByTestId("review-help-dialog")).toBeVisible();
+      await check(page, `review-help-${width}-${theme}`);
+      // The help dialog scrolled to its end (the provenance legend and the footer).
+      await page.getByTestId("review-help-dialog").evaluate((el) => {
+        const box = el.closest('[role="dialog"]');
+        if (box) box.scrollTop = box.scrollHeight;
+      });
+      await page.waitForTimeout(200);
+      await check(page, `review-help-end-${width}-${theme}`);
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      // Nothing eligible: one needs-review row selected.
+      await page.keyboard.press("j");
+      await page.keyboard.press("k");
+      await page.keyboard.press("x");
+      await expect(page.getByTestId("review-live")).toContainText("Selected");
+      await page.keyboard.press("Shift+Enter");
+      await expect(page.getByTestId("review-bulk-dialog")).toBeVisible();
+      await check(page, `review-bulk-none-${width}-${theme}`);
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+
+      // Confirm, sending and results views. The bulk answer is stubbed here (test only: one
+      // conflict, one forbidden, one not auto-approvable, the rest ok) so the seeded batch keeps its
+      // auto-approvable records for AC 4; AC 4 and AC 1 run the real endpoint.
+      await page.goto(reviewUrl(s));
+      await ready(page);
+      await page.keyboard.press("j");
+      await page.keyboard.press("k");
+      await page.keyboard.press("x");
+      await page.keyboard.press("Shift+A");
+      await expect(page.getByTestId("review-live")).toContainText("Auto-approvable records added");
+      let release: () => void = () => {};
+      const held = new Promise<void>((r) => {
+        release = r;
+      });
+      await page.route("**/bulk-approve", async (route) => {
+        const items = (
+          route.request().postDataJSON() as { items: { id: string; proposalVersion: number }[] }
+        ).items;
+        await held;
+        const result = (i: number) =>
+          i === 0 ? "conflict" : i === 1 ? "forbidden" : i === 2 ? "not_auto_approvable" : "ok";
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            batch: { id: s.batch, status: "ready_for_review" },
+            results: items.map((it, i) => ({
+              id: it.id,
+              result: result(i),
+              ...(result(i) === "forbidden"
+                ? {}
+                : { version: it.proposalVersion + (result(i) === "ok" ? 1 : 0) }),
+            })),
+          }),
+        });
+      });
+      await page.keyboard.press("Shift+Enter");
+      await expect(page.getByTestId("review-bulk-confirm")).toBeVisible();
+      await check(page, `review-bulk-confirm-${width}-${theme}`);
+      await page.getByTestId("review-bulk-confirm").click();
+      await expect(page.locator('[role="dialog"] progress')).toBeVisible();
+      await check(page, `review-bulk-sending-${width}-${theme}`);
+      release();
+      await expect(page.getByRole("dialog", { name: "Bulk approve results" })).toBeVisible();
+      await check(page, `review-bulk-results-${width}-${theme}`);
+      await page.unroute("**/bulk-approve");
+      await page.getByTestId("review-bulk-close").click();
+    }
+  }
+});
+
 test("AC 2: a window of rows is in the DOM while scrolling 500; INP of `a` is at most 200 ms", async ({
   page,
 }) => {
@@ -500,10 +623,23 @@ const STATES: State[] = [
   {
     name: "not-ready",
     setup: async (page, s) =>
-      stub(page, healthGlob(s), (b) => ({
-        ...(b as Health),
-        batch: { ...(b as Health).batch, status: "structuring" },
-      })),
+      stub(page, healthGlob(s), (b) => {
+        const h = b as Health;
+        return {
+          ...h,
+          batch: { ...h.batch, status: "structuring" },
+          totals: {
+            ...h.totals,
+            review: {
+              auto_approvable: 0,
+              needs_review: 0,
+              pending: h.totals.records,
+              reviewed: 0,
+              already_valid: 0,
+            },
+          },
+        };
+      }),
     expectId: "review-state-not-ready",
   },
   {
@@ -563,72 +699,6 @@ const STATES: State[] = [
     expectId: "review-state-done",
   },
 ];
-
-test("AC 6, 8: states render at 375/768/1440 light and dark with zero axe violations", async ({
-  page,
-}) => {
-  test.setTimeout(600_000);
-  const s = await seedA(page);
-  page.on("pageerror", (e) => console.log(`pageerror: ${e.message}\n${e.stack ?? ""}`));
-  page.on("console", (m) => {
-    if (m.type() === "error" && !m.text().includes("Failed to load resource"))
-      console.log(`console: ${m.text()}`);
-  });
-  for (const state of STATES) {
-    for (const width of WIDTHS) {
-      for (const theme of THEMES) {
-        await page.unrouteAll({ behavior: "ignoreErrors" });
-        // 48 page loads exceed the per-user API limit (300/min) on their own: fresh buckets per capture.
-        await resetLimits();
-        await state.setup(page, s);
-        await page.setViewportSize({ width, height: 900 });
-        await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
-        await page.goto(reviewUrl(s, state.q ?? ""));
-        await expect(page.getByTestId(state.expectId)).toBeVisible({ timeout: 30_000 });
-        if (state.name === "ready") {
-          // The active row: keyboard focus with a visible ring.
-          await page.keyboard.press("j");
-          await page.keyboard.press("k");
-          await expectVisibleFocus(page);
-        }
-        await page.waitForTimeout(300);
-        await check(page, `review-${state.name}-${width}-${theme}`);
-      }
-    }
-  }
-  await page.unrouteAll({ behavior: "ignoreErrors" });
-  // Expanded row, help dialog and bulk confirm dialog.
-  for (const width of WIDTHS) {
-    for (const theme of THEMES) {
-      await resetLimits();
-      await page.setViewportSize({ width, height: 900 });
-      await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
-      await page.goto(reviewUrl(s, "?status=needs_review"));
-      await ready(page);
-      await page.keyboard.press("j");
-      await page.keyboard.press("k");
-      await page.keyboard.press("Enter");
-      await expect(page.locator('[data-testid$="-expanded"]').first()).toBeVisible();
-      await expect(page.locator('[data-testid$="-expanded"] h3').first()).toBeVisible();
-      await page.waitForTimeout(500);
-      await expectVisibleFocus(page);
-      await check(page, `review-expanded-${width}-${theme}`);
-      await page.keyboard.press("?");
-      await expect(page.getByTestId("review-help-dialog")).toBeVisible();
-      await check(page, `review-help-${width}-${theme}`);
-      await page.keyboard.press("Escape");
-      await expect(page.getByRole("dialog")).toHaveCount(0);
-      await page.keyboard.press("j");
-      await page.keyboard.press("k");
-      await page.keyboard.press("x");
-      await expect(page.getByTestId("review-live")).toContainText("Selected");
-      await page.keyboard.press("Shift+Enter");
-      await expect(page.getByTestId("review-bulk-dialog")).toBeVisible();
-      await check(page, `review-bulk-${width}-${theme}`);
-      await page.keyboard.press("Escape");
-    }
-  }
-});
 
 test("AC 1: a 500-record batch is cleared by keyboard only", async ({ page }) => {
   test.setTimeout(900_000);

@@ -105,13 +105,11 @@ export function useWindowedRows({
     return () => observer.current?.disconnect();
   }, []);
 
+  // Sizes are recorded only by the ResizeObserver (it reports each element once on observe and on
+  // every later change, such as a record read landing or a row expanding), and each change bumps
+  // the version so the offsets are recomputed: rows never overlap.
   const measureElement = useCallback((el: HTMLElement | null) => {
-    if (!el) return;
-    const key = el.dataset.windowKey;
-    if (key && el.offsetHeight > 0 && sizes.current.get(key) !== el.offsetHeight) {
-      sizes.current.set(key, el.offsetHeight);
-    }
-    observer.current?.observe(el);
+    if (el) observer.current?.observe(el);
   }, []);
 
   // Binary search: the first row whose bottom is below `y`.

@@ -388,7 +388,7 @@ focus on that row (focus moves back to it if it had advanced).
 3. the scope line `reviewQueue.bulk.scope` with `{{pack}}` = `checkedAgainst.ref`
    (`cbpr-plus-generic@1.1.0`) in mono;
 4. buttons: `primary` `reviewQueue.bulk.confirm`, `secondary` `reviewQueue.actions.cancel`.
-When none of the selection is auto-approvable: body `reviewQueue.bulk.nothingEligible` and the
+When none of the selection is auto-approvable: title `reviewQueue.bulk.nothingTitle` (M2-18 review), body `reviewQueue.bulk.nothingEligible` and the
 excluded list, and only a `primary` `components.dialog.close`. Focus opens on the title.
 
 **Sending.** The eligible items go in chunks of at most 1,000, one request at a time, each with its
@@ -700,6 +700,7 @@ names through `ruleNameKey()`.
 | `reviewQueue.reason.llmUnverified` | A field labelled by the optional language model was not confirmed by a deterministic check. |
 | `reviewQueue.reason.unconsumedInput` | Part of the original lines is not used by any field. |
 | `reviewQueue.reason.fallback` | Needs review ({{code}}) |
+| `reviewQueue.bulk.nothingTitle` | No records can be approved together |
 | `reviewQueue.bulk.excludedList` | Not auto-approvable, not sent: {{count}}. Review these one by one: |
 | `reviewQueue.bulk.progress` | Approving: {{done}} of {{count}} |
 | `reviewQueue.bulk.approving` | Approving |
