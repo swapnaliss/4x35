@@ -38,11 +38,21 @@ import {
   type TestSession,
   testApp,
 } from "./identity-support.js";
+import { seedReviewBatch } from "./review-support.js";
 import { csvForm, syntheticCsv, uploadAndProcess } from "./slice-support.js";
 import { urlFor } from "./support.js";
 
 type Caller = "anonymous" | "other workspace owner" | "reviewer" | "owner";
 const PUT_MAPPING = "PUT /api/v1/workspaces/{id}/batches/{batchId}/mapping";
+// Review (M2-17): each request gets a fresh review batch (no parse or structuring run).
+const DECISIONS = "POST /api/v1/workspaces/{id}/records/{recordId}/decisions";
+const BULK_APPROVE = "POST /api/v1/workspaces/{id}/batches/{batchId}/bulk-approve";
+const REVIEW_ROUTES: readonly string[] = [
+  "GET /api/v1/workspaces/{id}/batches/{batchId}/records",
+  "GET /api/v1/workspaces/{id}/records/{recordId}",
+  DECISIONS,
+  BULK_APPROVE,
+];
 const CALLERS: readonly Caller[] = ["anonymous", "other workspace owner", "reviewer", "owner"];
 
 /** Every route the app serves: the OpenAPI document and Hono's route table (plain app.get too). */
@@ -139,6 +149,25 @@ describe.skipIf(!hasDatabase)("authz matrix (M1-03, real Postgres)", () => {
         pack: { id: "core-minimal", version: "0.1.0" },
         form: "hybrid",
       };
+    } else if (REVIEW_ROUTES.includes(key)) {
+      // A review batch of `w` with one record (M2-17): needs_review for a decision (an edit, which a
+      // records:edit token may make too), auto_approvable for bulk approve.
+      const rb = await seedReviewBatch(t.db, {
+        workspaceId: w.id,
+        userId: w.owner.id,
+        n: 1,
+        statuses: [key === BULK_APPROVE ? "auto_approvable" : "needs_review"],
+      });
+      const recordId = rb.records[0]?.id ?? "";
+      path = path.replace("{batchId}", rb.batchId).replace("{recordId}", recordId);
+      if (key === DECISIONS) {
+        body = {
+          action: "edit",
+          proposalVersion: 0,
+          fields: [{ element: "TwnNm", index: 0, value: "Testville" }],
+        };
+      }
+      if (key === BULK_APPROVE) body = { items: [{ id: recordId, proposalVersion: 0 }] };
     } else if (template.includes("{batchId}")) {
       // A processed batch of `w` with both export artefacts (M1-07).
       const s = await uploadAndProcess(t.db, w.id, w.owner.id);
@@ -229,6 +258,10 @@ describe.skipIf(!hasDatabase)("authz matrix (M1-03, real Postgres)", () => {
       ),
       exports: await q(
         "select count(*)::int as n from exports e join batches b on b.id = e.batch_id where b.workspace_id = $1",
+      ),
+      // Review (M2-17): B's decisions.
+      decisions: await q(
+        "select count(*)::int as n from decisions d join records r on r.id = d.record_id join batches b on b.id = r.batch_id where b.workspace_id = $1",
       ),
       sessions: await q(
         "select count(*)::int as n from sessions s join memberships m on m.user_id = s.user_id where m.workspace_id = $1",
@@ -331,7 +364,11 @@ describe.skipIf(!hasDatabase)("authz matrix (M1-03, real Postgres)", () => {
       // a multipart body is rebuilt, since a FormData is consumed by one request.
       const prepared = await requestFor(key, a);
       for (const scopes of SCOPE_SETS) {
-        const r = prepared.body instanceof FormData ? await requestFor(key, a) : prepared;
+        // A decision bumps the record's version, so each permitted one needs a fresh target.
+        const r =
+          prepared.body instanceof FormData || key === DECISIONS
+            ? await requestFor(key, a)
+            : prepared;
         const token = await tokenFor(a, scopes);
         const res = await call(app, r.path, {
           method: r.method,
@@ -404,7 +441,7 @@ describe.skipIf(!hasDatabase)("authz matrix (M1-03, real Postgres)", () => {
       expect(JSON.parse(after).invites, key).toEqual(JSON.parse(before).invites);
       expect(JSON.parse(after).resets, key).toEqual(JSON.parse(before).resets);
       expect(JSON.parse(after).ws, key).toEqual(JSON.parse(before).ws);
-      for (const part of ["batches", "records", "proposals", "exports"]) {
+      for (const part of ["batches", "records", "proposals", "exports", "decisions"]) {
         expect(JSON.parse(after)[part], `${key} ${part}`).toEqual(mid[part]);
       }
     }

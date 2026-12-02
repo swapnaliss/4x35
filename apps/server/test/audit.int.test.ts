@@ -24,6 +24,7 @@ import {
   sessionFor,
   testApp,
 } from "./identity-support.js";
+import { seedReviewBatch } from "./review-support.js";
 import { csvForm, syntheticCsv, uploadAndProcess } from "./slice-support.js";
 import { urlFor } from "./support.js";
 
@@ -315,6 +316,33 @@ describe.skipIf(!hasDatabase)("audit events (M1-08, real Postgres)", () => {
     expect(optIn).toMatchObject({ actor_id: w.owner.id, actor_kind: "session" });
     expect(optIn?.subject).toBe(`workspace:${w.id}`);
 
+    // Review (M2-17): a decision on one record, then a bulk approve; each one row.
+    const reviewBatch = await seedReviewBatch(t.db, {
+      workspaceId: w.id,
+      userId: w.owner.id,
+      n: 3,
+    });
+    const [r0, r1] = reviewBatch.records.map((r) => r.id);
+    const decided = await expectOne("decision.recorded", async () => {
+      const res = await call(app, `/api/v1/workspaces/${w.id}/records/${r0}/decisions`, {
+        method: "POST",
+        session: owner,
+        body: { action: "approve", proposalVersion: 0 },
+      });
+      expect(res.status).toBe(200);
+    });
+    expect(decided).toMatchObject({ actor_id: w.owner.id, actor_kind: "session" });
+    expect(decided?.subject).toBe(`record:${r0}`);
+    const bulk = await expectOne("decision.bulk_approved", async () => {
+      const res = await call(
+        app,
+        `/api/v1/workspaces/${w.id}/batches/${reviewBatch.batchId}/bulk-approve`,
+        { method: "POST", session: owner, body: { items: [{ id: r1, proposalVersion: 0 }] } },
+      );
+      expect(res.status).toBe(200);
+    });
+    expect(bulk?.subject).toBe(`batch:${reviewBatch.batchId}`);
+
     expect(Object.keys(seen).sort()).toEqual([...AUDIT_ACTIONS].sort());
     console.log(
       `AC 5: one row each for ${Object.keys(seen).length} actions: ${Object.keys(seen).join(", ")}`,
@@ -362,7 +390,7 @@ describe.skipIf(!hasDatabase)("audit events (M1-08, real Postgres)", () => {
     }
     for (const r of rows) {
       expect(r.subject).toMatch(
-        /^((user|invite|reset|batch|export|workspace|token):[0-9a-f-]{36}|login)$/,
+        /^((user|invite|reset|batch|record|export|workspace|token):[0-9a-f-]{36}|login)$/,
       );
       expect(r.data_hash).toMatch(/^[0-9a-f]{64}$/);
     }

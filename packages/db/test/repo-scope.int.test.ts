@@ -224,7 +224,10 @@ const ID_KIND: Record<string, Kind | null> = {
   "records.get": "record",
   "records.listByBatch": "batch",
   "records.countByStatus": "batch",
+  "records.lock": "record",
+  "records.page": "batch",
   "proposals.get": "proposal",
+  "proposals.latestByRecord": "record",
   "proposals.listByRecord": "record",
   "decisions.get": "decision",
   "decisions.listByRecord": "record",
@@ -256,6 +259,22 @@ const READS: Record<string, Call> = {
   "records.listByBatch": async (r, id) => got("record", await r.records.listByBatch(id), byId),
   "records.countByStatus": async (r, id) =>
     (await r.records.countByStatus(id)).length > 0 ? [["batch", id]] : [],
+  // Review (M2-17).
+  "records.lock": async (r, id) => got("record", [await r.records.lock(id)], byId),
+  "records.page": async (r, id) => [
+    ...got(
+      "record",
+      (await r.records.page(id, { limit: 50 })).map((x) => x.record),
+      byId,
+    ),
+    ...got(
+      "proposal",
+      (await r.records.page(id, { limit: 50 })).map((x) => x.proposal ?? undefined),
+      byId,
+    ),
+  ],
+  "proposals.latestByRecord": async (r, id) =>
+    got("proposal", [await r.proposals.latestByRecord(id)], byId),
   "proposals.get": async (r, id) => got("proposal", [await r.proposals.get(id)], byId),
   "proposals.listByRecord": async (r, id) =>
     got("proposal", await r.proposals.listByRecord(id), byId),
@@ -323,6 +342,16 @@ const WRITES: Record<
       matchKey: "k",
       status: "none",
     }),
+  "decisions.insertMany": (r, id) =>
+    r.decisions.insertMany(id, [
+      {
+        recordId: id,
+        proposalId: id,
+        action: "approve",
+        actorId: randomUUID(),
+        actorKind: "session",
+      },
+    ]),
   "passwordResets.create(B-only user)": (r, _id, b) =>
     r.passwordResets.create({
       userId: b.onlyHereUserId,
@@ -427,7 +456,8 @@ describe.skipIf(!hasDatabase)("workspace-scoped repositories (M1-03)", () => {
         passwordResets: a.ids.reset[0],
         apiTokens: a.ids.apiToken[0],
         batches: a.ids.batch[0],
-        records: name === "records.get" ? a.ids.record[0] : a.ids.batch[0],
+        records:
+          name === "records.get" || name === "records.lock" ? a.ids.record[0] : a.ids.batch[0],
         proposals: name === "proposals.get" ? a.ids.proposal[0] : a.ids.record[0],
         decisions: name === "decisions.get" ? a.ids.decision[0] : a.ids.record[0],
         auditEvents: a.ids.audit[0],

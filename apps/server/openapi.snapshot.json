@@ -2091,6 +2091,371 @@
         },
         "required": ["id", "kind", "sha256", "size", "at"]
       },
+      "ReviewQueueItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "proposed",
+              "auto_approvable",
+              "needs_review",
+              "already_valid",
+              "approved",
+              "edited",
+              "unknown"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "partyRole": {
+            "type": "string"
+          },
+          "name": {
+            "type": ["string", "null"]
+          },
+          "originalLines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "country": {
+            "type": ["string", "null"]
+          },
+          "risk": {
+            "type": ["integer", "null"]
+          },
+          "confidence": {
+            "type": ["number", "null"]
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ruleIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "version",
+          "partyRole",
+          "name",
+          "originalLines",
+          "country",
+          "risk",
+          "confidence",
+          "reasons",
+          "ruleIds"
+        ]
+      },
+      "ReviewRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "proposed",
+              "auto_approvable",
+              "needs_review",
+              "already_valid",
+              "approved",
+              "edited",
+              "unknown"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "partyRole": {
+            "type": "string"
+          },
+          "name": {
+            "type": ["string", "null"]
+          },
+          "originalLines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "countryHint": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": [
+          "id",
+          "batchId",
+          "status",
+          "version",
+          "partyRole",
+          "name",
+          "originalLines",
+          "countryHint"
+        ]
+      },
+      "Proposal": {
+        "type": ["object", "null"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pack": {
+            "type": "string",
+            "example": "core-minimal@0.1.0"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProposalField"
+            }
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            }
+          },
+          "confidence": {
+            "type": ["number", "null"]
+          },
+          "risk": {
+            "type": ["integer", "null"]
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "pack",
+          "fields",
+          "findings",
+          "confidence",
+          "risk",
+          "reasons",
+          "createdAt"
+        ]
+      },
+      "ProposalField": {
+        "type": "object",
+        "properties": {
+          "element": {
+            "type": "string",
+            "enum": [
+              "StrtNm",
+              "BldgNb",
+              "BldgNm",
+              "Flr",
+              "PstBx",
+              "Room",
+              "PstCd",
+              "TwnNm",
+              "TwnLctnNm",
+              "DstrctNm",
+              "CtrySubDvsn",
+              "Ctry",
+              "AdrLine"
+            ]
+          },
+          "index": {
+            "type": "integer"
+          },
+          "value": {
+            "type": "string"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "confidence": {
+            "type": ["number", "null"]
+          },
+          "origin": {
+            "type": "string",
+            "enum": ["llm"]
+          }
+        },
+        "required": ["element", "index", "value", "provenance", "confidence"]
+      },
+      "Provenance": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["span", "transform", "dataset", "inferred", "human", "external"]
+          }
+        },
+        "required": ["kind"],
+        "additionalProperties": {}
+      },
+      "Finding": {
+        "type": "object",
+        "properties": {
+          "ruleId": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["reject", "strip", "warn"]
+          },
+          "target": {
+            "type": ["object", "null"],
+            "properties": {
+              "element": {
+                "type": "string",
+                "enum": [
+                  "StrtNm",
+                  "BldgNb",
+                  "BldgNm",
+                  "Flr",
+                  "PstBx",
+                  "Room",
+                  "PstCd",
+                  "TwnNm",
+                  "TwnLctnNm",
+                  "DstrctNm",
+                  "CtrySubDvsn",
+                  "Ctry",
+                  "AdrLine"
+                ]
+              },
+              "index": {
+                "type": "integer"
+              }
+            },
+            "required": ["element", "index"]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": ["ruleId", "severity", "target", "message"]
+      },
+      "Decision": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string",
+            "enum": ["approve", "edit", "unknown", "reopen"]
+          },
+          "proposalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fields": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "object",
+              "properties": {
+                "element": {
+                  "type": "string",
+                  "enum": [
+                    "StrtNm",
+                    "BldgNb",
+                    "BldgNm",
+                    "Flr",
+                    "PstBx",
+                    "Room",
+                    "PstCd",
+                    "TwnNm",
+                    "TwnLctnNm",
+                    "DstrctNm",
+                    "CtrySubDvsn",
+                    "Ctry",
+                    "AdrLine"
+                  ]
+                },
+                "index": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": ["element", "index", "value"]
+            }
+          },
+          "actorKind": {
+            "type": "string",
+            "enum": ["session", "token"]
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "at": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "action", "proposalId", "fields", "actorKind", "actorId", "at"]
+      },
+      "ReviewConflict": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "currentVersion": {
+            "type": "integer"
+          },
+          "currentStatus": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "proposed",
+              "auto_approvable",
+              "needs_review",
+              "already_valid",
+              "approved",
+              "edited",
+              "unknown"
+            ]
+          }
+        },
+        "required": ["type", "title", "status", "currentVersion", "currentStatus"]
+      },
       "DeadLetter": {
         "type": "object",
         "properties": {
@@ -4010,6 +4375,590 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{id}/batches/{batchId}/records": {
+      "get": {
+        "operationId": "listReviewRecords",
+        "summary": "The batch's records with their latest proposal, highest risk first (cursor pages)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "batchId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "proposed",
+                "auto_approvable",
+                "needs_review",
+                "already_valid",
+                "approved",
+                "edited",
+                "unknown"
+              ]
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "required": false,
+            "name": "country",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "ruleId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": ["risk"],
+              "default": "risk"
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page; `nextCursor` is null on the last page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ReviewQueueItem"
+                      }
+                    },
+                    "nextCursor": {
+                      "type": ["string", "null"]
+                    }
+                  },
+                  "required": ["items", "nextCursor"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{id}/records/{recordId}": {
+      "get": {
+        "operationId": "getReviewRecord",
+        "summary": "A record, its original lines, latest proposal (provenance, findings) and decisions",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "recordId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "record": {
+                      "$ref": "#/components/schemas/ReviewRecord"
+                    },
+                    "proposal": {
+                      "$ref": "#/components/schemas/Proposal"
+                    },
+                    "decisions": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Decision"
+                      }
+                    }
+                  },
+                  "required": ["record", "proposal", "decisions"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{id}/records/{recordId}/decisions": {
+      "post": {
+        "operationId": "decideRecord",
+        "summary": "Approve, edit, mark unknown or reopen a record at the version you saw",
+        "description": "`proposalVersion` is the record's `version`. A stale version answers 409 with `currentVersion`. An edit sends the full field list after the edit; changed values are stored with provenance `human` (session) or `external` (API token), never shortened: an over-length or out-of-charset value is a finding. An API token cannot approve.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "recordId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": ["approve", "edit", "unknown", "reopen"]
+                  },
+                  "proposalVersion": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "fields": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "element": {
+                          "type": "string",
+                          "enum": [
+                            "StrtNm",
+                            "BldgNb",
+                            "BldgNm",
+                            "Flr",
+                            "PstBx",
+                            "Room",
+                            "PstCd",
+                            "TwnNm",
+                            "TwnLctnNm",
+                            "DstrctNm",
+                            "CtrySubDvsn",
+                            "Ctry",
+                            "AdrLine"
+                          ]
+                        },
+                        "index": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 6
+                        },
+                        "value": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        }
+                      },
+                      "required": ["element", "index", "value"],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 20
+                  }
+                },
+                "required": ["action", "proposalVersion"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Decided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "record": {
+                      "$ref": "#/components/schemas/ReviewRecord"
+                    },
+                    "batch": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "status"]
+                    },
+                    "decision": {
+                      "$ref": "#/components/schemas/Decision"
+                    },
+                    "proposal": {
+                      "$ref": "#/components/schemas/Proposal"
+                    }
+                  },
+                  "required": ["record", "batch", "decision", "proposal"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stale version, or not possible in the record's or batch's state",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewConflict"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{id}/batches/{batchId}/bulk-approve": {
+      "post": {
+        "operationId": "bulkApproveRecords",
+        "summary": "Approve up to 1,000 auto-approvable records in one transaction",
+        "description": "Each item is reported: `ok` (approved), `conflict` (stale version), `forbidden` (not a record of this batch, or four-eyes) or `not_auto_approvable` (left unchanged).",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "batchId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "proposalVersion": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": ["id", "proposalVersion"],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 1000
+                  }
+                },
+                "required": ["items"],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Per-item results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "batch": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["id", "status"]
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "result": {
+                            "type": "string",
+                            "enum": ["ok", "conflict", "forbidden", "not_auto_approvable"]
+                          },
+                          "version": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": ["id", "result"]
+                      }
+                    }
+                  },
+                  "required": ["batch", "results"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/problem+json": {
                 "schema": {
