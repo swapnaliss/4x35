@@ -252,7 +252,7 @@ export async function request(path: string, init: RequestInit = {}): Promise<Res
 }
 
 /**
- * Retries a request refused with 429 after its Retry-After (at most 3 tries, 20 s each), so a fast
+ * Retries a request refused with 429 after its Retry-After (at most 5 tries, 60 s each), so a fast
  * keyboard run that meets the per-user API limit (300/min) slows down instead of failing. Decisions
  * keep their Idempotency-Key across tries.
  */
@@ -261,8 +261,8 @@ export async function patient<T>(run: () => Promise<T>): Promise<T> {
     try {
       return await run();
     } catch (e) {
-      if (!(e instanceof ApiError) || e.status !== 429 || attempt >= 3) throw e;
-      const wait = Math.min(20, Math.max(1, e.problem.retryAfter ?? 2));
+      if (!(e instanceof ApiError) || e.status !== 429 || attempt >= 5) throw e;
+      const wait = Math.min(60, Math.max(1, e.problem.retryAfter ?? 2));
       await new Promise((r) => setTimeout(r, wait * 1000));
     }
   }

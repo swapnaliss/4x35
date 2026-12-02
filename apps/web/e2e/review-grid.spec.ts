@@ -787,14 +787,14 @@ test("AC 1: a 500-record batch is cleared by keyboard only", async ({ page }) =>
       );
     // Either the status changes (optimistic) or the row asks for a second `a`.
     await expect
-      // Up to 90 s: at the per-user API limit (300/min) the queue waits out Retry-After.
+      // Up to 150 s: at the per-user API limit (300/min) the queue waits out Retry-After.
       .poll(async () => (await confirmShown()) || (await statusOf()) !== row.status, {
-        timeout: 90_000,
+        timeout: 150_000,
       })
       .toBe(true);
     if (await confirmShown()) {
       await page.keyboard.press("a");
-      await expect.poll(statusOf, { timeout: 90_000 }).not.toBe(row.status);
+      await expect.poll(statusOf, { timeout: 150_000 }).not.toBe(row.status);
     }
     actions++;
   }
