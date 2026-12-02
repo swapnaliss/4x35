@@ -1666,7 +1666,7 @@
       "reference": "The values each proposal is compared with. A reference can be wrong too, so this page says how each one was made.",
       "fieldExact": "Of all the fields scored, the share where the proposed value equals the reference value exactly, after Unicode NFC normalisation. An empty field counts as correct only when the reference is empty too.",
       "allMandatory": "The share of addresses where both mandatory fields, town (TwnNm) and country (Ctry), match the reference. Mandatory as defined in {{pack}}.",
-      "autoApprovable": "The share of addresses with no finding from {{pack}} and no rejected value. There is no confidence threshold yet. Auto-approvable addresses still need a person to approve them, in bulk.",
+      "autoApprovable": "The share of addresses the classification marks auto-approvable for that form at the confidence threshold below: no blocking finding from {{pack}}, no rejected value, no address text left out of every field, and, for a structured address, no street, number, floor or room split that is only a guess. Auto-approvable addresses still need a person to approve them, in bulk.",
       "precision": "Of the auto-approvable addresses, the share where every scored field matches the reference.",
       "invented": "Proposed values with no valid source in the input. It is always 0: the build fails otherwise.",
       "smallSample": "Fewer than {{min}} addresses. Read these figures with care.",
