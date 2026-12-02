@@ -701,7 +701,7 @@ const STATES: State[] = [
 ];
 
 test("AC 1: a 500-record batch is cleared by keyboard only", async ({ page }) => {
-  test.setTimeout(1_200_000);
+  test.setTimeout(1_800_000);
   const s = await seed(page, `${RUN}b`);
   let limited429 = 0;
   page.on("response", (r) => {
@@ -787,14 +787,14 @@ test("AC 1: a 500-record batch is cleared by keyboard only", async ({ page }) =>
       );
     // Either the status changes (optimistic) or the row asks for a second `a`.
     await expect
-      // Up to 150 s: at the per-user API limit (300/min) the queue waits out Retry-After.
+      // Up to 300 s: at the per-user API limit (300/min) the queue waits out Retry-After.
       .poll(async () => (await confirmShown()) || (await statusOf()) !== row.status, {
-        timeout: 150_000,
+        timeout: 300_000,
       })
       .toBe(true);
     if (await confirmShown()) {
       await page.keyboard.press("a");
-      await expect.poll(statusOf, { timeout: 150_000 }).not.toBe(row.status);
+      await expect.poll(statusOf, { timeout: 300_000 }).not.toBe(row.status);
     }
     actions++;
   }
