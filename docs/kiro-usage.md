@@ -579,6 +579,7 @@ Claude Code implements the code and tests from the spec's tasks; Kiro wrote the 
 
 Claude Code implements the code and tests from the spec's tasks; Kiro wrote the spec (it touched no other file).
 **M2-25 total so far: 4.82 credits** (409.77 → 414.59; a pool delta that may include a concurrent worker, BL-01 7183592046).
+
 ### M2-18 · review spec (review grid UI)
 
 | Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
