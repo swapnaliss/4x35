@@ -69,7 +69,8 @@ export interface HealthSummary {
   readonly topRules: RuleRow[];
 }
 
-export const TOP_RULES = 10;
+/** Rules of severity reject or strip only ("top failing rules"); the screen shows 10 and expands. */
+export const TOP_RULES = 50;
 
 const zero = (): Counts => ({
   records: 0,
@@ -92,7 +93,7 @@ export function summariseHealth(rows: readonly HealthRow[]): HealthSummary {
   const tally = (findings: readonly HealthFinding[], side: "before" | "after") => {
     const seen = new Set<string>();
     for (const f of findings) {
-      if (seen.has(f.ruleId)) continue;
+      if (f.severity === "warn" || seen.has(f.ruleId)) continue;
       seen.add(f.ruleId);
       let row = rules.get(f.ruleId);
       if (!row) {
