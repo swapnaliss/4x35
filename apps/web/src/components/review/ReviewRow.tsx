@@ -124,6 +124,7 @@ export const ReviewRow = memo(function ReviewRow(p: ReviewRowProps) {
     ? t("reviewQueue.grid.countryValue", { name: regionName(item.country), code: item.country })
     : t("reviewQueue.grid.noCountry");
   const topText = top ? ruleName(t, top) : (item.ruleIds[0] ?? "");
+  const topPlain = top !== undefined && topText !== top.ruleId;
   const style: CSSProperties = { transform: `translateY(${p.start}px)` };
   const regionId = `review-region-${item.id}`;
   const label = t("reviewQueue.grid.rowLabel", {
@@ -147,7 +148,11 @@ export const ReviewRow = memo(function ReviewRow(p: ReviewRowProps) {
     ) : top ? (
       <span className="flex flex-wrap items-center gap-1">
         <StatusBadge status={top.severity === "reject" ? "fail" : "warning"} size="sm" />
-        <span className="break-words">{topText}</span>
+        {topPlain ? (
+          <span className="break-words">{topText}</span>
+        ) : (
+          <code className="font-code [overflow-wrap:anywhere]">{topText}</code>
+        )}
         {findings.length > 1 ? (
           <span className="text-fg-muted">
             {t("reviewQueue.grid.moreFindings", { count: findings.length - 1 })}
@@ -240,9 +245,11 @@ export const ReviewRow = memo(function ReviewRow(p: ReviewRowProps) {
         <span dir="auto" lang={lang} className="line-clamp-2 font-medium break-words text-fg">
           {name}
         </span>
-        <span className="block text-cap text-fg-muted">
-          {t("reviewQueue.grid.partyRole", { role: item.partyRole })}
-        </span>
+        {item.partyRole !== "party" ? (
+          <span className="block text-cap text-fg-muted">
+            {t("reviewQueue.grid.partyRole", { role: item.partyRole })}
+          </span>
+        ) : null}
         <span className="block text-fg-muted lg:hidden">{country}</span>
       </div>
       {/* biome-ignore lint/a11y/useSemanticElements: grid cell */}
@@ -341,9 +348,9 @@ function Token({ field, lang }: { field: ProposalField; lang: string | undefined
   const full = NEVER_AUTO_APPROVABLE.has(kind) || kind === "human";
   const Icon = PROVENANCE_ICON[kind];
   return (
-    <span className="inline-flex max-w-full items-center gap-1">
+    <span className="inline-flex max-w-full min-w-0 flex-wrap items-center gap-1">
       <code className="font-code text-cap text-fg-muted">{field.element}</code>
-      <span dir="auto" lang={lang} className="font-code break-words text-fg">
+      <span dir="auto" lang={lang} className="min-w-0 font-code [overflow-wrap:anywhere] text-fg">
         {field.value}
       </span>
       {full ? (

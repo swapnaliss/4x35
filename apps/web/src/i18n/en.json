@@ -896,7 +896,8 @@
       "resultForbidden": "Not allowed, not approved (not in this batch, or four-eyes review): {{count}}",
       "resultNotAuto": "Not auto-approvable, left unchanged: {{count}}",
       "refresh": "Refresh these records",
-      "refreshed": "Refreshed. Decide on the current versions."
+      "refreshed": "Refreshed. Decide on the current versions.",
+      "nothingTitle": "No records can be approved together"
     },
     "empty": {
       "nothingTitle": "Nothing to review",

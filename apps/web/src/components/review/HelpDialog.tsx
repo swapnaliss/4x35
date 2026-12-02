@@ -83,8 +83,10 @@ export function HelpDialog({
                   <td className="py-1.5 pr-4 align-top">
                     <span className="flex flex-wrap items-center gap-1">
                       {s.keys.map((group, gi) => (
-                        <span key={group.join("+")} className="inline-flex items-center gap-1">
-                          {gi > 0 ? <span className="text-fg-muted">/</span> : null}
+                        <span
+                          key={group.join("+")}
+                          className="inline-flex items-center gap-1 whitespace-nowrap"
+                        >
                           {group.map((k, ki) => (
                             <span key={k} className="inline-flex items-center gap-1">
                               {ki > 0 ? <span className="text-fg-muted">+</span> : null}
@@ -93,6 +95,7 @@ export function HelpDialog({
                               </kbd>
                             </span>
                           ))}
+                          {gi < s.keys.length - 1 ? <span className="text-fg-muted">/</span> : null}
                         </span>
                       ))}
                     </span>
