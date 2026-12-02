@@ -49,7 +49,7 @@ interface MappingJson {
 }
 
 const CORE = { id: "core-minimal", version: "0.1.0" };
-const CBPR = { id: "cbpr-plus-generic", version: "1.0.0" };
+const CBPR = { id: "cbpr-plus-generic", version: "1.1.0" };
 const SYNTHETIC_COLUMNS = [
   { column: 0, role: "name" },
   { column: 1, role: "addressLine1" },
@@ -156,15 +156,15 @@ describe.skipIf(!hasDatabase)("column mapping (M2-05, real Postgres + pg-boss)",
     expect(m.confirmed).toBeNull();
     expect(m.packs.map((p) => p.ref)).toEqual([
       "core-minimal@0.1.0",
-      "bnp-paribas@1.0.0",
-      "cbpr-plus-generic@1.0.0",
-      "danske@1.0.0",
-      "deutsche-bank@1.0.0",
-      "handelsbanken@1.0.0",
-      "ing@1.0.0",
-      "nordea@1.0.0",
-      "seb@1.0.0",
-      "zkb@1.0.0",
+      "bnp-paribas@1.1.0",
+      "cbpr-plus-generic@1.1.0",
+      "danske@1.1.0",
+      "deutsche-bank@1.1.0",
+      "handelsbanken@1.1.0",
+      "ing@1.1.0",
+      "nordea@1.1.0",
+      "seb@1.1.0",
+      "zkb@1.1.0",
     ]);
     expect(m.packs.every((p) => p.forms.includes("hybrid") && p.forms.includes("structured"))).toBe(
       true,
@@ -234,6 +234,21 @@ describe.skipIf(!hasDatabase)("column mapping (M2-05, real Postgres + pg-boss)",
     console.log(
       `AC 3: duplicate → 409 batchId ${p.batchId === first ? "= the first batch" : p.batchId}`,
     );
+  });
+
+  it("BL-01 7301083196: the picker offers only the latest version, but an older version named explicitly still confirms", async () => {
+    const id = await uploadForReview(syntheticCsv());
+    const m = (await (await call(app, `${base()}/${id}/mapping`, { session: owner })).json()) as {
+      packs: { ref: string }[];
+    };
+    const refs = m.packs.map((p) => p.ref);
+    expect(refs).toContain("cbpr-plus-generic@1.1.0");
+    expect(refs).not.toContain("cbpr-plus-generic@1.0.0");
+    const older = { id: "cbpr-plus-generic", version: "1.0.0" };
+    const res = await put(id, { columns: SYNTHETIC_COLUMNS, pack: older, form: "hybrid" });
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { batch: { pack: unknown } }).batch.pack).toEqual(older);
+    expect((await statusOf(id))?.status).toBe("parsing");
   });
 
   it("AC 3: a form the pack does not allow answers 422 problem+json; so do an unknown pack and an invalid map", async () => {

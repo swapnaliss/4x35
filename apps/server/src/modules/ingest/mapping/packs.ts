@@ -2,8 +2,10 @@
 // every published rule pack of `packages/rulepacks` (test packs `_…` excluded), each with the forms
 // it allows per message version. A pack added under `packages/rulepacks/packs/` appears here with no
 // code change. Wording on screen is "checked against <pack>@<version>", never a bank's acceptance.
+// Only the latest version of each pack id is offered (BL-01 7301083196); an older version still on
+// disk (a batch may reference it) resolves when it is asked for by version (`findPack`).
 import { CORE_MINIMAL, MESSAGE_VERSIONS, TARGET_FORMS, type TargetForm } from "@4x35/core";
-import { listPacks, loadPack, refString } from "@4x35/rulepacks";
+import { latestOf, listPacks, loadPack, refString } from "@4x35/rulepacks";
 
 export interface PackOption {
   readonly id: string;
@@ -32,7 +34,10 @@ const CORE_OPTION: PackOption = Object.freeze({
 
 let cached: readonly PackOption[] | undefined;
 
-/** Every offered pack: core-minimal first, then the rule packs sorted by reference (read once). */
+/**
+ * Every known pack, every version on disk: core-minimal first, then the rule packs sorted by
+ * reference (read once). The picker shows `offeredPacks()`, the latest version of each.
+ */
 export function defaultPacks(): readonly PackOption[] {
   cached ??= readPacks();
   return cached;
@@ -62,9 +67,16 @@ function readPacks(): readonly PackOption[] {
 
 let provider: () => readonly PackOption[] = defaultPacks;
 
-/** The packs on offer now. */
+/** The packs on offer now: the highest version of each pack id, in the provider's order. */
 export function offeredPacks(): readonly PackOption[] {
-  return provider();
+  const all = provider();
+  const latest = new Set(latestOf(all).map(refString));
+  return all.filter((p) => latest.has(p.ref));
+}
+
+/** A known pack by id and version, offered or not (an older version on disk still resolves). */
+export function findPack(id: string, version: string): PackOption | undefined {
+  return provider().find((p) => p.id === id && p.version === version);
 }
 
 /** Test seam: replaces the pack list; returns a function that restores the previous one. */

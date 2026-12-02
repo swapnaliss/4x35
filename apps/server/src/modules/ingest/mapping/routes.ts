@@ -30,7 +30,7 @@ import {
   validateMap,
 } from "./confirm.js";
 import { columnKeys, detectColumns, REASONS } from "./detect.js";
-import { offeredPacks, type PackOption } from "./packs.js";
+import { findPack, offeredPacks, type PackOption } from "./packs.js";
 
 /** Sample rows the screen shows. */
 export const SAMPLE_SHOWN = 5;
@@ -286,9 +286,9 @@ export function registerMappingRoutes(app: OpenAPIHono<AppEnv>, deps: { db: Data
         "content-type": "application/problem+json",
       });
     }
-    const pack: PackOption | undefined = offeredPacks().find(
-      (p) => p.id === body.pack.id && p.version === body.pack.version,
-    );
+    // The picker offers the latest version of each pack; a version named explicitly still resolves
+    // while it is on disk (BL-01 7301083196).
+    const pack: PackOption | undefined = findPack(body.pack.id, body.pack.version);
     const reason: MapProblem | MappingReason | undefined = !pack
       ? "mapping.pack_unknown"
       : !pack.forms.includes(body.form)
