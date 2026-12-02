@@ -59,6 +59,7 @@ import {
   testApp,
 } from "./identity-support.js";
 import { seedLinkFixture, seedOpenLink } from "./link-support.js";
+import { seedPreflightRun } from "./preflight-support.js";
 import { seedReviewBatch } from "./review-support.js";
 import { csvForm, syntheticCsv, uploadAndProcess } from "./slice-support.js";
 import { urlFor } from "./support.js";
@@ -532,6 +533,10 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
       // Linking (M2-20): an open ambiguous link of `w`; a rejected request leaves it open.
       const f = await seedOpenLink(t.db, { workspaceId: w.id, userId: w.owner.id });
       path = path.replace("{linkId}", f.ambiguousLinkId);
+    } else if (key === "POST /api/v1/workspaces/{id}/batches/{batchId}/preflight") {
+      // Pre-flight (M2-21): a fresh parsed payment file of `w` (with one finished run).
+      const f = await seedPreflightRun(t.db, { workspaceId: w.id, userId: w.owner.id });
+      path = path.replace("{batchId}", f.paymentBatchId);
     } else if (key.includes("/decisions") || key.includes("/bulk-approve")) {
       // A review batch of `w` with one record (M2-17): needs_review for the decision, auto_approvable
       // for bulk approve. A rejected request changes nothing, so the version stays 0.
@@ -575,6 +580,11 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
       // Linking (M2-20).
       "POST /api/v1/workspaces/{id}/batches/{batchId}/links": () => ({ masterBatchId }),
       "POST /api/v1/workspaces/{id}/links/{linkId}/resolve": () => ({ masterRecordId: null }),
+      // Pre-flight (M2-21).
+      "POST /api/v1/workspaces/{id}/batches/{batchId}/preflight": () => ({
+        packId: "zkb",
+        packVersion: "1.1.0",
+      }),
       "POST /api/v1/workspaces": () => ({ name: "Synthetic CSRF workspace" }),
       // A fresh multipart body per request: a FormData is consumed by one request.
       "POST /api/v1/workspaces/{id}/batches": () => csvForm(syntheticCsv()),
@@ -660,6 +670,8 @@ describe.skipIf(!hasDatabase)("identity (M1-03, real Postgres)", () => {
       "POST /api/v1/workspaces/{id}/batches/{batchId}/exports",
       // Linking (M2-20): start a link run.
       "POST /api/v1/workspaces/{id}/batches/{batchId}/links",
+      // Pre-flight (M2-21): start a pre-flight.
+      "POST /api/v1/workspaces/{id}/batches/{batchId}/preflight",
       "POST /api/v1/workspaces/{id}/invites",
       // Linking (M2-20): resolve an ambiguous or unmatched party.
       "POST /api/v1/workspaces/{id}/links/{linkId}/resolve",
