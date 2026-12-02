@@ -3,24 +3,23 @@
  * transaction (M3-02). The file is opened read-only and never written. The prolog is read byte by
  * byte first; a `<!DOCTYPE` there is refused before anything beyond it is read (AC 5). Then the pure
  * reader `readPain001` (ADR 0001, M2-03) reads the whole file, which also refuses a DOCTYPE anywhere.
+ * The check itself is core `runPreflight` (M2-21), the composition the hosted pre-flight uses: no
+ * rule logic lives here.
  */
 import { closeSync, fstatSync, openSync, readSync } from "node:fs";
 import { resolve } from "node:path";
+import { formOf, type PreflightFinding, runPreflight, summarise } from "@4x35/core";
 import {
-  evaluate,
-  formOf,
-  PARTY_ROLES,
-  type PartyRole,
-  type RuleAddress,
-  STRUCTURED_ELEMENTS,
-  type StructuredElement,
-} from "@4x35/core";
-import { type Pain001Party, readPain001 } from "@4x35/formats";
+  partyIdByOffset,
+  preflightPartiesOf,
+  preflightTransactionsOf,
+  readPain001,
+} from "@4x35/formats";
 import type { PackStore } from "../packs.js";
 import { type ByteAt, scanProlog } from "../prolog.js";
 import { TOOL_ERROR_CODES, ToolError, type ToolErrorCode } from "./errors.js";
-import type { PreflightInput, PreflightOutput } from "./schemas.js";
-import { checkedAgainstText, declaredVersion, ruleFindingOut } from "./structure-address.js";
+import type { FindingOut, PreflightInput, PreflightOutput } from "./schemas.js";
+import { checkedAgainstText, declaredVersion } from "./structure-address.js";
 
 /** The hosted app's upload limit (`MAX_UPLOAD_BYTES`, M1-08). */
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -70,22 +69,6 @@ export const openReadOnly: OpenFile = (path) => {
   }
 };
 
-const isStructured = (e: string): e is StructuredElement =>
-  (STRUCTURED_ELEMENTS as readonly string[]).includes(e);
-const isPartyRole = (r: string): r is PartyRole => (PARTY_ROLES as readonly string[]).includes(r);
-
-/** The party's address as the file has it: each `PstlAdr` child under its own element. */
-function addressOf(p: Pain001Party): RuleAddress {
-  const fields: Partial<Record<StructuredElement, string>> = {};
-  const adrLine: string[] = [];
-  p.lineElements.forEach((element, i) => {
-    const value = p.originalLines[i] ?? "";
-    if (element === "AdrLine") adrLine.push(value);
-    else if (isStructured(element)) fields[element] = value;
-  });
-  return p.name === null ? { fields, adrLine } : { name: p.name, fields, adrLine };
-}
-
 function readerError(code: string | undefined): ToolError {
   const mapped = (code ?? "ingest.pain001.not_well_formed").replace(/^ingest\./, "");
   const known = (TOOL_ERROR_CODES as readonly string[]).includes(mapped)
@@ -125,44 +108,58 @@ export function preflightPain001Tool(
   }
   declaredVersion(pack, doc.version);
 
-  const groups = new Map<string, PreflightOutput["transactions"][number]>();
-  for (const p of doc.parties) {
-    const { pmtInfIndex, txIndex } = p.location;
-    const key = `${pmtInfIndex}:${txIndex}`;
-    let group = groups.get(key);
-    if (group === undefined) {
-      group = { pmtInfIndex, txIndex, parties: [], counts: { reject: 0, strip: 0, warn: 0 } };
-      groups.set(key, group);
-    }
-    const address = addressOf(p);
-    const role = p.partyRole;
-    const evaluated = isPartyRole(role);
-    const ctx = p.context;
-    const findings = evaluated
-      ? evaluate(pack, doc.version, role, address, {
-          serviceLevel: ctx.serviceLevel ?? undefined,
-          ...(ctx.debtorCountry === null ? {} : { debtorCountry: ctx.debtorCountry }),
-          ...(ctx.creditorCountry === null ? {} : { creditorCountry: ctx.creditorCountry }),
-          currency: ctx.currencies.length === 1 ? ctx.currencies[0] : undefined,
-        }).map((f) => ruleFindingOut(pack, f))
-      : [];
-    for (const f of findings) group.counts[f.severity]++;
-    group.parties.push({
-      role,
-      xpath: p.location.xpath,
-      form: formOf(address),
-      evaluated,
-      findings,
-    });
-  }
+  // The shared core composition (M2-21 `runPreflight`), the one the hosted pre-flight runs. The MCP
+  // server has no master list, so no party is linked: only the "before" side (the file as it is) is
+  // reported, and it equals the hosted run's "before" for the same file and pack (BL-01 7308693891).
+  const parties = preflightPartiesOf(doc);
+  const results = runPreflight({
+    pack,
+    version: doc.version,
+    transactions: preflightTransactionsOf(doc),
+    parties,
+    links: [],
+  });
+  const byId = new Map(parties.map((p) => [p.id, p]));
+  const xpathOf = new Map(doc.parties.map((p) => [partyIdByOffset(p), p.location.xpath]));
+  const findingOut = (f: PreflightFinding): FindingOut => ({
+    stage: "rules",
+    code: f.ruleId,
+    severity: f.severity,
+    element: f.element,
+    messageKey: f.messageKey,
+    params: { ...f.params },
+    message: pack.rules.find((r) => r.id === f.ruleId)?.note ?? null,
+  });
 
-  const transactions = [...groups.values()];
+  const transactions: PreflightOutput["transactions"] = results.map((r) => {
+    const counts = { reject: 0, strip: 0, warn: 0 };
+    for (const f of r.before) counts[f.severity]++;
+    return {
+      pmtInfIndex: r.pmtInfIndex,
+      txIndex: r.txIndex,
+      txId: r.txId,
+      endToEndId: r.endToEndId,
+      status: r.beforeStatus,
+      parties: r.parties.map((rp) => {
+        const party = byId.get(rp.partyId);
+        return {
+          role: rp.role,
+          xpath: xpathOf.get(rp.partyId) ?? "",
+          form: party ? formOf(party.address) : "unstructured",
+          evaluated: true,
+          findings: r.before.filter((f) => f.partyId === rp.partyId).map(findingOut),
+        };
+      }),
+      counts,
+    };
+  });
   const summary = {
     transactions: transactions.length,
     withFindings: 0,
     reject: 0,
     strip: 0,
     warn: 0,
+    status: summarise(results).before,
   };
   for (const t of transactions) {
     if (t.counts.reject + t.counts.strip + t.counts.warn > 0) summary.withFindings++;

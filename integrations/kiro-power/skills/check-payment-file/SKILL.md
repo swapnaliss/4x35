@@ -19,9 +19,11 @@ connection, so the file never leaves this machine.
 4. **Report.** Start with the result's `checkedAgainst` value. It already reads
    "checked against `<pack>@<version>`"; quote it as it is. Then give:
    - the message version and the number of transactions, from `file` and `summary`
-   - the totals from `summary`: transactions with findings, and the `reject`, `strip` and `warn` counts
-   - for each transaction that has findings: its `pmtInfIndex` and `txIndex`, then each party's role
-     and form, and each finding's severity, code and message
+   - the totals from `summary`: transactions with findings, the `reject`, `strip` and `warn` counts,
+     and the transactions per `status` (red, amber, green)
+   - for each transaction that has findings: its `txId` (`<pmtInfIndex>:<txIndex>`), `endToEndId`
+     and `status`, then each party's role and form, and each finding's severity, code and message.
+     A debtor-side party is listed under every transaction of its payment-information block
 5. **Explain.** A finding with stage `rules` carries the rule id in its `code`. For each distinct
    rule id, call `explain_rule` once to get the rule's
    note and its source. Quote the source's title, URL and retrieved date. Never quote bank guide text:
