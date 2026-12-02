@@ -13,7 +13,7 @@ Decisions taken before this spec (stated, not reopened):
 - The pure function `decide(input): DecideResult` and `batchStatusAfter(batchStatus, allSettled)` live in `packages/core/src/review/decide.ts`.
 - `proposalVersion` is `records.version`.
 - No schema migration: the `decisions` table exists and stays append-only for the `fourx35_app` role.
-- A token `edit` from `auto_approvable` has no drawn edge to `needs_review` in architecture §2. It is refused as `illegal_transition`, and the gap is logged to BL-01 for an owner call.
+- A token `edit` from `auto_approvable` has no drawn edge to `needs_review` in architecture §2. It is refused as `illegal_transition`, and the gap is logged to BL-01 for an owner call. (Superseded by the M2-19 owner decision: the edge `auto_approvable -> needs_review` exists; see R23.)
 
 ## Glossary
 
@@ -70,7 +70,7 @@ Decisions taken before this spec (stated, not reopened):
 1. THE Decide_Function SHALL accept a Decide_Input and return a Decide_Result without I/O, and THE Core_Package SHALL import no framework, SDK or database module in `decide.ts`.
 2. IF the request `proposalVersion` differs from the record `version`, THEN THE Decide_Function SHALL return the Refusal `version_conflict` carrying the current version.
 3. IF the batch status is neither `ready_for_review` nor `reviewed`, THEN THE Decide_Function SHALL return the Refusal `batch_not_in_review`.
-4. WHEN the Action is `approve`, `edit` or `unknown` and the record status is `auto_approvable` or `needs_review`, THE Decide_Function SHALL return ok with the new status `approved`, `edited` or `unknown` respectively, except as stated in R5.
+4. WHEN the Action is `approve`, `edit` or `unknown` and the record status is `auto_approvable` or `needs_review`, THE Decide_Function SHALL return ok with the new status `approved`, `edited` or `unknown` respectively, except as stated in R5 and R23.
 5. WHEN the Action is `reopen` and the record status is `approved`, `edited` or `unknown`, THE Decide_Function SHALL return ok with the new status `needs_review`.
 6. IF the Action is not drawn for the record status in architecture §2, THEN THE Decide_Function SHALL return the Refusal `illegal_transition`.
 7. WHEN the Decide_Function returns ok, THE Decide_Result SHALL contain the Decision to append as `{action, fields | null}`.
@@ -102,9 +102,9 @@ Decisions taken before this spec (stated, not reopened):
 2. WHEN a Token_Actor requests the Action `edit`, THE Decide_Function SHALL store each changed or new value through `tokenFieldWrite` with provenance `external` naming the token.
 3. WHEN a Token_Actor requests the Action `edit` from the record status `needs_review`, THE Decide_Function SHALL return the record status `needs_review` (`recordStatusAfterWrite`).
 4. WHEN a Token_Actor requests the Action `edit` from a Decided_Status, THE Decide_Function SHALL return the record status `needs_review`.
-5. IF a Token_Actor requests the Action `edit` from the record status `auto_approvable`, THEN THE Decide_Function SHALL return the Refusal `illegal_transition`.
+5. ~~IF a Token_Actor requests the Action `edit` from the record status `auto_approvable`, THEN THE Decide_Function SHALL return the Refusal `illegal_transition`.~~ Superseded by the M2-19 owner decision: WHEN a Token_Actor requests the Action `edit` from the record status `auto_approvable`, THE Decide_Function SHALL return the record status `needs_review` (see R23.2).
 6. WHEN a Token_Actor requests the Action `unknown` or `reopen`, THE Decide_Function SHALL apply the transitions of R2.4 and R2.5.
-7. WHEN a Session_Actor requests the Action `edit`, THE Decide_Function SHALL return the record status `edited`.
+7. WHEN a Session_Actor requests the Action `edit` from the record status `needs_review`, THE Decide_Function SHALL return the record status `edited`. (Narrowed by the M2-19 owner decision: from `auto_approvable` see R23.1.)
 
 ### Requirement 6: Four-eyes
 
@@ -419,3 +419,210 @@ Requirements with no AC of their own (15.1, 15.2, 15.7, 15.8, 16.4 to 16.8, 17.2
 - Added R22 (accessibility) for AC 8, and split the old R20 proof into testable parts.
 - Added the traceability of every requirement; criteria without an AC are named.
 - Open item: the BL-01 entry for the windowing deviation is not present in `.github/plan/BL-01-backlog.md` as of this review. This spec edit could not add it.
+
+
+## M2-19: record detail (UI) and the auto_approvable -> needs_review edge
+
+Written in Kiro (spec mode) from `.github/plan/M2-19-record-detail.md` and `docs/design/screens/record-detail.md`, 2026-12-02.
+
+Out of scope (ticket): changing how Proposals are built; editing the original lines; linking (M2-20). The screen spec's ambiguous-link panel, XML preview, "Approve this value" and the single-key shortcuts other than those in R28 are not required by the ticket and are not specified here.
+
+Owner decision (2026-12-02, issue #41, BL-01 7335850984), in scope: the Record state machine gains the edge `auto_approvable -> needs_review`. An `edit` on an `auto_approvable` record, by a Session_Actor or a Token_Actor holding `records:edit`, moves it to `needs_review`, with `human` or `external` provenance on the edited field, instead of answering 409 `illegal_transition`. Edits from `needs_review` are unchanged (session to `edited`, token stays `needs_review`). The never-invent rules and append-only Decisions are unchanged. This supersedes the earlier M2-17 decision (intro bullet, R2.4, R5.5 and R5.7 above).
+
+Decisions taken before this section (stated, not reopened):
+
+- The web app depends on neither `packages/core` nor zod, and no dependency is added. `GET /api/v1/workspaces/{id}/records/{recordId}` therefore gains an additive `context` object, computed on the server from the Element_Map and the pack.
+- Edit mode edits the whole Record as ONE `edit` Decision. `Ctrl+Enter` saves and `Esc` cancels. A decided Record needs Reopen before Edit.
+- The API does not expose actor names. The UI says "you", "a reviewer" or "an API token".
+- Previous and next (`[` and `]`) follow the Review_Grid filter, carried as search params.
+- An over-length value is saved whole with a `length.exceeded` finding.
+
+Glossary additions:
+
+- **Record_Detail**: the route `apps/web/src/routes/batches/$batchId/records/$recordId.tsx`, also usable as a side panel from the Review_Grid.
+- **Record_Context**: the `context` object of the record detail answer: `form`, `messageVersion` (or null), `pack` `{id, version}`, `charset` `{id, characters}` (or null), `adrLineOverflow` (boolean) and `elements` `[{element, max, maxOccurs}]` for the batch's message version in XSD order.
+- **Original_Lines**: the immutable original four lines of the Record shown in Record_Detail.
+- **Field_Row**: one row of Record_Detail for one element of the target form, with value, provenance kind and reason.
+- **Highlight_Function**: the pure function in `apps/web/src/lib/highlight.ts` that returns the range of the Original_Lines to highlight for a field.
+- **Edit_Mode**: the state of Record_Detail in which each Field_Row has an inline input.
+- **Live_Validation**: the length, character set and element availability checks that Edit_Mode runs while typing, from the Record_Context.
+- **Conflict_Panel**: the panel Record_Detail shows on a 409 with the user's version and the latest version.
+- **Record_Detail_E2E**: `apps/web/e2e/record-detail.spec.ts`.
+
+### Requirement 23: State-machine edge for edits of auto-approvable records
+
+**User Story:** As an AP clerk, I want to correct a record the system marked auto-approvable, so that my correction goes back through review instead of failing.
+
+#### Acceptance Criteria
+
+1. WHEN a Session_Actor requests the Action `edit` from the record status `auto_approvable`, THE Decide_Function SHALL return the record status `needs_review`.
+2. WHEN a Token_Actor holding `records:edit` requests the Action `edit` from the record status `auto_approvable`, THE Decide_Function SHALL return the record status `needs_review`.
+3. WHEN the Decide_Function returns ok for an `edit` from `auto_approvable`, THE Decide_Function SHALL give each changed or new value the provenance `human` (Session_Actor) or `external` (Token_Actor), as in R7.4.
+4. WHEN a Session_Actor requests the Action `edit` from the record status `needs_review`, THE Decide_Function SHALL return the record status `edited`, and WHEN a Token_Actor does so, THE Decide_Function SHALL return `needs_review`.
+5. THE RECORD_EDGES in `packages/core/src/state/record.ts` and the Record state machine in `docs/architecture.md` §2 SHALL both draw the edge `auto_approvable -> needs_review`.
+6. THE V1 property SHALL treat `auto_approvable -> needs_review` as a drawn transition, and no other new edge SHALL be reachable.
+7. WHEN the Review_Service stores an `edit` from `auto_approvable`, THE Review_Service SHALL append one Decision with the Action `edit`, keep earlier Decisions, and apply R8.1 unchanged.
+
+### Requirement 24: Record route, data and context
+
+**User Story:** As a reviewer, I want one screen per record with everything needed to judge it, so that I decide with full context.
+
+#### Acceptance Criteria
+
+1. THE Record_Detail SHALL be a route at `/batches/:batchId/records/:recordId` and SHALL be usable as a side panel from the Review_Grid.
+2. WHEN Record_Detail opens, THE Review_Api_Client SHALL read `GET /api/v1/workspaces/{id}/records/{recordId}` and render the Original_Lines, the latest Proposal, its findings and the Decision history from the answer.
+3. THE Review_Routes SHALL add the Record_Context to the record detail answer without removing or renaming an existing field.
+4. THE Review_Routes SHALL compute the Record_Context from the Element_Map of the batch's message version, the pack, the Pack_Charset and the Placement_Pack.
+5. WHERE the batch has no pain.001 message version, THE Review_Routes SHALL return `messageVersion` null and the elements allowed for the form.
+6. THE Record_Detail SHALL take element lengths, occurrences, the character set and availability only from the Record_Context, with no import of `packages/core` or zod.
+7. THE Record_Detail SHALL show one Field_Row for each element of the Record_Context in XSD order.
+8. THE Record_Detail SHALL show the Original_Lines as read-only text with `dir="auto"` and the length of each line.
+9. THE Record_Detail SHALL show the Decision history as a list, oldest first, with the action, the actor kind ("you", "a reviewer" or "an API token"), the time, the pack version and the proposal version.
+10. THE Record_Detail SHALL show the scope line "checked against `<pack>@<version>`" from the Record_Context, and the form.
+11. THE Record_Detail SHALL show each finding with its severity, rule id, the element it concerns and what would make it pass.
+
+### Requirement 25: Provenance and reason per field
+
+**User Story:** As a treasury analyst, I want every value to show where it came from, so that I can see why it is what it is.
+
+#### Acceptance Criteria
+
+1. THE Record_Detail SHALL show on each Field_Row with a value the value, the provenance kind and a reason sentence.
+2. WHEN the provenance kind is `span`, THE Record_Detail SHALL show the highlighted substring and the line and characters it came from.
+3. WHEN the provenance kind is `span` and the Proposal marks the span as labelled by the LLM, THE Record_Detail SHALL show "labelled by the LLM, located in your input".
+4. WHEN the provenance kind is `transform`, THE Record_Detail SHALL show the transform table entry and its version (for example "ISO 9 Cyrillic, v1").
+5. WHEN the provenance kind is `dataset`, THE Record_Detail SHALL show the dataset, the record key and the licence attribution (GeoNames, chromium-i18n or Japan Post).
+6. WHEN the provenance kind is `inferred`, THE Record_Detail SHALL show the rule that inferred the value.
+7. WHEN the provenance kind is `human` or `external`, THE Record_Detail SHALL show the actor kind and the time.
+8. WHEN a Field_Row has no value, THE Record_Detail SHALL show the status `empty` and the reason it was left empty, which for an element with no source in the input is "not found in the input; not guessed".
+9. WHEN a Field_Row has a Needs_Individual_Value, THE Record_Detail SHALL show the dashed chip and end its accessible name with "Needs individual approval".
+10. THE Record_Detail SHALL show a value whole, with no truncation.
+11. WHEN a Record has no Proposal fields, THE Record_Detail SHALL show every Field_Row as empty with the reason "Nothing in the input could be placed in this field" and an empty state with Edit as an action.
+
+### Requirement 26: Span highlight (D1)
+
+**User Story:** As a reviewer, I want the exact source text of a field highlighted, so that I can check the claim against the input.
+
+#### Acceptance Criteria
+
+1. WHEN a Field_Row with provenance `span` or `transform` is focused or hovered, THE Record_Detail SHALL highlight in the Original_Lines the range the Highlight_Function returns.
+2. WHEN a used span in the Original_Lines is focused, THE Record_Detail SHALL highlight its Field_Row and scroll it into view.
+3. FOR ALL generated Proposals, FOR ANY field with provenance `span` or `transform`, THE Highlight_Function SHALL return a range in the original lines equal to the field's source offsets, with the same line, start and end (D1).
+4. THE Highlight_Function SHALL be pure, with no DOM, network or clock access.
+5. THE D1 property SHALL use domain arbitraries with whitespace runs, tabs, non-breaking spaces and NFC and NFD forms of CJK, Devanagari, Arabic, Cyrillic and Latin text, and SHALL run at least 1,000 runs.
+6. IF a field has provenance `dataset`, `inferred`, `human`, `external` or no value, THEN THE Highlight_Function SHALL return no range, except a `dataset` value corroborated by an input span, for which it SHALL return that span.
+7. THE design.md SHALL record for D1 one deliberately wrong Highlight_Function that the property fails on, with the counterexample and seed.
+8. THE Record_Detail SHALL show the highlight as fill plus underline, never colour alone.
+
+### Requirement 27: Edit mode and live validation
+
+**User Story:** As an AP clerk, I want to fix flagged fields inline and see problems while typing, so that I correct a record in one save.
+
+#### Acceptance Criteria
+
+1. WHILE the record status is `approved`, `edited` or `unknown`, THE Record_Detail SHALL offer Reopen and SHALL NOT offer Edit until the Record is reopened.
+2. WHEN Edit is activated on a Record with the status `auto_approvable` or `needs_review`, THE Record_Detail SHALL enter Edit_Mode with one input per element of the Record_Context.
+3. WHERE the Record_Context has no element for a Field_Row (for example `Flr` in pain.001.001.03), THE Record_Detail SHALL show no input for it and, WHEN `adrLineOverflow` is true and the form is hybrid, SHALL route that value to an `AdrLine` input with a note.
+4. WHILE in Edit_Mode, THE Record_Detail SHALL run Live_Validation on each input: length against `max`, characters against the Record_Context charset, and availability of the element.
+5. IF a value exceeds the element's `max`, THEN THE Record_Detail SHALL show a `length.exceeded` finding with both numbers and SHALL keep the whole value in the input.
+6. IF a value has a character outside the charset, THEN THE Record_Detail SHALL show a `charset.outside` finding and SHALL keep the value as typed.
+7. WHEN Save is activated, THE Record_Detail SHALL send ONE `edit` Decision with the full Field_List and `proposalVersion` equal to the Record `version`.
+8. WHEN the edit answers 200, THE Record_Detail SHALL show the returned Proposal, and for an over-length value SHALL show the full value as returned by the API.
+9. THE Record_Detail SHALL never shorten, trim or replace a value in the UI.
+10. WHEN `u` marks the Record unknown, THE Record_Detail SHALL open a confirm dialog and, on confirm, send the Action `unknown`.
+11. WHEN Reopen is confirmed, THE Record_Detail SHALL send the Action `reopen` and show the status returned by the API.
+12. IF an edit save fails other than 409, THEN THE Record_Detail SHALL keep the typed values, show the problem detail and offer a retry with the same `Idempotency-Key`.
+13. IF a decision answers 403 `four_eyes`, THEN THE Record_Detail SHALL disable Approve with the reason, and keep Edit and Mark unknown available.
+
+### Requirement 28: Keyboard
+
+**User Story:** As an AP clerk, I want the whole screen to work by keyboard, so that I fix records without a mouse.
+
+#### Acceptance Criteria
+
+1. THE Record_Detail SHALL be reachable and operable with `Tab` and `Shift+Tab` through the header, original line spans, Field_Rows and actions.
+2. WHILE in Edit_Mode, WHEN `Esc` is pressed, THE Record_Detail SHALL leave Edit_Mode and discard the typed values.
+3. WHILE in Edit_Mode, WHEN `Ctrl+Enter` is pressed, THE Record_Detail SHALL save as in R27.7.
+4. WHEN `]` is pressed and no Text_Field or dialog has focus, THE Record_Detail SHALL open the next Record in the Review_Grid filter, and WHEN `[` is pressed, the previous one.
+5. THE Record_Detail SHALL read the Review_Grid filter from search params and SHALL apply it to previous and next.
+6. IF the key event target is a Text_Field or inside a dialog, THEN THE Record_Detail SHALL ignore every single-key shortcut.
+7. WHEN `u` is pressed and no Text_Field or dialog has focus, THE Record_Detail SHALL open the mark unknown dialog.
+8. WHEN Record_Detail closes, THE Record_Detail SHALL return focus to the Review_Grid row of that Record.
+9. WHEN a dialog opens, THE Record_Detail SHALL trap focus and return it to the trigger on close.
+
+### Requirement 29: States including 404 and 409
+
+**User Story:** As an AP clerk, I want every state designed, so that I know what to do next.
+
+#### Acceptance Criteria
+
+1. WHILE the record request is loading, THE Record_Detail SHALL render the header and Skeleton rows with the visible caption "Loading proposal and evidence".
+2. IF the record request fails, THEN THE Record_Detail SHALL render an error state with the problem title, detail, trace id and a retry action, and keep "Back to review".
+3. IF the record request answers 404, THEN THE Record_Detail SHALL render "This record is no longer available" with a link to the batches.
+4. IF a decision answers 409 `version_conflict` or `illegal_transition`, THEN THE Record_Detail SHALL show the Conflict_Panel with the user's version and the latest version, `currentVersion` and `currentStatus`.
+5. WHEN "Load the latest version" is activated in the Conflict_Panel, THE Record_Detail SHALL reread the record and replace the shown version.
+6. IF a decision answers 409 `batch_not_in_review`, THEN THE Record_Detail SHALL show an error message and disable the actions.
+7. WHEN a decision answers 200, THE Record_Detail SHALL show the new status and the new history row.
+8. WHEN the Record has no Proposal fields, THE Record_Detail SHALL render the empty state of R25.11.
+
+### Requirement 30: Copy, i18n and claims
+
+**User Story:** As a finance lead, I want the screen to state only what the pack's rules say, so that nobody reads a promise about the bank.
+
+#### Acceptance Criteria
+
+1. THE Record_Detail SHALL take every user-visible string from `apps/web/src/i18n/en.json`, synced from the Copy table of `docs/design/screens/record-detail.md` by `apps/web/scripts/sync-copy.mjs`.
+2. THE Record_Detail SHALL show no text that says the bank "will accept" or "will reject" a file or record.
+3. THE Record_Detail SHALL state findings as what the pack's rules say, in the form "checked against `<pack>@<version>`".
+4. THE Record_Detail SHALL show no confidence number or bank outcome.
+5. THE Record_Detail SHALL name an actor only as "you", "a reviewer" or "an API token".
+6. THE Record_Detail SHALL show element names in mono and untranslated.
+7. THE `no-literal-strings` test and `copy-sync.test.ts` SHALL pass for the route and component files.
+
+### Requirement 31: Accessibility, usage log and proof
+
+**User Story:** As a maintainer, I want the ticket's acceptance criteria proved on synthetic data, so that the screen is trustworthy.
+
+#### Acceptance Criteria
+
+1. THE Record_Detail SHALL show a table with a caption and `scope` headers, one row per element, with the reason as visible text.
+2. THE Record_Detail SHALL set `dir="auto"` on values and original lines, and `lang` where the script is known.
+3. THE Record_Detail_E2E SHALL run axe at 375, 768 and 1440 in light and dark in view, edit and error states, with zero WCAG 2.2 AA violations.
+4. THE Record_Detail_E2E SHALL use seeded synthetic records only: one Japanese, one Indian, one German and one with an empty mandatory element.
+5. THE Spec_Author SHALL log the Kiro session in `docs/kiro-usage.md`.
+6. THE Spec_Author SHALL record the record selectors and the seeded record keys for M2-26.
+7. WHEN the `ui-reviewer` agent reviews screenshots at 375, 768 and 1440 in light and dark for all states, THE `ui-reviewer` SHALL return PASS (AC 9).
+
+### M2-19 acceptance criteria (verbatim)
+
+Copied from `.github/plan/M2-19-record-detail.md`:
+
+1. D1 passes at ≥ 1,000 runs.
+2. On seeded synthetic records (one Japanese, one Indian, one German, one with an empty mandatory
+   element), Playwright asserts each field's provenance label, the highlighted span text, the dataset
+   citation and the "not guessed" reason for the empty field.
+3. Editing StrtNm to 71 characters shows `length.exceeded`, saves the full value (API response
+   checked) and never shortens it in the UI.
+4. On a pain.001.001.03 batch, the Flr input is absent or routed to AdrLine per the element map, as
+   the pack allows (Playwright).
+5. A 409 on save shows both versions and reload works.
+6. `[`/`]`, `Esc`, `Ctrl+Enter` work by keyboard alone; focus returns to the grid row on close.
+7. axe: zero WCAG 2.2 AA violations in view, edit and error states.
+8. No hard-coded user-facing string; no text says the bank "will accept" or "reject".
+9. `ui-reviewer` returns PASS on screenshots at 375/768/1440, light and dark, all states.
+
+### Traceability (M2-19)
+
+| AC | Requirements |
+|---|---|
+| 1 | 26.3, 26.5 |
+| 2 | 25.1 to 25.8, 31.4 |
+| 3 | 27.5, 27.7, 27.8, 27.9 |
+| 4 | 24.4, 27.3 |
+| 5 | 29.4, 29.5 |
+| 6 | 28.2 to 28.4, 28.8 |
+| 7 | 31.3 |
+| 8 | 30.1, 30.2, 30.7 |
+| 9 | 31.7 |
+
+Requirements with no AC of their own (R23, 24.1 to 24.3, 24.5 to 24.11, 26.6 to 26.8, 27.1, 27.10 to 27.13, 28.5 to 28.7, 28.9, 29.1 to 29.3, 29.6 to 29.8, 30.3 to 30.6, 31.1, 31.2, 31.5, 31.6) come from the ticket's scope items, the screen spec, or the owner decision.

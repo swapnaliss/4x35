@@ -10,7 +10,7 @@ This design describes `decide.ts` **as built**, not as re-specified: the ten dec
 
 1. **`decide(input): DecideResult`** and **`batchStatusAfter(batchStatus, allSettled)`** live in `packages/core/src/review/decide.ts`. Refusals: `version_conflict` (409, carries `currentVersion`), `illegal_transition` (409), `batch_not_in_review` (409), `four_eyes` (403), `token_cannot_approve` (403), `invalid_fields` (422). These are exactly `DECIDE_REFUSALS` in the code.
 2. **`proposalVersion` is `records.version`** (`records.version` is the optimistic-concurrency column, `packages/db/src/schema/batches.ts:91`).
-3. **Transitions only as drawn in architecture §2.** A session `edit` moves the record to `edited`. A token `edit` stores the value through `tokenFieldWrite` (`external` provenance) and leaves the record's status at `recordStatusAfterWrite`'s result, which is always `needs_review` for a token write (never auto-approvable, per P-TOK-3). A token `edit` from `auto_approvable` is refused `illegal_transition`, because architecture §2 draws no edge from `auto_approvable` to `needs_review`.
+3. **Transitions only as drawn in architecture §2.** A session `edit` moves the record to `edited`. A token `edit` stores the value through `tokenFieldWrite` (`external` provenance) and leaves the record's status at `recordStatusAfterWrite`'s result, which is always `needs_review` for a token write (never auto-approvable, per P-TOK-3). ~~A token `edit` from `auto_approvable` is refused `illegal_transition`, because architecture §2 draws no edge from `auto_approvable` to `needs_review`.~~ Superseded by the M2-19 owner decision: an `edit` from `auto_approvable` (session or token) moves the record to `needs_review` over the new edge `auto_approvable -> needs_review`.
 4. **Edit sends the full field list.** Unchanged values (same value as the current Proposal, by `(element, index)` key) keep their stored provenance; changed or new values get `human{actorId}` (session) or `external{tokenId}` (token), and no other kind. Values are never trimmed or truncated. An over-length value produces `length.exceeded` (from `buildProposal`, R6/ADR 0008). A value with a character outside the pack's charset produces `charset.outside`. A changed value whose element the batch's message version lacks is placed in the next `AdrLine` when the form is hybrid, the pack's `PlacementPack` allows `adrLineOverflow` for that version, and `place()` fits it there (ADR 0009); otherwise the value stays put and the Proposal carries `element.unavailable_in_version`. Prior findings aimed at an edited or removed field are dropped; others carry over (the `length.exceeded` finding is always dropped and redone, since `buildProposal` recomputes it from scratch).
 5. **Four-eyes**: the batch's uploader (`batches.created_by`) can never approve, in a single decision or in bulk, while `workspaces.settings.fourEyes` is on. A token actor can never approve regardless of four-eyes (`token_cannot_approve` always wins for `approve`).
 6. **Settled statuses** are `approved`, `edited`, `unknown`, `already_valid` (`SETTLED_RECORD_STATES`). A decision is accepted only while the batch is `ready_for_review` or `reviewed` (`REVIEWABLE_BATCH_STATES`). Each accepted decision is written in one transaction: the Decision row, `records.version + 1` by compare-and-set, the audit event, and — in the same transaction — the batch's move via `batch.reviewed` / `batch.reopened`.
@@ -22,12 +22,12 @@ This design describes `decide.ts` **as built**, not as re-specified: the ten dec
 ## Discrepancies between requirements.md and the code (code wins)
 
 - **R7.3 names `targetStatus` as "the new Record status"**, and `requirements.md`'s Decide_Result glossary entry describes an ok result generically. The code's `targetStatus()` returns `undefined` (not a refusal value) when a move is not drawn, and `decide()` converts that into the `illegal_transition` refusal itself; `targetStatus` is a pure helper, not part of `DecideResult`. Design below documents `targetStatus` as an internal helper, not a wire-level concept.
-- **R5.5** ("a Token_Actor requests `edit` from `auto_approvable`... Refusal `illegal_transition`") matches the code (`targetStatus` returns `undefined` for `("auto_approvable", "edit", "token")` because `canTransitionRecord("auto_approvable", "needs_review")` is not drawn). This is confirmed, not a discrepancy, but it is the gap BL-01 tracks (see below) because the *product* intent for a token edit from `auto_approvable` was never decided by an owner — the code's refusal is a safe default, not a reviewed design choice.
+- **R5.5** ("a Token_Actor requests `edit` from `auto_approvable`... Refusal `illegal_transition`") matches the code (`targetStatus` returns `undefined` for `("auto_approvable", "edit", "token")` because `canTransitionRecord("auto_approvable", "needs_review")` is not drawn). This was confirmed at M2-17 and is superseded by the M2-19 owner decision (edge `auto_approvable -> needs_review` drawn; `targetStatus` now returns `needs_review` for that case).
 - **Order of refusal checks**: `requirements.md` R2 lists `version_conflict` (R2.2) before `batch_not_in_review` (R2.3), but the code checks `batch_not_in_review` first, then `token_cannot_approve`/`four_eyes` for `approve`, then `version_conflict`, then `illegal_transition`. This changes which refusal wins when more than one applies to the same request (e.g., a stale `approve` by the uploader under four-eyes returns `four_eyes`, not `version_conflict`). The design and the property tests follow the code's order; `requirements.md` is not amended by this ticket (never-invent: the code is the already-reviewed implementation, not a requirement to re-derive).
 
 ### BL-01 log entry
 
-The gap "a token `edit` from `auto_approvable` has no drawn edge to `needs_review`" is logged to BL-01 for an owner call: should such an edit be allowed (new edge `auto_approvable → needs_review`) or should the client be told to route it as `reopen` then `edit`? Until decided, the code refuses it as `illegal_transition` (409), which is safe (no data is lost; the caller can reopen first) but may surprise an MCP or Crew client. No code change accompanies this ticket's design.
+The gap "a token `edit` from `auto_approvable` has no drawn edge to `needs_review`" was logged to BL-01 for an owner call. Superseded by the M2-19 owner decision (issue #41): the edge is drawn and such an edit is allowed, so no client needs to reopen first. The M2-17 text that refused it as `illegal_transition` no longer applies.
 
 ## Architecture
 
@@ -49,6 +49,7 @@ Record states (architecture §2):
 ```
 pending → proposed → auto_approvable | needs_review | already_valid
 auto_approvable | needs_review → approved | edited | unknown
+auto_approvable → needs_review                (an edit; M2-19 owner decision)
 approved | edited | unknown → needs_review   (reopen)
 ```
 
@@ -200,8 +201,8 @@ Acceptance Criteria Testing Prework:
   Thoughts: this is V4's core: for all edits (session or token), every changed/new field's provenance kind matches the actor kind exactly, and values are never shortened. The resulting status side (5.3/5.4 token → needs_review, 5.7 session → edited) is part of V1 (reachable-transitions) since it's just which edge was taken.
   Testable: yes - property (V4 for provenance; V1 for the resulting status)
 
-5.5 token edit from auto_approvable → illegal_transition.
-  Thoughts: one concrete edge case of V1 (an undrawn move). Exercised as a V1 generated case (the generator can reach this combination) and also as a named unit test since it is the BL-01 gap.
+5.5 ~~token edit from auto_approvable → illegal_transition.~~ Superseded by the M2-19 owner decision: token edit from auto_approvable → needs_review (R23.2).
+  Thoughts: (superseded by the M2-19 owner decision: the move is now drawn, so this is no longer an undrawn move; it is a named example of the new edge.) Formerly: one concrete edge case of V1 (an undrawn move). Exercised as a V1 generated case (the generator can reach this combination) and also as a named unit test since it is the BL-01 gap.
   Testable: yes - edge-case (covered by V1's generator; also a named example test)
 
 6.1, 6.3 four-eyes blocks uploader approve; never ok for uploader approve under four-eyes.
@@ -253,7 +254,7 @@ Acceptance Criteria Testing Prework:
 
 ### Property 1: V1 Record state reached only through a drawn edge
 
-FOR ALL `DecideInput` values generated across record status, batch status, action, actor kind, four-eyes, proposal/version agreement and edit field lists, THE Decide_Function SHALL satisfy: whenever `decide(input).ok` is `true`, the pair `(input.record.status, result.status)` is either `input.record.status === result.status` is impossible to assert in general (every ok move changes status) — precisely, `(from, to) = (input.record.status, result.status)` is a member of `RECORD_EDGES` for the *effective* action (treating a token `edit` as targeting `needs_review`), and whenever `decide(input).ok` is `false` with `reason: "illegal_transition"`, no edge for `(input.record.status, action, actor.kind)` exists in `RECORD_EDGES`.
+FOR ALL `DecideInput` values generated across record status, batch status, action, actor kind, four-eyes, proposal/version agreement and edit field lists, THE Decide_Function SHALL satisfy: whenever `decide(input).ok` is `true`, the pair `(input.record.status, result.status)` is either `input.record.status === result.status` is impossible to assert in general (every ok move changes status) — precisely, `(from, to) = (input.record.status, result.status)` is a member of `RECORD_EDGES` for the *effective* action (treating a token `edit` as targeting `needs_review`, and a session `edit` from `auto_approvable` as targeting `needs_review` too, per the M2-19 owner decision), and whenever `decide(input).ok` is `false` with `reason: "illegal_transition"`, no edge for `(input.record.status, action, actor.kind)` exists in `RECORD_EDGES`.
 
 **Validates: Requirements 2.4, 2.5, 2.6, 3.1, 5.3, 5.4, 5.5, 5.7**
 
@@ -305,7 +306,7 @@ The exact counterexample values and the seed fast-check reports are captured in 
 ## Testing Strategy
 
 ### Unit tests (`packages/core/test/decide.test.ts`, extends existing core test conventions)
-- `targetStatus` table: every `(from, action, actorKind)` combination named in R2.4–R2.6, R5.3–R5.5, R5.7, including the BL-01 gap case (`auto_approvable`, `edit`, `token`) → `undefined`.
+- `targetStatus` table: every `(from, action, actorKind)` combination named in R2.4–R2.6, R5.3–R5.5, R5.7, including the BL-01 gap case (`auto_approvable`, `edit`, `token`) → ~~`undefined`~~ `needs_review` (superseded by the M2-19 owner decision).
 - `batchStatusAfter` table: the four `(current, allSettled)` cases (R2.8).
 - `bulkApproveVerdict` table: `ok`, `conflict` (version mismatch), `forbidden` (token actor; uploader under four-eyes; `record === undefined`), `not_auto_approvable` (any other status).
 - Findings carry-over (R7.10): an edit that changes one field keeps a prior finding targeting a different, unchanged field, and drops a prior finding targeting the changed field.
@@ -370,3 +371,87 @@ Reviewed and revised by Kiro (spec mode), 2026-12-02.
 - **No properties.** M2-18 is UI. Its acceptance criteria are Playwright examples (`review-grid.spec.ts`), so no fast-check property is added. Bulk chunking (R18.5) and the filter split (R15.4) are pure helpers in `model.ts` and keep example unit tests.
 - **Deviation record.** The dependency-free Windowing_Hook replaces `@tanstack/react-virtual`. The BL-01 entry for the manager is not yet in `.github/plan/BL-01-backlog.md` (task 15.2).
 - **Four-eyes.** The grid learns it only from the first 403 `four_eyes` answer (R17.8).
+
+
+## M2-19 design: record detail
+
+Covers R23 to R31. Screen spec: `docs/design/screens/record-detail.md`. Ticket: `.github/plan/M2-19-record-detail.md`.
+
+### State-machine edge (R23)
+
+The edge `auto_approvable -> needs_review` is drawn in `RECORD_EDGES` (`packages/core/src/state/record.ts`) and in `docs/architecture.md` §2. `targetStatus` rows that change:
+
+| from | action | actor | before | now |
+|---|---|---|---|---|
+| `auto_approvable` | `edit` | session | `edited` | `needs_review`, provenance `human` |
+| `auto_approvable` | `edit` | token (`records:edit`) | `undefined` (`illegal_transition`) | `needs_review`, provenance `external` |
+| `needs_review` | `edit` | session | `edited` | `edited` (unchanged) |
+| `needs_review` | `edit` | token | `needs_review` | `needs_review` (unchanged) |
+
+Never-invent and append-only Decisions are unchanged: values are stored whole with `human` or `external` provenance, the edit appends one Decision, earlier Decisions stay, and R8.1 applies as before. V1 treats the new edge as drawn; no other new edge is reachable. The V1 and `targetStatus` tests gain these rows (no new property).
+
+### Record_Context contract (R24)
+
+`GET /api/v1/workspaces/{id}/records/{recordId}` keeps every existing field and adds:
+
+```ts
+context: {
+  form: "structured" | "hybrid";
+  messageVersion: string | null;            // null when the batch has no pain.001 version
+  pack: { id: string; version: string };
+  charset: { id: string; characters: string } | null;
+  adrLineOverflow: boolean;
+  elements: { element: string; max: number; maxOccurs: number }[];  // XSD order
+}
+```
+
+The route computes it from core `ELEMENT_MAP` for the batch's message version (all elements allowed for the form when `messageVersion` is null), the pack, its charset and the Placement_Pack. The web app imports neither `packages/core` nor zod, and no dependency is added; Live_Validation reads only this object. The OpenAPI schema and the route's response type gain the field as optional-additive.
+
+### Highlight function and D1 (R26)
+
+`apps/web/src/lib/highlight.ts` exports a pure `highlightRange(field, originalLines): { line, start, end } | null` (no DOM, network or clock). For `span` and `transform` fields it returns the field's source offsets as given; a `dataset` field returns its corroborating input span if the proposal carries one; every other kind, or no value, returns `null`. Offsets are code-unit offsets in the NFC original line.
+
+**Property D1** (ticket ID kept): FOR ALL generated proposals and FOR ANY field with provenance `span` or `transform`, THE Highlight_Function SHALL return a range in the original lines equal to the field's source offsets (same line, start, end), and `originalLines[line].slice(start, end)` SHALL equal the span text.
+
+**Validates: R26.3, R26.5, R26.6**
+
+- Test: ONE fast-check test in `apps/web/src/lib/highlight.property.test.ts`, name containing `D1`, `numRuns: 1000` (ticket minimum).
+- Arbitraries: domain arbitraries per the specs steering, not bare `fc.string()`. Address lines with whitespace runs (3 or more), tabs and non-breaking spaces; letters from CJK, Devanagari, Arabic, Cyrillic and Latin with diacritics; NFC and NFD forms; line lengths around 15/16/17, 34/35/36 and 69/70/71. The proposal's span offsets are drawn from positions in the generated lines; transform fields draw the source span of their input.
+- Planted bug: a Highlight_Function that returns offsets from the whitespace-collapsed or NFC-normalised copy of the line instead of the original. It must fail D1 on a line with a whitespace run or an NFD letter. Counterexample: `<fill in when the task runs>`; seed: `<fill in when the task runs>`. The real code is restored afterwards (R26.7).
+
+### Components (`apps/web/src/components/record/`)
+
+Route `apps/web/src/routes/batches/$batchId/records/$recordId.tsx` owns data (`useQuery` on the record, `useMutation` for decisions), the single `onKeyDown` (ignores Text_Field and dialog targets, R28.6), search params and states. Components:
+
+- `RecordHeader.tsx`: status, scope line "checked against `<pack>@<version>`", form, previous/next, actions.
+- `OriginalLines.tsx`: read-only lines, `dir="auto"`, length per line, highlight from `highlightRange`, focusable spans.
+- `FieldTable.tsx` / `FieldRow.tsx`: captioned table, one row per context element, value, provenance, reason, inline input in edit mode.
+- `ProvenanceDetail.tsx`: per-kind detail (span, LLM label, transform and version, dataset and licence, inferred rule, actor and time, empty reason).
+- `FindingsList.tsx`, `HistoryList.tsx` (oldest first; actor "you", "a reviewer" or "an API token"), `ConflictPanel.tsx`, `UnknownDialog.tsx`, `ReopenDialog.tsx`, `RecordStates.tsx` (loading, error, 404, empty).
+- `model.ts`: pure helpers (live validation from the context, actor label, previous/next from filter), example unit tests.
+
+### Behaviour
+
+- **Edit mode** is ONE `edit` Decision: all inputs, full Field_List, `proposalVersion` = record `version`. `Ctrl+Enter` saves, `Esc` discards. On a decided record (`approved`, `edited`, `unknown`) Reopen is offered first and Edit is not.
+- **Live validation** from the context: length against `max`, characters against `charset.characters`, element availability. Over-length values stay whole in the input and show `length.exceeded` with both numbers; the save sends them whole and the API stores them with that finding. The UI never trims or replaces a value. No input for an element missing from the context; with `adrLineOverflow` and form hybrid the value routes to an `AdrLine` input with a note.
+- **Actors** appear only as "you", "a reviewer" or "an API token".
+- **Previous/next** (`]`, `[`) follow the Review_Grid filter, carried as search params; closing returns focus to the grid row.
+- **Errors**: 409 shows the Conflict_Panel with both versions and "Load the latest version"; other save failures keep typed values and retry with the same `Idempotency-Key`; 403 `four_eyes` disables Approve only.
+
+### E2E plan (`apps/web/e2e/record-detail.spec.ts`, seeded synthetic records: Japanese, Indian, German, one with an empty mandatory element)
+
+| AC | Test |
+|---|---|
+| AC1 | `npx vitest run apps/web/src/lib/highlight.property.test.ts` (D1, 1,000 runs) |
+| AC2 | Open each seeded record; assert provenance label per row, highlighted span text on focus, dataset citation, and "not found in the input; not guessed" on the empty field |
+| AC3 | Edit `StrtNm` to 71 characters; assert `length.exceeded`, the save request body and API response carry all 71, and the input and row still show 71 |
+| AC4 | On a pain.001.001.03 batch, `Flr` has no input, or routes to `AdrLine` when `adrLineOverflow` and hybrid |
+| AC5 | Two contexts: save with a stale version; Conflict_Panel shows both versions; "Load the latest version" rereads |
+| AC6 | Keyboard only: `[`/`]` move, `Esc` cancels, `Ctrl+Enter` saves, focus returns to the grid row on close |
+| AC7 | axe at 375/768/1440, light and dark, in view, edit and error states: zero WCAG 2.2 AA violations |
+| AC8 | `no-literal-strings` and `copy-sync.test.ts`; `! grep -rniE "will (accept\|reject)" apps/web/src` |
+| AC9 | Screenshots at 375/768/1440, light and dark, all states, for `ui-reviewer` (PASS) |
+
+### Testing strategy
+
+One property (D1), one fast-check test. Everything else is example-based: `model.ts` unit tests, the extended `decide` and `targetStatus` tests, a server integration test for `context`, and the e2e above. The UI itself is not property-tested.
