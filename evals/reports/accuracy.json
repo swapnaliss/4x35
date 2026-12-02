@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "commit": "dfc68e4bb386bfeaadc61eca2b88c58caae21b7b",
-  "commitDate": "2026-12-01",
+  "commit": "d1156757ceeae349323701f536bd51225a1c430e",
+  "commitDate": "2026-12-02",
   "checkedAgainst": [
     "core-minimal@0.1.0"
   ],
