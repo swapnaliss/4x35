@@ -9,9 +9,15 @@
 #                  SEED_ARGS=--from-fixtures loads the committed extracts, --fresh re-downloads
 #   make psql      psql inside the container
 #   make logs      the last Postgres log lines
+#   make project   the compose project name this checkout and PORT_OFFSET address
 #
 # PORT_OFFSET (default 0) moves the host port to 5432 + PORT_OFFSET, so parallel worktrees never
 # collide. No target prints an environment value: DATABASE_URL is exported, never echoed.
+#
+# The compose project is the checkout directory's name at offset 0 (compose's own default, so the
+# main checkout stays `4x35`) and `<dir>-<offset>` otherwise: `make down PORT_OFFSET=<n>` acts on
+# the stack started with that same offset from this directory, never on another one
+# (BL-01 7302784709). `make project` prints the name.
 
 SHELL := /bin/bash
 .DEFAULT_GOAL := up
@@ -23,6 +29,16 @@ endif
 PG_PORT := $(shell echo $$((5432 + $(PORT_OFFSET))))
 export PG_PORT
 
+# Normalised as compose normalises a directory name: lower case, only [a-z0-9_-]. Set here, not
+# taken from the environment, so an exported COMPOSE_PROJECT_NAME cannot point at another stack.
+CHECKOUT_NAME := $(shell basename "$(CURDIR)" | tr 'A-Z' 'a-z' | tr -cd 'a-z0-9_-')
+ifeq ($(PORT_OFFSET),0)
+COMPOSE_PROJECT_NAME := $(CHECKOUT_NAME)
+else
+COMPOSE_PROJECT_NAME := $(CHECKOUT_NAME)-$(PORT_OFFSET)
+endif
+export COMPOSE_PROJECT_NAME
+
 # A local DATABASE_URL only when none is set (local-only default credentials, see docker-compose.yml).
 ifeq ($(strip $(DATABASE_URL)),)
 DATABASE_URL := postgres://postgres:postgres@127.0.0.1:$(PG_PORT)/postgres
@@ -31,7 +47,7 @@ export DATABASE_URL
 
 COMPOSE := docker compose
 
-.PHONY: up down reset migrate seed seed-datasets psql logs db-guard
+.PHONY: up down reset migrate seed seed-datasets psql logs db-guard project
 
 # migrate and seed write to DATABASE_URL: refuse a non-local one (an exported Render URL) unless
 # ALLOW_REMOTE_DATABASE=1. The value is matched in the shell and never printed (BL-01 7130276627).
@@ -70,3 +86,6 @@ psql:
 
 logs:
 	$(COMPOSE) logs --tail=200 postgres
+
+project:
+	@echo "$(COMPOSE_PROJECT_NAME)"

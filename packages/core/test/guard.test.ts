@@ -127,6 +127,43 @@ describe("guard: format sniffed from content, matched to the declared kind (AC 1
     });
   });
 
+  // BL-01 7303302592: a PDF named `invoice.pdf` (no `kind`, so declared CSV) was accepted.
+  it("rejects non-text binary content declared as CSV (PDF, images, archives, control bytes)", () => {
+    const bin = (...b: number[]) => new Uint8Array(b);
+    const refused: Record<string, Uint8Array> = {
+      // A PDF with no compressed stream is plain ASCII: only its signature tells it from text.
+      pdf: enc.encode("%PDF-1.7\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n%%EOF\n"),
+      postscript: enc.encode("%!PS-Adobe-3.0\n/Times findfont\nshowpage\n"),
+      png: bin(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x41),
+      jpeg: bin(0xff, 0xd8, 0xff, 0xe0, 0x41),
+      gif: enc.encode("GIF89a,b\n"),
+      gzip: bin(0x1f, 0x8b, 0x08, 0x41),
+      sevenZip: bin(0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c, 0x41),
+      rar: bin(0x52, 0x61, 0x72, 0x21, 0x1a, 0x07, 0x41),
+      ole2: bin(0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0x41),
+      controlByte: enc.encode("a,b\n1,\u0002\n"),
+      escape: enc.encode("a,b\n\u001b[31m,2\n"),
+    };
+    for (const [name, bytes] of Object.entries(refused)) {
+      expect(sniffKind(bytes), name).toBeUndefined();
+      expect(guardUpload(bytes, kindFromFileName(`x.${name}`) ?? "csv"), name).toEqual({
+        ok: false,
+        code: "upload.unknown_format",
+      });
+    }
+  });
+
+  it("still accepts text CSVs with TAB, CR LF, VT and FF, and single-byte non-ASCII text", () => {
+    for (const bytes of [
+      enc.encode("a\tb\r\n1\t2\r\n"),
+      enc.encode("a,b\n1,2\u000b\u000c\n"),
+      new Uint8Array([0x61, 0x2c, 0xe4, 0x0a, 0x80, 0x2c, 0x62, 0x0a]), // Windows-1252
+      new Uint8Array([0x61, 0x2c, 0x93, 0x8c, 0x8b, 0x9e, 0x0a]), // Shift_JIS
+    ]) {
+      expect(guardUpload(bytes, "csv")).toEqual({ ok: true, kind: "csv" });
+    }
+  });
+
   it("accepts a UTF-16 CSV with its BOM (NUL bytes are its code units)", () => {
     const utf16 = new Uint8Array([0xff, 0xfe, ...Buffer.from("a,b\n1,2\n", "utf16le")]);
     expect(guardUpload(utf16, "csv")).toEqual({ ok: true, kind: "csv" });

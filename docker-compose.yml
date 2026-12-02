@@ -1,7 +1,8 @@
 # Local stack (ADR 0016, engineering standards §3.12). Run it through the Makefile: `make up`.
 #
-# Parallel worktrees: compose names the project after this directory (each worktree has its own),
-# so containers and the volume never collide; the Makefile sets PG_PORT = 5432 + PORT_OFFSET.
+# Parallel worktrees: the Makefile names the project after this directory plus PORT_OFFSET
+# (`<dir>` at offset 0, `<dir>-<offset>` otherwise), so containers and the volume never collide and
+# one offset never stops another's stack; it sets PG_PORT = 5432 + PORT_OFFSET.
 # The credentials below are local-only defaults, bound to 127.0.0.1; no real credential lives here.
 services:
   postgres:

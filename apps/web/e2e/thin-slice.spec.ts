@@ -63,7 +63,10 @@ test("thin slice: sign in → upload → ready → health report → export, bot
   const rows = page.getByTestId("country-row");
   await expect(rows).toHaveCount(13); // 12 proposed countries + "No country proposed"
   await expect(rows.last()).toContainText("No country proposed");
-  await expect(rows.filter({ hasText: "(DE)" })).toContainText("3");
+  // Germany: 4 records (measured 2026-12-01, BL-01 7309447504). m1-slice-50.csv has 3 rows with
+  // `de` in its country column; since M2-10 the structuring step also infers a country from the
+  // address, which makes a fourth row German. The records cell is checked exactly.
+  await expect(rows.filter({ hasText: "(DE)" }).getByRole("cell").nth(1)).toHaveText("4");
 
   // Export: create both artefacts, download each, compare hashes.
   await page.getByRole("button", { name: "Create export files" }).click();
