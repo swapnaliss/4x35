@@ -43,6 +43,7 @@ import {
   sessionFor,
   testApp,
 } from "../identity-support.js";
+import { logsContain } from "../log-content.js";
 
 interface Fixture {
   case: string;
@@ -261,9 +262,12 @@ describe.skipIf(!hasDatabase)(
       const out = logLines.join("");
       expect(logLines.filter((l) => l.includes('"llm"')).length).toBeGreaterThanOrEqual(firstCalls);
       expect(out).toContain('"correlationId":"llm-structuring-test"');
+      // Content fields only: the timestamp, ids, durations and counts are skipped (BL-01 7334212311).
       for (const f of RECORDED) {
-        for (const line of f.input.lines) expect(out, `${f.case}: ${line}`).not.toContain(line);
-        if (f.input.name) expect(out).not.toContain(f.input.name);
+        for (const line of f.input.lines) {
+          expect(logsContain(logLines, line), `${f.case}: ${line}`).toBe(false);
+        }
+        if (f.input.name) expect(logsContain(logLines, f.input.name)).toBe(false);
       }
       console.log(
         `llm-structuring: ${firstCalls} calls, ${llmFields} LLM fields, ${logLines.length} log lines`,
