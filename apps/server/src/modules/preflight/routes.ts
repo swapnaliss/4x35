@@ -140,6 +140,7 @@ const ResultsSchema = z
       z.object({
         role: z.string(),
         name: z.string().nullable(),
+        country: z.string().nullable(),
         beforeXml: z.string(),
         afterXml: z.string().nullable(),
       }),

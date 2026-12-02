@@ -209,6 +209,143 @@ export interface IssuedApiToken extends ApiToken {
   token: string;
 }
 
+/** M2-21: pre-flight (`…/batches/{batchId}/preflight-runs`, `…/preflight-runs/{runId}`). */
+export type PreflightStatus = "red" | "amber" | "green";
+export interface PreflightCounts {
+  red: number;
+  amber: number;
+  green: number;
+}
+export interface PreflightPackRef {
+  id: string;
+  version: string;
+  ref: string;
+}
+export interface PreflightPack extends PreflightPackRef {
+  title: string;
+  effectiveFrom: string | null;
+  sources: { title: string; url: string; retrieved: string }[];
+}
+export interface PreflightJob {
+  id: string;
+  pack: PreflightPackRef;
+  status: "queued" | "done" | "failed";
+  transactions: number;
+  transactionsDone: number;
+  chunks: number;
+  chunksDone: number;
+  runId: string | null;
+  failureReason: string | null;
+  createdAt: string;
+  finishedAt: string | null;
+}
+export interface PreflightSummary {
+  jobId: string;
+  pack: string;
+  messageVersion: string;
+  signed: boolean;
+  afterBuilt: boolean;
+  transactions: number;
+  before: PreflightCounts;
+  after: PreflightCounts;
+  fixed: number;
+  remaining: number;
+  appliedParties: number;
+  links: {
+    runId: string | null;
+    masterBatchId: string | null;
+    matched: number;
+    ambiguous: number;
+    none: number;
+    open: number;
+  };
+  xsd: { checked: boolean; valid: boolean | null; findings: number };
+  requestedBy: string | null;
+  startedAt: string;
+}
+export interface PreflightRunSummary {
+  id: string;
+  pack: PreflightPackRef;
+  at: string;
+  summary: PreflightSummary;
+}
+export interface PreflightOverview {
+  batch: {
+    id: string;
+    fileName: string | null;
+    format: string;
+    status: string;
+    messageVersion: string | null;
+    signed: boolean;
+    transactions: number;
+    parties: number;
+    packRef: string;
+  };
+  packs: PreflightPack[];
+  job: PreflightJob | null;
+  runs: PreflightRunSummary[];
+}
+export interface PreflightFinding {
+  partyId: string;
+  role: string;
+  ruleId: string;
+  check: string | null;
+  severity: "reject" | "strip" | "warn";
+  messageKey: string;
+  params: Record<string, string | number>;
+  element: string | null;
+  source: "rule" | "placement";
+}
+export type PreflightLinkState =
+  | "applied"
+  | "not_approved"
+  | "not_applied"
+  | "ambiguous"
+  | "none"
+  | "kept_original"
+  | "unlinked";
+export interface PreflightTransaction {
+  txId: string;
+  pmtInfIndex: number;
+  txIndex: number;
+  endToEndId: string | null;
+  amount: string | null;
+  currency: string | null;
+  before: PreflightFinding[];
+  after: PreflightFinding[];
+  beforeStatus: PreflightStatus;
+  status: PreflightStatus;
+  parties: {
+    partyId: string;
+    role: string;
+    link: PreflightLinkState;
+    masterRecordId: string | null;
+    notAppliedReason: string | null;
+    placed: { element: string; value: string }[] | null;
+  }[];
+}
+export interface PreflightRun extends PreflightRunSummary {
+  batchId: string;
+  results: {
+    transactions: PreflightTransaction[];
+    parties: Record<
+      string,
+      {
+        role: string;
+        name: string | null;
+        country: string | null;
+        beforeXml: string;
+        afterXml: string | null;
+      }
+    >;
+    xsd: {
+      checked: boolean;
+      valid: boolean | null;
+      findings: { code: string; severity: "reject" | "warn"; detail: string | null; partyId: string | null }[];
+    };
+  };
+}
+
 /** M2-20: a payment file's link run against a master list (`…/batches/{batchId}/links`). */
 export type LinkStatus = "matched" | "ambiguous" | "none";
 export interface LinkRun {
@@ -464,6 +601,18 @@ export const api = {
     });
     return (await res.json()) as { link: { id: string; masterRecordId: string | null } };
   },
+  // M2-21: pre-flight.
+  preflightOverview: (workspaceId: string, batchId: string) =>
+    getJson<PreflightOverview>(
+      `/api/v1/workspaces/${workspaceId}/batches/${batchId}/preflight-runs`,
+    ),
+  preflightRun: (workspaceId: string, runId: string) =>
+    getJson<{ run: PreflightRun }>(`/api/v1/workspaces/${workspaceId}/preflight-runs/${runId}`),
+  startPreflight: (workspaceId: string, batchId: string, pack: { id: string; version: string }) =>
+    sendJson<{ job: PreflightJob }>(
+      `/api/v1/workspaces/${workspaceId}/batches/${batchId}/preflight`,
+      { packId: pack.id, packVersion: pack.version },
+    ),
   batches: (workspaceId: string) =>
     getJson<{ batches: Batch[] }>(`/api/v1/workspaces/${workspaceId}/batches`),
   upload: async (

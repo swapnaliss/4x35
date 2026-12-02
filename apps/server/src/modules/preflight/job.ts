@@ -59,6 +59,8 @@ export interface RunFinding {
 export interface RunParty {
   readonly role: string;
   readonly name: string | null;
+  /** The country the run checked: the applied address's Ctry, else the file's (two capitals). */
+  readonly country: string | null;
   readonly beforeXml: string;
   /** The rendered "after" `PstlAdr`; null when the party was not applied. */
   readonly afterXml: string | null;
@@ -141,7 +143,9 @@ async function afterFile(
         });
       }
     }
-    parties[id] = { role: fp.partyRole, name: fp.name, beforeXml, afterXml };
+    const appliedCtry = afterXml === null ? undefined : placed?.find((e) => e.element === "Ctry");
+    const country = appliedCtry?.value ?? fp.countryHint;
+    parties[id] = { role: fp.partyRole, name: fp.name, country, beforeXml, afterXml };
   }
   // pain.001.001.12 is read-only (R1): "after" is computed, no file is built; the original is checked.
   const file = writable ? splice(bytes, edits) : bytes;
