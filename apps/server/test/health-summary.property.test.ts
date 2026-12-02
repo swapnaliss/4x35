@@ -11,12 +11,12 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { HealthFinding } from "../src/packs/batch-pack.js";
 import {
-  type Counts,
   type HealthRow,
   type HealthSummary,
   REVIEW_BUCKETS,
   summariseHealth,
 } from "../src/report/health-summary.js";
+import { h1Violations } from "./health-support.js";
 
 const NUM_RUNS = Math.max(500, Number(process.env.FC_NUM_RUNS ?? 0) || 0);
 
@@ -38,34 +38,11 @@ const row: fc.Arbitrary<HealthRow> = fc.record({
 
 const batch = fc.array(row, { maxLength: 300 });
 
-/** The H1 violations of a summary for `rows`; empty when H1 holds. */
-export function h1Violations(rows: readonly unknown[], s: HealthSummary): string[] {
-  const out: string[] = [];
-  const t = s.totals;
-  if (t.records !== rows.length) out.push(`records ${t.records} != ${rows.length}`);
-  const sum = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);
-  for (const g of ["before", "after", "review"] as const) {
-    if (sum(t[g]) !== t.records) out.push(`${g} sums to ${sum(t[g])}, not ${t.records}`);
-  }
-  const over = (pick: (c: Counts) => number) => s.byCountry.reduce((a, c) => a + pick(c), 0);
-  if (over((c) => c.records) !== t.records) out.push("records != sum over countries");
-  for (const k of ["pass", "fail"] as const) {
-    if (over((c) => c.before[k]) !== t.before[k]) out.push(`before.${k} != sum over countries`);
-  }
-  for (const k of ["pass", "fail", "pending"] as const) {
-    if (over((c) => c.after[k]) !== t.after[k]) out.push(`after.${k} != sum over countries`);
-  }
-  for (const k of REVIEW_BUCKETS) {
-    if (over((c) => c.review[k]) !== t.review[k]) out.push(`review.${k} != sum over countries`);
-  }
-  return out;
-}
-
 describe("health summary (M2-16)", () => {
   it(`H1 totals equal the per-country sums and the record count (${NUM_RUNS} runs)`, () => {
     fc.assert(
       fc.property(batch, (rows) => {
-        expect(h1Violations(rows, summariseHealth(rows))).toEqual([]);
+        expect(h1Violations(rows.length, summariseHealth(rows))).toEqual([]);
       }),
       { numRuns: NUM_RUNS, seed: 20261216 },
     );
@@ -77,7 +54,7 @@ describe("health summary (M2-16)", () => {
       return { ...s, byCountry: summariseHealth(rows).byCountry };
     };
     const result = fc.check(
-      fc.property(batch, (rows) => h1Violations(rows, planted(rows)).length === 0),
+      fc.property(batch, (rows) => h1Violations(rows.length, planted(rows)).length === 0),
       { numRuns: NUM_RUNS, seed: 20261217 },
     );
     expect(result.failed, "the planted bug was not caught").toBe(true);
