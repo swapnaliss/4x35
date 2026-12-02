@@ -34,6 +34,9 @@ export function columnsFor<T extends RecordSource>(
   if (cols.name !== undefined) stored.name = cols.name;
   for (const [n, header] of cols.address.entries()) stored[`address${n + 1}`] = header;
   if (cols.country !== undefined) stored.country = cols.country;
+  // M2-20: the account columns linking reads.
+  if (cols.iban !== undefined) stored.iban = cols.iban;
+  if (cols.account !== undefined) stored.account = cols.account;
   return { source: table, cols, stored, readable: cols.address.length > 0 };
 }
 
