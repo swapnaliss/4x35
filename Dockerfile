@@ -72,6 +72,13 @@ COPY drizzle/ drizzle/
 # The committed accuracy report (and M3-08's load.json when it exists) that `GET /api/v1/accuracy`
 # serves to the public accuracy page (M3-07); it resolves `evals/reports/` from `apps/server/dist/`.
 COPY evals/reports/ evals/reports/
+# The dataset seed (M2-11), run by the operator inside the service, e.g. via `render ssh`:
+# `node packages/db/seed/datasets/cli.ts` (see docs/runbook.md). It resolves `data/sources.json`
+# from the repo root, caches downloads in `data/raw/` (writable by `node`; the directory is empty
+# in the image) and imports only `@4x35/db` and `@4x35/core` dist plus node: built-ins.
+COPY packages/db/seed packages/db/seed
+COPY data/sources.json data/
+RUN mkdir -p data/raw && chown node:node data/raw
 USER node
 EXPOSE 8080
 # Worker mode has no listener, so it reports healthy without an HTTP probe.
