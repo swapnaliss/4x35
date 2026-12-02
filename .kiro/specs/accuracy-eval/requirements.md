@@ -203,4 +203,192 @@ The property P-GOLD-1 is named by the ticket. Properties P2 and P3 cover draftin
 
 ## Scoring and report (M3-07)
 
-Reserved for M3-07. This section holds no requirements yet. M3-07 adds the scoring and report requirements here, with the properties P-ACC-1 and P-ACC-2.
+Ticket M3-07 (GitHub issue #56) scores the deterministic structuring pipeline against the Gold_File and the M2-24 synthetic set, writes the accuracy report, fails CI on an invented value, and publishes the report on a public page and in the README. The M3-06 requirements above are unchanged. The numbering continues at R13 because R12 is already used by the M3-06 documentation requirement (added for review: the ticket suggests "R12 onward").
+
+Out of scope (ticket): live LLM accuracy (M3-11), the load measurement itself (M3-08), the M2-25 eval harness `evals/run.ts` (issue #47, still open), a confidence threshold (M2-15) and a hybrid AdrLine assembler.
+
+Decisions taken before this spec (owner decision, issue #56 comment 7317858855; ADR 0020 amendment, issue #55). They are written into the requirements below and are not reopened here: the headline is the deterministic pipeline's accuracy per country with n; LLM-assisted results are a separate, secondary block; there is no blended figure; every hand-labelled figure names its reference "Claude-drafted, owner sample-reviewed".
+
+### Glossary additions (M3-07)
+
+- **Score_Script**: `evals/accuracy/score.ts`, run by `npm run eval:accuracy`. It exports the pure function `scoreSets()` and a CLI.
+- **Readme_Snippet_Script**: `evals/accuracy/readme-snippet.ts`, with the `--check` flag.
+- **Accuracy_Report**: the pair `evals/reports/accuracy.json` and `evals/reports/accuracy.md`.
+- **Report_Json** / **Report_Markdown**: the two files of the Accuracy_Report.
+- **Load_Report**: `evals/reports/load.json`, written by M3-08, with the key `timeToClear500Rows`.
+- **Synthetic_Set**: the M2-24 generated records in `data/demo/`, structured form only.
+- **Set**: the Hand_Labelled_Set records (Gold_File) or the Synthetic_Set records. A Set is never merged with the other.
+- **Pipeline_Run**: core `runPipeline` with `pack: core-minimal@0.1.0`, `charset: null`, the dataset stage off and no LLM port.
+- **Reference_Label**: the constant `REFERENCE_LABEL = "Claude-drafted, owner sample-reviewed"` in `score.ts` and its one i18n key in `apps/web`.
+- **Deterministic_Block** / **LlmAssisted_Block**: the two blocks per Set and form. `llmAssisted.status` is `"not-measured"` in CI.
+- **Exact_Match**: the proposed value equals the reference value after NFC. An empty proposal is correct only when the reference is empty.
+- **Scored_Field**: a field of a record where the reference or the proposal is non-empty.
+- **Mandatory_Fields**: `TwnNm` and `Ctry` (core-minimal@0.1.0).
+- **All_Mandatory_Correct**: a record where both Mandatory_Fields are Exact_Match.
+- **Auto_Approvable**: a record with no core-minimal finding, no proposal finding, no rejected candidate and no LLM-origin field (rule id `core-minimal-clean`).
+- **Fully_Correct**: a record where every Scored_Field is an Exact_Match.
+- **Invented_Value**: a proposed field value whose provenance the Provenance_Validator rejects.
+- **Provenance_Validator**: the independent re-check in `score.ts` that passes each proposed field and the record input to core `proposeField`.
+- **Small_Sample**: a country with n below 10.
+- **Accuracy_Route**: `GET /api/v1/accuracy`.
+- **Accuracy_Page**: the public web route `/accuracy` in `apps/web`.
+- **Accuracy_Job**: the CI step or job that runs `npm run eval:accuracy`.
+- **Reference_Pack**: the label `<pack>@<version>` used in all wording, for example `core-minimal@0.1.0`.
+
+### R13: Spec and properties P-ACC-1 and P-ACC-2
+
+**User Story:** As a reviewer, I want the scoring invariants named and tested, so that the published figures are reproducible and cannot hide an invented value.
+
+#### Acceptance Criteria
+
+1. THE Accuracy_Eval_Spec design SHALL name the property P-ACC-1: scoring is deterministic (the same set, the same code and the same pack versions produce identical Accuracy_Report bytes).
+2. THE Accuracy_Eval_Spec design SHALL name the property P-ACC-2: the invented-values count is the number of proposed values with no valid provenance, and the Accuracy_Job fails when it is above 0.
+3. THE Accuracy_Eval_Spec design SHALL map each of P-ACC-1 and P-ACC-2 to exactly one fast-check test whose name contains the property id.
+4. THE Accuracy_Eval_Spec tasks SHALL record, for each of P-ACC-1 and P-ACC-2, one deliberately wrong implementation the property fails on, with the counterexample and seed.
+
+### R14: Scoring run
+
+**User Story:** As a maintainer, I want one command that scores both sets with the deterministic pipeline, so that CI spends nothing and the result can be reproduced.
+
+#### Acceptance Criteria
+
+1. WHEN `npm run eval:accuracy` runs, THE Score_Script SHALL run a Pipeline_Run over every record of `evals/hand-labelled/v1/gold.jsonl` and every record of the Synthetic_Set in `data/demo/`, and SHALL write the Report_Json and the Report_Markdown to `evals/reports/`.
+2. THE Score_Script SHALL use the Pipeline_Run configuration `pack: core-minimal@0.1.0`, `charset: null`, the dataset stage off and no LLM port, and SHALL make no network call and spend no LLM credits.
+3. THE Score_Script SHALL score the Hand_Labelled_Set per target form, structured and hybrid, and SHALL score the Synthetic_Set in structured form only.
+4. THE Score_Script SHALL export a pure function `scoreSets()` that takes the records, the pipeline function and the run metadata, and returns the Accuracy_Report content without reading the clock, the file system or git.
+5. IF the Gold_File or the Synthetic_Set cannot be read, THEN THE Score_Script SHALL exit with code 2 and name the missing file, and SHALL write no Accuracy_Report. _(Added for review: the ticket does not say what happens when M2-24 has not produced `data/demo/`.)_
+6. THE Score_Script SHALL use the Synthetic_Set reference `surfaceForm(element, value, renderOps)` of M2-24 for every element, and the ISO code for `Ctry`.
+
+### R15: Metric definitions
+
+**User Story:** As a reader of the report, I want each figure defined once, so that I know what "exact match" and "auto-approvable" mean.
+
+#### Acceptance Criteria
+
+1. THE Score_Script SHALL count a field as correct only when the proposed value equals the reference value after NFC, and SHALL count an empty proposal as correct only when the reference is empty.
+2. THE Score_Script SHALL score a field of a record only when it is a Scored_Field.
+3. THE Score_Script SHALL report per field the number scored, the number correct and the Exact_Match rate.
+4. THE Score_Script SHALL treat `TwnNm` and `Ctry` as the Mandatory_Fields and SHALL report the All_Mandatory_Correct rate over all records of the group.
+5. THE Score_Script SHALL classify a record as Auto_Approvable by the rule `core-minimal-clean`, and SHALL report `threshold: null` and `autoApprovableRule: "core-minimal-clean"`.
+6. THE Score_Script SHALL report the Auto_Approvable share (Auto_Approvable records over all records) and the precision (Fully_Correct Auto_Approvable records over Auto_Approvable records).
+7. IF a group has no Auto_Approvable record, THEN THE Score_Script SHALL report the precision as `null` and THE Report_Markdown SHALL print it as `n/a`. _(Added for review: the ticket does not define the empty case.)_
+8. WHEN the form is hybrid, THE Score_Script SHALL score `PstCd`, `TwnNm`, `CtrySubDvsn` and `Ctry`, and SHALL list `AdrLine` under `notScored`, because the pipeline has no AdrLine assembler yet.
+9. THE Score_Script SHALL round every percentage to one decimal.
+
+### R16: Report content
+
+**User Story:** As a finance lead, I want the accuracy per country with n and the exact commit, so that I can judge the figures.
+
+#### Acceptance Criteria
+
+1. THE Report_Json SHALL contain, for each Set and form, a Deterministic_Block and an LlmAssisted_Block.
+2. THE Deterministic_Block SHALL contain per-field Exact_Match, the All_Mandatory_Correct rate, the Auto_Approvable share and its precision, and the invented count, each overall and per country, with n.
+3. THE Report_Json SHALL contain a row for every country that occurs in either Set, and each row SHALL carry n.
+4. THE Report_Json SHALL set `smallSample: true` for every country with n below 10, and THE Report_Markdown SHALL mark that country "small sample".
+5. THE Report_Json and THE Report_Markdown SHALL state the git SHA, the date and the Reference_Pack versions of the run.
+6. THE Report_Markdown SHALL print the hand-labelled results and the synthetic results in separate tables, hand-labelled first, and SHALL print no figure that blends them.
+7. THE Report_Json SHALL carry, in every hand-labelled block, the Reference_Label and a `labelledBy` list of the distinct `labelledBy` values the block was computed over.
+8. THE LlmAssisted_Block SHALL carry the field `status`, with the value `"not-measured"` in CI, and WHEN M3-11 fills it THE Report_Json SHALL keep the same shape with no change to the other blocks.
+9. WHEN the LlmAssisted_Block is measured, THE Report_Markdown SHALL label it "agreement with a Claude-drafted reference" and SHALL print it after the Deterministic_Block.
+10. THE Report_Json SHALL list the country notes for GB, NL and CA of the Hand_Labelled_Set: the gold records have partial postcodes (BL-01 7307012748).
+
+### R17: Determinism (P-ACC-1)
+
+**User Story:** As a reviewer, I want the same inputs to give the same bytes, so that a changed figure always has a cause in the code, the data or a pack version.
+
+#### Acceptance Criteria
+
+1. THE Score_Script SHALL not read the wall clock. The report date SHALL be the date of the HEAD commit.
+2. THE Score_Script SHALL sort records by id and countries by ISO code, and SHALL write the Report_Json keys in a fixed order.
+3. WHEN `npm run eval:accuracy` runs twice with the same inputs, THE Score_Script SHALL write byte-identical Report_Json and Report_Markdown files.
+4. FOR ALL record sets, THE Score_Script SHALL satisfy P-ACC-1: two `scoreSets()` calls on the same records, in any input order, with the same run metadata, return byte-identical Report_Json and Report_Markdown text.
+
+### R18: Invented values (P-ACC-2)
+
+**User Story:** As a maintainer, I want a hard failure when any proposed value lacks provenance, so that "never invent" is enforced on every PR.
+
+#### Acceptance Criteria
+
+1. THE Score_Script SHALL re-check the provenance of every proposed field against the record input with the Provenance_Validator, independent of the pipeline's own checks.
+2. THE Score_Script SHALL count every field that the Provenance_Validator rejects as an Invented_Value, overall and per country, for each Set.
+3. IF the invented count is above 0 in either Set, THEN THE Score_Script SHALL exit with code 1 after writing the Accuracy_Report.
+4. THE Score_Script SHALL report an invented count of 0 for both the Hand_Labelled_Set and the Synthetic_Set at the commit that closes M3-07.
+5. THE Score_Script SHALL accept the pipeline function as a parameter, so that a test can inject a pipeline that returns one value with no provenance.
+6. FOR ALL record sets and all positions of one injected value with no valid provenance, THE Score_Script SHALL satisfy P-ACC-2: the invented count equals the number of injected values, and the CLI exit code is non-zero.
+
+### R19: CI job
+
+**User Story:** As a reviewer, I want every PR to run the eval and show the table, so that a regression is visible before merge.
+
+#### Acceptance Criteria
+
+1. WHEN a pull request runs CI, THE Accuracy_Job SHALL run `npm run eval:accuracy`, in the existing `landing-checks` job as one step or in a small new job in `ci.yml`.
+2. IF the invented count is above 0, THEN THE Accuracy_Job SHALL fail.
+3. THE Accuracy_Job SHALL append the Report_Markdown to the job summary (`$GITHUB_STEP_SUMMARY`).
+4. THE Accuracy_Job SHALL make no LLM call and use no secret.
+
+### R20: Accuracy route
+
+**User Story:** As a visitor, I want the report available without signing in, so that I can check the figures.
+
+#### Acceptance Criteria
+
+1. THE Accuracy_Route SHALL be public, with an entry in the authorization matrix that says so.
+2. WHEN the Accuracy_Route is called, THE server SHALL read `evals/reports/accuracy.json` and `evals/reports/load.json` from disk and return `{ report, timeToClear500Rows }`.
+3. IF `accuracy.json` is absent, THEN THE server SHALL return `report: null`.
+4. IF `load.json` is absent or has no `timeToClear500Rows`, THEN THE server SHALL return `timeToClear500Rows: null`.
+5. THE server image SHALL contain `evals/reports/`.
+6. THE Accuracy_Route SHALL validate the file content against the report schema before it returns it, and IF a file is present but invalid, THEN THE server SHALL return an error response and SHALL not return the file content. _(Added for review: the ticket does not state this.)_
+
+### R21: Accuracy page
+
+**User Story:** As a visitor, I want a readable accuracy page, so that I understand what the figures mean and what they do not.
+
+#### Acceptance Criteria
+
+1. THE Accuracy_Page SHALL be served at `/accuracy` with no login.
+2. THE Accuracy_Page SHALL read the Accuracy_Route and show, in this order, the hand-labelled results, then the synthetic results in a separate section, each with n per country, the date and the commit.
+3. THE Accuracy_Page SHALL show plain-language notes on "exact match", on the Reference_Label, and on the small-sample marker.
+4. THE Accuracy_Page SHALL show the deterministic results as the headline, and WHEN the LlmAssisted_Block is measured, SHALL show it as a separate secondary block labelled "agreement with a Claude-drafted reference", next to the Reference_Label, with no blended figure.
+5. WHEN `timeToClear500Rows` is present, THE Accuracy_Page SHALL show the value of "Time to clear 500 rows", and otherwise SHALL show "not yet measured".
+6. WHILE the request is loading, THE Accuracy_Page SHALL show a loading state. WHEN `report` is null, it SHALL show the empty state "no report yet". IF the request fails, THEN it SHALL show an error state.
+7. THE Accuracy_Page SHALL take every visible string from an i18n key, including the Reference_Label.
+8. THE Accuracy_Page SHALL give every table a caption and header cells with scope.
+9. THE Accuracy_Page SHALL be fully usable with the keyboard alone.
+10. THE Accuracy_Page SHALL have no axe violation of WCAG 2.2 AA in the loading, empty, error and loaded states.
+11. THE Accuracy_Page SHALL receive a PASS from the `ui-reviewer` agent.
+
+### R22: README Accuracy section
+
+**User Story:** As a reader of the README, I want the accuracy section to be the report, so that no number is typed by hand.
+
+#### Acceptance Criteria
+
+1. WHEN the Readme_Snippet_Script runs, THE Readme_Snippet_Script SHALL fill the README "Accuracy" section from the Report_Markdown.
+2. WHEN the Readme_Snippet_Script runs with `--check`, THE Readme_Snippet_Script SHALL diff the README section against the Report_Markdown, SHALL write nothing, and SHALL exit non-zero on any difference.
+3. THE README Accuracy section SHALL match the Report_Markdown exactly.
+4. THE Readme_Snippet_Script SHALL change only the lines of the Accuracy section.
+
+### R23: Wording
+
+**User Story:** As a compliance reviewer, I want no claim that a bank accepts a file, so that the product does not promise what it cannot know.
+
+#### Acceptance Criteria
+
+1. THE Report_Json, THE Report_Markdown and THE Accuracy_Page SHALL contain no wording that claims a bank accepts or rejects a file.
+2. WHERE a pack is named, THE Report_Markdown and THE Accuracy_Page SHALL write "checked against `<pack>@<version>`" and no other wording about compliance.
+3. THE tests SHALL scan the Report_Markdown, the Report_Json strings and the web i18n strings of the Accuracy_Page for banned phrases (for example "accepted by", "will be accepted", "bank-approved", "guarantee") and SHALL fail on a match. _(Added for review: the ticket states the rule but no list of phrases.)_
+
+### R24: Property tests
+
+**User Story:** As a maintainer, I want each scoring invariant proven by a property test that has caught a planted bug, so that the checks are known to work.
+
+#### Acceptance Criteria
+
+1. THE Score_Tests SHALL contain one fast-check test for each of P-ACC-1 and P-ACC-2, and each test name SHALL contain its property id. (Score_Tests: the tests in `evals/accuracy/test/`.)
+2. THE Score_Tests SHALL use domain arbitraries for the record inputs, with whitespace runs of 3 or more characters, tabs and non-breaking spaces, Unicode letters from CJK, Devanagari, Arabic, Cyrillic and Latin with diacritics, NFC and NFD forms, and lengths of 15, 16 and 17, of 34, 35 and 36, and of 69, 70 and 71.
+3. THE Score_Tests SHALL run each property with a `numRuns` of at least 100 (the ticket states no number; added for review).
+4. THE P-ACC-1 test SHALL fail on a planted scorer that writes `Date.now()` into the output or iterates an unsorted `Map`.
+5. THE P-ACC-2 test SHALL fail on a planted validator that accepts every field, and SHALL show that the CLI exits non-zero when one injected value has no provenance.
+6. THE Score_Tests SHALL include an example test that two runs of `npm run eval:accuracy` write byte-identical files, and an example test that both sets report an invented count of 0.
+7. THE Score_Tests SHALL include example tests that the Report_Markdown has a row per country of either Set with n, that the two Sets are in separate tables, and that a country with n below 10 is marked "small sample".
