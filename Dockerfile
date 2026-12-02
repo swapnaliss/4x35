@@ -31,6 +31,19 @@ COPY integrations/ integrations/
 COPY scripts/licences.mjs scripts/
 RUN npm run build
 
+# ---- xsd: the pain.001 schemas, fetched at build time from the pinned URLs and verified by sha256
+# (scripts/fetch-xsd.sh, schemas/xsd.lock.json). They are not committed (licence unconfirmed), and the
+# pre-flight and export schema checks read them from /app/schemas/xsd (BL-01 7344601245, M2-22).
+FROM node:24-slim AS xsd
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends curl ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY scripts/fetch-xsd.sh scripts/
+COPY schemas/xsd.lock.json schemas/
+# mktemp leaves the files 0600 (root); the runtime user `node` must read them.
+RUN ./scripts/fetch-xsd.sh && chmod 0644 schemas/xsd/*.xsd
+
 # ---- production dependencies only
 FROM manifests AS prod-deps
 RUN npm ci --omit=dev
@@ -66,6 +79,9 @@ COPY --from=build /app/packages/llm/package.json packages/llm/
 COPY --from=build /app/packages/llm/dist packages/llm/dist
 # The built web app, served by the API process on the same origin (M1-07, src/web/static.ts).
 COPY --from=build /app/apps/web/dist apps/web/dist
+# The pain.001 XSDs for the pre-flight and export schema checks (`schemas/xsd/` at the repo root,
+# resolved from `apps/server/dist/modules/preflight/`).
+COPY --from=xsd /app/schemas/xsd schemas/xsd
 # SQL migrations for the Render pre-deploy step `node packages/db/dist/migrate.js` (M0-07): it
 # resolves the repo-root `drizzle/` from `packages/db/dist/`.
 COPY drizzle/ drizzle/
