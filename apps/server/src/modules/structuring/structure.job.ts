@@ -7,13 +7,20 @@
 // for a workspace with `settings.llmOptIn`, `./llm.ts`) -> transliteration -> Proposal constructor). The chunk's pipelines run together so their
 // dataset lookups share that one query; Proposals are then written in record order. The chunk that
 // leaves no `pending` record moves the batch to `ready_for_review`.
+// Each Proposal is classified before it is written (M2-15, core `classify`): its confidence, risk and
+// classification are stored on the row, and the Record moves `proposed` -> `auto_approvable |
+// needs_review | already_valid` in this same transaction (the StructuringCompleted step).
 import { randomUUID } from "node:crypto";
 import {
+  type ClassifyEvidence,
   CORE_MINIMAL,
-  checkCoreMinimal,
+  CORE_MINIMAL_CLASSIFY_PACK,
+  classify,
   datasetPort,
   type RecordLocation,
+  resolveThreshold,
   runPipeline,
+  type SourceElement,
   type StructuringRecord,
   type TargetForm,
   transitionBatch,
@@ -74,7 +81,30 @@ export function structuringInput(
  * `ingest.xlsx.leading_zero_lost`): any such finding sends the record to review (BL-01 7274858566).
  */
 export function hasReaderFindings(location: RecordLocation): boolean {
-  return location.kind === "cell" && (location.findings?.length ?? 0) > 0;
+  return readerFindingCodes(location).length > 0;
+}
+
+/** The codes of the reader findings on a record (classification evidence, M2-15). */
+export function readerFindingCodes(location: RecordLocation): string[] {
+  return location.kind === "cell" ? (location.findings ?? []).map((f) => f.code) : [];
+}
+
+/**
+ * The input's own structure, when the file carries one: a pain.001 party's `PstlAdr` children
+ * (`lineElements`, parallel to the original lines). Null for address lines only (CSV, XLSX, MT101).
+ * `classify` decides from it whether the input is already valid (M2-15).
+ */
+export function sourceElements(record: {
+  originalLines: readonly string[];
+  location: RecordLocation;
+}): SourceElement[] | null {
+  const loc = record.location;
+  if (loc.kind !== "xml" || !loc.lineElements) return null;
+  if (loc.lineElements.length !== record.originalLines.length) return null;
+  return loc.lineElements.map((element, i) => ({
+    element,
+    value: record.originalLines[i] as string,
+  }));
 }
 
 export async function structureChunk(
@@ -106,6 +136,8 @@ export async function structureChunk(
   );
   // The optional LLM step (M2-14): only for a workspace that opted in; otherwise no port at all.
   const settings = (await repos.workspace.get())?.settings;
+  // The auto-approve threshold (M2-15): the workspace's, else the confidence table default.
+  const threshold = resolveThreshold(settings?.autoApproveThreshold);
   const llm = chunkLlmPort(options.llm === undefined ? currentLlm() : options.llm, {
     workspaceId: chunk.workspaceId,
     batchId: chunk.batchId,
@@ -132,28 +164,45 @@ export async function structureChunk(
   );
 
   for (const [i, record] of records.entries()) {
-    const proposal = (results[i] as (typeof results)[number]).proposal;
+    const result = results[i] as (typeof results)[number];
+    const proposal = result.proposal;
+    const location = record.location as RecordLocation;
+    const evidence: ClassifyEvidence = {
+      knownTown: result.validators.knownTown,
+      source: sourceElements({ originalLines: record.originalLines, location }),
+      sourceFindings: readerFindingCodes(location),
+    };
+    const c = classify(proposal, CORE_MINIMAL_CLASSIFY_PACK, form, threshold, evidence);
+    const stored = storedProposal(proposal);
     await repos.proposals.insert(
       proposalToRow({
         id: randomUUID(),
-        stored: storedProposal(proposal),
-        confidence: null,
+        // Each field carries its table confidence; `classify` returns them in the Proposal's order.
+        stored: {
+          ...stored,
+          fields: stored.fields.map((f, k) => ({
+            ...f,
+            confidence: c.fields[k]?.confidence ?? null,
+          })),
+        },
+        confidence: c.confidence,
+        risk: c.risk,
+        classification: {
+          state: c.state,
+          reasons: [...c.reasons],
+          threshold: c.threshold,
+          tableVersion: c.tableVersion,
+          pack: c.pack,
+          knownTown: (evidence.knownTown ?? []).map((r) => ({
+            element: r.element,
+            index: r.index,
+          })),
+        },
         createdAt: new Date(),
       }),
     );
-    const findings = checkCoreMinimal(proposal.fields, form);
     const proposed = transitionRecord("pending", "proposed");
-    const next =
-      findings.length > 0 ||
-      proposal.findings.length > 0 ||
-      proposal.rejected.length > 0 ||
-      // An LLM-labelled field is never auto-approved here: M2-15 allows it only when the
-      // deterministic validators agree (ADR 0014). Until then it is reviewed.
-      proposal.fields.some((f) => f.origin === "llm") ||
-      hasReaderFindings(record.location as RecordLocation)
-        ? transitionRecord(proposed, "needs_review")
-        : transitionRecord(proposed, "auto_approvable");
-    await repos.records.setStatus(record.id, next);
+    await repos.records.setStatus(record.id, transitionRecord(proposed, c.state));
   }
 
   const pending =

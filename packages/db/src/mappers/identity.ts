@@ -25,6 +25,9 @@ export function workspaceToRow(w: Workspace): WorkspaceInsert {
       fourEyes: w.settings.fourEyes,
       llmOptIn: w.settings.llmOptIn,
       quotas: { ...w.settings.quotas },
+      ...(w.settings.autoApproveThreshold === undefined
+        ? {}
+        : { autoApproveThreshold: w.settings.autoApproveThreshold }),
     },
     isSandbox: w.isSandbox,
     createdAt: w.createdAt,

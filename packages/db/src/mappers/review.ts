@@ -7,7 +7,7 @@ import {
   type StoredProposal,
   StoredProposalSchema,
 } from "@4x35/core";
-import type { decisions, proposals } from "../schema/review.js";
+import type { decisions, ProposalClassificationJson, proposals } from "../schema/review.js";
 
 export type ProposalRow = typeof proposals.$inferSelect;
 export type ProposalInsert = typeof proposals.$inferInsert;
@@ -23,6 +23,10 @@ export interface PersistedProposal {
   readonly stored: StoredProposal;
   /** Record-level confidence (M2-15); null until computed. */
   readonly confidence: number | null;
+  /** Review-queue rank (M2-15); higher first. Null for rows written before migration 0010. */
+  readonly risk: number | null;
+  /** The stored `classify` outcome (M2-15); null before migration 0010. */
+  readonly classification: ProposalClassificationJson | null;
   readonly createdAt: Date;
 }
 
@@ -41,6 +45,8 @@ export function proposalToRow(p: PersistedProposal): ProposalInsert {
     findings: [...p.stored.findings],
     rejected: [...p.stored.rejected],
     confidence: p.confidence,
+    risk: p.risk,
+    classification: p.classification,
     createdAt: p.createdAt,
   };
 }
@@ -56,6 +62,8 @@ export function proposalFromRow(row: ProposalRow): PersistedProposal {
       findings: row.findings,
     }),
     confidence: row.confidence,
+    risk: row.risk,
+    classification: row.classification,
     createdAt: row.createdAt,
   };
 }

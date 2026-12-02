@@ -8,6 +8,8 @@ import { citext, enumCheck, timestamptz } from "./columns.js";
 export interface WorkspaceSettingsJson {
   fourEyes: boolean;
   llmOptIn: boolean;
+  /** M2-15: optional; absent means the confidence table default. Read by the structuring job. */
+  autoApproveThreshold?: number;
   quotas: Record<string, number>;
 }
 

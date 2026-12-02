@@ -43,6 +43,7 @@ import {
   sessionFor,
   testApp,
 } from "../identity-support.js";
+import { logsContain } from "../log-content.js";
 
 interface Fixture {
   case: string;
@@ -249,7 +250,9 @@ describe.skipIf(!hasDatabase)(
           expect(f.provenance.kind).toBe("span");
           expect(text.slice(f.provenance.span?.start, f.provenance.span?.end)).toBe(f.value);
         }
-        // A record with an LLM field is never auto-approved before M2-15's validator rule.
+        // M2-15 rule: an LLM field is auto-approvable only when an independent deterministic
+        // validator agrees (zip match, a unique dataset town, a chromium subdivision) and none
+        // disagrees. With the datasets empty here, every record with an LLM field stays in review.
         if (row.fields.some((x) => x.origin === "llm")) expect(row.status).toBe("needs_review");
       }
       expect(llmFields).toBeGreaterThan(100);
@@ -261,9 +264,12 @@ describe.skipIf(!hasDatabase)(
       const out = logLines.join("");
       expect(logLines.filter((l) => l.includes('"llm"')).length).toBeGreaterThanOrEqual(firstCalls);
       expect(out).toContain('"correlationId":"llm-structuring-test"');
+      // Content fields only: the timestamp, ids, durations and counts are skipped (BL-01 7334212311).
       for (const f of RECORDED) {
-        for (const line of f.input.lines) expect(out, `${f.case}: ${line}`).not.toContain(line);
-        if (f.input.name) expect(out).not.toContain(f.input.name);
+        for (const line of f.input.lines) {
+          expect(logsContain(logLines, line), `${f.case}: ${line}`).toBe(false);
+        }
+        if (f.input.name) expect(logsContain(logLines, f.input.name)).toBe(false);
       }
       console.log(
         `llm-structuring: ${firstCalls} calls, ${llmFields} LLM fields, ${logLines.length} log lines`,

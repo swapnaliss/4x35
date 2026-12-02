@@ -25,7 +25,7 @@
       "end": 9
      }
     },
-    "confidence": null,
+    "confidence": 0.95,
     "placedFrom": null
    },
    {
@@ -43,7 +43,7 @@
       "end": 33
      }
     },
-    "confidence": null,
+    "confidence": 0.9,
     "placedFrom": null
    }
   ],

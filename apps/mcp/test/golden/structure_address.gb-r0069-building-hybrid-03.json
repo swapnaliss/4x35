@@ -25,7 +25,7 @@
       "end": 28
      }
     },
-    "confidence": null,
+    "confidence": 0.95,
     "placedFrom": null
    },
    {
@@ -39,7 +39,7 @@
       "end": 16
      }
     },
-    "confidence": null,
+    "confidence": 0.95,
     "placedFrom": null
    },
    {
@@ -53,7 +53,7 @@
       "end": 46
      }
     },
-    "confidence": null,
+    "confidence": 0.95,
     "placedFrom": null
    },
    {
@@ -67,7 +67,7 @@
       "end": 37
      }
     },
-    "confidence": null,
+    "confidence": 0.95,
     "placedFrom": null
    },
    {
@@ -85,7 +85,7 @@
       "end": 49
      }
     },
-    "confidence": null,
+    "confidence": 0.9,
     "placedFrom": null
    },
    {
@@ -99,7 +99,7 @@
       "end": 13
      }
     },
-    "confidence": null,
+    "confidence": 0.95,
     "placedFrom": "BldgNm"
    }
   ],

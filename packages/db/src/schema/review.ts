@@ -2,11 +2,23 @@
 // `decisions` refuses UPDATE and DELETE by trigger (drizzle/0002_immutability.sql); only the cascade
 // from a deleted record or batch removes its rows.
 import { ActorKindSchema, DECISION_ACTIONS } from "@4x35/core";
-import { doublePrecision, index, jsonb, pgTable, text, uuid } from "drizzle-orm/pg-core";
+import { doublePrecision, index, integer, jsonb, pgTable, text, uuid } from "drizzle-orm/pg-core";
 import { records } from "./batches.js";
 import { enumCheck, timestamptz } from "./columns.js";
 
 export const ACTOR_KINDS = ActorKindSchema.options;
+
+/** The stored classification of a Proposal (M2-15): enough to re-classify it identically. */
+export interface ProposalClassificationJson {
+  state: "auto_approvable" | "needs_review" | "already_valid";
+  reasons: string[];
+  threshold: number;
+  tableVersion: string;
+  /** `<pack id>@<version>` whose mandatory elements were used. */
+  pack: string;
+  /** TwnNm occurrences a unique dataset place confirmed (evidence for C5). */
+  knownTown: { element: string; index: number }[];
+}
 
 export const proposals = pgTable(
   "proposals",
@@ -23,9 +35,19 @@ export const proposals = pgTable(
     rejected: jsonb("rejected").$type<unknown[]>().notNull(),
     /** Record-level confidence (M2-15); null until computed. */
     confidence: doublePrecision("confidence"),
+    /**
+     * Review-queue rank (M2-15 `classify`): higher is reviewed first. Null for rows written before
+     * 0010. The queue joins records by `batch_id`, then proposals by `record_id`.
+     */
+    risk: integer("risk"),
+    /** `{state, reasons, threshold, tableVersion, pack, knownTown}` (M2-15); null before 0010. */
+    classification: jsonb("classification").$type<ProposalClassificationJson>(),
     createdAt: timestamptz("created_at").notNull().defaultNow(),
   },
-  (t) => [index("proposals_record_created_idx").on(t.recordId, t.createdAt)],
+  (t) => [
+    index("proposals_record_created_idx").on(t.recordId, t.createdAt),
+    index("proposals_record_risk_idx").on(t.recordId, t.risk),
+  ],
 );
 
 export const decisions = pgTable(

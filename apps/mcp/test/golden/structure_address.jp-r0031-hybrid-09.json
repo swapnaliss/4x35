@@ -28,7 +28,7 @@
       }
      }
     },
-    "confidence": null,
+    "confidence": 0.5,
     "placedFrom": null
    }
   ],
