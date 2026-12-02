@@ -232,7 +232,7 @@ export function BeforeAfterBand({
         </p>
         <p>{t("healthReport.band.reviewNote")}</p>
         <details className="mt-1">
-          <summary className="focus-ring inline-flex min-h-target cursor-pointer items-center rounded-chip text-fg underline lg:min-h-6">
+          <summary className="focus-ring min-h-target cursor-pointer rounded-chip py-2 text-fg underline lg:min-h-6 lg:py-0">
             {t("healthReport.band.definitions")}
           </summary>
           <ul className="mt-2 flex list-disc flex-col gap-1 pl-5">

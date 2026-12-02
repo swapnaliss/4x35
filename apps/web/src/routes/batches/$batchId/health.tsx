@@ -198,7 +198,7 @@ function Header({ data }: { data: BatchHealth | undefined }) {
           </dl>
           {scope.sources.length > 1 ? (
             <details>
-              <summary className="focus-ring inline-flex min-h-target cursor-pointer items-center rounded-chip text-fg underline lg:min-h-6">
+              <summary className="focus-ring min-h-target cursor-pointer rounded-chip py-2 text-fg underline lg:min-h-6 lg:py-0">
                 {t("healthReport.pack.moreSources", { count: scope.sources.length - 1 })}
               </summary>
               <ul className="mt-1 flex flex-col gap-1 pl-4">
@@ -236,7 +236,11 @@ function Loading() {
     <div data-testid="health-state-loading" aria-busy="true" className="mt-4">
       <p className="text-dense text-fg-muted">{t("healthReport.loading.report")}</p>
       {slow ? <p className="text-dense text-fg-muted">{t("batchStatus.loading.slow")}</p> : null}
-      <Skeleton variant="text" className="mt-3 max-w-md" />
+      <div className="mt-3 flex flex-col gap-2">
+        <Skeleton variant="text" className="max-w-xs" />
+        <Skeleton variant="text" className="max-w-md" />
+        <Skeleton variant="text" className="max-w-lg" />
+      </div>
       <div className="mt-6 grid gap-4 md:grid-cols-3">
         {[0, 1, 2].map((i) => (
           <div key={i} className="flex flex-col gap-2 rounded-panel border border-line p-4">

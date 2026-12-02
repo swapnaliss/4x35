@@ -7,6 +7,7 @@ import { Announce, formatNumber } from "../../app/ui";
 import { i18n, type MessageKey, useT } from "../../i18n";
 import type { BatchHealth, HealthCounts } from "../../lib/api";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/Table";
+import { ScrollHint } from "./ScrollHint";
 
 export const COUNTRY_COLUMNS = [
   "country",
@@ -182,39 +183,41 @@ export function CountryTable({
         {t("healthReport.country.title")}
       </h2>
       <div className="mt-3">
-        <Table caption={t("healthReport.country.captionFull")}>
-          <TableHeader>
-            <TableRow>
-              {COUNTRY_COLUMNS.map((col) => (
-                <TableHead
-                  key={col}
-                  numeric={col !== "country"}
-                  sort={
-                    sort.col === col ? (sort.dir === "asc" ? "ascending" : "descending") : "none"
-                  }
-                  onSort={() => onSort(col)}
-                >
-                  {t(HEADERS[col])}
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {sorted.map(row)}
-            {none.map(row)}
-          </TableBody>
-          <tfoot>
-            <TableRow
-              data-testid="health-country-total"
-              className="border-t border-line font-semibold"
-            >
-              <th scope="row" className="px-3 py-2 text-left align-top">
-                {t("healthReport.country.total")}
-              </th>
-              {cells("total", totals, null, false)}
-            </TableRow>
-          </tfoot>
-        </Table>
+        <ScrollHint>
+          <Table caption={t("healthReport.country.captionFull")}>
+            <TableHeader>
+              <TableRow>
+                {COUNTRY_COLUMNS.map((col) => (
+                  <TableHead
+                    key={col}
+                    numeric={col !== "country"}
+                    sort={
+                      sort.col === col ? (sort.dir === "asc" ? "ascending" : "descending") : "none"
+                    }
+                    onSort={() => onSort(col)}
+                  >
+                    {t(HEADERS[col])}
+                  </TableHead>
+                ))}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {sorted.map(row)}
+              {none.map(row)}
+            </TableBody>
+            <tfoot>
+              <TableRow
+                data-testid="health-country-total"
+                className="border-t border-line font-semibold"
+              >
+                <th scope="row" className="px-3 py-2 text-left align-top">
+                  {t("healthReport.country.total")}
+                </th>
+                {cells("total", totals, null, false)}
+              </TableRow>
+            </tfoot>
+          </Table>
+        </ScrollHint>
       </div>
       <Announce message={announce} />
     </section>

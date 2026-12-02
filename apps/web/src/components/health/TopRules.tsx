@@ -8,6 +8,7 @@ import type { BatchHealth } from "../../lib/api";
 import { StatusBadge } from "../StatusBadge";
 import { Button } from "../ui/Button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/Table";
+import { ScrollHint } from "./ScrollHint";
 
 const SHOWN = 10;
 
@@ -82,64 +83,61 @@ export function TopRules({
         </p>
       ) : (
         <div className="mt-3">
-          <Table caption={t("healthReport.topRules.caption", { pack })}>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="min-w-40">{t("healthReport.rule.rule")}</TableHead>
-                <TableHead>{t("healthReport.rule.severity")}</TableHead>
-                <TableHead numeric>{t("healthReport.topRules.before")}</TableHead>
-                <TableHead numeric>{t("healthReport.topRules.after")}</TableHead>
-                <TableHead>
-                  <span className="sr-only">{t("healthReport.rule.viewRecords")}</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {shown.map((r) => {
-                const name = t(ruleNameKey(r));
-                return (
-                  <TableRow key={r.ruleId} data-testid={`health-rule-${r.ruleId}`}>
-                    <TableCell>
-                      <span className="block">{name}</span>
-                      <code className="font-code block text-fg-muted [overflow-wrap:normal]">
-                        {r.ruleId}
-                      </code>
-                    </TableCell>
-                    <TableCell>
-                      {r.severity === "strip" ? (
-                        <StatusBadge
-                          status="fail"
-                          label={t("healthReport.topRules.severityStrip")}
-                          description={t("healthReport.topRules.severityStripDescription", {
-                            pack,
+          <ScrollHint>
+            <Table caption={t("healthReport.topRules.caption", { pack })}>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("healthReport.rule.rule")}</TableHead>
+                  <TableHead>{t("healthReport.rule.severity")}</TableHead>
+                  <TableHead numeric>{t("healthReport.topRules.before")}</TableHead>
+                  <TableHead numeric>{t("healthReport.topRules.after")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {shown.map((r) => {
+                  const name = t(ruleNameKey(r));
+                  return (
+                    <TableRow key={r.ruleId} data-testid={`health-rule-${r.ruleId}`}>
+                      <TableCell>
+                        <span className="block">{name}</span>
+                        <code className="font-code block text-fg-muted">{r.ruleId}</code>
+                        {/* "View records" sits under the rule, not in a fifth column, so the table
+                          fits its 5/12 column at 1440 (ui-reviewer round 2). */}
+                        <a
+                          href={linkFor({ ruleId: r.ruleId })}
+                          aria-label={t("healthReport.topRules.viewRecordsNamed", {
+                            rule: name,
+                            ruleId: r.ruleId,
                           })}
-                        />
-                      ) : (
-                        <StatusBadge
-                          status="fail"
-                          label={t("healthReport.topRules.severityReject")}
-                        />
-                      )}
-                    </TableCell>
-                    <TableCell numeric>{count(name, r.ruleId, r.before, "before")}</TableCell>
-                    <TableCell numeric>{count(name, r.ruleId, r.after, "after")}</TableCell>
-                    <TableCell>
-                      <a
-                        href={linkFor({ ruleId: r.ruleId })}
-                        aria-label={t("healthReport.topRules.viewRecordsNamed", {
-                          rule: name,
-                          ruleId: r.ruleId,
-                        })}
-                        className="focus-ring inline-flex min-h-target items-center whitespace-nowrap rounded-chip px-1 text-accent underline lg:min-h-6"
-                      >
-                        {t("healthReport.rule.viewRecords")}
-                      </a>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
+                          className="focus-ring inline-flex min-h-target items-center rounded-chip text-accent underline lg:min-h-6"
+                        >
+                          {t("healthReport.rule.viewRecords")}
+                        </a>
+                      </TableCell>
+                      <TableCell>
+                        {r.severity === "strip" ? (
+                          <StatusBadge
+                            status="fail"
+                            label={t("healthReport.topRules.severityStrip")}
+                            description={t("healthReport.topRules.severityStripDescription", {
+                              pack,
+                            })}
+                          />
+                        ) : (
+                          <StatusBadge
+                            status="fail"
+                            label={t("healthReport.topRules.severityReject")}
+                          />
+                        )}
+                      </TableCell>
+                      <TableCell numeric>{count(name, r.ruleId, r.before, "before")}</TableCell>
+                      <TableCell numeric>{count(name, r.ruleId, r.after, "after")}</TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </ScrollHint>
           {failing.length > SHOWN ? (
             <Button
               variant="ghost"

@@ -76,7 +76,7 @@ export function LlmPanel({
       </h2>
       <p className="mt-1 text-dense text-fg-muted">{t("healthReport.llm.intro")}</p>
       {canChange ? (
-        <div className="mt-3 flex min-h-target flex-wrap items-center gap-3">
+        <div className="mt-3 flex min-h-target items-center gap-3">
           <button
             type="button"
             role="switch"
@@ -102,7 +102,7 @@ export function LlmPanel({
               )}
             />
           </button>
-          <span id={labelId} className="text-body">
+          <span id={labelId} className="min-w-0 text-body">
             {t("healthReport.llm.switchLabel")}
           </span>
         </div>

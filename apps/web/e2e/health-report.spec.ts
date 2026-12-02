@@ -173,7 +173,7 @@ async function stub(page: Page, batch: string, patch: (h: Health) => unknown): P
 const soFar = {
   records: 500,
   before: { pass: 0, fail: 500 },
-  after: { pass: 60, fail: 160, pending: 280 },
+  after: { pass: 0, fail: 220, pending: 280 },
   review: { auto_approvable: 50, needs_review: 170, already_valid: 0, reviewed: 0, pending: 280 },
 };
 
@@ -375,7 +375,7 @@ test.describe("health states", () => {
           totals: soFar,
           // One consistent so-far snapshot (H1 on screen): every count so far in one row.
           byCountry: [{ country: null, ...soFar }],
-          topRules: h.topRules.map((r) => ({ ...r, after: Math.min(r.after, 160) })),
+          topRules: h.topRules.map((r) => ({ ...r, after: Math.min(r.after, 220) })),
         }));
         await page.goto(healthUrl(s));
         await expect(page.getByTestId("health-progress")).toBeVisible();
