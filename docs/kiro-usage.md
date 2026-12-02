@@ -523,3 +523,13 @@ which answers Kiro's five trade-offs (kept and documented; the two BNP triggers 
 
 Claude Code implements the code and tests from the spec's tasks; Kiro wrote the spec (it touched no other file).
 **M2-14 total so far: 14.51 credits** (337.78 → 352.29; a pool delta that may include a concurrent worker, BL-01 7183592046).
+
+### M3-07 · accuracy-eval spec (scoring and report part)
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-01 | M3-07 | Spec | The first M3-07 worker's Kiro turn wrote the "Scoring and report" requirements and design in `.kiro/specs/accuracy-eval/` (commit 8b942dc) before the code. That worker stalled on API timeouts and logged no credit reading for it. | CLI 3.8.0 | not recorded | not recorded |
+| 2026-12-02 | M3-07 | Spec | One headless `--mode spec` turn (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`) reconciled the M3-07 part of `requirements.md` and `design.md` to the as-built scorer, report types, README snippet, server route and CI job, and replaced "Reserved for M3-07" in `tasks.md` with tasks 14–22. The prompt supplied the decisions: the report shape from `report.ts`, the commit stamp (last commit that changed an input, `-dirty` for uncommitted inputs), no hash or date in `accuracy.md` (the README copies it and a squash merge changes the hash), the API contract, the CI job and the owner decisions (#56 c7317858855, ADR 0020 amendment). Kiro found five gaps between the design and the tests (P-ACC-2 had no fast-check test; P-ACC-1 ran 25 times without the domain arbitraries; no planted-bug evidence; no test of `readme-snippet.ts` as a command; no banned-phrase scan of the web strings) and left those tasks open. Claude Code then closed them from the tasks: domain arbitraries, 100-run properties, planted bugs with seeds and shrunk counterexamples recorded in task 15.7. | CLI 3.8.0 | 12.46 (pool delta, may include a concurrent worker) | 409.77 |
+
+Claude Code implements the code and tests from the spec's tasks; Kiro wrote the spec (it touched no other file).
+**M3-07 total: 12.46 credits** (397.31 → 409.77; a pool delta that may include a concurrent worker, BL-01 7183592046).
