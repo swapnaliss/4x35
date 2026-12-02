@@ -304,7 +304,7 @@ Ticket M3-07 (issue #56). Requirements R13 to R24 in `requirements.md`, design u
   - `requirements.md` has R13 to R24 and `design.md` has the M3-07 sections, with P-ACC-1 and P-ACC-2.
   - _Requirements: R13.1, R13.2, R13.3, R13.4_
 
-- [ ] 15. Score script and its tests (M3-07)
+- [x] 15. Score script and its tests (M3-07)
   - [x] 15.1 Define the report types in `evals/accuracy/report.ts`
     - `AccuracyReport`, `HAND_LABELLED_REFERENCE`, `LLM_ASSISTED_LABEL`, `SMALL_SAMPLE_BELOW`.
     - _Requirements: R16.1, R16.2, R16.3, R16.4_
@@ -344,7 +344,7 @@ Ticket M3-07 (issue #56). Requirements R13 to R24 in `requirements.md`, design u
     - **Validates: P-ACC-1, P-ACC-2**
     - _Requirements: R13.4, R24.4, R24.5_
 
-- [ ] 16. Report rendering, README snippet and wording checks (M3-07)
+- [x] 16. Report rendering, README snippet and wording checks (M3-07)
   - [x] 16.1 Implement the Markdown writer and the committed report
     - `reportMarkdown()` and `reportJson()` in `score.ts`. Commit `evals/reports/accuracy.json` and `evals/reports/accuracy.md`. Separate tables, hand-labelled first, Reference_Label in every hand-labelled caption, small-sample marker, no commit hash and no date in the Markdown.
     - _Requirements: R16.5, R16.6, R16.7, R16.8, R16.9, R16.10, R16.11, R16.12, R16.13, R17.6_
@@ -361,7 +361,7 @@ Ticket M3-07 (issue #56). Requirements R13 to R24 in `requirements.md`, design u
     - Write mode changes only the text between the markers. `--check` exits 0 on a match and 1 on a difference and writes nothing. No path gives exit 2. Missing markers throw.
     - _Requirements: R22.1, R22.2, R22.4_
 
-  - [ ] 16.5 Write the banned-phrase scan (gap G5)
+  - [x] 16.5 Write the banned-phrase scan (gap G5)
     - Scan `accuracy.md`, every string value in `accuracy.json` and the Accuracy_Page i18n strings for banned phrases such as "accepted by", "will be accepted", "bank-approved" and "guarantee". Fail on a match. Check that the scan fails on a planted phrase.
     - The web i18n part runs after task 20 has added the keys.
     - _Requirements: R23.1, R23.2, R23.3_
@@ -380,11 +380,11 @@ Ticket M3-07 (issue #56). Requirements R13 to R24 in `requirements.md`, design u
     - _Requirements: R20.1, R20.2, R20.4, R20.5, R20.6, R20.7_
 
 - [ ] 19. Accuracy page in `apps/web` (M3-07)
-  - [ ] 19.1 Build the `/accuracy` route and i18n keys
+  - [x] 19.1 Build the `/accuracy` route and i18n keys
     - `apps/web/src/routes/accuracy.tsx` to `docs/design/screens/accuracy.md`. Public, TanStack Query on `GET /api/v1/accuracy`. Hand-labelled first, synthetic separate, deterministic headline, LLM-assisted blocks secondary and labelled, "not measured" note, "Time to clear 500 rows" or "not yet measured". States: loading, empty, error, unsupported format. Every string is an i18n key, and the Reference_Label has one key. The page formats `pct` and recomputes nothing.
     - _Requirements: R21.1, R21.2, R21.3, R21.4, R21.5, R21.6, R21.7, R21.8_
 
-  - [ ] 19.2 Write page tests and the axe check
+  - [x] 19.2 Write page tests and the axe check
     - Replay the real response from `apps/web/test/accuracy-fixture.ts`, which reads the committed `evals/reports/accuracy.json`. Hold no copy of the report. Test each state, table captions and header scopes, keyboard-only use, and axe WCAG 2.2 AA in the loading, empty, error and loaded states.
     - _Requirements: R21.9, R21.10, R21.11, R21.13_
 
@@ -396,7 +396,7 @@ Ticket M3-07 (issue #56). Requirements R13 to R24 in `requirements.md`, design u
   - Run `npx vitest run evals/accuracy`, the server accuracy test and the web accuracy tests. Ensure all tests pass, ask the user if questions arise.
   - _Requirements: R24.1, R24.6_
 
-- [ ] 21. Log the Kiro spec session in `docs/kiro-usage.md` (M3-07)
+- [x] 21. Log the Kiro spec session in `docs/kiro-usage.md` (M3-07)
   - Add one row: date, ticket M3-07, surface, what ran, Kiro version, credits from `/usage` before and after.
   - _Requirements: R13.1_
 

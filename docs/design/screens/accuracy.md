@@ -367,6 +367,10 @@ Page keys:
 | `accuracy.definitions.invented` | Proposed values with no valid source in the input. It is always 0: the build fails otherwise. |
 | `accuracy.definitions.smallSample` | Fewer than {{min}} addresses. Read these figures with care. |
 | `accuracy.definitions.notScored` | A field the pipeline does not propose yet for that form. It is left out of the figures; for the hybrid form, AdrLine is not scored yet. |
+| `accuracy.definitions.referenceTerm` | Reference |
+| `accuracy.definitions.notScoredTerm` | Not scored |
+| `accuracy.definitions.packFallback` | the rule pack the report names |
+| `accuracy.definitions.smallSampleFallback` | Fewer addresses than the report's small-sample limit. Read these figures with care. |
 | `accuracy.report.title` | About this report |
 | `accuracy.report.transformTable` | Transform table |
 | `accuracy.report.autoApprovableRule` | Auto-approval rule |
@@ -382,6 +386,11 @@ Page keys:
 | `accuracy.error.body` | The figures come from the server, which did not answer. The explanations on this page do not depend on it. |
 | `accuracy.error.unsupportedTitle` | This report is in a newer format |
 | `accuracy.error.unsupported` | This page cannot read report format {{version}}. Reload the page to get the latest version of 4x35. |
+
+The definitions section renders before the report arrives (loading, empty, error), so its two
+terms without a metric key use `referenceTerm` and `notScoredTerm`, and `{{pack}}` and `{{min}}`
+fall back to `packFallback` and `smallSampleFallback` until the report names them (added at build,
+M3-07).
 
 Where a key holds `<code>`, render it with i18next `Trans` mapping `code` to a `code` element with
 `translate="no"`; no string is concatenated in code. Interpolated `{{set}}` is

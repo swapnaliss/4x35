@@ -117,4 +117,25 @@ describe("AC 6: no bank-acceptance wording", () => {
     expect(md).not.toMatch(/will (accept|reject)|compliant|certified|approved by the bank/i);
     expect(JSON.stringify(report)).not.toMatch(/will (accept|reject)/i);
   });
+
+  it("banned-phrase scan: accuracy.md, every string in accuracy.json and the page's i18n strings", () => {
+    const BANNED =
+      /will (be )?(accept|reject)|accepted by|rejected by|bank-approved|approved by the bank|compliant|certified|guarantee/i;
+    const strings = (v: unknown): string[] =>
+      typeof v === "string"
+        ? [v]
+        : Array.isArray(v)
+          ? v.flatMap(strings)
+          : v && typeof v === "object"
+            ? Object.values(v).flatMap(strings)
+            : [];
+    const en = JSON.parse(readFileSync(`${ROOT}apps/web/src/i18n/en.json`, "utf8")) as {
+      accuracy: unknown;
+    };
+    const page = strings(en.accuracy);
+    expect(page.length).toBeGreaterThan(50);
+    for (const s of [md, ...strings(report), ...page]) expect(s).not.toMatch(BANNED);
+    // The scan bites: a planted sentence is caught.
+    expect("The bank will accept this file.").toMatch(BANNED);
+  });
 });
