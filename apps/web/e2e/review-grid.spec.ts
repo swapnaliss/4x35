@@ -701,8 +701,12 @@ const STATES: State[] = [
 ];
 
 test("AC 1: a 500-record batch is cleared by keyboard only", async ({ page }) => {
-  test.setTimeout(900_000);
+  test.setTimeout(1_200_000);
   const s = await seed(page, `${RUN}b`);
+  let limited429 = 0;
+  page.on("response", (r) => {
+    if (r.status() === 429) limited429++;
+  });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(reviewUrl(s, "?sort=risk"));
   await ready(page);
@@ -783,17 +787,20 @@ test("AC 1: a 500-record batch is cleared by keyboard only", async ({ page }) =>
       );
     // Either the status changes (optimistic) or the row asks for a second `a`.
     await expect
+      // Up to 90 s: at the per-user API limit (300/min) the queue waits out Retry-After.
       .poll(async () => (await confirmShown()) || (await statusOf()) !== row.status, {
-        timeout: 30_000,
+        timeout: 90_000,
       })
       .toBe(true);
     if (await confirmShown()) {
       await page.keyboard.press("a");
-      await expect.poll(statusOf, { timeout: 30_000 }).not.toBe(row.status);
+      await expect.poll(statusOf, { timeout: 90_000 }).not.toBe(row.status);
     }
     actions++;
   }
-  console.log(`AC 1: loop ended (${reason}) after ${actions} decisions in ${passes} pass(es)`);
+  console.log(
+    `AC 1: loop ended (${reason}) after ${actions} decisions in ${passes} pass(es); 429 answers waited out: ${limited429}`,
+  );
   // Every record ends decided (or already valid), by the API.
   const left = (await allItems(page.request, s)).filter((i) => !SETTLED.includes(i.status));
   if (left.length > 0) console.log("AC 1: not settled:", JSON.stringify(left.slice(0, 5)));
