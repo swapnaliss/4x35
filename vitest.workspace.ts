@@ -17,6 +17,8 @@ export default defineConfig({
       "evals/hand-labelled",
       // M3-07: the accuracy eval (scorer, report, README snippet).
       "evals/accuracy",
+      // M2-25: the agent eval harness (scorer, gates, replay, fault hook).
+      "evals",
       {
         test: {
           name: "integration",

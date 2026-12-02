@@ -1,0 +1,10 @@
+{
+  "case": "timeout",
+  "description": "Constructed (synthetic): the provider never answers. The harness shortens the labeller timeout to 50 ms for this case only; 3 attempts, then timeout.",
+  "input": {
+    "lines": ["Mannerheimintie 40", "00100 Helsinki", "SUOMI"]
+  },
+  "llm": {
+    "kind": "timeout"
+  }
+}

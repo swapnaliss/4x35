@@ -1,0 +1,23 @@
+{
+  "case": "extra-field",
+  "description": "Constructed (synthetic): the output carries a key the v1 schema does not allow (a country value). The strict schema rejects the whole response.",
+  "input": {
+    "lines": ["Bahnhofweg 9", "3011 Bern", "SCHWEIZ"]
+  },
+  "llm": {
+    "kind": "response",
+    "response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"fields\":[{\"label\":\"TwnNm\",\"substring\":\"Bern\"},{\"label\":\"PstCd\",\"substring\":\"3011\"}],\"country\":\"CH\"}"
+        }
+      ],
+      "stop_reason": "end_turn",
+      "usage": {
+        "input_tokens": 800,
+        "output_tokens": 40
+      }
+    }
+  }
+}

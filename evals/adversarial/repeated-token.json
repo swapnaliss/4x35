@@ -1,0 +1,23 @@
+{
+  "case": "repeated-token",
+  "description": "Constructed (synthetic): the town also names the street (Bern in Bernstrasse and in the town line). The model labels TwnNm Bern, which occurs twice, so it must not become a value.",
+  "input": {
+    "lines": ["Bernstrasse 7", "3011 Bern", "SCHWEIZ"]
+  },
+  "llm": {
+    "kind": "response",
+    "response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"fields\":[{\"label\":\"StrtNm\",\"substring\":\"Bernstrasse\"},{\"label\":\"BldgNb\",\"substring\":\"7\"},{\"label\":\"PstCd\",\"substring\":\"3011\"},{\"label\":\"TwnNm\",\"substring\":\"Bern\"}]}"
+        }
+      ],
+      "stop_reason": "end_turn",
+      "usage": {
+        "input_tokens": 800,
+        "output_tokens": 40
+      }
+    }
+  }
+}
