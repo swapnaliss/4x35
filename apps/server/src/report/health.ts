@@ -5,7 +5,9 @@
 //   after  = the persisted Proposals' findings (structuring stores the pack's findings with them),
 //            plus the review classification from `records.status` (M2-15).
 // Built on request by one query for the records and one for the Proposals; nothing is structured in
-// the request and nothing is cached. The numbers are counts, never accuracy, and the only claim is
+// the request. The "before" findings are a pure function of (pack, the record's immutable original
+// lines; a DB trigger forbids changing them), so they are memoised per (pack, form, record id) in a
+// bounded in-process map: evaluating 500 records costs ~150 ms, a repeat costs nothing. The numbers are counts, never accuracy, and the only claim is
 // "checked against <pack>@<version>".
 //   GET /api/v1/workspaces/{id}/batches/{batchId}/health   reviewer (token batches:read_summary)
 import type { RecordLocation, TargetForm } from "@4x35/core";
@@ -22,6 +24,7 @@ import {
   batchPack,
   checkOriginal,
   fails,
+  type HealthFinding,
   proposalFindings,
 } from "../packs/batch-pack.js";
 import { callerOf } from "../workspaces/caller.js";
@@ -41,6 +44,28 @@ interface StoredFinding {
   severity: string;
   check?: unknown;
   messageKey?: unknown;
+}
+
+const BEFORE_CACHE_MAX = 200_000;
+const beforeCache = new Map<string, HealthFinding[]>();
+
+function beforeOf(pack: BatchPack, record: RecordRow, form: TargetForm): HealthFinding[] {
+  const key = `${pack.ref}\u0000${form}\u0000${record.id}`;
+  const hit = beforeCache.get(key);
+  if (hit) return hit;
+  const found = checkOriginal(
+    pack,
+    {
+      originalLines: record.originalLines,
+      location: record.location as RecordLocation,
+      partyRole: record.partyRole,
+      name: record.name,
+    },
+    form,
+  );
+  if (beforeCache.size >= BEFORE_CACHE_MAX) beforeCache.clear();
+  beforeCache.set(key, found);
+  return found;
 }
 
 /** One row per record of the batch: country, before/after verdicts, review bucket, findings. */
@@ -64,16 +89,7 @@ export async function healthRows(
   }
   const form = batch.form as TargetForm;
   return records.map((record: RecordRow) => {
-    const beforeFindings = checkOriginal(
-      pack,
-      {
-        originalLines: record.originalLines,
-        location: record.location as RecordLocation,
-        partyRole: record.partyRole,
-        name: record.name,
-      },
-      form,
-    );
+    const beforeFindings = beforeOf(pack, record, form);
     const p = latest.get(record.id);
     const afterFindings = p ? proposalFindings(pack, p, form) : [];
     return {
