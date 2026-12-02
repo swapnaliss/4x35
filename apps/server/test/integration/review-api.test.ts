@@ -136,9 +136,8 @@ describe.skipIf(!hasDatabase)("review API (M2-17, real Postgres)", () => {
   });
 
   it("AC 3: bulk approve of 500 records with 3 stale, 2 foreign and 5 non-auto-approvable ids reports exactly those counts and approves only the ok items", async () => {
-    const statuses = Array.from(
-      { length: 500 },
-      (_, i) => (i % 100 === 7 ? "needs_review" : "auto_approvable") as const,
+    const statuses = Array.from({ length: 500 }, (_, i): "needs_review" | "auto_approvable" =>
+      i % 100 === 7 ? "needs_review" : "auto_approvable",
     );
     const batch = await seedReviewBatch(t.db, {
       workspaceId: a.id,
