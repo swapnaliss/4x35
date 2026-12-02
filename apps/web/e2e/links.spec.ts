@@ -326,7 +326,7 @@ test.describe("link states", () => {
         await page.goto(url(s.open));
         await expect(page.getByText(/^Linking parties to /).first()).toBeVisible();
         await check(page, at("queued"));
-        await page.unroute(linksApi(s.open));
+        await page.unrouteAll({ behavior: "ignoreErrors" });
 
         // Results: the first several-match party is selected with its candidates.
         await page.goto(url(s.open));
@@ -370,13 +370,13 @@ test.describe("link states", () => {
         });
         await page.route(linksApi(s.open), async (route) => {
           await held;
-          await route.continue();
+          await route.continue().catch(() => {});
         });
         await page.goto(url(s.open));
         await expect(page.getByText("Loading parties").first()).toBeVisible();
         await check(page, at("loading"));
         release();
-        await page.unroute(linksApi(s.open));
+        await page.unrouteAll({ behavior: "ignoreErrors" });
 
         // Error: the server answers a problem.
         await page.route(linksApi(s.open), (route) =>
@@ -394,7 +394,7 @@ test.describe("link states", () => {
         await page.goto(url(s.open));
         await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
         await check(page, at("error"));
-        await page.unroute(linksApi(s.open));
+        await page.unrouteAll({ behavior: "ignoreErrors" });
 
         // Not a payment file: the master list's own links URL.
         await page.goto(`/w/${s.open.ws}/batches/${s.open.master}/links`);
