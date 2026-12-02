@@ -14,6 +14,7 @@
 import { randomUUID } from "node:crypto";
 import { TOKEN_SCOPES, type TokenScope } from "@4x35/core";
 import { forWorkspace } from "@4x35/db";
+import fc from "fast-check";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestDatabase, hasDatabase, type TestDb } from "../../../packages/db/test/harness.js";
 import type { App } from "../src/app.js";
@@ -95,6 +96,17 @@ function withForeignIds(
     return body;
   }
   return { ...(body ?? {}), ids, workspaceId: b.id, userIds: [b.owner.id] };
+}
+
+/** Runs per route of the path P-cross-workspace-denied property (FC_NUM_RUNS raises it). */
+const CROSS_RUNS = Math.max(20, Number(process.env.FC_NUM_RUNS ?? 0) || 0);
+
+/** A body one more request can consume: a FormData is read once, so it is copied. */
+function freshBody(body: Record<string, unknown> | FormData): Record<string, unknown> | FormData {
+  if (!(body instanceof FormData)) return body;
+  const copy = new FormData();
+  for (const [k, v] of body.entries()) copy.append(k, v);
+  return copy;
 }
 
 function permitted(cls: RouteClass, caller: Caller): boolean {
@@ -427,23 +439,37 @@ describe.skipIf(!hasDatabase)("authz matrix (M1-03, real Postgres)", () => {
 
   const workspaceRoutes = Object.entries(AUTHZ_MATRIX).filter(([, cls]) => cls.workspace);
 
-  it("authz matrix · token column · P-cross-workspace-denied: an all-scope token of A never touches or returns B's rows (path, query, body arrays)", async () => {
-    const token = await tokenFor(a, [...TOKEN_SCOPES]);
-    const auth = { authorization: `Bearer ${token}` };
-    const bIds = [b.id, b.owner.id, b.reviewer.id, randomUUID()];
-    const query = `?workspaceId=${b.id}&ids=${bIds.join(",")}&userId=${b.owner.id}`;
-    for (const [key] of workspaceRoutes) {
+  // One test per workspace route, in matrix order, with its B target built once. On B's path
+  // fast-check varies A's token (every non-empty scope set; the all-scope one always, as an example)
+  // and B's ids added to the query: a rejected request changes nothing, so one target serves every
+  // run. A's path with B's ids is one deterministic request with the all-scope token, as before.
+  for (const [key] of workspaceRoutes) {
+    it(`authz matrix · token column · P-cross-workspace-denied: ${key}: a token of A never touches or returns B's rows (path, query, body arrays; ${CROSS_RUNS} runs)`, async () => {
+      const bIds = [b.id, b.owner.id, b.reviewer.id, randomUUID()];
       // B's workspace in the path: 404 (a token only reaches its own workspace) or 403 (no token).
       const rb = await requestFor(key, b);
       const beforePath = await snapshotB();
-      const inB = await call(app, rb.path, {
-        method: rb.method,
-        headers: auth,
-        ...(rb.body === undefined ? {} : { body: rb.body }),
-      });
-      expect([403, 404], key).toContain(inB.status);
-      expect(await snapshotB(), key).toBe(beforePath);
+      await fc.assert(
+        fc.asyncProperty(
+          fc.constantFrom(...SCOPE_SETS),
+          fc.subarray(bIds),
+          async (scopes, extra) => {
+            const token = await tokenFor(a, scopes);
+            const q = extra.length === 0 ? "" : `?ids=${extra.join(",")}`;
+            const inB = await call(app, `${rb.path}${q}`, {
+              method: rb.method,
+              headers: { authorization: `Bearer ${token}` },
+              ...(rb.body === undefined ? {} : { body: freshBody(rb.body) }),
+            });
+            expect([403, 404], `${key} with [${scopes}]`).toContain(inB.status);
+            expect(await snapshotB(), `${key} with [${scopes}]`).toBe(beforePath);
+          },
+        ),
+        { numRuns: CROSS_RUNS, examples: [[[...TOKEN_SCOPES], []]] },
+      );
       // A's path with B's ids in the query and in body arrays.
+      const auth = { authorization: `Bearer ${await tokenFor(a, [...TOKEN_SCOPES])}` };
+      const query = `?workspaceId=${b.id}&ids=${bIds.join(",")}&userId=${b.owner.id}`;
       const r = await requestFor(key, a);
       const before = await snapshotB();
       const res = await call(app, `${r.path}${query}`, {
@@ -455,33 +481,52 @@ describe.skipIf(!hasDatabase)("authz matrix (M1-03, real Postgres)", () => {
       expect([200, 201, 204, 400, 403, 404], key).toContain(res.status);
       for (const id of bIds) expect(text.includes(id), `${key} response holds ${id}`).toBe(false);
       expect(await snapshotB(), key).toBe(before);
-    }
+    });
+  }
+
+  it("authz matrix · P-cross-workspace-denied: the workspace route list is not empty", () => {
+    expect(workspaceRoutes.length).toBeGreaterThan(0);
   });
 
-  it("authz matrix · P-cross-workspace-denied: workspace B's id in the path answers 404 and changes nothing in B", async () => {
-    expect(workspaceRoutes.length).toBeGreaterThan(0);
-    for (const [key] of workspaceRoutes) {
-      const before = await snapshotB();
+  // Every workspace route, in matrix order, gets its own test. The setup (a valid target in B, an
+  // owner and a reviewer session of A) is built once per route: a rejected request changes nothing,
+  // so one target serves every run. fast-check varies only the caller and B's ids added to the query.
+  // Before, one test rebuilt all of it for every route in sequence and outgrew its 30 s budget as the
+  // M2 routes joined the matrix.
+  for (const [key] of workspaceRoutes) {
+    it(`authz matrix · P-cross-workspace-denied: ${key} with workspace B's id in the path answers 404 and changes nothing in B (${CROSS_RUNS} runs)`, async () => {
+      const before = JSON.parse(await snapshotB());
       const r = await requestFor(key, b); // a valid request, but in workspace B
-      const mid = JSON.parse(await snapshotB()); // B's batch data once requestFor seeded its target
-      const owner = await sessionFor(t.db, a.owner.id);
-      const res = await call(app, r.path, {
-        method: r.method,
-        session: owner,
-        ...(r.body === undefined ? {} : { body: r.body }),
-      });
-      expect(res.status, key).toBe(404);
-      expect(await res.text(), key).not.toMatch(/sha256|recordCount|byCountry/);
-      // requestFor added a target member (and batch) to B; nothing else may change.
-      const after = await snapshotB();
-      expect(JSON.parse(after).invites, key).toEqual(JSON.parse(before).invites);
-      expect(JSON.parse(after).resets, key).toEqual(JSON.parse(before).resets);
-      expect(JSON.parse(after).ws, key).toEqual(JSON.parse(before).ws);
-      for (const part of ["batches", "records", "proposals", "exports", "decisions"]) {
-        expect(JSON.parse(after)[part], `${key} ${part}`).toEqual(mid[part]);
-      }
-    }
-  });
+      const mid = await snapshotB(); // B once requestFor seeded its target (a member, a batch)
+      // requestFor may only add its target to B.
+      expect(JSON.parse(mid).invites, key).toEqual(before.invites);
+      expect(JSON.parse(mid).resets, key).toEqual(before.resets);
+      expect(JSON.parse(mid).ws, key).toEqual(before.ws);
+      const sessions = {
+        owner: await sessionFor(t.db, a.owner.id),
+        reviewer: await sessionFor(t.db, a.reviewer.id),
+      };
+      const bIds = [b.id, b.owner.id, b.reviewer.id, randomUUID()];
+      await fc.assert(
+        fc.asyncProperty(
+          fc.constantFrom("owner" as const, "reviewer" as const),
+          fc.subarray(bIds),
+          async (caller, extra) => {
+            const query = extra.length === 0 ? "" : `?ids=${extra.join(",")}`;
+            const res = await call(app, `${r.path}${query}`, {
+              method: r.method,
+              session: sessions[caller],
+              ...(r.body === undefined ? {} : { body: freshBody(r.body) }),
+            });
+            expect(res.status, `${key} as A's ${caller}`).toBe(404);
+            expect(await res.text(), key).not.toMatch(/sha256|recordCount|byCountry/);
+            expect(await snapshotB(), `${key} as A's ${caller}`).toBe(mid);
+          },
+        ),
+        { numRuns: CROSS_RUNS },
+      );
+    });
+  }
 
   it("authz matrix · P-cross-workspace-denied: B's member id under A's workspace path answers 404", async () => {
     const owner = await sessionFor(t.db, a.owner.id);
@@ -499,10 +544,11 @@ describe.skipIf(!hasDatabase)("authz matrix (M1-03, real Postgres)", () => {
     }
   });
 
-  it("authz matrix · P-cross-workspace-denied: B's ids in the query and in body arrays are ignored, never acted on or returned", async () => {
-    const bIds = [b.id, b.owner.id, b.reviewer.id, randomUUID()];
-    const query = `?workspaceId=${b.id}&ids=${bIds.join(",")}&userId=${b.owner.id}`;
-    for (const [key] of workspaceRoutes) {
+  // One test per workspace route, in matrix order (one deterministic request each, as before).
+  for (const [key] of workspaceRoutes) {
+    it(`authz matrix · P-cross-workspace-denied: ${key}: B's ids in the query and in body arrays are ignored, never acted on or returned`, async () => {
+      const bIds = [b.id, b.owner.id, b.reviewer.id, randomUUID()];
+      const query = `?workspaceId=${b.id}&ids=${bIds.join(",")}&userId=${b.owner.id}`;
       const r = await requestFor(key, a);
       const before = await snapshotB();
       const owner = await sessionFor(t.db, a.owner.id);
@@ -515,8 +561,11 @@ describe.skipIf(!hasDatabase)("authz matrix (M1-03, real Postgres)", () => {
       expect([200, 201, 204, 400, 401, 403, 404], key).toContain(res.status);
       for (const id of bIds) expect(text.includes(id), `${key} response holds ${id}`).toBe(false);
       expect(await snapshotB(), key).toBe(before);
-    }
-    // And B's owner role is still owner: nothing above demoted or reset them.
+    });
+  }
+
+  it("authz matrix · P-cross-workspace-denied: B's owner is still owner after every cross-workspace call above", async () => {
+    // Nothing above demoted or reset them (vitest runs a file's tests in order).
     expect(
       (await forWorkspace({ workspaceId: b.id }, t.db).memberships.get(b.owner.id))?.role,
     ).toBe("owner");

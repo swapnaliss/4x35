@@ -9,6 +9,7 @@
  * by u1, u2 or a token: every action, current or stale versions, and edits with unchanged, new,
  * over-length and out-of-charset values in any element, BldgNm and Flr included.
  */
+import { isDeepStrictEqual } from "node:util";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
@@ -294,16 +295,24 @@ const v4 = (d: Decide) =>
         input.actor.kind === "token"
           ? { kind: "external", tokenId: input.actor.id }
           : { kind: "human", actorId: input.actor.id };
+      // Each changed value claims its own stored field: a kept field with the same value (an
+      // earlier edit's, earlier provenance) must not stand in for it (BL-01 7347564787).
+      const claimed = new Set<StoredField>();
       for (const f of input.request.fields ?? []) {
         const old = prior.get(`${f.element}#${f.index}`);
         if (old !== undefined && old.value === f.value) continue;
-        // The changed value is stored whole, at its occurrence or (element map) on an AdrLine.
+        // The changed value is stored whole, at its occurrence or (element map) on an AdrLine,
+        // with this actor's provenance.
         const stored = p.fields.find(
-          (x) => x.value === f.value && (x.element === f.element || x.element === "AdrLine"),
+          (x) =>
+            !claimed.has(x) &&
+            x.value === f.value &&
+            (x.element === f.element || x.element === "AdrLine") &&
+            isDeepStrictEqual(x.provenance, expected),
         );
-        expect(stored, `${f.element} kept whole`).toBeDefined();
+        expect(stored, `${f.element} kept whole with ${JSON.stringify(expected)}`).toBeDefined();
         if (!stored) continue;
-        expect(stored.provenance).toEqual(expected);
+        claimed.add(stored);
         if (valueLength(f.value) > ELEMENT_MAX_LENGTH[stored.element]) {
           expect(
             p.findings.some(
@@ -377,6 +386,105 @@ const truncating: Decide = (input) =>
     },
   });
 
+/**
+ * BL-01 7347564787: the V4 counterexample from CI (seed -1802989492), shrunk by fast-check.
+ * A's edit puts BldgNm on AdrLine#0 (pain.001.001.03 element map); after a reopen, B keeps it and
+ * adds Flr with the same value, which lands on AdrLine#1 as B's. The old oracle matched the kept
+ * AdrLine#0 (A's) for B's Flr; `decide` was right.
+ */
+const V4_CX_7347564787: Scenario = {
+  lines: [
+    "\u093fJEw21   \u064a6\u0441s m-u\u030bcd \u0435\u0308\u0435u\u030b\u0442-\u5730\t\t\t\u5927\u5e02/C\u0327\u04323 1\u0433KmC\u0327F\u00a0\u00a0\u00a039\u00f8\u0902 \u0917\u5e02\u4eacA\u030a\u092c\u8defoa\u0327\u030a\u6d66au\u030b \u043a\u0433,N\u0303\u0627\u962a\u0639\u044f\u0434U\u030b\u533a ",
+    " (\u5343Sn\u0303Q\u65b0'\u0627\u0924w 4j\u7530\u0308R\u4e00i5C\u0327E\u0302(\u4e0a\u202f\u00a0Q\u00a0\u00a0\u00a0\u0443\u4e8c\u0440\u0308\u3000",
+  ],
+  initial: {
+    status: "needs_review",
+    version: 0,
+    fields: [],
+    findings: [],
+  },
+  batch: {
+    status: "ready_for_review",
+    createdBy: "00000000-0000-4000-8000-0000000000a1",
+    form: "hybrid",
+    messageVersion: "pain.001.001.03",
+  },
+  fourEyes: false,
+  placement: {
+    id: "cbpr-plus-generic",
+    version: "1.1.0",
+    messageVersions: {
+      "pain.001.001.03": {
+        forms: ["structured", "hybrid"],
+        adrLineOverflow: true,
+      },
+      "pain.001.001.09": {
+        forms: ["structured", "hybrid"],
+        adrLineOverflow: true,
+      },
+      "pain.001.001.12": {
+        forms: ["structured", "hybrid"],
+        adrLineOverflow: true,
+      },
+    },
+  },
+  charset: null,
+  steps: [
+    {
+      actor: {
+        kind: "session",
+        id: "00000000-0000-4000-8000-0000000000a1",
+      },
+      action: "edit",
+      staleBy: 0,
+      keep: [],
+      added: [
+        {
+          element: "BldgNm",
+          index: 0,
+          value: "\u0422\u0432\u0435\u0440\u0441\u043a\u0430\u044f",
+        },
+      ],
+    },
+    {
+      actor: {
+        kind: "session",
+        id: "00000000-0000-4000-8000-0000000000a1",
+      },
+      action: "reopen",
+      staleBy: 0,
+      keep: [],
+      added: [],
+    },
+    {
+      actor: {
+        kind: "session",
+        id: "00000000-0000-4000-8000-0000000000a2",
+      },
+      action: "edit",
+      staleBy: 0,
+      keep: [true],
+      added: [
+        {
+          element: "Flr",
+          index: 0,
+          value: "\u0422\u0432\u0435\u0440\u0441\u043a\u0430\u044f",
+        },
+      ],
+    },
+    {
+      actor: {
+        kind: "session",
+        id: "00000000-0000-4000-8000-0000000000a1",
+      },
+      action: "approve",
+      staleBy: 0,
+      keep: [],
+      added: [],
+    },
+  ],
+};
+
 describe("decide (M2-17 AC 1)", () => {
   it(`V1 the record state machine is never left (${NUM_RUNS} runs)`, () => {
     fc.assert(v1(decide), { numRuns: NUM_RUNS });
@@ -389,6 +497,9 @@ describe("decide (M2-17 AC 1)", () => {
   });
   it(`V4 an edit stores human/external values whole; over-length and out-of-charset are findings (${NUM_RUNS} runs)`, () => {
     fc.assert(v4(decide), { numRuns: NUM_RUNS });
+  });
+  it("V4 regression (BL-01 7347564787): a same-value element-mapped edit next to a kept AdrLine", () => {
+    fc.assert(v4(decide), { examples: [[V4_CX_7347564787]], numRuns: 1 });
   });
 
   it("V1 catches a planted bug: approve from any state", () => {

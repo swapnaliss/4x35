@@ -106,6 +106,7 @@ describe.skipIf(!hasDatabase)("audit events (M1-08, real Postgres)", () => {
 
   const allRows = async () =>
     (await t.pool.query("select * from audit_events order by at, id")).rows as {
+      id: string;
       action: string;
       workspace_id: string | null;
       actor_id: string | null;
@@ -376,6 +377,9 @@ describe.skipIf(!hasDatabase)("audit events (M1-08, real Postgres)", () => {
 
     // Pre-flight (M2-21): a pre-flight asked for is one row (ids and counts only).
     const pf = await seedPreflightRun(t.db, { workspaceId: w.id, userId: w.owner.id });
+    const seedCompleted = (await allRows()).filter(
+      (r) => r.action === "preflight.completed" && r.subject === `batch:${pf.paymentBatchId}`,
+    );
     const preflight = await expectOne("preflight.requested", async () => {
       const res = await call(
         app,
@@ -386,6 +390,22 @@ describe.skipIf(!hasDatabase)("audit events (M1-08, real Postgres)", () => {
     });
     expect(preflight).toMatchObject({ actor_id: w.owner.id, actor_kind: "session" });
     expect(preflight?.subject).toBe(`batch:${pf.paymentBatchId}`);
+    // The worker (mode "all") runs that pre-flight and writes one `preflight.completed` (system) on
+    // its own schedule. Drain it here, so no later test's row capture picks it up (BL-01 pre-gate
+    // M2). The seed's own run (bnp-paribas, run in-process) already wrote one for this batch.
+    const completedFor = async () =>
+      (await allRows()).filter(
+        (r) => r.action === "preflight.completed" && r.subject === `batch:${pf.paymentBatchId}`,
+      );
+    const fromSeed = seedCompleted.length;
+    let completed = await completedFor();
+    while (completed.length === fromSeed) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      completed = await completedFor();
+    }
+    const fromRequest = completed.filter((r) => !seedCompleted.some((x) => x.id === r.id));
+    expect(fromRequest).toHaveLength(1);
+    expect(fromRequest[0]).toMatchObject({ actor_id: null, actor_kind: "system" });
 
     expect(Object.keys(seen).sort()).toEqual([...AUDIT_ACTIONS].sort());
     console.log(
