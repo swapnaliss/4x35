@@ -202,3 +202,13 @@ Every test uses synthetic data only. Property tests use domain arbitraries from 
   ]
 }
 ```
+
+
+## Tasks (M2-18: review grid UI)
+
+- [x] 9. Screen spec extended for the ticket (keyboard map, inline expansion, bulk results, 409 copy, states) by the `ux-designer` agent (AC 10)
+- [x] 10. API client: `records`, `record`, `decide`, `bulkApprove`; the 409 fields in `toProblem` (`apps/web/src/lib/api.ts`, `problem.ts`) (AC 3, 4)
+- [x] 11. `useWindowedRows` and the grid rows (`components/review/*`) (AC 2, 8)
+- [x] 12. Route `review.tsx`: filters, keyboard, optimistic approve, mark unknown, bulk dialog, states; router entry (AC 1, 3, 4, 5, 6, 7)
+- [x] 13. Copy keys synced into `en.json`; no literal strings (AC 9)
+- [x] 14. `apps/web/e2e/review-grid.spec.ts` with axe captures in `.review/M2-18/`; ui-reviewer (AC 1–8, 10)
