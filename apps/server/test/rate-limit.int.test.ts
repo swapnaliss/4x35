@@ -9,7 +9,7 @@
  */
 import { randomUUID } from "node:crypto";
 import fc from "fast-check";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { createTestDatabase, hasDatabase, type TestDb } from "../../../packages/db/test/harness.js";
 import type { App } from "../src/app.js";
 import { type JobRuntime, startBoss } from "../src/jobs/boss.js";
@@ -24,6 +24,7 @@ import {
 } from "../src/security/rate-limit.js";
 import {
   call,
+  controlledClock,
   PASSWORD,
   type SeededWorkspace,
   seedWorkspace,
@@ -40,6 +41,17 @@ describe.skipIf(!hasDatabase)("rate limits (M1-08, real Postgres)", () => {
   let jobs: JobRuntime;
   let app: App;
   let w: SeededWorkspace;
+  /**
+   * The limiter's clock. Each HTTP limit test pins its own instant 30 s into a window (a different
+   * hour each, so no two tests share a bucket), so the requests' wall-clock duration never moves a
+   * window boundary into the assertion (BL-01).
+   */
+  const clock = controlledClock();
+  const pinAt = (hour: number) => {
+    const at = Date.UTC(2030, 0, 1, hour, 0, 30);
+    clock.set(at);
+    return at;
+  };
 
   beforeAll(async () => {
     t = await createTestDatabase("rate-limit", { migrate: true });
@@ -49,9 +61,10 @@ describe.skipIf(!hasDatabase)("rate limits (M1-08, real Postgres)", () => {
       db: t.db,
       pollingIntervalSeconds: 0.5,
     });
-    app = testApp(t.db, t.pool);
+    app = testApp(t.db, t.pool, clock.now);
     w = await seedWorkspace(t.db, "rate");
   });
+  afterEach(() => clock.real());
   afterAll(async () => {
     await jobs?.stop();
     await t?.dropAndClose();
@@ -127,6 +140,7 @@ describe.skipIf(!hasDatabase)("rate limits (M1-08, real Postgres)", () => {
 
   it("AC 4: the sixth sign-in attempt in a minute answers 429 with Retry-After", async () => {
     const ip = "203.0.113.10";
+    pinAt(1);
     const statuses: number[] = [];
     for (let i = 0; i < 5; i++) statuses.push((await login(ip, w.reviewer.email)).status);
     expect(statuses).toEqual([401, 401, 401, 401, 401]);
@@ -134,11 +148,14 @@ describe.skipIf(!hasDatabase)("rate limits (M1-08, real Postgres)", () => {
     expect(sixth.status).toBe(429);
     expect(sixth.headers.get("content-type")).toContain("application/problem+json");
     const retry = Number(sixth.headers.get("retry-after"));
-    expect(retry).toBeGreaterThanOrEqual(1);
-    expect(retry).toBeLessThanOrEqual(60);
+    // Retry-After counts to the window's end: 30 s from the pinned instant.
+    expect(retry).toBe(30);
     // Another email from the same IP, and the same email from another IP, still get through.
     expect((await login(ip, w.owner.email, PASSWORD)).status).toBe(200);
     expect((await login("203.0.113.11", w.reviewer.email, PASSWORD)).status).toBe(200);
+    // Once the clock passes into the next minute's window, the pair is admitted again.
+    clock.advance(30_000);
+    expect((await login(ip, w.reviewer.email, PASSWORD)).status).toBe(200);
     // Keys never hold the email in clear text.
     const keys = (await t.pool.query("select key from rate_limit_buckets")).rows.map((r) => r.key);
     expect(keys.join("\n")).not.toContain(w.reviewer.email);
@@ -149,42 +166,59 @@ describe.skipIf(!hasDatabase)("rate limits (M1-08, real Postgres)", () => {
 
   it("the per-IP limit: the 21st attempt from one IP in an hour answers 429, whatever the email", async () => {
     const ip = "203.0.113.20";
+    pinAt(2);
     const statuses: number[] = [];
     for (let i = 0; i < 21; i++) {
       statuses.push((await login(ip, `nobody-${i}@example.test`)).status);
     }
     expect(statuses.slice(0, 20).every((s) => s === 401)).toBe(true);
     expect(statuses[20]).toBe(429);
+    // The hour window ends 59 min 30 s after the pinned instant.
+    clock.advance(59 * 60_000 + 29_000);
+    expect((await login(ip, "nobody-late@example.test")).status).toBe(429);
+    clock.advance(1_000);
+    expect((await login(ip, "nobody-next@example.test")).status).toBe(401);
   });
 
   it("the upload limit: the 11th upload in a minute by one user answers 429", async () => {
     const s = await sessionFor(t.db, w.reviewer.id);
-    const statuses: number[] = [];
-    for (let i = 0; i < 11; i++) {
-      const res = await call(app, `/api/v1/workspaces/${w.id}/batches`, {
+    const up = () =>
+      call(app, `/api/v1/workspaces/${w.id}/batches`, {
         method: "POST",
         session: s,
         body: csvForm(syntheticCsv()),
       });
-      statuses.push(res.status);
-    }
+    // A request with no file: admitted, it reaches the route (400) without a parse worker.
+    const noFile = () =>
+      call(app, `/api/v1/workspaces/${w.id}/batches`, {
+        method: "POST",
+        session: s,
+        body: new FormData(),
+      });
+    pinAt(3);
+    const statuses: number[] = [];
+    for (let i = 0; i < 11; i++) statuses.push((await up()).status);
     expect(statuses.slice(0, 10), JSON.stringify(statuses)).toEqual(Array(10).fill(201));
     expect(statuses[10]).toBe(429);
+    // Refused to the window's last second; the next minute's window admits the user again.
+    clock.advance(29_000);
+    expect((await noFile()).status).toBe(429);
+    clock.advance(1_000);
+    expect((await noFile()).status).toBe(400);
   });
 
   it("the API limit: the 301st authenticated request in a minute by one user answers 429", async () => {
     const s = await sessionFor(t.db, w.owner.id);
     // Fill the user's current window to the limit directly, then one more request through the app.
     const sub = `user:${w.owner.id}`;
-    for (let i = 0; i < LIMITS.api.max - 1; i++) await consume(t.db, LIMITS.api, sub);
+    const at = pinAt(4);
+    for (let i = 0; i < LIMITS.api.max - 1; i++) await consume(t.db, LIMITS.api, sub, at);
     expect((await call(app, "/api/v1/me", { session: s })).status).toBe(200);
     const over = await call(app, "/api/v1/me", { session: s });
-    // The window may have rolled over between the two calls; then the next fill would be needed.
-    if (over.status !== 429) {
-      expect(retryAfterSeconds(Date.now(), LIMITS.api.windowMs)).toBeGreaterThan(55);
-      return;
-    }
-    expect(over.headers.get("retry-after")).not.toBeNull();
+    expect(over.status).toBe(429);
+    expect(over.headers.get("retry-after")).toBe(
+      String(retryAfterSeconds(at, LIMITS.api.windowMs)),
+    );
   });
 
   it("fails closed: when the count cannot be read, sign-in answers 503 and never runs (no session, no audit row)", async () => {

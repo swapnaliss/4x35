@@ -16,6 +16,7 @@ import { registerMappingRoutes } from "./modules/ingest/mapping/index.js";
 import { retentionPurgeJob, retentionSweepJob } from "./modules/retention/purge-job.js";
 import { structureJob } from "./modules/structuring/structure.job.js";
 import { registerReportRoutes } from "./report/routes.js";
+import type { Clock } from "./security/rate-limit.js";
 import { registerWorkspaceRoutes } from "./workspaces/routes.js";
 
 /** The product job kinds, registered at module load. */
@@ -30,7 +31,10 @@ export const PRODUCT_JOBS = [
   retentionPurgeJob.kind,
 ] as const;
 
-export function registerProductRoutes(app: OpenAPIHono<AppEnv>, deps: { db: Database }): void {
+export function registerProductRoutes(
+  app: OpenAPIHono<AppEnv>,
+  deps: { db: Database; rateLimitClock?: Clock },
+): void {
   registerWorkspaceRoutes(app, deps);
   registerIngestRoutes(app, deps);
   registerMappingRoutes(app, deps);

@@ -9,7 +9,7 @@ import type { AppEnv } from "../app.js";
 import { emailHash, recordAudit } from "../audit/record.js";
 import { type ProblemStatus, problem, problemBody } from "../middleware/problem.js";
 import type { AuthConfig } from "../middleware/session.js";
-import { clientIp, emailKey, enforce, LIMITS } from "../security/rate-limit.js";
+import { type Clock, clientIp, emailKey, enforce, LIMITS } from "../security/rate-limit.js";
 import { csrfToken } from "./csrf.js";
 import { acceptInvite, issueInvite, issueReset, redeemReset } from "./invites.js";
 import { burnVerify, MIN_PASSWORD_LENGTH, verifyPassword } from "./passwords.js";
@@ -28,6 +28,8 @@ export interface IdentityDeps {
   readonly auth: AuthConfig;
   /** Proxies appending to `X-Forwarded-For` (login limits, M1-08). Default 1. */
   readonly trustedProxyHops?: number;
+  /** The rate limiter's time source. Default `Date.now`. */
+  readonly rateLimitClock?: Clock;
 }
 
 // ---- schemas ----------------------------------------------------------------------------------
@@ -228,10 +230,15 @@ export function registerIdentityRoutes(app: App, deps: IdentityDeps): void {
     const { email, password } = c.req.valid("json");
     // Limits before any password work (M1-08): 5/min per (IP, email), 20/h per IP. Fail closed.
     const ip = clientIp(c, deps.trustedProxyHops ?? 1);
-    const refused = await enforce(c, db, [
-      { limit: LIMITS.loginIpEmail, subject: `ip:${ip}:email:${emailKey(email)}` },
-      { limit: LIMITS.loginIp, subject: `ip:${ip}` },
-    ]);
+    const refused = await enforce(
+      c,
+      db,
+      [
+        { limit: LIMITS.loginIpEmail, subject: `ip:${ip}:email:${emailKey(email)}` },
+        { limit: LIMITS.loginIp, subject: `ip:${ip}` },
+      ],
+      deps.rateLimitClock,
+    );
     if (refused) return refused as never;
     const user = await identityRepository(db).findUserByEmail(email);
     let ok = false;
