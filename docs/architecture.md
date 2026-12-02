@@ -81,10 +81,16 @@ Batch:  uploaded → parsing → parsed → structuring → ready_for_review ⇄
 
 Record: pending → proposed → auto_approvable | needs_review | already_valid
         auto_approvable | needs_review → approved | edited | unknown
+        auto_approvable → needs_review                (edit, session or token)
         approved | edited | unknown → needs_review   (reopen)
 
 Job:    queued → active → completed | failed (retry ≤ 3, jittered backoff) → dead_letter
 ```
+- **Record edits** (M2-19 owner decision, #41, BL-01 7335850984): an `edit` of an `auto_approvable`
+  record moves it to `needs_review`, by a session reviewer (values `human`) or a `records:edit` API
+  token (values `external`), so the edited values are approved in a second step. A session edit of a
+  `needs_review` record moves it to `edited`; a token edit leaves it in `needs_review`. A decided
+  record is reopened before it is edited. Decisions stay append-only.
 - **Active states** (BL-01 7183591576, `packages/core/src/state/batch.ts`): `uploaded, parsing,
   parsed, structuring, ready_for_review, reviewed`. `exported`, `failed` and `purged` are not active.
 - **The purge guard**: any state except `purged` may move to `purged`. The move needs

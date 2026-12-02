@@ -53,6 +53,7 @@ const DRAWN_RECORD = new Set<string>([
   "auto_approvable>approved",
   "auto_approvable>edited",
   "auto_approvable>unknown",
+  "auto_approvable>needs_review",
   "needs_review>approved",
   "needs_review>edited",
   "needs_review>unknown",

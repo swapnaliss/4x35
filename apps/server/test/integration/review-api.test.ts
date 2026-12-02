@@ -531,6 +531,134 @@ describe.skipIf(!hasDatabase)("review API (M2-17, real Postgres)", () => {
     );
   });
 
+  it("M2-19 owner decision (#41): an edit of an auto_approvable record moves it to needs_review, for a session reviewer (human) and a records:edit token (external); then a reviewer approves", async () => {
+    const batch = await seedReviewBatch(t.db, {
+      workspaceId: a.id,
+      userId: a.owner.id,
+      n: 2,
+      statuses: ["auto_approvable"],
+    });
+    const [r0, r1] = batch.records.map((r) => r.id);
+    const fields = [
+      { element: "StrtNm", index: 0, value: "Sample Road" },
+      { element: "TwnNm", index: 0, value: "Testville Ost" },
+      { element: "Ctry", index: 0, value: "DE" },
+    ];
+    const member = await addMember(t.db, a.id, "review", "reviewer");
+    const s = await sessionFor(t.db, member.id);
+    // Session: was `auto_approvable → edited`; now the edited values go back to review.
+    const bySession = await decide(s, a, r0 ?? "", {
+      action: "edit",
+      proposalVersion: 0,
+      fields,
+    });
+    expect(bySession.status).toBe(200);
+    const sBody = (await bySession.json()) as DecisionBody;
+    expect(sBody.record).toMatchObject({ status: "needs_review", version: 1 });
+    expect(sBody.decision).toMatchObject({ action: "edit", actorKind: "session" });
+    expect(sBody.proposal.fields.find((f) => f.element === "TwnNm")?.provenance).toEqual({
+      kind: "human",
+      actorId: member.id,
+    });
+    expect(await recordRow(r0 ?? "")).toEqual({ status: "needs_review", version: 1 });
+    // Token: was 409 illegal_transition; now stored `external`, record in needs_review.
+    const token = (
+      await issueToken(t.db, a.id, a.owner.id, {
+        scopes: ["records:edit"],
+        expiresInDays: 1,
+      })
+    ).token;
+    const tokenId = (
+      await q<{ id: string }>("select id from api_tokens where prefix = $1", [token.slice(0, 8)])
+    )[0]?.id;
+    const byToken = await decide({ token }, a, r1 ?? "", {
+      action: "edit",
+      proposalVersion: 0,
+      fields,
+    });
+    expect(byToken.status).toBe(200);
+    const tBody = (await byToken.json()) as DecisionBody;
+    expect(tBody.record).toMatchObject({ status: "needs_review", version: 1 });
+    expect(tBody.decision).toMatchObject({ action: "edit", actorKind: "token" });
+    expect(tBody.proposal.fields.find((f) => f.element === "TwnNm")?.provenance).toEqual({
+      kind: "external",
+      tokenId,
+    });
+    expect(await recordRow(r1 ?? "")).toEqual({ status: "needs_review", version: 1 });
+    // Decisions stay append-only: one edit each, then a session approve settles both.
+    for (const id of [r0, r1]) {
+      const ok = await decide(s, a, id ?? "", { action: "approve", proposalVersion: 1 });
+      expect(ok.status).toBe(200);
+      expect(((await ok.json()) as DecisionBody).record.status).toBe("approved");
+      expect(await decisionsOf(id ?? "")).toBe(2);
+    }
+    expect(await batchStatus(batch.batchId)).toBe("reviewed");
+    console.log(
+      "M2-19 edge: session edit auto_approvable -> needs_review (human); token edit auto_approvable -> needs_review (external); approve -> approved",
+    );
+  });
+
+  it("M2-19: GET record carries the edit context: the version's elements (no Flr on pain.001.001.03), lengths, AdrLine occurrences, overflow policy and the pack charset", async () => {
+    const xml = await seedReviewBatch(t.db, {
+      workspaceId: a.id,
+      userId: a.owner.id,
+      n: 1,
+      statuses: ["needs_review"],
+      pack: { id: "cbpr-plus-generic", version: "1.1.0" },
+      form: "hybrid",
+      messageVersion: "pain.001.001.03",
+    });
+    const s = await reviewer(a);
+    const res = await call(app, `/api/v1/workspaces/${a.id}/records/${xml.records[0]?.id}`, {
+      session: s,
+    });
+    expect(res.status).toBe(200);
+    const { context } = (await res.json()) as {
+      context: {
+        form: string;
+        messageVersion: string | null;
+        pack: { id: string; version: string };
+        charset: { id: string; characters: string } | null;
+        adrLineOverflow: boolean;
+        elements: { element: string; max: number; maxOccurs: number }[];
+      };
+    };
+    expect(context).toMatchObject({
+      form: "hybrid",
+      messageVersion: "pain.001.001.03",
+      pack: { id: "cbpr-plus-generic", version: "1.1.0" },
+      adrLineOverflow: true,
+    });
+    expect(context.charset?.id).toBe("cbpr-plus");
+    expect(context.elements.map((e) => e.element)).toEqual([
+      "StrtNm",
+      "BldgNb",
+      "PstCd",
+      "TwnNm",
+      "CtrySubDvsn",
+      "Ctry",
+      "AdrLine",
+    ]);
+    expect(context.elements.find((e) => e.element === "StrtNm")).toEqual({
+      element: "StrtNm",
+      max: 70,
+      maxOccurs: 1,
+    });
+    expect(context.elements.find((e) => e.element === "AdrLine")?.maxOccurs).toBe(2);
+
+    const csv = await seedReviewBatch(t.db, {
+      workspaceId: a.id,
+      userId: a.owner.id,
+      n: 1,
+      statuses: ["needs_review"],
+    });
+    const plain = (await (
+      await call(app, `/api/v1/workspaces/${a.id}/records/${csv.records[0]?.id}`, { session: s })
+    ).json()) as { context: { messageVersion: string | null; elements: { element: string }[] } };
+    expect(plain.context.messageVersion).toBeNull();
+    expect(plain.context.elements.map((e) => e.element)).toContain("Flr");
+  });
+
   it("the review queue: risk order, filters, cursor pages; another workspace's batch and record answer 404", async () => {
     const batch = await seedReviewBatch(t.db, {
       workspaceId: a.id,

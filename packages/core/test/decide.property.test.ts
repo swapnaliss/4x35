@@ -38,6 +38,7 @@ import {
   type ReviewActor,
   recordInput,
   type StoredField,
+  targetStatus,
   valueLength,
 } from "../src/index.js";
 import { NUM_RUNS, originalLines, spanOf, valueOfLength, word } from "./arbitraries.js";
@@ -519,22 +520,43 @@ describe("decide: examples", () => {
         ),
       ),
     ).toBe("invalid_fields");
-    // A token edit on an auto-approvable record: no drawn edge to needs_review.
-    expect(
-      reason(
-        decide(
-          base({
-            actor: ACTORS[2] as ReviewActor,
-            record: { id: "r1", status: "auto_approvable", version: 3, originalLines: lines },
-            request: {
-              action: "edit",
-              proposalVersion: 3,
-              fields: [{ element: "TwnNm", index: 0, value: "Testville" }],
-            },
-          }),
-        ),
-      ),
-    ).toBe("illegal_transition");
+  });
+
+  it("M2-19 owner decision (#41): an edit of an auto-approvable record, session or token, moves it to needs_review", () => {
+    const editOf = (actor: ReviewActor, status: "auto_approvable" | "needs_review") =>
+      decide(
+        base({
+          actor,
+          record: { id: "r1", status, version: 3, originalLines: lines },
+          request: {
+            action: "edit",
+            proposalVersion: 3,
+            fields: [{ element: "TwnNm", index: 0, value: "Testville" }],
+          },
+        }),
+      );
+    const session = ACTORS[1] as ReviewActor;
+    const token = ACTORS[2] as ReviewActor;
+    for (const [actor, kind] of [
+      [session, "human"],
+      [token, "external"],
+    ] as const) {
+      const r = editOf(actor, "auto_approvable");
+      if (!r.ok || !r.proposal) throw new Error(`refused: ${r.ok ? "" : r.reason}`);
+      expect(r.status).toBe("needs_review");
+      expect(r.version).toBe(4);
+      expect(r.decision.action).toBe("edit");
+      expect(r.proposal.fields.find((f) => f.element === "TwnNm")?.provenance.kind).toBe(kind);
+    }
+    // From needs_review nothing changed: a session edit settles it, a token edit leaves it.
+    const s = editOf(session, "needs_review");
+    const t = editOf(token, "needs_review");
+    expect(s.ok && s.status).toBe("edited");
+    expect(t.ok && t.status).toBe("needs_review");
+    expect(targetStatus("auto_approvable", "edit", "session")).toBe("needs_review");
+    expect(targetStatus("auto_approvable", "edit", "token")).toBe("needs_review");
+    expect(targetStatus("needs_review", "edit", "session")).toBe("edited");
+    expect(targetStatus("approved", "edit", "session")).toBeUndefined();
   });
 
   it("a token edit stores external values and leaves the record in needs_review", () => {

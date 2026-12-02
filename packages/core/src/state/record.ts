@@ -3,6 +3,7 @@
  *
  *   pending → proposed → auto_approvable | needs_review | already_valid
  *   auto_approvable | needs_review → approved | edited | unknown
+ *   auto_approvable → needs_review                (an edit, M2-19 owner decision, #41)
  *   approved | edited | unknown → needs_review   (reopen)
  */
 import { defineMachine } from "./machine.js";
@@ -28,6 +29,8 @@ export const RECORD_EDGES: readonly (readonly [RecordStatus, RecordStatus])[] = 
   ["proposed", "needs_review"],
   ["proposed", "already_valid"],
   ...DECIDED.map((d) => ["auto_approvable", d] as const),
+  // An edit of an auto-approvable record (session or `records:edit` token) puts it back in review.
+  ["auto_approvable", "needs_review"],
   ...DECIDED.map((d) => ["needs_review", d] as const),
   ...DECIDED.map((d) => [d, "needs_review"] as const),
 ]);

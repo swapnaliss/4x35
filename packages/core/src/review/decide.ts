@@ -13,7 +13,9 @@
  *
  * A token actor may edit, mark unknown or reopen (scope `records:edit`) but never approve: its values
  * carry `external` provenance and need a session reviewer (architecture §2, P-TOK-3). A token edit
- * leaves the record in `needs_review` (`recordStatusAfterWrite`).
+ * leaves the record in `needs_review` (`recordStatusAfterWrite`). Any edit of an `auto_approvable`
+ * record, session or token, moves it to `needs_review` (edge added by the M2-19 owner decision, #41);
+ * a session edit from `needs_review` moves it to `edited`.
  */
 import { ELEMENT_MAX_OCCURS, type Element, isElement } from "../elements.js";
 import { DECISION_ACTIONS } from "../entities/decision.js";
@@ -174,10 +176,15 @@ export function targetStatus(
     case "edit":
       if (actorKind === "token") {
         // P-TOK-3: a token-written value is never auto-approvable, so the record needs review. From
-        // needs_review the status stays; from a decided state it is the drawn reopen edge.
+        // needs_review the status stays; from auto_approvable it is the edit edge (M2-19 owner
+        // decision, #41); from a decided state it is the drawn reopen edge.
         if (from === "needs_review") return "needs_review";
         to = "needs_review";
-      } else to = "edited";
+      } else {
+        // M2-19 owner decision (#41): a session edit of an auto-approvable record puts it back in
+        // review, so its edited values are approved in a second step (four-eyes applies to it).
+        to = from === "auto_approvable" ? "needs_review" : "edited";
+      }
       break;
   }
   return canTransitionRecord(from, to) ? to : undefined;

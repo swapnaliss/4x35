@@ -12,6 +12,7 @@ import {
   type DecideRefusal,
   ELEMENTS,
   type Element,
+  MESSAGE_VERSIONS,
   RECORD_STATES,
   REVIEW_ACTIONS,
   type RecordStatus,
@@ -110,6 +111,23 @@ const DecisionSchema = z
     at: z.string(),
   })
   .openapi("Decision");
+// M2-19: what the record-detail screen validates an edit against (`context.ts`).
+const EditContextSchema = z
+  .object({
+    form: z.enum(["structured", "hybrid"]),
+    messageVersion: z.enum(MESSAGE_VERSIONS).nullable(),
+    pack: z.object({ id: z.string(), version: z.string() }),
+    charset: z.object({ id: z.string(), characters: z.string() }).nullable(),
+    adrLineOverflow: z.boolean(),
+    elements: z.array(
+      z.object({
+        element: z.enum(ELEMENTS),
+        max: z.number().int(),
+        maxOccurs: z.number().int(),
+      }),
+    ),
+  })
+  .openapi("RecordEditContext");
 const QueueItemSchema = z
   .object({
     id: z.uuid(),
@@ -205,6 +223,7 @@ const getRecord = createRoute({
             record: RecordSchema,
             proposal: ProposalSchema.nullable(),
             decisions: z.array(DecisionSchema),
+            context: EditContextSchema,
           }),
         },
       },
@@ -219,7 +238,7 @@ const postDecision = createRoute({
   operationId: "decideRecord",
   summary: "Approve, edit, mark unknown or reopen a record at the version you saw",
   description:
-    "`proposalVersion` is the record's `version`. A stale version answers 409 with `currentVersion`. An edit sends the full field list after the edit; changed values are stored with provenance `human` (session) or `external` (API token), never shortened: an over-length or out-of-charset value is a finding. An API token cannot approve.",
+    "`proposalVersion` is the record's `version`. A stale version answers 409 with `currentVersion`. An edit sends the full field list after the edit; changed values are stored with provenance `human` (session) or `external` (API token), never shortened: an over-length or out-of-charset value is a finding. An edit of an `auto_approvable` record, by a session or a token, moves it to `needs_review`; a session edit of a `needs_review` record moves it to `edited`. An API token cannot approve.",
   request: { params: RecordParams, body: json(DecisionBody) },
   responses: {
     200: {
@@ -407,6 +426,7 @@ export function registerReviewRoutes(app: OpenAPIHono<AppEnv>, deps: { db: Datab
         record: recordJson(d.record),
         proposal: d.proposal ? proposalJson(d.proposal) : null,
         decisions: d.decisions.map(decisionJson),
+        context: { ...d.context, elements: [...d.context.elements] },
       },
       200,
     );
