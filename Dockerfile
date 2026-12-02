@@ -69,6 +69,9 @@ COPY --from=build /app/apps/web/dist apps/web/dist
 # SQL migrations for the Render pre-deploy step `node packages/db/dist/migrate.js` (M0-07): it
 # resolves the repo-root `drizzle/` from `packages/db/dist/`.
 COPY drizzle/ drizzle/
+# The committed accuracy report (and M3-08's load.json when it exists) that `GET /api/v1/accuracy`
+# serves to the public accuracy page (M3-07); it resolves `evals/reports/` from `apps/server/dist/`.
+COPY evals/reports/ evals/reports/
 USER node
 EXPOSE 8080
 # Worker mode has no listener, so it reports healthy without an HTTP probe.
