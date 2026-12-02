@@ -85,7 +85,7 @@ export function TopRules({
           <Table caption={t("healthReport.topRules.caption", { pack })}>
             <TableHeader>
               <TableRow>
-                <TableHead>{t("healthReport.rule.rule")}</TableHead>
+                <TableHead className="min-w-40">{t("healthReport.rule.rule")}</TableHead>
                 <TableHead>{t("healthReport.rule.severity")}</TableHead>
                 <TableHead numeric>{t("healthReport.topRules.before")}</TableHead>
                 <TableHead numeric>{t("healthReport.topRules.after")}</TableHead>
@@ -101,7 +101,9 @@ export function TopRules({
                   <TableRow key={r.ruleId} data-testid={`health-rule-${r.ruleId}`}>
                     <TableCell>
                       <span className="block">{name}</span>
-                      <code className="font-code block break-all text-fg-muted">{r.ruleId}</code>
+                      <code className="font-code block text-fg-muted [overflow-wrap:normal]">
+                        {r.ruleId}
+                      </code>
                     </TableCell>
                     <TableCell>
                       {r.severity === "strip" ? (

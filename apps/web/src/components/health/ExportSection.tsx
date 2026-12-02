@@ -1,11 +1,10 @@
 // The M1-07 export section (docs/design/screens/export.md "Thin slice"), moved unchanged from the
 // thin report route when M2-16 replaced that route with the full health report. The findings CSV is
-// still built over core-minimal@0.1.0 until the export ticket (M2-22) replaces this section.
+// built over the batch's pack (M2-16) until the export ticket (M2-22) replaces this section.
 import { useEffect, useId, useRef, useState } from "react";
 import { formatBytes, HashWithCopy, shortHash, useToast, WithCode } from "../../app/ui";
 import { useT } from "../../i18n";
 import { ApiError, api, type Batch, type ExportArtefact, sha256Hex } from "../../lib/api";
-import { PACK_REF } from "../../routes/workspace";
 import { ErrorState } from "../ErrorState";
 import { IconFail, IconPass } from "../icons";
 import { StatusBadge } from "../StatusBadge";
@@ -46,9 +45,9 @@ export function ExportSection({ workspaceId, batch }: { workspaceId: string; bat
       <h2 id="export-title" className="text-title font-semibold">
         {t("export.header.title")}
       </h2>
-      <p className="mt-2 max-w-3xl text-body">{t("export.thin.intro")}</p>
+      <p className="mt-2 max-w-3xl text-body">{t("healthReport.exportIntro")}</p>
       <p className="mt-1 text-dense text-fg-muted">
-        <ScopeLine form={batch.form} />
+        <ScopeLine form={batch.form} pack={`${batch.pack.id}@${batch.pack.version}`} />
       </p>
       {problem !== undefined ? (
         <div className="mt-3">
@@ -172,7 +171,11 @@ function ArtefactCard({
         {original ? (
           t("export.artefact.originalContents")
         ) : (
-          <WithCode text={t("export.artefact.findingsContents", { pack: PACK_REF })} />
+          <WithCode
+            text={t("export.artefact.findingsContents", {
+              pack: `${batch.pack.id}@${batch.pack.version}`,
+            })}
+          />
         )}
       </p>
       {original ? (
@@ -226,7 +229,7 @@ function ArtefactCard({
   );
 }
 
-function ScopeLine({ form }: { form: Batch["form"] }) {
+function ScopeLine({ form, pack }: { form: Batch["form"]; pack: string }) {
   const t = useT();
   const [before, after] = t("healthReport.header.scopeThin", {
     pack: "\u0000",
@@ -238,7 +241,7 @@ function ScopeLine({ form }: { form: Batch["form"] }) {
   return (
     <>
       {before}
-      <code className="font-code">{PACK_REF}</code>
+      <code className="font-code">{pack}</code>
       {after}
     </>
   );

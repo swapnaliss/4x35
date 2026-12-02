@@ -148,7 +148,7 @@ Out of scope for M2-16: review actions (M2-17, M2-18), pre-flight of payment fil
 
 1. THE Health_Service SHALL compute the Before_Result of each record by evaluating the Batch_Pack over the persisted original lines of the record.
 2. WHEN the batch comes from a pain.001 file, THE Health_Service SHALL treat the `lineElements` of the original address as structured fields and every other original line as `AdrLine`.
-3. THE Health_Service SHALL derive the form of the evaluated original address from its elements.
+3. THE Health_Service SHALL evaluate the original address in the batch's target form (the form the After check uses). *(As built: changed from "derive the form" after ui-reviewer round 1 found the derived form made lines-only addresses pass Before while failing After, so the two sides answered different questions.)*
 4. THE Health_Service SHALL compute the After_Result of each record from the findings persisted with the record's Proposal.
 5. WHERE the Batch_Pack is `core-minimal`, THE Health_Service SHALL add the core-minimal checks to the After_Result, as in M1-07.
 6. WHEN a record has at least one Failing_Finding, THE Health_Service SHALL set the Before_Result or After_Result of that record to `fail`.

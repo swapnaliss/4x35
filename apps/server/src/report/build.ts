@@ -2,14 +2,9 @@
 // number is a count of this batch's records; a record passes when it has no finding. Findings are
 // the pack's checks over the record's latest proposal, plus any finding the proposal itself carries
 // (`length.exceeded`). Built on request from the stored proposals; nothing is cached.
-import {
-  CORE_MINIMAL,
-  CORE_MINIMAL_CHECKS,
-  CORE_MINIMAL_REF,
-  checkCoreMinimal,
-  type TargetForm,
-} from "@4x35/core";
+import { CORE_MINIMAL, CORE_MINIMAL_CHECKS, CORE_MINIMAL_REF, type TargetForm } from "@4x35/core";
 import { type Executor, forWorkspace, type RecordRow } from "@4x35/db";
+import { batchPack, proposalFindings } from "../packs/batch-pack.js";
 
 export interface RecordCheck {
   readonly record: RecordRow;
@@ -40,18 +35,28 @@ interface StoredField {
 }
 interface StoredFinding {
   ruleId: string;
+  severity: string;
 }
 
-/** Each record of the batch with its latest core-minimal proposal's country and findings. */
+/**
+ * Each record of the batch with its latest proposal's country and findings, over the batch's pack
+ * (M2-16: a batch confirmed against a rule pack has its Proposals and findings under that pack; a
+ * core-minimal batch runs its two checks over the fields exactly as in M1-07). Used by the findings
+ * export; the M1-07 JSON report below passes a core-minimal view.
+ */
 export async function checkRecords(
   db: Executor,
   workspaceId: string,
-  batch: { id: string; form: string },
+  batch: { id: string; form: string; packId?: string; packVersion?: string },
 ): Promise<RecordCheck[]> {
   const repos = forWorkspace({ workspaceId }, db);
+  const pack = batchPack(
+    batch.packId ?? CORE_MINIMAL.id,
+    batch.packVersion ?? CORE_MINIMAL.version,
+  );
   const records = await repos.records.listByBatch(batch.id);
   const latest = new Map<string, { fields: StoredField[]; findings: StoredFinding[] }>();
-  for (const p of await repos.proposals.listByBatch(batch.id, CORE_MINIMAL)) {
+  for (const p of await repos.proposals.listByBatch(batch.id, pack)) {
     latest.set(p.recordId, {
       fields: p.fields as StoredField[],
       findings: p.findings as StoredFinding[],
@@ -63,14 +68,11 @@ export async function checkRecords(
     .map((record) => {
       const p = latest.get(record.id);
       if (!p) return { record, country: null, findings: null };
-      const checks: string[] = checkCoreMinimal(p.fields, batch.form as TargetForm).map(
-        (f) => f.ruleId,
-      );
-      const own = p.findings.map((f) => f.ruleId).filter((id) => !checks.includes(id));
+      const found = proposalFindings(pack, p, batch.form as TargetForm).map((f) => f.ruleId);
       return {
         record,
         country: p.fields.find((f) => f.element === "Ctry")?.value ?? null,
-        findings: [...checks, ...own],
+        findings: [...new Set(found)],
       };
     });
 }
@@ -80,7 +82,8 @@ export async function buildHealthReport(
   workspaceId: string,
   batch: { id: string; form: string; status: string },
 ): Promise<HealthReport> {
-  const checked = await checkRecords(db, workspaceId, batch);
+  // The M1-07 report stays a core-minimal view (its schema names only core-minimal checks).
+  const checked = await checkRecords(db, workspaceId, { id: batch.id, form: batch.form });
   const done = checked.filter((r) => r.findings !== null);
   const pass = done.filter((r) => r.findings?.length === 0).length;
 

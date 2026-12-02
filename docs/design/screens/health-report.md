@@ -297,6 +297,7 @@ shared component copy in [`../README.md`](../README.md#component-copy). The list
 | `healthReport.next.title` | Next step |
 | `healthReport.next.nothingToReview` | Every record already meets the rules in {{pack}}. Nothing needs review. |
 | `healthReport.purged.title` | This batch was deleted 30 days after upload, so its report is no longer available. |
+| `healthReport.exportIntro` | The export gives you the file exactly as you uploaded it, and a findings CSV against the batch's pack to work from. Approved changes are not written into either file yet. |
 
 ## Accessibility
 
@@ -478,8 +479,11 @@ Top to bottom, inside the app shell (breadcrumb "Batches / Batch {{hash}}"):
 4. **Top failing rules** table.
 5. **Span labeller** panel (LLM opt-in).
 6. **Next step** panel.
-7. **Export** section, unchanged from [`export.md`](export.md#thin-slice-m1-07) (`id="export"`)
-   until the export ticket replaces it.
+7. **Export** section, from [`export.md`](export.md#thin-slice-m1-07) (`id="export"`) until the
+   export ticket replaces it, with two changes so it never contradicts the header (ui-reviewer
+   round 1): its scope line and findings line name the batch's pack (not `core-minimal@0.1.0`), and
+   its intro is `healthReport.exportIntro` instead of `export.thin.intro` (whose "review is not
+   available" claim no longer holds next to "Start review").
 
 #### 375
 

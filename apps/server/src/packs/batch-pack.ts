@@ -223,8 +223,9 @@ const coreMinimalFindings = (
   }));
 
 /**
- * "Before": the original lines checked against the pack as they stand. The form is derived from the
- * address (pre-flight's rule), so lines only are `unstructured`.
+ * "Before": the original lines checked against the pack as they stand, in the batch's target form
+ * (the same form "after" uses), so both sides answer one question: does this address meet the
+ * pack's rules for a <form> address? Lines only therefore fail the form's required elements.
  */
 export function checkOriginal(
   bp: BatchPack,
@@ -249,7 +250,7 @@ export function checkOriginal(
     messageVersionFor(bp.rules, record.location),
     partyFor(record.partyRole, record.location),
     address,
-    contextFor(record.location),
+    contextFor(record.location, form),
   ).map((f) => ({
     ruleId: f.ruleId,
     severity: f.severity,

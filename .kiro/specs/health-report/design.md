@@ -243,8 +243,8 @@ export interface HealthResult {
      sourced record (no `lineElements`), every original address line is an `adrLine` entry and
      `fields` is empty, since a flat list/mapped-column source has no pre-existing XML element tags —
      only pain.001 carries `lineElements`; this is the one fact the ticket and Requirement 7.2 state
-     about the mapping, so no other source format is read as partially structured. The form passed to
-     `evaluate` is derived with the rule-packs `formOf` helper (`.kiro/specs/rule-packs/design.md`,
+     about the mapping, so no other source format is read as partially structured. As built: the form passed to
+     `evaluate` is the batch's target form (R7.3 as amended), not the form derived with the rule-packs `formOf` helper (`.kiro/specs/rule-packs/design.md`,
      CBPR+ generic pack §Decision 1) over that reconstructed `RuleAddress` (R7.3) — reused rather than
      redefined, so "derive the form" has one implementation across the codebase.
      `evaluate(pack, version, party, address, context)` is then called exactly as `Structuring_Job`

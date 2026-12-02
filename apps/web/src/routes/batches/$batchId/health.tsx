@@ -246,10 +246,20 @@ function Loading() {
           </div>
         ))}
       </div>
-      <div className="mt-6 flex flex-col gap-2">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <Skeleton key={i} variant="row" />
-        ))}
+      <div className="mt-8 grid gap-8 lg:grid-cols-12">
+        <div className="flex flex-col gap-2 lg:col-span-7">
+          <Skeleton variant="text" className="max-w-48" />
+          {[0, 1, 2, 3, 4].map((i) => (
+            <Skeleton key={i} variant="row" />
+          ))}
+        </div>
+        <div className="flex flex-col gap-2 lg:col-span-5">
+          <Skeleton variant="text" className="max-w-48" />
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} variant="row" />
+          ))}
+          <Skeleton variant="block" className="mt-6 h-10" />
+        </div>
       </div>
     </div>
   );

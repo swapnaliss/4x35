@@ -132,7 +132,7 @@ export function CountryTable({
         ...(status ? { status } : {}),
       };
       return (
-        <TableCell key={col} numeric>
+        <TableCell key={col} numeric className="align-middle">
           {linked && n > 0 ? (
             <a
               data-testid={testId}
@@ -147,7 +147,12 @@ export function CountryTable({
               {text}
             </a>
           ) : (
-            <span data-testid={testId}>{text}</span>
+            <span
+              data-testid={testId}
+              className="inline-flex min-h-target items-center px-1 lg:min-h-6"
+            >
+              {text}
+            </span>
           )}
         </TableCell>
       );
@@ -157,7 +162,7 @@ export function CountryTable({
     const key = r.country ?? "none";
     return (
       <TableRow key={key} data-testid={`health-country-${key}`}>
-        <th scope="row" className="px-3 py-2 text-left align-top font-normal">
+        <th scope="row" className="px-3 py-2 text-left align-middle font-normal">
           {r.country === null ? (
             nameOf(null)
           ) : (

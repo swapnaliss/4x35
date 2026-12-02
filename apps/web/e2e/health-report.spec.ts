@@ -160,6 +160,14 @@ async function stub(page: Page, batch: string, patch: (h: Health) => unknown): P
   });
 }
 
+/** An in-progress snapshot: 220 of 500 records structured. */
+const soFar = {
+  records: 500,
+  before: { pass: 0, fail: 500 },
+  after: { pass: 60, fail: 160, pending: 280 },
+  review: { auto_approvable: 50, needs_review: 170, already_valid: 0, reviewed: 0, pending: 280 },
+};
+
 const zeroTotals = {
   records: 0,
   before: { pass: 0, fail: 0 },
@@ -355,18 +363,10 @@ test.describe("health states", () => {
           batch: { ...h.batch, status: "structuring" },
           complete: false,
           progress: { total: 500, structured: 220, pending: 280 },
-          totals: {
-            records: 500,
-            before: { pass: 368, fail: 132 },
-            after: { pass: 60, fail: 160, pending: 280 },
-            review: {
-              auto_approvable: 50,
-              needs_review: 170,
-              already_valid: 0,
-              reviewed: 0,
-              pending: 280,
-            },
-          },
+          totals: soFar,
+          // One consistent so-far snapshot (H1 on screen): every count so far in one row.
+          byCountry: [{ country: null, ...soFar }],
+          topRules: h.topRules.map((r) => ({ ...r, after: Math.min(r.after, 160) })),
         }));
         await page.goto(healthUrl(s));
         await expect(page.getByTestId("health-progress")).toBeVisible();

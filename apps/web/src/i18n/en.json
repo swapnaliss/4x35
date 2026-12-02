@@ -550,7 +550,8 @@
     },
     "purged": {
       "title": "This batch was deleted 30 days after upload, so its report is no longer available."
-    }
+    },
+    "exportIntro": "The export gives you the file exactly as you uploaded it, and a findings CSV against the batch's pack to work from. Approved changes are not written into either file yet."
   },
   "preflight": {
     "header": {
