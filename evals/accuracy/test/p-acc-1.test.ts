@@ -19,6 +19,7 @@ import {
   reportMarkdown,
   scoreSets,
 } from "../score.js";
+import { recordsArb } from "./arbitraries.js";
 
 const AT = { commit: "0".repeat(40), commitDate: "2026-12-01" };
 const HAND = loadHandLabelled();
@@ -46,8 +47,8 @@ describe("P-ACC-1 scoring is deterministic", () => {
   }, 60_000);
 
   it("P-ACC-1 the report bytes do not depend on record order", async () => {
-    const hand = HAND.slice(0, 40);
-    const synth = SYNTH.slice(0, 40);
+    const hand = HAND.slice(0, 20);
+    const synth = SYNTH.slice(0, 20);
     const expected = await bytes(hand, synth);
     await fc.assert(
       fc.asyncProperty(
@@ -57,7 +58,7 @@ describe("P-ACC-1 scoring is deterministic", () => {
           expect(await bytes(h, s)).toBe(expected);
         },
       ),
-      { numRuns: 25 },
+      { numRuns: 100 },
     );
   }, 60_000);
 
@@ -93,4 +94,18 @@ describe("P-ACC-1 scoring is deterministic", () => {
     expect(at.commit).toMatch(/^[0-9a-f]{40}(-dirty)?$/);
     expect(at.commitDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
+
+  const reorder = <T>(a: readonly T[], k: number): T[] => {
+    const r = k % a.length;
+    return [...a.slice(r), ...a.slice(0, r)].reverse();
+  };
+
+  it("P-ACC-1 property on domain inputs: the report bytes do not depend on record order", async () => {
+    await fc.assert(
+      fc.asyncProperty(recordsArb("h", 6), recordsArb("s", 6), fc.nat(), async (h, s, k) => {
+        expect(await bytes(reorder(h, k), reorder(s, k))).toBe(await bytes(h, s));
+      }),
+      { numRuns: 100 },
+    );
+  }, 60_000);
 });

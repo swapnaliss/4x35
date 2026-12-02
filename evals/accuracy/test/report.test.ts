@@ -3,10 +3,12 @@
  * two sets, the reference named next to every hand-labelled figure, the README in sync, and no
  * wording that claims what a bank will do.
  */
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { BEGIN, END, section, withSection } from "../readme-snippet.js";
+import { BEGIN, END, run, section, withSection } from "../readme-snippet.js";
 import type { AccuracyReport } from "../report.js";
 import { HAND_LABELLED_REFERENCE, LLM_ASSISTED_LABEL } from "../report.js";
 import { loadHandLabelled, loadSynthetic } from "../score.js";
@@ -89,6 +91,23 @@ describe("AC 4: README Accuracy section", () => {
     const out = withSection(readme, "new\n");
     expect(out).toBe(`# x\n\n## Accuracy\n${BEGIN}\nnew\n${END}\n\n## Next\n`);
     expect(section(out)).toBe("new\n");
+  });
+  it("the CLI: --check exits 1 on a stale section and 0 once written; no target exits 2", () => {
+    const dir = mkdtempSync(join(tmpdir(), "acc-readme-"));
+    const reportPath = join(dir, "accuracy.md");
+    const readmePath = join(dir, "README.md");
+    writeFileSync(reportPath, "| a | 1 |\n");
+    writeFileSync(readmePath, `## Accuracy\n${BEGIN}\nstale\n${END}\n`);
+    expect(run(["--check", readmePath], reportPath)).toBe(1);
+    expect(run([readmePath], reportPath)).toBe(0);
+    expect(run(["--check", readmePath], reportPath)).toBe(0);
+    expect(readFileSync(readmePath, "utf8")).toBe(`## Accuracy\n${BEGIN}\n| a | 1 |\n${END}\n`);
+    expect(run(["--check"], reportPath)).toBe(2);
+  });
+
+  it("a README without the markers is refused, never rewritten", () => {
+    expect(() => withSection("# no markers\n", "x")).toThrow(/accuracy:begin/);
+    expect(section("# no markers\n")).toBeNull();
   });
 });
 
