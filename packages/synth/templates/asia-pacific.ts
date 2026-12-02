@@ -61,9 +61,9 @@ const JP: CountryTemplate = {
       BldgNb: `${rng.range(1, 9)}-${rng.range(1, 30)}-${rng.range(1, 20)}`,
     };
     if (script === "ja") {
-      Object.assign(elements, { CtrySubDvsn: pref, TwnNm: city, DstrctNm: town });
+      Object.assign(elements, { CtrySubDvsn: pref, TwnNm: city, TwnLctnNm: town });
     } else {
-      Object.assign(elements, { CtrySubDvsn: prefR, TwnNm: cityR, DstrctNm: townR });
+      Object.assign(elements, { CtrySubDvsn: prefR, TwnNm: cityR, TwnLctnNm: townR });
     }
     const d: Draft = { elements, sources: { PstCd: "japan-post", TwnNm: "japan-post" } };
     if (script === "ja") d.script = "ja";
@@ -72,12 +72,12 @@ const JP: CountryTemplate = {
   layout(el: Elements, d: Draft, sameLine: boolean): string[] {
     if (d.script === "ja") {
       const p = el.PstCd === undefined ? undefined : `〒${el.PstCd}`;
-      const addr = join("", el.CtrySubDvsn, el.TwnNm, el.DstrctNm, el.BldgNb);
+      const addr = join("", el.CtrySubDvsn, el.TwnNm, el.TwnLctnNm, el.BldgNb);
       return sameLine ? lines(join(" ", p, addr)) : lines(p, addr);
     }
     const area = join(", ", el.TwnNm, el.CtrySubDvsn);
     return lines(
-      join(" ", el.BldgNb, el.DstrctNm),
+      join(" ", el.BldgNb, el.TwnLctnNm),
       ...(sameLine ? [join(" ", area, el.PstCd)] : [area, el.PstCd]),
     );
   },

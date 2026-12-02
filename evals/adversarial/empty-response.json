@@ -1,0 +1,23 @@
+{
+  "case": "empty-response",
+  "description": "Constructed (synthetic): the model returns an empty text block.",
+  "input": {
+    "lines": ["Storgatan 21", "114 55 Stockholm", "SVERIGE"]
+  },
+  "llm": {
+    "kind": "response",
+    "response": {
+      "content": [
+        {
+          "type": "text",
+          "text": ""
+        }
+      ],
+      "stop_reason": "end_turn",
+      "usage": {
+        "input_tokens": 800,
+        "output_tokens": 40
+      }
+    }
+  }
+}

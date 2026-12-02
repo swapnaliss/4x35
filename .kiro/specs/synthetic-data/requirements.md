@@ -21,7 +21,7 @@ Out of scope (ticket): the hand-labelled set of at least 150 addresses (M3-06), 
 - **Extract_Tool**: `packages/synth/src/extract.ts`, which builds the Dataset_Extracts.
 - **Rng**: `packages/synth/src/rng.ts`, the seeded pseudo-random generator: sfc32 state taken from a 32-bit seed through splitmix32.
 - **Gold_Row**: one master record: `id`, `country`, `form`, `name`, `account`, `elements`, `sources`, `lines`, `renderOps` and `link`.
-- **Gold_Elements**: the `elements` object of a Gold_Row, mapping an ISO 20022 element to its value. The keys are StrtNm, BldgNb, BldgNm, Flr, Room, PstBx, PstCd, TwnNm, DstrctNm, CtrySubDvsn and Ctry, written in that order.
+- **Gold_Elements**: the `elements` object of a Gold_Row, mapping an ISO 20022 element to its value. The keys are StrtNm, BldgNb, BldgNm, Flr, Room, PstBx, PstCd, TwnNm, TwnLctnNm, CtrySubDvsn and Ctry, written in that order.
 - **Rendered_Lines**: the `lines` array of a Gold_Row: the free text as an array of at most four strings.
 - **Render_Op**: one entry of a Gold_Row's `renderOps`. The kinds are `upper`, `abbrev`, `country`, `omit`, `care-of`, `po-box`, `name-in-lines`, `account-in-lines`, `script` and `town-postcode-same-line`.
 - **Surface_Form**: the text a Gold_Elements value takes in the Rendered_Lines after the row's Render_Ops are applied: the value in upper case when `upper` applies, the street type replaced by its abbreviation when `abbrev` applies, and for Ctry the text of the `country` op.

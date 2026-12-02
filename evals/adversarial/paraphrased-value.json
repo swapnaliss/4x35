@@ -1,0 +1,23 @@
+{
+  "case": "paraphrased-value",
+  "description": "Constructed (synthetic): the model returns an expanded street and a respelled town that are not in the input (Hauptstr. -> Hauptstrasse, Zuerich -> Zürich).",
+  "input": {
+    "lines": ["Hauptstr. 5", "8001 Zuerich", "SCHWEIZ"]
+  },
+  "llm": {
+    "kind": "response",
+    "response": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"fields\":[{\"label\":\"StrtNm\",\"substring\":\"Hauptstrasse\"},{\"label\":\"BldgNb\",\"substring\":\"5\"},{\"label\":\"PstCd\",\"substring\":\"8001\"},{\"label\":\"TwnNm\",\"substring\":\"Zürich\"}]}"
+        }
+      ],
+      "stop_reason": "end_turn",
+      "usage": {
+        "input_tokens": 800,
+        "output_tokens": 40
+      }
+    }
+  }
+}

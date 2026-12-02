@@ -24,6 +24,7 @@
     "db:migrate": "tsc -b packages/db && node packages/db/dist/migrate.js",
     "db:seed": "tsc -b packages/db && node packages/db/dist/seed.js",
     "db:generate": "tsc -b packages/db && drizzle-kit generate --config packages/db/drizzle.config.ts",
+    "eval": "tsc -b packages/llm && tsx evals/run.ts",
     "eval:accuracy": "tsx evals/accuracy/score.ts"
   },
   "devDependencies": {

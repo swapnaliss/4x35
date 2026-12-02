@@ -25,7 +25,7 @@ export const OMITTABLE: readonly Element[] = [
   "PstCd",
   "BldgNb",
   "CtrySubDvsn",
-  "DstrctNm",
+  "TwnLctnNm",
   "Flr",
   "Room",
 ];

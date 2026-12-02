@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "commit": "24fc4e1139f48646c2f1c6adb8f6e6d9a0accf70",
+  "commit": "1c42b369c476aa7357ad5d50fa0ee8d6408728f9",
   "commitDate": "2026-12-02",
   "checkedAgainst": [
     "core-minimal@0.1.0"
@@ -1263,9 +1263,9 @@
             "n": 500,
             "smallSample": false,
             "fieldExact": {
-              "count": 1080,
-              "of": 2593,
-              "pct": 41.7
+              "count": 1093,
+              "of": 2580,
+              "pct": 42.4
             },
             "allMandatoryCorrect": {
               "count": 127,
@@ -1777,9 +1777,9 @@
               "n": 20,
               "smallSample": false,
               "fieldExact": {
-                "count": 50,
-                "of": 126,
-                "pct": 39.7
+                "count": 63,
+                "of": 113,
+                "pct": 55.8
               },
               "allMandatoryCorrect": {
                 "count": 13,
