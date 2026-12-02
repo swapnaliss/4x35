@@ -304,20 +304,22 @@ export const entityGraph: fc.Arbitrary<EntityGraph> = fc
             ),
             risk: nullable(fc.integer({ min: 0, max: 3002 })),
             classification: nullable(
-              fc.record({
-                state: fc.constantFrom(
-                  "auto_approvable" as const,
-                  "needs_review" as const,
-                  "already_valid" as const,
-                ),
-                reasons: fc.array(fc.constantFrom("classify.reason.below_threshold"), {
-                  maxLength: 1,
-                }),
-                threshold: fc.constantFrom(0, 0.5, 0.8, 1),
-                tableVersion: fc.constant("1"),
-                pack: fc.constant("core-minimal@0.1.0"),
-                knownTown: fc.boolean().map((b) => (b ? [{ element: "TwnNm", index: 0 }] : [])),
-              }),
+              fc
+                .record({
+                  state: fc.constantFrom(
+                    "auto_approvable" as const,
+                    "needs_review" as const,
+                    "already_valid" as const,
+                  ),
+                  reasons: fc.array(fc.constantFrom("classify.reason.below_threshold"), {
+                    maxLength: 1,
+                  }),
+                  threshold: fc.constantFrom(0, 0.5, 0.8, 1),
+                  tableVersion: fc.constant("1"),
+                  pack: fc.constant("core-minimal@0.1.0"),
+                  knownTown: fc.boolean().map((b) => (b ? [{ element: "TwnNm", index: 0 }] : [])),
+                })
+                .map((c) => ({ ...c })), // fc.record objects have a null prototype
             ),
             proposalAt: date,
             decision: fc.record({
