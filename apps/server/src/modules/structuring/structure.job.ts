@@ -13,8 +13,6 @@
 import { randomUUID } from "node:crypto";
 import {
   type ClassifyEvidence,
-  CORE_MINIMAL,
-  CORE_MINIMAL_CLASSIFY_PACK,
   classify,
   datasetPort,
   type RecordLocation,
@@ -30,6 +28,7 @@ import { datasetRepository, forWorkspace, proposalToRow, storedProposal, type Tx
 import { z } from "zod";
 import { defineJob } from "../../jobs/registry.js";
 import type { Logger } from "../../obs/logger.js";
+import { batchPack, packFindings } from "../../packs/batch-pack.js";
 import { chunkDatasetLookup } from "./datasets.js";
 import { chunkLlmPort, currentLlm, type LlmRuntime } from "./llm.js";
 
@@ -122,6 +121,10 @@ export async function structureChunk(
   const batch = await repos.batches.lock(chunk.batchId);
   if (batch?.status !== "structuring") return;
   const form = batch.form as TargetForm;
+  // The pack chosen on the mapping screen (M2-16, BL-01 7309124368): its charset drives
+  // transliteration, its findings are stored with each Proposal, and its required elements are the
+  // mandatory ones for `classify`. core-minimal@0.1.0 behaves as before (no charset, no pack findings).
+  const pack = batchPack(batch.packId, batch.packVersion);
 
   const records = await repos.records.lockPending(chunk.batchId, chunk.recordIds);
   // Global read-only reference data (GeoNames, Japan Post): one lookup query for the chunk.
@@ -157,8 +160,12 @@ export async function structureChunk(
           },
           batch.columnMap,
         ),
-        // core-minimal declares no charset, so nothing is transliterated for it.
-        { pack: CORE_MINIMAL, charset: null, dataset, ...(llm ? { llm } : {}) },
+        {
+          pack: { id: pack.id, version: pack.version },
+          charset: pack.charset,
+          dataset,
+          ...(llm ? { llm } : {}),
+        },
       ),
     ),
   );
@@ -172,14 +179,22 @@ export async function structureChunk(
       source: sourceElements({ originalLines: record.originalLines, location }),
       sourceFindings: readerFindingCodes(location),
     };
-    const c = classify(proposal, CORE_MINIMAL_CLASSIFY_PACK, form, threshold, evidence);
     const stored = storedProposal(proposal);
+    const checked = packFindings(
+      pack,
+      { location, partyRole: record.partyRole, name: record.name },
+      stored.fields,
+      form,
+    );
+    const findings = [...stored.findings, ...checked];
+    const c = classify({ ...proposal, findings }, pack.classify, form, threshold, evidence);
     await repos.proposals.insert(
       proposalToRow({
         id: randomUUID(),
         // Each field carries its table confidence; `classify` returns them in the Proposal's order.
         stored: {
           ...stored,
+          findings,
           fields: stored.fields.map((f, k) => ({
             ...f,
             confidence: c.fields[k]?.confidence ?? null,
