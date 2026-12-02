@@ -248,8 +248,8 @@ ErrorState, EmptyState, Skeleton, keyboard shortcuts Dialog, a visually hidden l
 
 - **Start a link run**: the Start panel holds a Select "Master list" listing the workspace's
   master-list batches, newest first. Each option: the file name (or "Batch {{hash}}" when it has
-  none), and a secondary line "{{records}} records · uploaded {{date}} · reviewed {{reviewed}} of
-  {{records}}". A hint under the Select: "Only records a person has approved are applied at
+  none), and a secondary line "{{records}} records · uploaded {{date}}" (M2-20 as built: the batches list has no
+  reviewed count, so the line names the size and date only). A hint under the Select: "Only records a person has approved are applied at
   pre-flight. You can link now and approve later." "Link parties" (primary) sends the request with
   the CSRF token; while it is in flight the button shows "Starting" in its loading state. On 202
   the ProgressPanel replaces the panel and focus moves to its label.
@@ -314,7 +314,7 @@ the Select or any text field; they can be turned off in the shortcuts dialog (WC
 | `links.start.select` | Master list |
 | `links.start.selectLoading` | Loading lists |
 | `links.start.optionUnnamed` | Batch {{hash}} |
-| `links.start.optionDetail` | {{records}} records · uploaded {{date}} · reviewed {{reviewed}} of {{records}} |
+| `links.start.optionDetail` | {{records}} records · uploaded {{date}} |
 | `links.start.hint` | Only records a person has approved are applied at pre-flight. You can link now and approve later. |
 | `links.start.submit` | Link parties |
 | `links.start.submitting` | Starting |
@@ -342,6 +342,8 @@ the Select or any text field; they can be turned off in the shortcuts dialog (WC
 | `links.list.scrollRegion` | Payment-file parties, scrollable |
 | `links.list.roleDebtor` | Debtor |
 | `links.list.roleCreditor` | Creditor |
+| `links.list.roleUltimateDebtor` | Ultimate debtor |
+| `links.list.roleUltimateCreditor` | Ultimate creditor |
 | `links.list.maskedAccount` | •••• {{suffix}} |
 | `links.list.accountLabel` | Account ending {{suffix}} |
 | `links.list.statusMatched` | Matched |
@@ -378,11 +380,16 @@ the Select or any text field; they can be turned off in the shortcuts dialog (WC
 | `links.pane.moreHidden` | {{hidden}} more records match. Only 9 are shown. If none of these is right, keep the original address and fix the list. |
 | `links.pane.optionLabel` | {{n}}: {{name}}, account ending {{suffix}}. {{state}}. {{address}} |
 | `links.pane.keycap` | Key {{key}} |
+| `links.pane.back` | Back to parties |
 | `links.hint.noCandidate` | There is no record {{n}} for this party. |
 | `links.hint.noneOnly` | No record matches. Press n to keep the original address. |
 | `links.hint.matched` | Matched exactly. Nothing to decide. |
 | `links.hint.alreadyDecided` | Already decided by {{actor}}, {{time}}. |
 | `links.help.line` | j / k: move between parties · 1 to 9: pick a record · n: keep the original address · ?: all shortcuts |
+| `links.shortcuts.title` | Keyboard shortcuts |
+| `links.shortcuts.open` | Keyboard shortcuts |
+| `links.shortcuts.toggle` | Single-key shortcuts on |
+| `links.shortcuts.toggleHint` | Turn off if single keys get in the way of your screen reader or voice control. Tab, Enter and the pointer still work. |
 | `links.shortcuts.next` | Next party |
 | `links.shortcuts.previous` | Previous party |
 | `links.shortcuts.pick` | Pick candidate 1 to 9 (saves at once) |

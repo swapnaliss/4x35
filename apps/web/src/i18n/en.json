@@ -1598,5 +1598,155 @@
       "unsupportedTitle": "This report is in a newer format",
       "unsupported": "This page cannot read report format {{version}}. Reload the page to get the latest version of 4x35."
     }
+  },
+  "links": {
+    "page": {
+      "title": "Link to master list",
+      "documentTitle": "Link to master list · Batch {{hash}}"
+    },
+    "breadcrumb": {
+      "current": "Link to master list"
+    },
+    "header": {
+      "scopeBefore": "Links each debtor and creditor in this payment file to a record in a supplier or employee list.",
+      "scopeAfter": "Linked to {{masterBatchName}} · exact account and name match, no fuzzy matching",
+      "rule": "A party is linked only when exactly one record has the same account and the same name, ignoring case, spaces, punctuation and legal forms such as GmbH or Ltd. Several matches or none come to you."
+    },
+    "start": {
+      "title": "Link to master list",
+      "select": "Master list",
+      "selectLoading": "Loading lists",
+      "optionUnnamed": "Batch {{hash}}",
+      "optionDetail": "{{records}} records · uploaded {{date}}",
+      "hint": "Only records a person has approved are applied at pre-flight. You can link now and approve later.",
+      "submit": "Link parties",
+      "submitting": "Starting",
+      "masterGone": "That list is no longer available in this workspace. Pick another."
+    },
+    "progress": {
+      "label": "Linking parties to {{masterBatchName}}",
+      "queued": "Queued",
+      "running": "Matching by account and name",
+      "failed": "Stopped: {{reason}}",
+      "done": "Linking finished. {{open}} parties need a decision."
+    },
+    "counts": {
+      "label": "Link results",
+      "matched": "Matched: {{count}}",
+      "ambiguous": "Several matches: {{count}}",
+      "none": "No match: {{count}}",
+      "notApplied": "Of the matched, not applied until approved: {{count}}",
+      "open": "Waiting for a decision: {{count}}"
+    },
+    "filter": {
+      "label": "Show parties",
+      "all": "All",
+      "ambiguous": "Several matches",
+      "none": "No match",
+      "matched": "Matched",
+      "ambiguousShort": "Several",
+      "noneShort": "None",
+      "withCount": "{{label}} ({{count}})"
+    },
+    "list": {
+      "label": "Payment-file parties, {{total}} rows",
+      "scrollRegion": "Payment-file parties, scrollable",
+      "roleDebtor": "Debtor",
+      "roleCreditor": "Creditor",
+      "roleUltimateDebtor": "Ultimate debtor",
+      "roleUltimateCreditor": "Ultimate creditor",
+      "maskedAccount": "•••• {{suffix}}",
+      "accountLabel": "Account ending {{suffix}}",
+      "statusMatched": "Matched",
+      "statusAmbiguous": "Several matches ({{count}})",
+      "statusNone": "No match",
+      "open": "Open",
+      "resolvedRecord": "Linked to {{recordName}} by {{actor}}, {{time}}",
+      "resolvedKeep": "Original address kept by {{actor}}, {{time}}",
+      "actorYou": "you",
+      "actorMember": "a workspace member",
+      "exactMatch": "Exact match",
+      "readyToApply": "Ready to apply at pre-flight",
+      "notApplied": "Not applied until the list record is approved",
+      "saving": "Saving",
+      "rowLabel": "Row {{index}} of {{total}}. {{role}}. {{party}}, account ending {{suffix}}. {{status}}. {{resolution}}"
+    },
+    "pane": {
+      "none": "Select a party to see its candidates.",
+      "title": "Candidates for {{party}}",
+      "ruleAmbiguous": "{{count}} records in {{masterBatchName}} have account ending {{suffix}} and the same name.",
+      "ruleNone": "No record in {{masterBatchName}} has account ending {{suffix}} and the same name.",
+      "ruleMatched": "One record in {{masterBatchName}} has account ending {{suffix}} and the same name.",
+      "candidatesLabel": "Pick the record for {{party}}",
+      "proposedAddress": "Proposed address",
+      "noProposal": "No proposed address yet",
+      "recordNotApproved": "Not applied until this record is approved",
+      "recordEdited": "Edited and approved",
+      "recordAutoApprovable": "Ready for bulk approve",
+      "recordUnknown": "Marked unknown: its original address is kept",
+      "recordStructuring": "Still being structured",
+      "openRecord": "Open the record",
+      "chosenBy": "Chosen by {{actor}}, {{time}}",
+      "keepOriginal": "Keep the original address",
+      "keepOriginalNone": "No record in the list has this account and name. Keep the address from the payment file as it is.",
+      "keepOriginalAmbiguous": "None of these. Keep the address from the payment file as it is.",
+      "moreHidden": "{{hidden}} more records match. Only 9 are shown. If none of these is right, keep the original address and fix the list.",
+      "optionLabel": "{{n}}: {{name}}, account ending {{suffix}}. {{state}}. {{address}}",
+      "keycap": "Key {{key}}",
+      "back": "Back to parties"
+    },
+    "hint": {
+      "noCandidate": "There is no record {{n}} for this party.",
+      "noneOnly": "No record matches. Press n to keep the original address.",
+      "matched": "Matched exactly. Nothing to decide.",
+      "alreadyDecided": "Already decided by {{actor}}, {{time}}."
+    },
+    "help": {
+      "line": "j / k: move between parties · 1 to 9: pick a record · n: keep the original address · ?: all shortcuts"
+    },
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "open": "Keyboard shortcuts",
+      "toggle": "Single-key shortcuts on",
+      "toggleHint": "Turn off if single keys get in the way of your screen reader or voice control. Tab, Enter and the pointer still work.",
+      "next": "Next party",
+      "previous": "Previous party",
+      "pick": "Pick candidate 1 to 9 (saves at once)",
+      "keep": "Keep the original address (saves at once)",
+      "back": "Back to the party list"
+    },
+    "empty": {
+      "noRunTitle": "No link run yet",
+      "noRunBody": "Pick the supplier or employee list to match against. 4x35 links a party only when exactly one record has the same account and name. Anything else comes to you.",
+      "noMasterTitle": "No supplier or employee list in this workspace",
+      "noMasterBody": "Upload a list and review it first. Linking needs a list to match against.",
+      "uploadList": "Upload a list",
+      "noDecisionTitle": "No parties need a decision",
+      "noDecisionBody": "{{matched}} parties matched exactly. {{resolved}} were decided by a person. Pre-flight applies only addresses from approved list records.",
+      "preflight": "Pre-flight the payment file",
+      "noMatchTitle": "No parties in this view",
+      "showAll": "Show all parties",
+      "noPartiesTitle": "No parties to link",
+      "noPartiesBody": "This payment file has no debtor or creditor with an account to match.",
+      "notPaymentTitle": "Linking is for payment files",
+      "notPaymentBody": "This batch is a supplier or employee list. Open a pain.001 or MT101 batch to link it to this list.",
+      "backToBatches": "Back to batches"
+    },
+    "loading": {
+      "parties": "Loading parties"
+    },
+    "error": {
+      "gone": "This batch is no longer available. Uploads are deleted after 30 days.",
+      "resolve": "Could not save your choice for {{party}}: {{detail}}",
+      "conflict": "Resolved by someone else. Reload to see their choice.",
+      "reload": "Reload",
+      "stale": "Could not refresh. Showing results from {{time}}."
+    },
+    "success": {
+      "linked": "Linked {{party}} to {{recordName}}. {{left}} parties left to decide.",
+      "kept": "Kept the original address for {{party}}. {{left}} parties left to decide.",
+      "allDone": "Every party has a decision.",
+      "changedByOther": "Decided by {{actor}}, {{time}}"
+    }
   }
 }

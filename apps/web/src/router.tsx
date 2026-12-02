@@ -8,6 +8,7 @@ import { AcceptInvitePage } from "./routes/accept-invite";
 import { AccuracyPage } from "./routes/accuracy";
 import { AttributionsPage } from "./routes/attributions";
 import { BatchStatusPage } from "./routes/batch-status";
+import { LinksPage } from "./routes/batches/$batchId/links";
 import { MappingPage } from "./routes/batches/$batchId/mapping";
 import { HealthReportPage } from "./routes/health-report";
 import { PrivacyPage } from "./routes/privacy";
@@ -88,6 +89,20 @@ const mapping = createRoute({
   path: "/w/$workspaceId/batches/$batchId/mapping",
   component: MappingPage,
 });
+// M2-20: link a payment file's parties to a master list (docs/design/screens/link-review.md).
+const links = createRoute({
+  getParentRoute: () => root,
+  path: "/w/$workspaceId/batches/$batchId/links",
+  validateSearch: (
+    s: Record<string, unknown>,
+  ): { status?: "ambiguous" | "none" | "matched"; party?: string } => ({
+    ...(s.status === "ambiguous" || s.status === "none" || s.status === "matched"
+      ? { status: s.status }
+      : {}),
+    ...(typeof s.party === "string" && /^[0-9a-f-]{36}$/.test(s.party) ? { party: s.party } : {}),
+  }),
+  component: LinksPage,
+});
 const report = createRoute({
   getParentRoute: () => root,
   path: "/w/$workspaceId/batches/$batchId/report",
@@ -113,6 +128,7 @@ const routeTree = root.addChildren([
   workspace,
   batchStatus,
   mapping,
+  links,
   report,
 ]);
 

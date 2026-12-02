@@ -173,6 +173,65 @@ export interface IssuedApiToken extends ApiToken {
   token: string;
 }
 
+/** M2-20: a payment file's link run against a master list (`…/batches/{batchId}/links`). */
+export type LinkStatus = "matched" | "ambiguous" | "none";
+export interface LinkRun {
+  id: string;
+  masterBatchId: string;
+  masterBatchName: string | null;
+  status: "queued" | "done";
+  chunks: number;
+  chunksDone: number;
+  createdAt: string;
+  finishedAt: string | null;
+}
+export interface LinkCandidate {
+  recordId: string;
+  name: string | null;
+  /** `•••• 4931`: never the full account. */
+  maskedAccount: string | null;
+  recordStatus:
+    | "pending"
+    | "proposed"
+    | "auto_approvable"
+    | "needs_review"
+    | "already_valid"
+    | "approved"
+    | "edited"
+    | "unknown";
+  proposedLines: string[] | null;
+}
+export interface PaymentFileLink {
+  id: string;
+  status: LinkStatus;
+  partyRecordId: string | null;
+  partyRole: string;
+  partyName: string | null;
+  maskedAccount: string | null;
+  masterRecordId: string | null;
+  applied: boolean;
+  resolution: {
+    choice: "master_record" | "keep_original";
+    masterRecordId: string | null;
+    actorKind: "session" | "token";
+    actorId: string;
+    at: string;
+  } | null;
+  candidates: LinkCandidate[];
+}
+export interface LinkCounts {
+  matched: number;
+  ambiguous: number;
+  none: number;
+  notApplied: number;
+  open: number;
+}
+export interface Links {
+  run: LinkRun | null;
+  counts: LinkCounts;
+  items: PaymentFileLink[];
+}
+
 export const ACTIVE_STATES: readonly BatchStatus[] = [
   "uploaded",
   "parsing",
@@ -348,6 +407,27 @@ export const api = {
   },
   revokeToken: (workspaceId: string, tokenId: string) =>
     sendJson<void>(`/api/v1/workspaces/${workspaceId}/tokens/${tokenId}`, undefined, "DELETE"),
+  // M2-20: payment-file linking.
+  links: (workspaceId: string, batchId: string) =>
+    getJson<Links>(`/api/v1/workspaces/${workspaceId}/batches/${batchId}/links`),
+  startLinks: (workspaceId: string, batchId: string, masterBatchId: string) =>
+    sendJson<{ run: LinkRun }>(`/api/v1/workspaces/${workspaceId}/batches/${batchId}/links`, {
+      masterBatchId,
+    }),
+  /** The same key for a retry of the same choice, so a retry never records twice. */
+  resolveLink: async (
+    workspaceId: string,
+    linkId: string,
+    masterRecordId: string | null,
+    idempotencyKey: string,
+  ) => {
+    const res = await request(`/api/v1/workspaces/${workspaceId}/links/${linkId}/resolve`, {
+      method: "POST",
+      headers: { "idempotency-key": idempotencyKey },
+      body: JSON.stringify({ masterRecordId }),
+    });
+    return (await res.json()) as { link: { id: string; masterRecordId: string | null } };
+  },
   batches: (workspaceId: string) =>
     getJson<{ batches: Batch[] }>(`/api/v1/workspaces/${workspaceId}/batches`),
   upload: async (
