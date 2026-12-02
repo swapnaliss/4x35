@@ -801,7 +801,10 @@ test("AC 1: a 500-record batch is cleared by keyboard only", async ({ page }) =>
   console.log(
     `AC 1: loop ended (${reason}) after ${actions} decisions in ${passes} pass(es); 429 answers waited out: ${limited429}`,
   );
-  // Every record ends decided (or already valid), by the API.
+  const loopEnded = (Date.now() - started) / 1000;
+  // Every record ends decided (or already valid), by the API. The test's own reads get fresh
+  // rate-limit buckets (the keyboard run above spent the per-user budget).
+  await resetLimits();
   const left = (await allItems(page.request, s)).filter((i) => !SETTLED.includes(i.status));
   if (left.length > 0) console.log("AC 1: not settled:", JSON.stringify(left.slice(0, 5)));
   await expect
@@ -813,7 +816,7 @@ test("AC 1: a 500-record batch is cleared by keyboard only", async ({ page }) =>
       },
     )
     .toBe(0);
-  const elapsed = (Date.now() - started) / 1000;
+  const elapsed = loopEnded;
   const h = await health(page, s);
   console.log(
     `AC 1: cleared 500 records by keyboard in ${elapsed.toFixed(1)} s (bulk approve + ${actions} single decisions; reviewed ${h.totals.review.reviewed})`,
