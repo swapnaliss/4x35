@@ -1132,8 +1132,8 @@ function Results({
     }
   };
 
-  const exportReason =
-    version === V12 ? t("preflight.actions.exportNot12") : t("preflight.actions.exportUnavailable");
+  // The batch's export screen, a sibling of its links screen (M2-22).
+  const exportHref = linksHref.replace(/\/links$/, "/export");
 
   return (
     <div className="flex flex-col gap-5">
@@ -1254,17 +1254,14 @@ function Results({
         </Dialog>
       ) : null}
       <div className="flex flex-col-reverse gap-2 md:flex-row md:justify-end">
-        <Tooltip content={exportReason}>
-          <Button
-            variant="primary"
-            aria-disabled="true"
-            className="w-full opacity-60 md:w-auto"
-            onClick={(e) => e.preventDefault()}
-          >
-            {t("preflight.actions.export")}
-            <span className="sr-only">. {exportReason}</span>
-          </Button>
-        </Tooltip>
+        {/* M2-22: the export screen exists; it explains a read-only .12 file itself. */}
+        <a
+          href={exportHref}
+          className="focus-ring inline-flex min-h-target w-full items-center justify-center rounded-control bg-accent px-4 font-semibold text-accent-fg md:w-auto"
+          data-testid="preflight-export"
+        >
+          {t("preflight.actions.export")}
+        </a>
       </div>
     </div>
   );

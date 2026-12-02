@@ -16,6 +16,7 @@ import { AcceptInvitePage } from "./routes/accept-invite";
 import { AccuracyPage } from "./routes/accuracy";
 import { AttributionsPage } from "./routes/attributions";
 import { BatchStatusPage } from "./routes/batch-status";
+import { ExportPage } from "./routes/batches/$batchId/export";
 import { HealthPage } from "./routes/batches/$batchId/health";
 import { LinksPage } from "./routes/batches/$batchId/links";
 import { MappingPage } from "./routes/batches/$batchId/mapping";
@@ -141,6 +142,12 @@ const recordDetail = createRoute({
   validateSearch: (s: Record<string, unknown>) => readSearch(s),
   component: RecordDetailPage,
 });
+// M2-22: the export screen (docs/design/screens/export.md).
+const exportRoute = createRoute({
+  getParentRoute: () => root,
+  path: "/w/$workspaceId/batches/$batchId/export",
+  component: ExportPage,
+});
 const report = createRoute({
   getParentRoute: () => root,
   path: "/w/$workspaceId/batches/$batchId/report",
@@ -178,6 +185,7 @@ const routeTree = root.addChildren([
   review,
   preflight,
   recordDetail,
+  exportRoute,
   report,
 ]);
 
