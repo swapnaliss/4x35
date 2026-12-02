@@ -741,6 +741,44 @@ export function ReviewPage() {
     return () => document.removeEventListener("keydown", onBody);
   }, []);
 
+  // Stable row callbacks (the rows are memoised): they call the latest handlers through a ref.
+  const handlers = useRef({
+    approve,
+    markUnknown,
+    toggleSelect,
+    toggleExpand,
+    openRecord,
+    reload,
+    moveTo,
+  });
+  handlers.current = {
+    approve,
+    markUnknown,
+    toggleSelect,
+    toggleExpand,
+    openRecord,
+    reload,
+    moveTo,
+  };
+  const rowActions = useMemo(
+    () => ({
+      approve: (i: number) => void handlers.current.approve(i),
+      unknown: (i: number) => void handlers.current.markUnknown(i),
+      toggleSelect: (i: number) => handlers.current.toggleSelect(i),
+      toggleExpand: (i: number) => handlers.current.toggleExpand(i),
+      open: (i: number) => handlers.current.openRecord(i),
+      reload: (i: number) => {
+        const r = rowsRef.current[i];
+        if (r) void handlers.current.reload([r.id]).then(() => handlers.current.moveTo(i));
+      },
+      retryDetail: (i: number) => {
+        const r = rowsRef.current[i];
+        if (r) void qc.refetchQueries({ queryKey: detailKey(workspaceId, r.id, r.version) });
+      },
+    }),
+    [qc, workspaceId],
+  );
+
   const notFound =
     (list.error instanceof ApiError && (list.error.status === 404 || list.error.status === 403)) ||
     (health.error instanceof ApiError &&
@@ -1016,7 +1054,7 @@ export function ReviewPage() {
                 aria-rowcount={complete ? rows.length + 1 : -1}
                 aria-colcount={COLUMN_COUNT}
                 aria-multiselectable="true"
-                className="relative max-h-[max(28rem,calc(100dvh-14rem))] overflow-auto rounded-panel border border-line bg-panel"
+                className="relative max-h-[max(28rem,calc(100dvh-10rem))] overflow-auto rounded-panel border border-line bg-panel"
               >
                 {/* biome-ignore lint/a11y/useSemanticElements: ARIA grid header row group */}
                 <div role="rowgroup" ref={headerRef} className="sticky top-0 z-10 hidden md:block">
@@ -1090,22 +1128,13 @@ export function ReviewPage() {
                           approveBlocked={fourEyes ? t("reviewQueue.actions.fourEyes") : undefined}
                           measure={win.measureElement}
                           onFocusRow={setFocused}
-                          onToggleSelect={toggleSelect}
-                          onToggleExpand={toggleExpand}
-                          onApprove={(i) => void approve(i)}
-                          onUnknown={(i) => void markUnknown(i)}
-                          onOpen={openRecord}
-                          onReload={(i) => {
-                            const r = rowsRef.current[i];
-                            if (r) void reload([r.id]).then(() => moveTo(i));
-                          }}
-                          onRetryDetail={(i) => {
-                            const r = rowsRef.current[i];
-                            if (r)
-                              void qc.refetchQueries({
-                                queryKey: detailKey(workspaceId, r.id, r.version),
-                              });
-                          }}
+                          onToggleSelect={rowActions.toggleSelect}
+                          onToggleExpand={rowActions.toggleExpand}
+                          onApprove={rowActions.approve}
+                          onUnknown={rowActions.unknown}
+                          onOpen={rowActions.open}
+                          onReload={rowActions.reload}
+                          onRetryDetail={rowActions.retryDetail}
                         />
                       );
                     })}
