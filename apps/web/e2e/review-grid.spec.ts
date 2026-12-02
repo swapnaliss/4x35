@@ -124,10 +124,18 @@ async function seed(page: Page, tag: string): Promise<Seeded> {
   return { ws, batch };
 }
 
+/** The batch health; at the per-user API limit it waits out Retry-After, as the queue does. */
 async function health(page: Page, s: Seeded): Promise<Health> {
-  return (await (
-    await page.request.get(`/api/v1/workspaces/${s.ws}/batches/${s.batch}/health`)
-  ).json()) as Health;
+  for (let attempt = 0; ; attempt++) {
+    const res = await page.request.get(`/api/v1/workspaces/${s.ws}/batches/${s.batch}/health`);
+    if (res.status() === 429 && attempt < 5) {
+      const wait = Math.min(60, Math.max(1, Number(res.headers()["retry-after"] ?? 2)));
+      await page.waitForTimeout(wait * 1000);
+      continue;
+    }
+    expect(res.status(), await res.text()).toBe(200);
+    return (await res.json()) as Health;
+  }
 }
 
 /** Every record of the batch through the API (pages of 200). */
@@ -755,7 +763,13 @@ test("AC 1: a 500-record batch is cleared by keyboard only", async ({ page }) =>
         break;
       }
       await page.keyboard.press("j");
-      const next = await focusedRow(page);
+      // Focus moves after React renders the move; on a loaded machine that can take a while, so
+      // the row only counts as the last one when focus has not moved within 2 s.
+      let next = await focusedRow(page);
+      for (let w = 0; w < 20 && next?.id === row.id; w++) {
+        await page.waitForTimeout(100);
+        next = await focusedRow(page);
+      }
       if (next?.id === row.id && ++stuck > 2) {
         // The last row: if records still need review, start again from the first row (Home).
         stuck = 0;
@@ -917,7 +931,9 @@ test("Kiro review (R16.6, R17.7, R17.10, R18.8, R21.4): cancel, closed batch, de
   await fRow.locator('[role="gridcell"]').nth(3).click();
   await page.keyboard.press("u");
   await expect(
-    page.getByText("The batch is not open for review any more, so nothing was changed."),
+    page.getByText("The batch is not open for review any more, so nothing was changed.", {
+      exact: true,
+    }),
   ).toBeVisible();
   await expect.poll(() => healthReads, { timeout: 15_000 }).toBeGreaterThan(0);
   await expect(fRow).toHaveAttribute("data-status", "needs_review");
@@ -963,4 +979,91 @@ test("Kiro review (R16.6, R17.7, R17.10, R18.8, R21.4): cancel, closed batch, de
   expect(keys).toHaveLength(2);
   expect(keys[1]).toBe(keys[0]);
   await page.unroute(bulkGlob);
+});
+
+test("Review evidence: confirm line, conflict strip and error toast at 375/768/1440, light and dark", async ({
+  page,
+}) => {
+  test.setTimeout(600_000);
+  const s = await seedA(page);
+  // A needs-review record holding a dataset/inferred/external value (the confirm line shows).
+  const open = await allItems(page.request, s, "&status=needs_review");
+  let flagged: Item | undefined;
+  for (const it of open.slice(0, 60)) {
+    const d = (await (
+      await page.request.get(`/api/v1/workspaces/${s.ws}/records/${it.id}`)
+    ).json()) as { proposal: { fields: { provenance: { kind: string } }[] } | null };
+    if (
+      d.proposal?.fields.some((f) =>
+        ["dataset", "inferred", "external"].includes(f.provenance.kind),
+      )
+    ) {
+      flagged = it;
+      break;
+    }
+  }
+  expect(flagged, "a needs_review record with a dataset/inferred/external value").toBeDefined();
+  const f = flagged as Item;
+  const decideGlob = "**/api/v1/workspaces/*/records/*/decisions";
+  for (const width of WIDTHS) {
+    for (const theme of THEMES) {
+      await page.unrouteAll({ behavior: "ignoreErrors" });
+      await resetLimits();
+      await page.setViewportSize({ width, height: 900 });
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+      await page.goto(
+        reviewUrl(s, `?status=needs_review${f.country ? `&country=${f.country}` : ""}`),
+      );
+      await ready(page);
+      const row = page.getByTestId(`review-row-${f.id}`);
+      await row.scrollIntoViewIfNeeded();
+      await row.focus();
+      await page.keyboard.press("a");
+      await expect(page.getByTestId(`review-confirm-${f.id}`)).toBeVisible();
+      await page.getByTestId(`review-confirm-${f.id}`).scrollIntoViewIfNeeded();
+      await page.waitForTimeout(300);
+      await check(page, `review-confirm-${width}-${theme}`);
+      // The single-row conflict strip (the decision answer is stubbed: test only).
+      await page.route(decideGlob, (route) =>
+        route.fulfill({
+          status: 409,
+          contentType: "application/problem+json",
+          body: JSON.stringify({
+            type: "https://4x35.dev/problems/version_conflict",
+            title: "The record changed since you loaded it.",
+            status: 409,
+            detail: "The record changed since you loaded it.",
+            instance: "trace-m2-18-e2e",
+            currentVersion: f.version + 1,
+            currentStatus: "approved",
+          }),
+        }),
+      );
+      await page.keyboard.press("a");
+      await expect(page.getByTestId(`review-conflict-${f.id}`)).toBeVisible();
+      await page.getByTestId(`review-conflict-${f.id}`).scrollIntoViewIfNeeded();
+      await page.waitForTimeout(300);
+      await check(page, `review-conflict-${width}-${theme}`);
+      await expect(row).toHaveAttribute("data-status", "needs_review");
+      // The error toast (batch closed while reviewing).
+      await page.unroute(decideGlob);
+      await page.route(decideGlob, (route) =>
+        route.fulfill(problem(409, "batch_not_in_review", "The batch is not open for review.")),
+      );
+      await row.focus();
+      await page.keyboard.press("u");
+      await expect(
+        page.getByText("The batch is not open for review any more, so nothing was changed.", {
+          exact: true,
+        }),
+      ).toBeVisible();
+      await page.waitForTimeout(300);
+      await check(page, `review-toast-${width}-${theme}`);
+    }
+  }
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  const after = (await (
+    await page.request.get(`/api/v1/workspaces/${s.ws}/records/${f.id}`)
+  ).json()) as { record: { status: string } };
+  expect(after.record.status).toBe("needs_review");
 });
