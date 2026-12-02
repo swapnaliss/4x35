@@ -689,6 +689,7 @@ names through `ruleNameKey()`.
 | `reviewQueue.element.adrLine` | Address line {{n}} |
 | `reviewQueue.actions.markingUnknown` | Marking unknown |
 | `reviewQueue.actions.confirmApprove` | Confirm approve |
+| `reviewQueue.actions.confirmIndividualGeneric` | Press a again to approve, including the value that needs individual approval. |
 | `reviewQueue.reason.mandatoryMissing` | A mandatory element is empty: nothing in the input could fill it, so nothing was guessed. |
 | `reviewQueue.reason.provenanceNotAuto` | Holds a dataset, inferred or external value, which a person approves individually. |
 | `reviewQueue.reason.belowThreshold` | Its confidence score is below this workspace's auto-approve threshold. |

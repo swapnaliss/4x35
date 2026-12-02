@@ -419,14 +419,16 @@ export function ReviewPage() {
     if (!row || busy.has(row.id)) return;
     if (!isOpen(row.status)) return notOpen(row);
     if (fourEyes) return say(t("reviewQueue.actions.fourEyes"));
+    // Does the record hold a value that needs individual approval? From the record read when it is
+    // cached; else the classify reason `provenance_not_auto` says so without waiting; a record with
+    // no reasons (an edit, not classified) is read first, directly, not behind the queued reads.
     let detail = qc.getQueryData<RecordDetail>(detailKey(workspaceId, row.id, row.version));
-    if (!detail) {
+    const flagged = row.reasons.includes("classify.reason.provenance_not_auto");
+    if (!detail && !flagged && row.reasons.length === 0) {
       setRowBusy(row.id, "approve");
       try {
-        detail = await qc.fetchQuery({
-          queryKey: detailKey(workspaceId, row.id, row.version),
-          queryFn: () => patient(() => api.record(workspaceId, row.id)),
-        });
+        detail = await patient(() => api.record(workspaceId, row.id));
+        qc.setQueryData(detailKey(workspaceId, row.id, row.version), detail);
       } catch (e) {
         setRowBusy(row.id, null);
         return onFailed(row, index, "approve", e, () => void approve(index, key));
@@ -434,15 +436,17 @@ export function ReviewPage() {
       setRowBusy(row.id, null);
     }
     const individual = individualFields(detail?.proposal?.fields ?? []);
-    if (individual.length > 0 && confirming !== row.id) {
+    if ((individual.length > 0 || (!detail && flagged)) && confirming !== row.id) {
       setConfirming(row.id);
       setExpanded((s) => new Set(s).add(row.id));
       const f = individual[0];
       return say(
-        t("reviewQueue.actions.confirmIndividual", {
-          kind: f ? t(`provenance.${f.provenance.kind}.label`) : "",
-          element: f?.element ?? "",
-        }),
+        f
+          ? t("reviewQueue.actions.confirmIndividual", {
+              kind: t(`provenance.${f.provenance.kind}.label`),
+              element: f.element,
+            })
+          : t("reviewQueue.actions.confirmIndividualGeneric"),
       );
     }
     setConfirming(null);
