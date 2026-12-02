@@ -198,6 +198,17 @@ describe.skipIf(!hasDatabase)("pre-flight (M2-21, real Postgres)", () => {
         body: { action: "edit", proposalVersion: r.version, fields },
       });
       expect(res.status, g.id).toBe(200);
+      // Owner decision on #41 (M2-19): an edit of an auto_approvable record lands in
+      // needs_review, not edited, so the reviewer approves it before it can apply.
+      const after = (await res.json()) as { record: { status: string; version: number } };
+      if (after.record.status === "needs_review") {
+        const ok = await call(app, `${base(a.id)}/records/${r.id}/decisions`, {
+          method: "POST",
+          session: reviewer,
+          body: { action: "approve", proposalVersion: after.record.version },
+        });
+        expect(ok.status, g.id).toBe(200);
+      }
       edited.push(g);
     }
     expect(edited).toHaveLength(40);

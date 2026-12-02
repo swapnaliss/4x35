@@ -6,7 +6,8 @@ export default defineConfig({
   test: {
     name: "web",
     environment: "jsdom",
-    include: ["test/**/*.test.{ts,tsx}"],
+    // M2-19: pure-function property tests sit next to their module (`src/lib/*.property.test.ts`).
+    include: ["test/**/*.test.{ts,tsx}", "src/**/*.test.ts"],
     exclude: ["e2e/**", "node_modules/**", "dist/**"],
     setupFiles: ["./test/setup.ts"],
   },

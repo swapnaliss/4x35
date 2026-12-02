@@ -9,7 +9,7 @@ Points the tasks carry over from `design.md`:
 - `packages/core/src/review/decide.ts` is already built. Task 1.1 verifies and completes it against the design. It does not re-derive it.
 - The code's refusal order wins over the order in R2: `batch_not_in_review`, then (`approve` only) `token_cannot_approve` and `four_eyes`, then `version_conflict`, then `illegal_transition`, then `invalid_fields`. `requirements.md` is not amended.
 - `targetStatus` is an internal helper that returns `undefined`. `decide()` turns that into `illegal_transition`. It is not part of `DecideResult`.
-- A token `edit` from `auto_approvable` is refused as `illegal_transition` (R5.5). The gap is logged to BL-01 and no code widens the state machine.
+- ~~A token `edit` from `auto_approvable` is refused as `illegal_transition` (R5.5). The gap is logged to BL-01 and no code widens the state machine.~~ Superseded by the M2-19 owner decision: the edge `auto_approvable -> needs_review` is drawn (R23), and a token `edit` from `auto_approvable` returns `needs_review`.
 - No migration. The `decisions` table already exists and is append-only (`drizzle/0002_immutability.sql`, `drizzle/0006_purge_tombstone_app_role.sql`). A non-edit Decision points `decisions.proposalId` at the record's current Proposal. Only `edit` inserts a new `proposals` row.
 - A zero-row compare-and-set on `records.version` rolls back and returns the 409 `version_conflict` shape with a re-read `currentVersion` and `currentStatus`.
 - Bulk approve is one transaction and one `decision.bulk_approved` audit event. A thrown error rolls back all items and returns 500. Its token cell is null.
@@ -23,7 +23,7 @@ Every test uses synthetic data only. Property tests use domain arbitraries from 
     - Read `packages/core/src/review/decide.ts` and compare it with the Decide_Function section of `design.md`: `decide`, `batchStatusAfter`, `targetStatus`, `bulkApproveVerdict`, `DECIDE_REFUSALS`, `SETTLED_RECORD_STATES`, `REVIEWABLE_BATCH_STATES`.
     - Confirm the check order (batch gate, token and four-eyes on approve, version, transition, fields) and fix any gap. Keep the file free of framework, SDK, DB and I/O imports.
     - Confirm an ok result carries `{action, fields | null}` and that an edit goes through `buildProposal`, `tokenFieldWrite` and `recordStatusAfterWrite`.
-    - Confirm the `(auto_approvable, edit, token)` case returns `illegal_transition`.
+    - ~~Confirm the `(auto_approvable, edit, token)` case returns `illegal_transition`.~~ Superseded by the M2-19 owner decision: that case returns `needs_review` (R23.2, task 16).
     - Export the review module from the `packages/core` index if it is not exported yet.
     - _Requirements: R2.1, R2.2, R2.3, R2.4, R2.5, R2.6, R2.7, R2.8, R5.1, R5.2, R5.3, R5.4, R5.5, R5.6, R5.7, R6.1, R6.4, R7.1, R7.2, R7.3, R7.4, R7.5, R7.6, R7.7, R7.8, R7.9, R7.10, R7.11_
 
@@ -63,7 +63,7 @@ Every test uses synthetic data only. Property tests use domain arbitraries from 
     - _Requirements: R1.3, R1.4, R7.3, R7.4, R7.5, R7.6, R7.7_
 
   - [x] 1.6 Write the core unit tests in `packages/core/test/decide.test.ts` (M2-17)
-    - Table for `targetStatus` over every `(from, action, actorKind)` in R2.4 to R2.6 and R5.3 to R5.5 and R5.7, including `(auto_approvable, edit, token)` returning `undefined`.
+    - Table for `targetStatus` over every `(from, action, actorKind)` in R2.4 to R2.6 and R5.3 to R5.5 and R5.7, ~~including `(auto_approvable, edit, token)` returning `undefined`~~ (superseded by the M2-19 owner decision: it returns `needs_review`, R23.2, task 16).
     - Table for `batchStatusAfter` (four cases, R2.8) and for `bulkApproveVerdict` (`ok`, `conflict`, `forbidden` for token, uploader under four-eyes and a missing record, `not_auto_approvable`).
     - Token `approve` is refused `token_cannot_approve` for every record status. Refusal order: a stale `approve` by the uploader under four-eyes returns `four_eyes`.
     - Findings carry-over (R7.10), element overflow to `AdrLine` and to `element.unavailable_in_version` (R7.8, R7.9), `invalid_fields` for a duplicate pair and an out-of-range index (R7.2), and an invalid-provenance candidate rejected through `buildProposal` (R7.11).
@@ -156,7 +156,7 @@ Every test uses synthetic data only. Property tests use domain arbitraries from 
   - [x] 6.5 Add the token cases (P-TOK-3) to `review-api.test.ts` (M2-17)
     - A token holding only `batches:read_summary` gets 403 problem+json on all four routes.
     - A `records:edit` token's `edit` returns 200, the stored field has provenance `external` naming the token, and the record is `needs_review`.
-    - A token `approve` returns 403 (`token_cannot_approve`). A token `edit` from an `auto_approvable` record returns 409 `illegal_transition` (the BL-01 gap, R5.5). A token on bulk-approve returns 403.
+    - A token `approve` returns 403 (`token_cannot_approve`). ~~A token `edit` from an `auto_approvable` record returns 409 `illegal_transition` (the BL-01 gap, R5.5).~~ Superseded by the M2-19 owner decision: it returns 200 with the record `needs_review` and `external` provenance (R23.2, task 17). A token on bulk-approve returns 403.
     - _Requirements: R14.1, R14.2, R14.3, R5.1, R5.2, R5.3, R5.4, R5.5, R12.8, R13.3_
 
 - [x] 7. Kiro usage log and BL-01 (M2-17)
@@ -165,7 +165,7 @@ Every test uses synthetic data only. Property tests use domain arbitraries from 
     - _Requirements: R1.1, R1.2_
 
   - [x] 7.2 Add the BL-01 entry to `.github/plan/BL-01-backlog.md` (M2-17)
-    - Log the gap: a token `edit` from `auto_approvable` has no drawn edge to `needs_review` in architecture §2. State the open owner call: add the edge `auto_approvable → needs_review`, or tell clients to `reopen` and then `edit`. State that until decided, the code refuses with `illegal_transition` (409) and no data is lost. Use the file's existing entry format and the next free ID.
+    - Log the gap: a token `edit` from `auto_approvable` has no drawn edge to `needs_review` in architecture §2. State the open owner call: add the edge `auto_approvable → needs_review`, or tell clients to `reopen` and then `edit`. State that until decided, the code refuses with `illegal_transition` (409) and no data is lost. (Superseded by the M2-19 owner decision: the edge is added, R23.) Use the file's existing entry format and the next free ID.
     - _Requirements: R5.5_
 
 - [x] 8. Final checkpoint - Ensure all tests pass
@@ -199,7 +199,16 @@ Every test uses synthetic data only. Property tests use domain arbitraries from 
     { "id": 13, "tasks": ["6.5"] },
     { "id": 14, "tasks": ["7.1"] },
     { "id": 15, "tasks": ["8"] },
-    { "id": 16, "tasks": ["15.1", "15.2"] }
+    { "id": 16, "tasks": ["15.1", "15.2"] },
+    { "id": 17, "tasks": ["16", "19", "22"] },
+    { "id": 18, "tasks": ["17.1", "17.2", "18", "23"] },
+    { "id": 19, "tasks": ["20"] },
+    { "id": 20, "tasks": ["21", "24"] },
+    { "id": 21, "tasks": ["25"] },
+    { "id": 22, "tasks": ["26"] },
+    { "id": 23, "tasks": ["27"] },
+    { "id": 24, "tasks": ["28"] },
+    { "id": 25, "tasks": ["29"] }
   ]
 }
 ```
@@ -221,3 +230,87 @@ Every test uses synthetic data only. Property tests use domain arbitraries from 
     - _Requirements: R15.3_
 
 Kiro review of M2-18 (2026-12-02): tasks 9 to 14 stay `[x]`. Task 15 covers requirements added in that review; done by Claude Code: 15.1 adds the e2e test "Kiro review (R16.6, R17.7, R17.10, R18.8, R21.4)" in `review-grid.spec.ts` (none of the five was covered); 15.2 is BL-01 comment 7340826798 (filed on GitHub BL-01 #1, not in `.github/plan/BL-01-backlog.md`).
+
+## Tasks (M2-19: record detail)
+
+Ticket M2-19. Requirements R23 to R31, design section "M2-19 design: record detail". The owner decision of 2026-12-02 (BL-01 7335850984) adds the edge `auto_approvable -> needs_review`; it supersedes the M2-17 refusal of a token `edit` from `auto_approvable`. All fixtures are synthetic. No migration, no new dependency, and the web app imports neither `packages/core` nor zod.
+
+- [x] 16. Draw the edge `auto_approvable -> needs_review` in core (M2-19)
+  - Add the edge to `RECORD_EDGES` in `packages/core/src/state/record.ts`.
+  - Update `targetStatus` in `packages/core/src/review/decide.ts` to the design table: session `edit` from `auto_approvable` gives `needs_review` with `human` provenance, token `edit` gives `needs_review` with `external` provenance. `needs_review` edits stay as they are (session `edited`, token `needs_review`). No other edge becomes reachable.
+  - _Requirements: R23.1, R23.2, R23.3, R23.4, R23.5, R5.5, R5.7_
+  - AC3, AC4 (edit of an auto-approvable record reaches the screen)
+
+- [x] 17. Core tests: P-record-transitions table, V1 and decide rows (M2-19)
+  - [x] 17.1 Update the drawn-edge table in `packages/core/test/state.test.ts` for P-record-transitions
+    - Restate `auto_approvable -> needs_review` independently of `src/` and keep the property name, `numRuns: NUM_RUNS` and the existing planted-bug test green.
+    - **Validates: P-record-transitions (domain-core P8)**
+    - _Requirements: R23.5, R23.6_
+  - [x] 17.2 Update V1 and the `decide` and `targetStatus` tests in `packages/core/test/decide.property.test.ts` and `decide.test.ts`
+    - V1 treats the new edge as drawn and no other new edge as reachable. Add the four design-table rows (session and token, from `auto_approvable` and `needs_review`). Turn the named `(auto_approvable, edit, token)` example from `undefined` into `needs_review` with provenance `external`. Add a stored-edit case: one `edit` Decision appended, earlier Decisions kept (R23.7). Re-run the recorded planted bugs of V1 and V4 and confirm they still fail.
+    - **Validates: P1 (V1), P4 (V4), P-record-transitions**
+    - _Requirements: R23.1, R23.2, R23.3, R23.4, R23.6, R23.7_
+  - _Requirements: R23.1 to R23.7_
+
+- [x] 18. Server decide path for the new edge, with session and token integration test (M2-19)
+  - Make the service store an `edit` from `auto_approvable` as one Decision, status `needs_review`, `records.version` + 1, one new Proposal, with the same audit event and batch handling as other edits (R8.1 unchanged).
+  - Replace the M2-17 token case in `apps/server/test/integration/review-api.test.ts` (task 6.5): a `records:edit` token `edit` from `auto_approvable` returns 200, record `needs_review`, stored field provenance `external` naming the token. Add the session case: 200, `needs_review`, provenance `human`. Assert in both that the full Decision history is kept and a second `edit` from `needs_review` behaves as before (session `edited`, token `needs_review`).
+  - _Requirements: R23.1, R23.2, R23.3, R23.4, R23.7_
+  - AC3
+
+- [x] 19. Draw the edge in `docs/architecture.md` section 2 (M2-19)
+  - Add `auto_approvable -> needs_review` to the Record state machine diagram and its edge list, so the drawn edges match `RECORD_EDGES` and the independent table in `state.test.ts`. Edit no other section.
+  - _Requirements: R23.5_
+
+- [x] 20. Add `context` to `GET /api/v1/workspaces/{id}/records/{recordId}` (M2-19)
+  - Compute `{form, messageVersion, pack, charset, adrLineOverflow, elements}` in `apps/server/src/modules/review/routes.ts` or its service from core `ELEMENT_MAP`, the pack, its charset and the Placement_Pack. `messageVersion` is null and all form elements are allowed when the batch has no pain.001 version. Keep every existing field; the field is optional-additive in the route's response type.
+  - Update the zod-openapi schema and regenerate the snapshot checked by `apps/server/test/openapi.contract.test.ts`; review the diff so it holds only this field.
+  - Add an integration test in `review-api.test.ts`: a pain.001.001.03 batch has no input-worthy `Flr` in `elements` or has `adrLineOverflow` set per the pack, a CSV batch returns `messageVersion: null`, and the pack id and version are present.
+  - _Requirements: R24.2, R24.3, R24.4, R24.5, R24.6, R24.10_
+  - AC4
+
+- [x] 21. Rebuild the kiro-power bundle (M2-19)
+  - Rebuild the bundle in `integrations/kiro-power` with its existing build script so it carries the new drawn edge and the `context` field, and confirm the committed bundle equals a fresh build. Run its tests.
+  - _Requirements: R23.5, R24.3_
+
+- [x] 22. Highlight function `apps/web/src/lib/highlight.ts` (M2-19)
+  - Export pure `highlightRange(field, originalLines): { line, start, end } | null` with no DOM, network or clock. `span` and `transform` return the field's source offsets as given; `dataset` returns its corroborating input span when the proposal carries one; every other kind or no value returns `null`. Offsets are code-unit offsets in the NFC original line.
+  - _Requirements: R26.1, R26.3, R26.4, R26.6_
+  - AC1
+
+- [x] 23. Write the D1 property test (M2-19)
+  - Create `apps/web/src/lib/highlight.property.test.ts` with ONE fast-check test whose name contains `D1`, `numRuns: 1000`. Use domain arbitraries (whitespace runs of 3 or more, tabs, NBSP, CJK, Devanagari, Arabic, Cyrillic, Latin with diacritics, NFC and NFD, line lengths around 15/16/17, 34/35/36, 69/70/71), never bare `fc.string()`.
+  - Assert for any `span` or `transform` field: the range equals the source offsets (line, start, end) and `originalLines[line].slice(start, end)` equals the span text.
+  - Plant the bug: a function that reads offsets from the whitespace-collapsed or NFC-normalised copy. Record the counterexample and seed in the test file and in the D1 entry of `design.md` (the `<fill in when the task runs>` placeholders), then restore the real code and re-run green.
+  - **Validates: D1 (R26.3, R26.5, R26.6, R26.7)**
+  - _Requirements: R26.3, R26.5, R26.6, R26.7_
+  - AC1
+
+- [x] 24. Record route and components (M2-19)
+  - Add `apps/web/src/routes/batches/$batchId/records/$recordId.tsx` (data, decisions mutation, single `onKeyDown`, search params, states) and the router entry. Add `components/record/*`: `RecordHeader`, `OriginalLines`, `FieldTable`, `FieldRow`, `ProvenanceDetail`, `FindingsList`, `HistoryList`, `ConflictPanel`, `UnknownDialog`, `ReopenDialog`, `RecordStates`, and `model.ts` with example unit tests (live validation from `context`, actor label, previous/next from the filter).
+  - Add `record` and `decide` use to the API client for the `context` field. Edit mode is one `edit` Decision with the full Field_List and `proposalVersion`; over-length values stay whole; `[` and `]` follow the grid filter; `Esc`, `Ctrl+Enter` and `u` work as in R28; a 409 shows the Conflict_Panel; `four_eyes` disables Approve only.
+  - _Requirements: R24.1, R24.2, R24.6, R24.7, R24.8, R24.9, R24.10, R24.11, R25.1, R25.2, R25.3, R25.4, R25.5, R25.6, R25.7, R25.8, R25.9, R25.10, R25.11, R26.1, R26.2, R26.8, R27.1, R28.1, R29.1_
+  - AC2, AC3, AC4, AC5, AC6
+
+- [x] 25. Copy keys synced into `apps/web/src/i18n/en.json` (M2-19)
+  - Add the screen spec's Copy table keys for the route and components, run `apps/web/scripts/sync-copy.mjs`, and make `no-literal-strings` and `copy-sync.test.ts` pass. No text says the bank will accept or reject.
+  - _Requirements: R30.1, R30.7_
+  - AC8
+
+- [x] 26. E2E, axe and screenshots in `apps/web/e2e/record-detail.spec.ts` (M2-19)
+  - Seed synthetic Japanese, Indian, German and empty-mandatory-element records. Cover the design's E2E plan: provenance label, highlighted span text, dataset citation and "not found in the input; not guessed" (AC2); `StrtNm` of 71 characters kept whole in the request, response and UI (AC3); `Flr` absent or routed to `AdrLine` on pain.001.001.03 (AC4); two contexts with a stale save showing both versions and reload (AC5); keyboard-only `[`/`]`, `Esc`, `Ctrl+Enter` and focus return to the grid row (AC6); axe at 375/768/1440, light and dark, in view, edit and error states with zero WCAG 2.2 AA violations (AC7); `! grep -rniE "will (accept|reject)" apps/web/src` (AC8).
+  - Capture screenshots at 375/768/1440, light and dark, all states, into `.review/M2-19/` for the reviewer.
+  - _Requirements: R31.1, R31.2, R31.3, R31.4, R31.6, R25.8, R27.1, R28.1, R29.1_
+  - AC2, AC3, AC4, AC5, AC6, AC7, AC8
+
+- [x] 27. Run the `ui-reviewer` agent on the M2-19 screenshots (M2-19)
+  - Run `ui-reviewer` on `.review/M2-19/` and fix findings until it returns PASS.
+  - _Requirements: R31.7_
+  - AC9
+
+- [x] 28. Add the Kiro usage log row to `docs/kiro-usage.md` (M2-19)
+  - Add a row with the date, ticket M2-19, surface, what ran (spec update, tasks run), Kiro version and credits (from `/usage` before and after), in the table's existing format.
+  - _Requirements: R31.5_
+
+- [x] 29. Final checkpoint - Ensure all tests pass (M2-19)
+  - Ensure all tests pass, ask the user if questions arise.

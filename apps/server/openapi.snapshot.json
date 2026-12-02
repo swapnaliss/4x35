@@ -2693,6 +2693,80 @@
         },
         "required": ["id", "action", "proposalId", "fields", "actorKind", "actorId", "at"]
       },
+      "RecordEditContext": {
+        "type": "object",
+        "properties": {
+          "form": {
+            "type": "string",
+            "enum": ["structured", "hybrid"]
+          },
+          "messageVersion": {
+            "type": ["string", "null"],
+            "enum": ["pain.001.001.03", "pain.001.001.09", "pain.001.001.12", null]
+          },
+          "pack": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": ["id", "version"]
+          },
+          "charset": {
+            "type": ["object", "null"],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "characters": {
+                "type": "string"
+              }
+            },
+            "required": ["id", "characters"]
+          },
+          "adrLineOverflow": {
+            "type": "boolean"
+          },
+          "elements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "element": {
+                  "type": "string",
+                  "enum": [
+                    "StrtNm",
+                    "BldgNb",
+                    "BldgNm",
+                    "Flr",
+                    "PstBx",
+                    "Room",
+                    "PstCd",
+                    "TwnNm",
+                    "TwnLctnNm",
+                    "DstrctNm",
+                    "CtrySubDvsn",
+                    "Ctry",
+                    "AdrLine"
+                  ]
+                },
+                "max": {
+                  "type": "integer"
+                },
+                "maxOccurs": {
+                  "type": "integer"
+                }
+              },
+              "required": ["element", "max", "maxOccurs"]
+            }
+          }
+        },
+        "required": ["form", "messageVersion", "pack", "charset", "adrLineOverflow", "elements"]
+      },
       "ReviewConflict": {
         "type": "object",
         "properties": {
@@ -5721,9 +5795,12 @@
                       "items": {
                         "$ref": "#/components/schemas/Decision"
                       }
+                    },
+                    "context": {
+                      "$ref": "#/components/schemas/RecordEditContext"
                     }
                   },
-                  "required": ["record", "proposal", "decisions"]
+                  "required": ["record", "proposal", "decisions", "context"]
                 }
               }
             }
@@ -5765,7 +5842,7 @@
       "post": {
         "operationId": "decideRecord",
         "summary": "Approve, edit, mark unknown or reopen a record at the version you saw",
-        "description": "`proposalVersion` is the record's `version`. A stale version answers 409 with `currentVersion`. An edit sends the full field list after the edit; changed values are stored with provenance `human` (session) or `external` (API token), never shortened: an over-length or out-of-charset value is a finding. An API token cannot approve.",
+        "description": "`proposalVersion` is the record's `version`. A stale version answers 409 with `currentVersion`. An edit sends the full field list after the edit; changed values are stored with provenance `human` (session) or `external` (API token), never shortened: an over-length or out-of-charset value is a finding. An edit of an `auto_approvable` record, by a session or a token, moves it to `needs_review`; a session edit of a `needs_review` record moves it to `edited`. An API token cannot approve.",
         "parameters": [
           {
             "schema": {

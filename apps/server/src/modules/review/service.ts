@@ -2,8 +2,9 @@
 // (ADR 0004): the batch row, then the record row, are locked; core `decide` validates the action;
 // then the record's status and version move by compare-and-set, an edit's new Proposal and the
 // Decision are appended, the batch moves to `reviewed` (every record settled) or back to
-// `ready_for_review` (BatchReviewed / a reopen), and one audit event is written. A refusal writes
-// nothing. Bulk approve does the same for up to 1,000 records in one transaction, approving only
+// `ready_for_review` (BatchReviewed / a reopen), and one audit event is written. An edit of an
+// `auto_approvable` record (session or token) moves it to `needs_review` (M2-19 owner decision,
+// #41). A refusal writes nothing. Bulk approve does the same for up to 1,000 records in one transaction, approving only
 // `auto_approvable` records at the version the client saw.
 import {
   type BatchStatus,
@@ -33,6 +34,7 @@ import {
   withTx,
 } from "@4x35/db";
 import type { Caller } from "../../workspaces/caller.js";
+import { type EditContext, editContext } from "./context.js";
 import { messageVersionOf, reviewPackOf, reviewRepository } from "./repository.js";
 
 export interface DecisionRequest {
@@ -315,16 +317,32 @@ export async function recordDetail(
   caller: Caller,
   recordId: string,
 ): Promise<
-  { record: RecordRow; proposal: ProposalRow | null; decisions: DecisionRow[] } | undefined
+  | {
+      record: RecordRow;
+      proposal: ProposalRow | null;
+      decisions: DecisionRow[];
+      context: EditContext;
+    }
+  | undefined
 > {
   return withTx(db, async (tx) => {
     const { repos } = reviewRepository(caller.workspaceId, tx);
     const record = await repos.records.get(recordId);
     if (!record) return undefined;
+    const batch = await repos.batches.get(record.batchId);
+    if (!batch) return undefined;
+    const pack = reviewPackOf(batch.packId, batch.packVersion);
     return {
       record,
       proposal: (await repos.proposals.latestByRecord(record.id)) ?? null,
       decisions: await repos.decisions.listByRecord(record.id),
+      // M2-19: what the record-detail screen validates an edit against while the person types.
+      context: editContext({
+        form: batch.form as TargetForm,
+        messageVersion: messageVersionOf(record.location as RecordLocation),
+        placement: pack.placement,
+        charset: pack.charset,
+      }),
     };
   });
 }

@@ -609,3 +609,12 @@ The screen spec (`docs/design/screens/review-queue.md`, "M2-18 scope" and the se
 
 Claude Code implements the code and tests from the spec's tasks (the screen, `apps/web/e2e/preflight.spec.ts`
 and the ui-review were built from tasks 10 and 12 after the resume); Kiro wrote the spec (it touched no other file).
+
+### M2-19 · review spec (record detail UI and the auto_approvable → needs_review edge)
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-02 | M2-19 | Spec | One headless `--mode spec` turn (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`), limited to `.kiro/specs/review/`, given the ticket, the screen spec, architecture §2, `state/record.ts`, `review/decide.ts`, the owner decision on #41 (BL-01 7335850984) and the implementation decisions (additive `context` on GET record, whole-record edit, actor wording, no new dependency). Kiro wrote "M2-19: record detail (UI) and the auto_approvable -> needs_review edge" (the 9 AC verbatim, R23 to R31 in EARS), marked R2.4, R5.5, R5.7 and the design's token-edit refusal as superseded by the owner decision, added "M2-19 design: record detail" (edge table, `context` contract, `highlightRange` and Property D1 with a planted bug, component split, e2e plan per AC) and tasks 16 to 29 with their dependency waves; `validate_spec_format` clean. Claude Code then ran tasks 16 to 29 from that list. Review edits (Claude Code): D1's planted bug changed from "offsets from the NFC copy" to "offsets counted without the `\n` separators", because core's offsets are defined on the NFC input (`nfc(lines.join("\n"))`), so the NFC copy is the correct reference, not the bug; `highlightRange` returns one range per line touched; the counterexample and seed filled in. | CLI 3.8.1 | 9.33 (pool delta, may include a concurrent worker) | 503.84 |
+
+The screen spec (`docs/design/screens/record-detail.md`, "M2-19 scope", "Edit mode", "States" and the copy table) was updated by the `ux-designer` agent, not Kiro; Claude Code added three copy keys to it (`header.recordNav`, `header.unnamed`, `fields.captionNoVersion`).
+**M2-19 total: 9.33 credits** (494.51 → 503.84; a pool delta that may include a concurrent worker, BL-01 7183592046).
