@@ -28,16 +28,10 @@
               },
               "auditKeepsHashesOnly": {
                 "type": "boolean",
-                "enum": [
-                  true
-                ]
+                "enum": [true]
               }
             },
-            "required": [
-              "days",
-              "sandboxProtectedUntil",
-              "auditKeepsHashesOnly"
-            ]
+            "required": ["days", "sandboxProtectedUntil", "auditKeepsHashesOnly"]
           },
           "sources": {
             "type": "array",
@@ -46,10 +40,7 @@
             }
           }
         },
-        "required": [
-          "retention",
-          "sources"
-        ]
+        "required": ["retention", "sources"]
       },
       "DataSource": {
         "type": "object",
@@ -75,11 +66,7 @@
           },
           "licence": {
             "type": "string",
-            "enum": [
-              "CC-BY-4.0",
-              "japan-post-terms",
-              "iso20022-unstated"
-            ]
+            "enum": ["CC-BY-4.0", "japan-post-terms", "iso20022-unstated"]
           },
           "licenceUrl": {
             "type": "string",
@@ -87,11 +74,7 @@
           },
           "distribution": {
             "type": "string",
-            "enum": [
-              "committed",
-              "fetched-at-seed",
-              "fetched-at-build"
-            ]
+            "enum": ["committed", "fetched-at-seed", "fetched-at-build"]
           },
           "retrieved": {
             "type": "string",
@@ -140,11 +123,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "type",
-          "title",
-          "status"
-        ]
+        "required": ["type", "title", "status"]
       },
       "Accuracy": {
         "type": "object",
@@ -166,19 +145,14 @@
             "$ref": "#/components/schemas/TimeToClear500Rows"
           }
         },
-        "required": [
-          "report",
-          "timeToClear500Rows"
-        ]
+        "required": ["report", "timeToClear500Rows"]
       },
       "AccuracyReport": {
         "type": "object",
         "properties": {
           "schemaVersion": {
             "type": "number",
-            "enum": [
-              1
-            ]
+            "enum": [1]
           },
           "commit": {
             "type": "string"
@@ -205,19 +179,13 @@
                 "type": "string"
               }
             },
-            "required": [
-              "dataset",
-              "llm"
-            ]
+            "required": ["dataset", "llm"]
           },
           "autoApprovableRule": {
             "type": "string"
           },
           "threshold": {
-            "type": [
-              "number",
-              "null"
-            ]
+            "type": ["number", "null"]
           },
           "smallSampleBelow": {
             "type": "integer",
@@ -228,10 +196,7 @@
             "properties": {
               "id": {
                 "type": "string",
-                "enum": [
-                  "hand-labelled",
-                  "synthetic"
-                ]
+                "enum": ["hand-labelled", "synthetic"]
               },
               "source": {
                 "type": "string"
@@ -261,18 +226,11 @@
                     }
                   },
                   "ownerReviewedSample": {
-                    "type": [
-                      "integer",
-                      "null"
-                    ],
+                    "type": ["integer", "null"],
                     "minimum": 0
                   }
                 },
-                "required": [
-                  "kind",
-                  "labelledBy",
-                  "ownerReviewedSample"
-                ]
+                "required": ["kind", "labelledBy", "ownerReviewedSample"]
               },
               "invented": {
                 "type": "integer",
@@ -283,17 +241,11 @@
                 "properties": {
                   "mode": {
                     "type": "string",
-                    "enum": [
-                      "deterministic",
-                      "llm-assisted"
-                    ]
+                    "enum": ["deterministic", "llm-assisted"]
                   },
                   "status": {
                     "type": "string",
-                    "enum": [
-                      "measured",
-                      "not-measured"
-                    ]
+                    "enum": ["measured", "not-measured"]
                   },
                   "labelledBy": {
                     "type": "array",
@@ -343,19 +295,12 @@
                                   "minimum": 0
                                 },
                                 "pct": {
-                                  "type": [
-                                    "number",
-                                    "null"
-                                  ],
+                                  "type": ["number", "null"],
                                   "minimum": 0,
                                   "maximum": 100
                                 }
                               },
-                              "required": [
-                                "count",
-                                "of",
-                                "pct"
-                              ]
+                              "required": ["count", "of", "pct"]
                             },
                             "allMandatoryCorrect": {
                               "type": "object",
@@ -369,19 +314,12 @@
                                   "minimum": 0
                                 },
                                 "pct": {
-                                  "type": [
-                                    "number",
-                                    "null"
-                                  ],
+                                  "type": ["number", "null"],
                                   "minimum": 0,
                                   "maximum": 100
                                 }
                               },
-                              "required": [
-                                "count",
-                                "of",
-                                "pct"
-                              ]
+                              "required": ["count", "of", "pct"]
                             },
                             "autoApprovable": {
                               "type": "object",
@@ -395,19 +333,12 @@
                                   "minimum": 0
                                 },
                                 "pct": {
-                                  "type": [
-                                    "number",
-                                    "null"
-                                  ],
+                                  "type": ["number", "null"],
                                   "minimum": 0,
                                   "maximum": 100
                                 }
                               },
-                              "required": [
-                                "count",
-                                "of",
-                                "pct"
-                              ]
+                              "required": ["count", "of", "pct"]
                             },
                             "autoApprovablePrecision": {
                               "type": "object",
@@ -421,19 +352,12 @@
                                   "minimum": 0
                                 },
                                 "pct": {
-                                  "type": [
-                                    "number",
-                                    "null"
-                                  ],
+                                  "type": ["number", "null"],
                                   "minimum": 0,
                                   "maximum": 100
                                 }
                               },
-                              "required": [
-                                "count",
-                                "of",
-                                "pct"
-                              ]
+                              "required": ["count", "of", "pct"]
                             },
                             "invented": {
                               "type": "integer",
@@ -483,19 +407,12 @@
                                     "minimum": 0
                                   },
                                   "pct": {
-                                    "type": [
-                                      "number",
-                                      "null"
-                                    ],
+                                    "type": ["number", "null"],
                                     "minimum": 0,
                                     "maximum": 100
                                   }
                                 },
-                                "required": [
-                                  "count",
-                                  "of",
-                                  "pct"
-                                ]
+                                "required": ["count", "of", "pct"]
                               },
                               "allMandatoryCorrect": {
                                 "type": "object",
@@ -509,19 +426,12 @@
                                     "minimum": 0
                                   },
                                   "pct": {
-                                    "type": [
-                                      "number",
-                                      "null"
-                                    ],
+                                    "type": ["number", "null"],
                                     "minimum": 0,
                                     "maximum": 100
                                   }
                                 },
-                                "required": [
-                                  "count",
-                                  "of",
-                                  "pct"
-                                ]
+                                "required": ["count", "of", "pct"]
                               },
                               "autoApprovable": {
                                 "type": "object",
@@ -535,19 +445,12 @@
                                     "minimum": 0
                                   },
                                   "pct": {
-                                    "type": [
-                                      "number",
-                                      "null"
-                                    ],
+                                    "type": ["number", "null"],
                                     "minimum": 0,
                                     "maximum": 100
                                   }
                                 },
-                                "required": [
-                                  "count",
-                                  "of",
-                                  "pct"
-                                ]
+                                "required": ["count", "of", "pct"]
                               },
                               "autoApprovablePrecision": {
                                 "type": "object",
@@ -561,19 +464,12 @@
                                     "minimum": 0
                                   },
                                   "pct": {
-                                    "type": [
-                                      "number",
-                                      "null"
-                                    ],
+                                    "type": ["number", "null"],
                                     "minimum": 0,
                                     "maximum": 100
                                   }
                                 },
-                                "required": [
-                                  "count",
-                                  "of",
-                                  "pct"
-                                ]
+                                "required": ["count", "of", "pct"]
                               },
                               "invented": {
                                 "type": "integer",
@@ -594,39 +490,22 @@
                           }
                         }
                       },
-                      "required": [
-                        "form",
-                        "elements",
-                        "notScored",
-                        "total",
-                        "countries"
-                      ]
+                      "required": ["form", "elements", "notScored", "total", "countries"]
                     }
                   }
                 },
-                "required": [
-                  "mode",
-                  "status",
-                  "labelledBy",
-                  "forms"
-                ]
+                "required": ["mode", "status", "labelledBy", "forms"]
               },
               "llmAssisted": {
                 "type": "object",
                 "properties": {
                   "mode": {
                     "type": "string",
-                    "enum": [
-                      "deterministic",
-                      "llm-assisted"
-                    ]
+                    "enum": ["deterministic", "llm-assisted"]
                   },
                   "status": {
                     "type": "string",
-                    "enum": [
-                      "measured",
-                      "not-measured"
-                    ]
+                    "enum": ["measured", "not-measured"]
                   },
                   "labelledBy": {
                     "type": "array",
@@ -676,19 +555,12 @@
                                   "minimum": 0
                                 },
                                 "pct": {
-                                  "type": [
-                                    "number",
-                                    "null"
-                                  ],
+                                  "type": ["number", "null"],
                                   "minimum": 0,
                                   "maximum": 100
                                 }
                               },
-                              "required": [
-                                "count",
-                                "of",
-                                "pct"
-                              ]
+                              "required": ["count", "of", "pct"]
                             },
                             "allMandatoryCorrect": {
                               "type": "object",
@@ -702,19 +574,12 @@
                                   "minimum": 0
                                 },
                                 "pct": {
-                                  "type": [
-                                    "number",
-                                    "null"
-                                  ],
+                                  "type": ["number", "null"],
                                   "minimum": 0,
                                   "maximum": 100
                                 }
                               },
-                              "required": [
-                                "count",
-                                "of",
-                                "pct"
-                              ]
+                              "required": ["count", "of", "pct"]
                             },
                             "autoApprovable": {
                               "type": "object",
@@ -728,19 +593,12 @@
                                   "minimum": 0
                                 },
                                 "pct": {
-                                  "type": [
-                                    "number",
-                                    "null"
-                                  ],
+                                  "type": ["number", "null"],
                                   "minimum": 0,
                                   "maximum": 100
                                 }
                               },
-                              "required": [
-                                "count",
-                                "of",
-                                "pct"
-                              ]
+                              "required": ["count", "of", "pct"]
                             },
                             "autoApprovablePrecision": {
                               "type": "object",
@@ -754,19 +612,12 @@
                                   "minimum": 0
                                 },
                                 "pct": {
-                                  "type": [
-                                    "number",
-                                    "null"
-                                  ],
+                                  "type": ["number", "null"],
                                   "minimum": 0,
                                   "maximum": 100
                                 }
                               },
-                              "required": [
-                                "count",
-                                "of",
-                                "pct"
-                              ]
+                              "required": ["count", "of", "pct"]
                             },
                             "invented": {
                               "type": "integer",
@@ -816,19 +667,12 @@
                                     "minimum": 0
                                   },
                                   "pct": {
-                                    "type": [
-                                      "number",
-                                      "null"
-                                    ],
+                                    "type": ["number", "null"],
                                     "minimum": 0,
                                     "maximum": 100
                                   }
                                 },
-                                "required": [
-                                  "count",
-                                  "of",
-                                  "pct"
-                                ]
+                                "required": ["count", "of", "pct"]
                               },
                               "allMandatoryCorrect": {
                                 "type": "object",
@@ -842,19 +686,12 @@
                                     "minimum": 0
                                   },
                                   "pct": {
-                                    "type": [
-                                      "number",
-                                      "null"
-                                    ],
+                                    "type": ["number", "null"],
                                     "minimum": 0,
                                     "maximum": 100
                                   }
                                 },
-                                "required": [
-                                  "count",
-                                  "of",
-                                  "pct"
-                                ]
+                                "required": ["count", "of", "pct"]
                               },
                               "autoApprovable": {
                                 "type": "object",
@@ -868,19 +705,12 @@
                                     "minimum": 0
                                   },
                                   "pct": {
-                                    "type": [
-                                      "number",
-                                      "null"
-                                    ],
+                                    "type": ["number", "null"],
                                     "minimum": 0,
                                     "maximum": 100
                                   }
                                 },
-                                "required": [
-                                  "count",
-                                  "of",
-                                  "pct"
-                                ]
+                                "required": ["count", "of", "pct"]
                               },
                               "autoApprovablePrecision": {
                                 "type": "object",
@@ -894,19 +724,12 @@
                                     "minimum": 0
                                   },
                                   "pct": {
-                                    "type": [
-                                      "number",
-                                      "null"
-                                    ],
+                                    "type": ["number", "null"],
                                     "minimum": 0,
                                     "maximum": 100
                                   }
                                 },
-                                "required": [
-                                  "count",
-                                  "of",
-                                  "pct"
-                                ]
+                                "required": ["count", "of", "pct"]
                               },
                               "invented": {
                                 "type": "integer",
@@ -927,22 +750,11 @@
                           }
                         }
                       },
-                      "required": [
-                        "form",
-                        "elements",
-                        "notScored",
-                        "total",
-                        "countries"
-                      ]
+                      "required": ["form", "elements", "notScored", "total", "countries"]
                     }
                   }
                 },
-                "required": [
-                  "mode",
-                  "status",
-                  "labelledBy",
-                  "forms"
-                ]
+                "required": ["mode", "status", "labelledBy", "forms"]
               }
             },
             "required": [
@@ -962,10 +774,7 @@
             "properties": {
               "id": {
                 "type": "string",
-                "enum": [
-                  "hand-labelled",
-                  "synthetic"
-                ]
+                "enum": ["hand-labelled", "synthetic"]
               },
               "source": {
                 "type": "string"
@@ -995,18 +804,11 @@
                     }
                   },
                   "ownerReviewedSample": {
-                    "type": [
-                      "integer",
-                      "null"
-                    ],
+                    "type": ["integer", "null"],
                     "minimum": 0
                   }
                 },
-                "required": [
-                  "kind",
-                  "labelledBy",
-                  "ownerReviewedSample"
-                ]
+                "required": ["kind", "labelledBy", "ownerReviewedSample"]
               },
               "invented": {
                 "type": "integer",
@@ -1017,17 +819,11 @@
                 "properties": {
                   "mode": {
                     "type": "string",
-                    "enum": [
-                      "deterministic",
-                      "llm-assisted"
-                    ]
+                    "enum": ["deterministic", "llm-assisted"]
                   },
                   "status": {
                     "type": "string",
-                    "enum": [
-                      "measured",
-                      "not-measured"
-                    ]
+                    "enum": ["measured", "not-measured"]
                   },
                   "labelledBy": {
                     "type": "array",
@@ -1077,19 +873,12 @@
                                   "minimum": 0
                                 },
                                 "pct": {
-                                  "type": [
-                                    "number",
-                                    "null"
-                                  ],
+                                  "type": ["number", "null"],
                                   "minimum": 0,
                                   "maximum": 100
                                 }
                               },
-                              "required": [
-                                "count",
-                                "of",
-                                "pct"
-                              ]
+                              "required": ["count", "of", "pct"]
                             },
                             "allMandatoryCorrect": {
                               "type": "object",
@@ -1103,19 +892,12 @@
                                   "minimum": 0
                                 },
                                 "pct": {
-                                  "type": [
-                                    "number",
-                                    "null"
-                                  ],
+                                  "type": ["number", "null"],
                                   "minimum": 0,
                                   "maximum": 100
                                 }
                               },
-                              "required": [
-                                "count",
-                                "of",
-                                "pct"
-                              ]
+                              "required": ["count", "of", "pct"]
                             },
                             "autoApprovable": {
                               "type": "object",
@@ -1129,19 +911,12 @@
                                   "minimum": 0
                                 },
                                 "pct": {
-                                  "type": [
-                                    "number",
-                                    "null"
-                                  ],
+                                  "type": ["number", "null"],
                                   "minimum": 0,
                                   "maximum": 100
                                 }
                               },
-                              "required": [
-                                "count",
-                                "of",
-                                "pct"
-                              ]
+                              "required": ["count", "of", "pct"]
                             },
                             "autoApprovablePrecision": {
                               "type": "object",
@@ -1155,19 +930,12 @@
                                   "minimum": 0
                                 },
                                 "pct": {
-                                  "type": [
-                                    "number",
-                                    "null"
-                                  ],
+                                  "type": ["number", "null"],
                                   "minimum": 0,
                                   "maximum": 100
                                 }
                               },
-                              "required": [
-                                "count",
-                                "of",
-                                "pct"
-                              ]
+                              "required": ["count", "of", "pct"]
                             },
                             "invented": {
                               "type": "integer",
@@ -1217,19 +985,12 @@
                                     "minimum": 0
                                   },
                                   "pct": {
-                                    "type": [
-                                      "number",
-                                      "null"
-                                    ],
+                                    "type": ["number", "null"],
                                     "minimum": 0,
                                     "maximum": 100
                                   }
                                 },
-                                "required": [
-                                  "count",
-                                  "of",
-                                  "pct"
-                                ]
+                                "required": ["count", "of", "pct"]
                               },
                               "allMandatoryCorrect": {
                                 "type": "object",
@@ -1243,19 +1004,12 @@
                                     "minimum": 0
                                   },
                                   "pct": {
-                                    "type": [
-                                      "number",
-                                      "null"
-                                    ],
+                                    "type": ["number", "null"],
                                     "minimum": 0,
                                     "maximum": 100
                                   }
                                 },
-                                "required": [
-                                  "count",
-                                  "of",
-                                  "pct"
-                                ]
+                                "required": ["count", "of", "pct"]
                               },
                               "autoApprovable": {
                                 "type": "object",
@@ -1269,19 +1023,12 @@
                                     "minimum": 0
                                   },
                                   "pct": {
-                                    "type": [
-                                      "number",
-                                      "null"
-                                    ],
+                                    "type": ["number", "null"],
                                     "minimum": 0,
                                     "maximum": 100
                                   }
                                 },
-                                "required": [
-                                  "count",
-                                  "of",
-                                  "pct"
-                                ]
+                                "required": ["count", "of", "pct"]
                               },
                               "autoApprovablePrecision": {
                                 "type": "object",
@@ -1295,19 +1042,12 @@
                                     "minimum": 0
                                   },
                                   "pct": {
-                                    "type": [
-                                      "number",
-                                      "null"
-                                    ],
+                                    "type": ["number", "null"],
                                     "minimum": 0,
                                     "maximum": 100
                                   }
                                 },
-                                "required": [
-                                  "count",
-                                  "of",
-                                  "pct"
-                                ]
+                                "required": ["count", "of", "pct"]
                               },
                               "invented": {
                                 "type": "integer",
@@ -1328,39 +1068,22 @@
                           }
                         }
                       },
-                      "required": [
-                        "form",
-                        "elements",
-                        "notScored",
-                        "total",
-                        "countries"
-                      ]
+                      "required": ["form", "elements", "notScored", "total", "countries"]
                     }
                   }
                 },
-                "required": [
-                  "mode",
-                  "status",
-                  "labelledBy",
-                  "forms"
-                ]
+                "required": ["mode", "status", "labelledBy", "forms"]
               },
               "llmAssisted": {
                 "type": "object",
                 "properties": {
                   "mode": {
                     "type": "string",
-                    "enum": [
-                      "deterministic",
-                      "llm-assisted"
-                    ]
+                    "enum": ["deterministic", "llm-assisted"]
                   },
                   "status": {
                     "type": "string",
-                    "enum": [
-                      "measured",
-                      "not-measured"
-                    ]
+                    "enum": ["measured", "not-measured"]
                   },
                   "labelledBy": {
                     "type": "array",
@@ -1410,19 +1133,12 @@
                                   "minimum": 0
                                 },
                                 "pct": {
-                                  "type": [
-                                    "number",
-                                    "null"
-                                  ],
+                                  "type": ["number", "null"],
                                   "minimum": 0,
                                   "maximum": 100
                                 }
                               },
-                              "required": [
-                                "count",
-                                "of",
-                                "pct"
-                              ]
+                              "required": ["count", "of", "pct"]
                             },
                             "allMandatoryCorrect": {
                               "type": "object",
@@ -1436,19 +1152,12 @@
                                   "minimum": 0
                                 },
                                 "pct": {
-                                  "type": [
-                                    "number",
-                                    "null"
-                                  ],
+                                  "type": ["number", "null"],
                                   "minimum": 0,
                                   "maximum": 100
                                 }
                               },
-                              "required": [
-                                "count",
-                                "of",
-                                "pct"
-                              ]
+                              "required": ["count", "of", "pct"]
                             },
                             "autoApprovable": {
                               "type": "object",
@@ -1462,19 +1171,12 @@
                                   "minimum": 0
                                 },
                                 "pct": {
-                                  "type": [
-                                    "number",
-                                    "null"
-                                  ],
+                                  "type": ["number", "null"],
                                   "minimum": 0,
                                   "maximum": 100
                                 }
                               },
-                              "required": [
-                                "count",
-                                "of",
-                                "pct"
-                              ]
+                              "required": ["count", "of", "pct"]
                             },
                             "autoApprovablePrecision": {
                               "type": "object",
@@ -1488,19 +1190,12 @@
                                   "minimum": 0
                                 },
                                 "pct": {
-                                  "type": [
-                                    "number",
-                                    "null"
-                                  ],
+                                  "type": ["number", "null"],
                                   "minimum": 0,
                                   "maximum": 100
                                 }
                               },
-                              "required": [
-                                "count",
-                                "of",
-                                "pct"
-                              ]
+                              "required": ["count", "of", "pct"]
                             },
                             "invented": {
                               "type": "integer",
@@ -1550,19 +1245,12 @@
                                     "minimum": 0
                                   },
                                   "pct": {
-                                    "type": [
-                                      "number",
-                                      "null"
-                                    ],
+                                    "type": ["number", "null"],
                                     "minimum": 0,
                                     "maximum": 100
                                   }
                                 },
-                                "required": [
-                                  "count",
-                                  "of",
-                                  "pct"
-                                ]
+                                "required": ["count", "of", "pct"]
                               },
                               "allMandatoryCorrect": {
                                 "type": "object",
@@ -1576,19 +1264,12 @@
                                     "minimum": 0
                                   },
                                   "pct": {
-                                    "type": [
-                                      "number",
-                                      "null"
-                                    ],
+                                    "type": ["number", "null"],
                                     "minimum": 0,
                                     "maximum": 100
                                   }
                                 },
-                                "required": [
-                                  "count",
-                                  "of",
-                                  "pct"
-                                ]
+                                "required": ["count", "of", "pct"]
                               },
                               "autoApprovable": {
                                 "type": "object",
@@ -1602,19 +1283,12 @@
                                     "minimum": 0
                                   },
                                   "pct": {
-                                    "type": [
-                                      "number",
-                                      "null"
-                                    ],
+                                    "type": ["number", "null"],
                                     "minimum": 0,
                                     "maximum": 100
                                   }
                                 },
-                                "required": [
-                                  "count",
-                                  "of",
-                                  "pct"
-                                ]
+                                "required": ["count", "of", "pct"]
                               },
                               "autoApprovablePrecision": {
                                 "type": "object",
@@ -1628,19 +1302,12 @@
                                     "minimum": 0
                                   },
                                   "pct": {
-                                    "type": [
-                                      "number",
-                                      "null"
-                                    ],
+                                    "type": ["number", "null"],
                                     "minimum": 0,
                                     "maximum": 100
                                   }
                                 },
-                                "required": [
-                                  "count",
-                                  "of",
-                                  "pct"
-                                ]
+                                "required": ["count", "of", "pct"]
                               },
                               "invented": {
                                 "type": "integer",
@@ -1661,22 +1328,11 @@
                           }
                         }
                       },
-                      "required": [
-                        "form",
-                        "elements",
-                        "notScored",
-                        "total",
-                        "countries"
-                      ]
+                      "required": ["form", "elements", "notScored", "total", "countries"]
                     }
                   }
                 },
-                "required": [
-                  "mode",
-                  "status",
-                  "labelledBy",
-                  "forms"
-                ]
+                "required": ["mode", "status", "labelledBy", "forms"]
               }
             },
             "required": [
@@ -1713,24 +1369,17 @@
             "type": "integer"
           }
         },
-        "required": [
-          "schemaVersion"
-        ]
+        "required": ["schemaVersion"]
       },
       "TimeToClear500Rows": {
-        "type": [
-          "object",
-          "null"
-        ],
+        "type": ["object", "null"],
         "properties": {
           "seconds": {
             "type": "number",
             "exclusiveMinimum": 0
           }
         },
-        "required": [
-          "seconds"
-        ]
+        "required": ["seconds"]
       },
       "Me": {
         "type": "object",
@@ -1746,10 +1395,7 @@
                 "type": "string"
               }
             },
-            "required": [
-              "id",
-              "email"
-            ]
+            "required": ["id", "email"]
           },
           "memberships": {
             "type": "array",
@@ -1765,32 +1411,20 @@
                 },
                 "role": {
                   "type": "string",
-                  "enum": [
-                    "owner",
-                    "reviewer"
-                  ]
+                  "enum": ["owner", "reviewer"]
                 },
                 "isSandbox": {
                   "type": "boolean"
                 }
               },
-              "required": [
-                "workspaceId",
-                "workspaceName",
-                "role",
-                "isSandbox"
-              ]
+              "required": ["workspaceId", "workspaceName", "role", "isSandbox"]
             }
           },
           "csrfToken": {
             "type": "string"
           }
         },
-        "required": [
-          "user",
-          "memberships",
-          "csrfToken"
-        ]
+        "required": ["user", "memberships", "csrfToken"]
       },
       "IssuedToken": {
         "type": "object",
@@ -1806,11 +1440,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "token",
-          "expiresAt"
-        ]
+        "required": ["id", "token", "expiresAt"]
       },
       "IssuedApiToken": {
         "allOf": [
@@ -1825,9 +1455,7 @@
                 "description": "The token. Shown in this response only."
               }
             },
-            "required": [
-              "token"
-            ]
+            "required": ["token"]
           }
         ]
       },
@@ -1846,42 +1474,24 @@
             "type": "array",
             "items": {
               "type": "string",
-              "enum": [
-                "batches:upload",
-                "batches:read_summary",
-                "records:read",
-                "records:edit"
-              ]
+              "enum": ["batches:upload", "batches:read_summary", "records:read", "records:edit"]
             }
           },
           "status": {
             "type": "string",
-            "enum": [
-              "active",
-              "expired",
-              "revoked"
-            ]
+            "enum": ["active", "expired", "revoked"]
           },
           "createdAt": {
             "type": "string"
           },
           "expiresAt": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "lastUsedAt": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "revokedAt": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           }
         },
         "required": [
@@ -1902,12 +1512,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "enum": [
-                "batches:upload",
-                "batches:read_summary",
-                "records:read",
-                "records:edit"
-              ]
+              "enum": ["batches:upload", "batches:read_summary", "records:read", "records:edit"]
             },
             "minItems": 1,
             "maxItems": 4,
@@ -1920,9 +1525,7 @@
             "default": 30
           }
         },
-        "required": [
-          "scopes"
-        ]
+        "required": ["scopes"]
       },
       "WorkspaceSettings": {
         "type": "object",
@@ -1932,16 +1535,11 @@
           },
           "inferenceGeography": {
             "type": "string",
-            "enum": [
-              "global"
-            ],
+            "enum": ["global"],
             "description": "Where address lines sent by the opt-in LLM step may be processed. \"global\": in any geography the provider uses (the Anthropic API has no EU-only option), so no EU-only processing is claimed."
           }
         },
-        "required": [
-          "llmOptIn",
-          "inferenceGeography"
-        ]
+        "required": ["llmOptIn", "inferenceGeography"]
       },
       "Batch": {
         "type": "object",
@@ -1966,27 +1564,15 @@
           },
           "format": {
             "type": "string",
-            "enum": [
-              "csv",
-              "xlsx",
-              "pain001",
-              "mt101"
-            ]
+            "enum": ["csv", "xlsx", "pain001", "mt101"]
           },
           "mapping": {
             "type": "string",
-            "enum": [
-              "auto",
-              "pending",
-              "confirmed"
-            ]
+            "enum": ["auto", "pending", "confirmed"]
           },
           "form": {
             "type": "string",
-            "enum": [
-              "structured",
-              "hybrid"
-            ]
+            "enum": ["structured", "hybrid"]
           },
           "pack": {
             "type": "object",
@@ -1998,19 +1584,13 @@
                 "type": "string"
               }
             },
-            "required": [
-              "id",
-              "version"
-            ]
+            "required": ["id", "version"]
           },
           "sha256": {
             "type": "string"
           },
           "fileName": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "size": {
             "type": "integer"
@@ -2019,10 +1599,7 @@
             "type": "integer"
           },
           "failureReason": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "createdAt": {
             "type": "string"
@@ -2059,10 +1636,7 @@
             }
           },
           "sheet": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "columns": {
             "type": "array",
@@ -2079,11 +1653,7 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "column",
-                "key",
-                "header"
-              ]
+              "required": ["column", "key", "header"]
             }
           },
           "sampleRows": {
@@ -2127,37 +1697,18 @@
                 },
                 "confidence": {
                   "type": "string",
-                  "enum": [
-                    "high",
-                    "medium",
-                    "low"
-                  ]
+                  "enum": ["high", "medium", "low"]
                 },
                 "reason": {
                   "type": "string",
-                  "enum": [
-                    "header",
-                    "ibanChecksum",
-                    "countryCodes",
-                    "position",
-                    "noMatch",
-                    "taken"
-                  ]
+                  "enum": ["header", "ibanChecksum", "countryCodes", "position", "noMatch", "taken"]
                 }
               },
-              "required": [
-                "column",
-                "role",
-                "confidence",
-                "reason"
-              ]
+              "required": ["column", "role", "confidence", "reason"]
             }
           },
           "confirmed": {
-            "type": [
-              "array",
-              "null"
-            ],
+            "type": ["array", "null"],
             "items": {
               "type": "object",
               "properties": {
@@ -2185,10 +1736,7 @@
                   ]
                 }
               },
-              "required": [
-                "column",
-                "role"
-              ]
+              "required": ["column", "role"]
             }
           },
           "packs": {
@@ -2227,10 +1775,7 @@
             "type": "string"
           },
           "effectiveFrom": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "sources": {
             "type": "array",
@@ -2247,11 +1792,7 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "title",
-                "url",
-                "retrieved"
-              ]
+              "required": ["title", "url", "retrieved"]
             }
           },
           "messageVersions": {
@@ -2266,27 +1807,18 @@
                   "type": "array",
                   "items": {
                     "type": "string",
-                    "enum": [
-                      "structured",
-                      "hybrid"
-                    ]
+                    "enum": ["structured", "hybrid"]
                   }
                 }
               },
-              "required": [
-                "version",
-                "forms"
-              ]
+              "required": ["version", "forms"]
             }
           },
           "forms": {
             "type": "array",
             "items": {
               "type": "string",
-              "enum": [
-                "structured",
-                "hybrid"
-              ]
+              "enum": ["structured", "hybrid"]
             }
           }
         },
@@ -2333,10 +1865,7 @@
                   ]
                 }
               },
-              "required": [
-                "column",
-                "role"
-              ]
+              "required": ["column", "role"]
             },
             "maxItems": 1000
           },
@@ -2359,24 +1888,14 @@
                 "maxLength": 32
               }
             },
-            "required": [
-              "id",
-              "version"
-            ]
+            "required": ["id", "version"]
           },
           "form": {
             "type": "string",
-            "enum": [
-              "structured",
-              "hybrid"
-            ]
+            "enum": ["structured", "hybrid"]
           }
         },
-        "required": [
-          "columns",
-          "pack",
-          "form"
-        ]
+        "required": ["columns", "pack", "form"]
       },
       "BatchProgress": {
         "type": "object",
@@ -2436,18 +1955,10 @@
                 "type": "integer"
               }
             },
-            "required": [
-              "queued",
-              "active",
-              "failed",
-              "dead"
-            ]
+            "required": ["queued", "active", "failed", "dead"]
           }
         },
-        "required": [
-          "records",
-          "jobs"
-        ]
+        "required": ["records", "jobs"]
       },
       "HealthReport": {
         "type": "object",
@@ -2461,10 +1972,7 @@
           },
           "form": {
             "type": "string",
-            "enum": [
-              "structured",
-              "hybrid"
-            ]
+            "enum": ["structured", "hybrid"]
           },
           "pack": {
             "type": "object",
@@ -2482,12 +1990,7 @@
                 "type": "string"
               }
             },
-            "required": [
-              "id",
-              "version",
-              "ref",
-              "description"
-            ]
+            "required": ["id", "version", "ref", "description"]
           },
           "checkedAgainst": {
             "type": "string"
@@ -2511,12 +2014,7 @@
                 "type": "integer"
               }
             },
-            "required": [
-              "records",
-              "checked",
-              "pass",
-              "fail"
-            ]
+            "required": ["records", "checked", "pass", "fail"]
           },
           "byCountry": {
             "type": "array",
@@ -2524,10 +2022,7 @@
               "type": "object",
               "properties": {
                 "country": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": ["string", "null"]
                 },
                 "records": {
                   "type": "integer"
@@ -2539,12 +2034,7 @@
                   "type": "integer"
                 }
               },
-              "required": [
-                "country",
-                "records",
-                "pass",
-                "fail"
-              ]
+              "required": ["country", "records", "pass", "fail"]
             }
           },
           "byCheck": {
@@ -2562,11 +2052,7 @@
                   "type": "integer"
                 }
               },
-              "required": [
-                "ruleId",
-                "description",
-                "records"
-              ]
+              "required": ["ruleId", "description", "records"]
             }
           }
         },
@@ -2601,11 +2087,7 @@
                 "type": "integer"
               }
             },
-            "required": [
-              "total",
-              "structured",
-              "pending"
-            ]
+            "required": ["total", "structured", "pending"]
           },
           "checkedAgainst": {
             "type": "object",
@@ -2623,28 +2105,16 @@
                 "type": "string"
               },
               "sourceTitle": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": ["string", "null"]
               },
               "sourceUrl": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": ["string", "null"]
               },
               "retrievedDate": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": ["string", "null"]
               },
               "effectiveFrom": {
-                "type": [
-                  "string",
-                  "null"
-                ],
+                "type": ["string", "null"],
                 "description": "null = not set"
               },
               "ruleCount": {
@@ -2665,11 +2135,7 @@
                       "type": "string"
                     }
                   },
-                  "required": [
-                    "title",
-                    "url",
-                    "retrieved"
-                  ]
+                  "required": ["title", "url", "retrieved"]
                 }
               }
             },
@@ -2705,10 +2171,7 @@
                     "type": "integer"
                   }
                 },
-                "required": [
-                  "pass",
-                  "fail"
-                ]
+                "required": ["pass", "fail"]
               },
               "after": {
                 "type": "object",
@@ -2723,11 +2186,7 @@
                     "type": "integer"
                   }
                 },
-                "required": [
-                  "pass",
-                  "fail",
-                  "pending"
-                ]
+                "required": ["pass", "fail", "pending"]
               },
               "review": {
                 "type": "object",
@@ -2757,12 +2216,7 @@
                 ]
               }
             },
-            "required": [
-              "records",
-              "before",
-              "after",
-              "review"
-            ]
+            "required": ["records", "before", "after", "review"]
           },
           "byCountry": {
             "type": "array",
@@ -2782,10 +2236,7 @@
                       "type": "integer"
                     }
                   },
-                  "required": [
-                    "pass",
-                    "fail"
-                  ]
+                  "required": ["pass", "fail"]
                 },
                 "after": {
                   "type": "object",
@@ -2800,11 +2251,7 @@
                       "type": "integer"
                     }
                   },
-                  "required": [
-                    "pass",
-                    "fail",
-                    "pending"
-                  ]
+                  "required": ["pass", "fail", "pending"]
                 },
                 "review": {
                   "type": "object",
@@ -2834,19 +2281,10 @@
                   ]
                 },
                 "country": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": ["string", "null"]
                 }
               },
-              "required": [
-                "records",
-                "before",
-                "after",
-                "review",
-                "country"
-              ]
+              "required": ["records", "before", "after", "review", "country"]
             }
           },
           "topRules": {
@@ -2858,18 +2296,11 @@
                   "type": "string"
                 },
                 "check": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": ["string", "null"]
                 },
                 "severity": {
                   "type": "string",
-                  "enum": [
-                    "reject",
-                    "strip",
-                    "warn"
-                  ]
+                  "enum": ["reject", "strip", "warn"]
                 },
                 "messageKey": {
                   "type": "string"
@@ -2881,14 +2312,7 @@
                   "type": "integer"
                 }
               },
-              "required": [
-                "ruleId",
-                "check",
-                "severity",
-                "messageKey",
-                "before",
-                "after"
-              ]
+              "required": ["ruleId", "check", "severity", "messageKey", "before", "after"]
             }
           },
           "llm": {
@@ -2901,10 +2325,7 @@
                 "type": "boolean"
               }
             },
-            "required": [
-              "optIn",
-              "canChange"
-            ]
+            "required": ["optIn", "canChange"]
           }
         },
         "required": [
@@ -2980,10 +2401,7 @@
                 "format": "uuid"
               },
               "fileName": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": ["string", "null"]
               },
               "format": {
                 "type": "string"
@@ -3004,10 +2422,7 @@
                 "type": "string"
               },
               "messageVersion": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": ["string", "null"]
               },
               "signed": {
                 "type": "boolean"
@@ -3049,19 +2464,10 @@
                 "type": "integer"
               }
             },
-            "required": [
-              "approved",
-              "edited",
-              "unknown",
-              "pending",
-              "total"
-            ]
+            "required": ["approved", "edited", "unknown", "pending", "total"]
           },
           "preflight": {
-            "type": [
-              "object",
-              "null"
-            ],
+            "type": ["object", "null"],
             "properties": {
               "runId": {
                 "type": "string",
@@ -3098,11 +2504,7 @@
                     "type": "integer"
                   }
                 },
-                "required": [
-                  "red",
-                  "amber",
-                  "green"
-                ]
+                "required": ["red", "amber", "green"]
               },
               "after": {
                 "type": "object",
@@ -3117,11 +2519,7 @@
                     "type": "integer"
                   }
                 },
-                "required": [
-                  "red",
-                  "amber",
-                  "green"
-                ]
+                "required": ["red", "amber", "green"]
               }
             },
             "required": [
@@ -3143,28 +2541,14 @@
                 "type": "boolean"
               },
               "reason": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "enum": [
-                  "version_read_only",
-                  "no_preflight",
-                  "not_payment_file",
-                  null
-                ]
+                "type": ["string", "null"],
+                "enum": ["version_read_only", "no_preflight", "not_payment_file", null]
               }
             },
-            "required": [
-              "offered",
-              "reason"
-            ]
+            "required": ["offered", "reason"]
           },
           "refusal": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "inRequest": {
             "type": "boolean"
@@ -3176,15 +2560,7 @@
             }
           }
         },
-        "required": [
-          "batch",
-          "counts",
-          "preflight",
-          "paymentFile",
-          "refusal",
-          "inRequest",
-          "sets"
-        ]
+        "required": ["batch", "counts", "preflight", "paymentFile", "refusal", "inRequest", "sets"]
       },
       "ExportSet": {
         "type": "object",
@@ -3210,13 +2586,7 @@
             }
           }
         },
-        "required": [
-          "id",
-          "at",
-          "actorId",
-          "actorKind",
-          "artefacts"
-        ]
+        "required": ["id", "at", "actorId", "actorKind", "artefacts"]
       },
       "ReviewQueueItem": {
         "type": "object",
@@ -3245,10 +2615,7 @@
             "type": "string"
           },
           "name": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "originalLines": {
             "type": "array",
@@ -3257,22 +2624,13 @@
             }
           },
           "country": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "risk": {
-            "type": [
-              "integer",
-              "null"
-            ]
+            "type": ["integer", "null"]
           },
           "confidence": {
-            "type": [
-              "number",
-              "null"
-            ]
+            "type": ["number", "null"]
           },
           "reasons": {
             "type": "array",
@@ -3332,10 +2690,7 @@
             "type": "string"
           },
           "name": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "originalLines": {
             "type": "array",
@@ -3344,10 +2699,7 @@
             }
           },
           "countryHint": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           }
         },
         "required": [
@@ -3362,10 +2714,7 @@
         ]
       },
       "Proposal": {
-        "type": [
-          "object",
-          "null"
-        ],
+        "type": ["object", "null"],
         "properties": {
           "id": {
             "type": "string",
@@ -3388,16 +2737,10 @@
             }
           },
           "confidence": {
-            "type": [
-              "number",
-              "null"
-            ]
+            "type": ["number", "null"]
           },
           "risk": {
-            "type": [
-              "integer",
-              "null"
-            ]
+            "type": ["integer", "null"]
           },
           "reasons": {
             "type": "array",
@@ -3451,44 +2794,24 @@
             "$ref": "#/components/schemas/Provenance"
           },
           "confidence": {
-            "type": [
-              "number",
-              "null"
-            ]
+            "type": ["number", "null"]
           },
           "origin": {
             "type": "string",
-            "enum": [
-              "llm"
-            ]
+            "enum": ["llm"]
           }
         },
-        "required": [
-          "element",
-          "index",
-          "value",
-          "provenance",
-          "confidence"
-        ]
+        "required": ["element", "index", "value", "provenance", "confidence"]
       },
       "Provenance": {
         "type": "object",
         "properties": {
           "kind": {
             "type": "string",
-            "enum": [
-              "span",
-              "transform",
-              "dataset",
-              "inferred",
-              "human",
-              "external"
-            ]
+            "enum": ["span", "transform", "dataset", "inferred", "human", "external"]
           }
         },
-        "required": [
-          "kind"
-        ],
+        "required": ["kind"],
         "additionalProperties": {}
       },
       "Finding": {
@@ -3499,17 +2822,10 @@
           },
           "severity": {
             "type": "string",
-            "enum": [
-              "reject",
-              "strip",
-              "warn"
-            ]
+            "enum": ["reject", "strip", "warn"]
           },
           "target": {
-            "type": [
-              "object",
-              "null"
-            ],
+            "type": ["object", "null"],
             "properties": {
               "element": {
                 "type": "string",
@@ -3533,21 +2849,13 @@
                 "type": "integer"
               }
             },
-            "required": [
-              "element",
-              "index"
-            ]
+            "required": ["element", "index"]
           },
           "message": {
             "type": "string"
           }
         },
-        "required": [
-          "ruleId",
-          "severity",
-          "target",
-          "message"
-        ]
+        "required": ["ruleId", "severity", "target", "message"]
       },
       "Decision": {
         "type": "object",
@@ -3558,22 +2866,14 @@
           },
           "action": {
             "type": "string",
-            "enum": [
-              "approve",
-              "edit",
-              "unknown",
-              "reopen"
-            ]
+            "enum": ["approve", "edit", "unknown", "reopen"]
           },
           "proposalId": {
             "type": "string",
             "format": "uuid"
           },
           "fields": {
-            "type": [
-              "array",
-              "null"
-            ],
+            "type": ["array", "null"],
             "items": {
               "type": "object",
               "properties": {
@@ -3602,19 +2902,12 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "element",
-                "index",
-                "value"
-              ]
+              "required": ["element", "index", "value"]
             }
           },
           "actorKind": {
             "type": "string",
-            "enum": [
-              "session",
-              "token"
-            ]
+            "enum": ["session", "token"]
           },
           "actorId": {
             "type": "string",
@@ -3624,15 +2917,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "id",
-          "action",
-          "proposalId",
-          "fields",
-          "actorKind",
-          "actorId",
-          "at"
-        ]
+        "required": ["id", "action", "proposalId", "fields", "actorKind", "actorId", "at"]
       },
       "ReviewConflict": {
         "type": "object",
@@ -3666,13 +2951,7 @@
             ]
           }
         },
-        "required": [
-          "type",
-          "title",
-          "status",
-          "currentVersion",
-          "currentStatus"
-        ]
+        "required": ["type", "title", "status", "currentVersion", "currentStatus"]
       },
       "LinkRun": {
         "type": "object",
@@ -3686,17 +2965,11 @@
             "format": "uuid"
           },
           "masterBatchName": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "status": {
             "type": "string",
-            "enum": [
-              "queued",
-              "done"
-            ]
+            "enum": ["queued", "done"]
           },
           "chunks": {
             "type": "integer"
@@ -3708,10 +2981,7 @@
             "type": "string"
           },
           "finishedAt": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           }
         },
         "required": [
@@ -3744,13 +3014,7 @@
             "type": "integer"
           }
         },
-        "required": [
-          "matched",
-          "ambiguous",
-          "none",
-          "notApplied",
-          "open"
-        ]
+        "required": ["matched", "ambiguous", "none", "notApplied", "open"]
       },
       "PaymentFileLink": {
         "type": "object",
@@ -3761,70 +3025,42 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "matched",
-              "ambiguous",
-              "none"
-            ]
+            "enum": ["matched", "ambiguous", "none"]
           },
           "partyRecordId": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "uuid"
           },
           "partyRole": {
             "type": "string"
           },
           "partyName": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "maskedAccount": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "masterRecordId": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "uuid"
           },
           "applied": {
             "type": "boolean"
           },
           "resolution": {
-            "type": [
-              "object",
-              "null"
-            ],
+            "type": ["object", "null"],
             "properties": {
               "choice": {
                 "type": "string",
-                "enum": [
-                  "master_record",
-                  "keep_original"
-                ]
+                "enum": ["master_record", "keep_original"]
               },
               "masterRecordId": {
-                "type": [
-                  "string",
-                  "null"
-                ],
+                "type": ["string", "null"],
                 "format": "uuid"
               },
               "actorKind": {
                 "type": "string",
-                "enum": [
-                  "session",
-                  "token"
-                ]
+                "enum": ["session", "token"]
               },
               "actorId": {
                 "type": "string",
@@ -3834,13 +3070,7 @@
                 "type": "string"
               }
             },
-            "required": [
-              "choice",
-              "masterRecordId",
-              "actorKind",
-              "actorId",
-              "at"
-            ]
+            "required": ["choice", "masterRecordId", "actorKind", "actorId", "at"]
           },
           "candidates": {
             "type": "array",
@@ -3870,16 +3100,10 @@
             "format": "uuid"
           },
           "name": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "maskedAccount": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "recordStatus": {
             "type": "string",
@@ -3895,22 +3119,13 @@
             ]
           },
           "proposedLines": {
-            "type": [
-              "array",
-              "null"
-            ],
+            "type": ["array", "null"],
             "items": {
               "type": "string"
             }
           }
         },
-        "required": [
-          "recordId",
-          "name",
-          "maskedAccount",
-          "recordStatus",
-          "proposedLines"
-        ]
+        "required": ["recordId", "name", "maskedAccount", "recordStatus", "proposedLines"]
       },
       "PreflightJob": {
         "type": "object",
@@ -3932,19 +3147,11 @@
                 "type": "string"
               }
             },
-            "required": [
-              "id",
-              "version",
-              "ref"
-            ]
+            "required": ["id", "version", "ref"]
           },
           "status": {
             "type": "string",
-            "enum": [
-              "queued",
-              "done",
-              "failed"
-            ]
+            "enum": ["queued", "done", "failed"]
           },
           "transactions": {
             "type": "integer"
@@ -3959,26 +3166,17 @@
             "type": "integer"
           },
           "runId": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "uuid"
           },
           "failureReason": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "createdAt": {
             "type": "string"
           },
           "finishedAt": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           }
         },
         "required": [
@@ -4006,10 +3204,7 @@
                 "format": "uuid"
               },
               "fileName": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": ["string", "null"]
               },
               "format": {
                 "type": "string"
@@ -4018,10 +3213,7 @@
                 "type": "string"
               },
               "messageVersion": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": ["string", "null"]
               },
               "signed": {
                 "type": "boolean"
@@ -4060,10 +3252,7 @@
                 "$ref": "#/components/schemas/PreflightJob"
               },
               {
-                "type": [
-                  "object",
-                  "null"
-                ]
+                "type": ["object", "null"]
               }
             ]
           },
@@ -4074,12 +3263,7 @@
             }
           }
         },
-        "required": [
-          "batch",
-          "packs",
-          "job",
-          "runs"
-        ]
+        "required": ["batch", "packs", "job", "runs"]
       },
       "PreflightPack": {
         "type": "object",
@@ -4097,10 +3281,7 @@
             "type": "string"
           },
           "effectiveFrom": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "sources": {
             "type": "array",
@@ -4117,22 +3298,11 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "title",
-                "url",
-                "retrieved"
-              ]
+              "required": ["title", "url", "retrieved"]
             }
           }
         },
-        "required": [
-          "id",
-          "version",
-          "ref",
-          "title",
-          "effectiveFrom",
-          "sources"
-        ]
+        "required": ["id", "version", "ref", "title", "effectiveFrom", "sources"]
       },
       "PreflightRunSummary": {
         "type": "object",
@@ -4154,11 +3324,7 @@
                 "type": "string"
               }
             },
-            "required": [
-              "id",
-              "version",
-              "ref"
-            ]
+            "required": ["id", "version", "ref"]
           },
           "at": {
             "type": "string"
@@ -4167,12 +3333,7 @@
             "$ref": "#/components/schemas/PreflightSummary"
           }
         },
-        "required": [
-          "id",
-          "pack",
-          "at",
-          "summary"
-        ]
+        "required": ["id", "pack", "at", "summary"]
       },
       "PreflightSummary": {
         "type": "object",
@@ -4209,11 +3370,7 @@
                 "type": "integer"
               }
             },
-            "required": [
-              "red",
-              "amber",
-              "green"
-            ]
+            "required": ["red", "amber", "green"]
           },
           "after": {
             "type": "object",
@@ -4228,11 +3385,7 @@
                 "type": "integer"
               }
             },
-            "required": [
-              "red",
-              "amber",
-              "green"
-            ]
+            "required": ["red", "amber", "green"]
           },
           "fixed": {
             "type": "integer"
@@ -4247,17 +3400,11 @@
             "type": "object",
             "properties": {
               "runId": {
-                "type": [
-                  "string",
-                  "null"
-                ],
+                "type": ["string", "null"],
                 "format": "uuid"
               },
               "masterBatchId": {
-                "type": [
-                  "string",
-                  "null"
-                ],
+                "type": ["string", "null"],
                 "format": "uuid"
               },
               "matched": {
@@ -4273,14 +3420,7 @@
                 "type": "integer"
               }
             },
-            "required": [
-              "runId",
-              "masterBatchId",
-              "matched",
-              "ambiguous",
-              "none",
-              "open"
-            ]
+            "required": ["runId", "masterBatchId", "matched", "ambiguous", "none", "open"]
           },
           "xsd": {
             "type": "object",
@@ -4289,26 +3429,16 @@
                 "type": "boolean"
               },
               "valid": {
-                "type": [
-                  "boolean",
-                  "null"
-                ]
+                "type": ["boolean", "null"]
               },
               "findings": {
                 "type": "integer"
               }
             },
-            "required": [
-              "checked",
-              "valid",
-              "findings"
-            ]
+            "required": ["checked", "valid", "findings"]
           },
           "requestedBy": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "uuid"
           },
           "startedAt": {
@@ -4351,34 +3481,19 @@
                   "type": "string"
                 },
                 "name": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": ["string", "null"]
                 },
                 "country": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": ["string", "null"]
                 },
                 "beforeXml": {
                   "type": "string"
                 },
                 "afterXml": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": ["string", "null"]
                 }
               },
-              "required": [
-                "role",
-                "name",
-                "country",
-                "beforeXml",
-                "afterXml"
-              ]
+              "required": ["role", "name", "country", "beforeXml", "afterXml"]
             }
           },
           "xsd": {
@@ -4388,10 +3503,7 @@
                 "type": "boolean"
               },
               "valid": {
-                "type": [
-                  "boolean",
-                  "null"
-                ]
+                "type": ["boolean", "null"]
               },
               "findings": {
                 "type": "array",
@@ -4403,45 +3515,23 @@
                     },
                     "severity": {
                       "type": "string",
-                      "enum": [
-                        "reject",
-                        "warn"
-                      ]
+                      "enum": ["reject", "warn"]
                     },
                     "detail": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
+                      "type": ["string", "null"]
                     },
                     "partyId": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
+                      "type": ["string", "null"]
                     }
                   },
-                  "required": [
-                    "code",
-                    "severity",
-                    "detail",
-                    "partyId"
-                  ]
+                  "required": ["code", "severity", "detail", "partyId"]
                 }
               }
             },
-            "required": [
-              "checked",
-              "valid",
-              "findings"
-            ]
+            "required": ["checked", "valid", "findings"]
           }
         },
-        "required": [
-          "transactions",
-          "parties",
-          "xsd"
-        ]
+        "required": ["transactions", "parties", "xsd"]
       },
       "PreflightTransaction": {
         "type": "object",
@@ -4456,22 +3546,13 @@
             "type": "integer"
           },
           "endToEndId": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "amount": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "currency": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "before": {
             "type": "array",
@@ -4488,18 +3569,11 @@
                   "type": "string"
                 },
                 "check": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": ["string", "null"]
                 },
                 "severity": {
                   "type": "string",
-                  "enum": [
-                    "reject",
-                    "strip",
-                    "warn"
-                  ]
+                  "enum": ["reject", "strip", "warn"]
                 },
                 "messageKey": {
                   "type": "string"
@@ -4518,17 +3592,11 @@
                   }
                 },
                 "element": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": ["string", "null"]
                 },
                 "source": {
                   "type": "string",
-                  "enum": [
-                    "rule",
-                    "placement"
-                  ]
+                  "enum": ["rule", "placement"]
                 }
               },
               "required": [
@@ -4559,18 +3627,11 @@
                   "type": "string"
                 },
                 "check": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": ["string", "null"]
                 },
                 "severity": {
                   "type": "string",
-                  "enum": [
-                    "reject",
-                    "strip",
-                    "warn"
-                  ]
+                  "enum": ["reject", "strip", "warn"]
                 },
                 "messageKey": {
                   "type": "string"
@@ -4589,17 +3650,11 @@
                   }
                 },
                 "element": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": ["string", "null"]
                 },
                 "source": {
                   "type": "string",
-                  "enum": [
-                    "rule",
-                    "placement"
-                  ]
+                  "enum": ["rule", "placement"]
                 }
               },
               "required": [
@@ -4617,19 +3672,11 @@
           },
           "beforeStatus": {
             "type": "string",
-            "enum": [
-              "red",
-              "amber",
-              "green"
-            ]
+            "enum": ["red", "amber", "green"]
           },
           "status": {
             "type": "string",
-            "enum": [
-              "red",
-              "amber",
-              "green"
-            ]
+            "enum": ["red", "amber", "green"]
           },
           "parties": {
             "type": "array",
@@ -4655,22 +3702,13 @@
                   ]
                 },
                 "masterRecordId": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": ["string", "null"]
                 },
                 "notAppliedReason": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": ["string", "null"]
                 },
                 "placed": {
-                  "type": [
-                    "array",
-                    "null"
-                  ],
+                  "type": ["array", "null"],
                   "items": {
                     "type": "object",
                     "properties": {
@@ -4681,10 +3719,7 @@
                         "type": "string"
                       }
                     },
-                    "required": [
-                      "element",
-                      "value"
-                    ]
+                    "required": ["element", "value"]
                   }
                 }
               },
@@ -4723,10 +3758,7 @@
             "type": "string"
           },
           "batchId": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "uuid"
           },
           "attempts": {
@@ -4739,14 +3771,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "kind",
-          "jobId",
-          "batchId",
-          "attempts",
-          "errorClass",
-          "deadAt"
-        ]
+        "required": ["kind", "jobId", "batchId", "attempts", "errorClass", "deadAt"]
       }
     },
     "parameters": {},
@@ -4843,10 +3868,7 @@
                     "maxLength": 1024
                   }
                 },
-                "required": [
-                  "email",
-                  "password"
-                ]
+                "required": ["email", "password"]
               }
             }
           }
@@ -4994,16 +4016,10 @@
                   },
                   "role": {
                     "type": "string",
-                    "enum": [
-                      "owner",
-                      "reviewer"
-                    ]
+                    "enum": ["owner", "reviewer"]
                   }
                 },
-                "required": [
-                  "email",
-                  "role"
-                ]
+                "required": ["email", "role"]
               }
             }
           }
@@ -5094,10 +4110,7 @@
                     "maxLength": 1024
                   }
                 },
-                "required": [
-                  "token",
-                  "password"
-                ]
+                "required": ["token", "password"]
               }
             }
           }
@@ -5116,16 +4129,10 @@
                     },
                     "role": {
                       "type": "string",
-                      "enum": [
-                        "owner",
-                        "reviewer"
-                      ]
+                      "enum": ["owner", "reviewer"]
                     }
                   },
-                  "required": [
-                    "workspaceId",
-                    "role"
-                  ]
+                  "required": ["workspaceId", "role"]
                 }
               }
             }
@@ -5263,10 +4270,7 @@
                     "maxLength": 1024
                   }
                 },
-                "required": [
-                  "token",
-                  "password"
-                ]
+                "required": ["token", "password"]
               }
             }
           }
@@ -5341,15 +4345,10 @@
                 "properties": {
                   "role": {
                     "type": "string",
-                    "enum": [
-                      "owner",
-                      "reviewer"
-                    ]
+                    "enum": ["owner", "reviewer"]
                   }
                 },
-                "required": [
-                  "role"
-                ]
+                "required": ["role"]
               }
             }
           }
@@ -5368,16 +4367,10 @@
                     },
                     "role": {
                       "type": "string",
-                      "enum": [
-                        "owner",
-                        "reviewer"
-                      ]
+                      "enum": ["owner", "reviewer"]
                     }
                   },
-                  "required": [
-                    "userId",
-                    "role"
-                  ]
+                  "required": ["userId", "role"]
                 }
               }
             }
@@ -5542,9 +4535,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "tokens"
-                  ]
+                  "required": ["tokens"]
                 }
               }
             }
@@ -5670,9 +4661,7 @@
                     "type": "boolean"
                   }
                 },
-                "required": [
-                  "llmOptIn"
-                ],
+                "required": ["llmOptIn"],
                 "additionalProperties": false
               }
             }
@@ -5749,9 +4738,7 @@
                     "maxLength": 100
                   }
                 },
-                "required": [
-                  "name"
-                ]
+                "required": ["name"]
               }
             }
           }
@@ -5773,16 +4760,10 @@
                     },
                     "role": {
                       "type": "string",
-                      "enum": [
-                        "owner"
-                      ]
+                      "enum": ["owner"]
                     }
                   },
-                  "required": [
-                    "id",
-                    "name",
-                    "role"
-                  ]
+                  "required": ["id", "name", "role"]
                 }
               }
             }
@@ -5848,26 +4829,15 @@
                   },
                   "form": {
                     "type": "string",
-                    "enum": [
-                      "structured",
-                      "hybrid"
-                    ]
+                    "enum": ["structured", "hybrid"]
                   },
                   "kind": {
                     "type": "string",
-                    "enum": [
-                      "csv",
-                      "xlsx",
-                      "pain001",
-                      "mt101"
-                    ]
+                    "enum": ["csv", "xlsx", "pain001", "mt101"]
                   },
                   "mapping": {
                     "type": "string",
-                    "enum": [
-                      "auto",
-                      "review"
-                    ],
+                    "enum": ["auto", "review"],
                     "description": "`review`: a CSV or XLSX batch waits in `uploaded` for `PUT …/mapping` (columns, pack, form). `auto` (default): parsed now with the header names name, address1..4, country"
                   }
                 }
@@ -5888,15 +4858,10 @@
                     },
                     "duplicate": {
                       "type": "boolean",
-                      "enum": [
-                        true
-                      ]
+                      "enum": [true]
                     }
                   },
-                  "required": [
-                    "batch",
-                    "duplicate"
-                  ]
+                  "required": ["batch", "duplicate"]
                 }
               }
             }
@@ -5912,9 +4877,7 @@
                       "$ref": "#/components/schemas/Batch"
                     }
                   },
-                  "required": [
-                    "batch"
-                  ]
+                  "required": ["batch"]
                 }
               }
             }
@@ -5990,18 +4953,14 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "about:blank"
-                          ]
+                          "enum": ["about:blank"]
                         },
                         "title": {
                           "type": "string"
                         },
                         "status": {
                           "type": "number",
-                          "enum": [
-                            422
-                          ]
+                          "enum": [422]
                         },
                         "detail": {
                           "type": "string"
@@ -6014,14 +4973,7 @@
                           "type": "string"
                         }
                       },
-                      "required": [
-                        "type",
-                        "title",
-                        "status",
-                        "detail",
-                        "batchId",
-                        "reason"
-                      ]
+                      "required": ["type", "title", "status", "detail", "batchId", "reason"]
                     },
                     {
                       "$ref": "#/components/schemas/Problem"
@@ -6082,9 +5034,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "batches"
-                  ]
+                  "required": ["batches"]
                 }
               }
             }
@@ -6226,18 +5176,14 @@
                   "properties": {
                     "type": {
                       "type": "string",
-                      "enum": [
-                        "about:blank"
-                      ]
+                      "enum": ["about:blank"]
                     },
                     "title": {
                       "type": "string"
                     },
                     "status": {
                       "type": "number",
-                      "enum": [
-                        422
-                      ]
+                      "enum": [422]
                     },
                     "detail": {
                       "type": "string"
@@ -6246,13 +5192,7 @@
                       "type": "string"
                     }
                   },
-                  "required": [
-                    "type",
-                    "title",
-                    "status",
-                    "detail",
-                    "reason"
-                  ]
+                  "required": ["type", "title", "status", "detail", "reason"]
                 }
               }
             }
@@ -6312,9 +5252,7 @@
                       "$ref": "#/components/schemas/Batch"
                     }
                   },
-                  "required": [
-                    "batch"
-                  ]
+                  "required": ["batch"]
                 }
               }
             }
@@ -6370,18 +5308,14 @@
                       "properties": {
                         "type": {
                           "type": "string",
-                          "enum": [
-                            "about:blank"
-                          ]
+                          "enum": ["about:blank"]
                         },
                         "title": {
                           "type": "string"
                         },
                         "status": {
                           "type": "number",
-                          "enum": [
-                            409
-                          ]
+                          "enum": [409]
                         },
                         "detail": {
                           "type": "string"
@@ -6391,12 +5325,7 @@
                           "format": "uuid"
                         }
                       },
-                      "required": [
-                        "type",
-                        "title",
-                        "status",
-                        "detail"
-                      ]
+                      "required": ["type", "title", "status", "detail"]
                     },
                     {
                       "$ref": "#/components/schemas/Problem"
@@ -6415,18 +5344,14 @@
                   "properties": {
                     "type": {
                       "type": "string",
-                      "enum": [
-                        "about:blank"
-                      ]
+                      "enum": ["about:blank"]
                     },
                     "title": {
                       "type": "string"
                     },
                     "status": {
                       "type": "number",
-                      "enum": [
-                        422
-                      ]
+                      "enum": [422]
                     },
                     "detail": {
                       "type": "string"
@@ -6435,13 +5360,7 @@
                       "type": "string"
                     }
                   },
-                  "required": [
-                    "type",
-                    "title",
-                    "status",
-                    "detail",
-                    "reason"
-                  ]
+                  "required": ["type", "title", "status", "detail", "reason"]
                 }
               }
             }
@@ -6488,10 +5407,7 @@
                       "$ref": "#/components/schemas/BatchProgress"
                     }
                   },
-                  "required": [
-                    "batch",
-                    "progress"
-                  ]
+                  "required": ["batch", "progress"]
                 }
               }
             }
@@ -6710,10 +5626,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "setId",
-                    "exports"
-                  ]
+                  "required": ["setId", "exports"]
                 }
               }
             }
@@ -6731,15 +5644,10 @@
                     },
                     "status": {
                       "type": "string",
-                      "enum": [
-                        "queued"
-                      ]
+                      "enum": ["queued"]
                     }
                   },
-                  "required": [
-                    "setId",
-                    "status"
-                  ]
+                  "required": ["setId", "status"]
                 }
               }
             }
@@ -7123,9 +6031,7 @@
           {
             "schema": {
               "type": "string",
-              "enum": [
-                "risk"
-              ],
+              "enum": ["risk"],
               "default": "risk"
             },
             "required": false,
@@ -7168,16 +6074,10 @@
                       }
                     },
                     "nextCursor": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
+                      "type": ["string", "null"]
                     }
                   },
-                  "required": [
-                    "items",
-                    "nextCursor"
-                  ]
+                  "required": ["items", "nextCursor"]
                 }
               }
             }
@@ -7270,11 +6170,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "record",
-                    "proposal",
-                    "decisions"
-                  ]
+                  "required": ["record", "proposal", "decisions"]
                 }
               }
             }
@@ -7346,12 +6242,7 @@
                 "properties": {
                   "action": {
                     "type": "string",
-                    "enum": [
-                      "approve",
-                      "edit",
-                      "unknown",
-                      "reopen"
-                    ]
+                    "enum": ["approve", "edit", "unknown", "reopen"]
                   },
                   "proposalVersion": {
                     "type": "integer",
@@ -7391,21 +6282,14 @@
                           "maxLength": 1000
                         }
                       },
-                      "required": [
-                        "element",
-                        "index",
-                        "value"
-                      ],
+                      "required": ["element", "index", "value"],
                       "additionalProperties": false
                     },
                     "minItems": 1,
                     "maxItems": 20
                   }
                 },
-                "required": [
-                  "action",
-                  "proposalVersion"
-                ],
+                "required": ["action", "proposalVersion"],
                 "additionalProperties": false
               }
             }
@@ -7433,10 +6317,7 @@
                           "type": "string"
                         }
                       },
-                      "required": [
-                        "id",
-                        "status"
-                      ]
+                      "required": ["id", "status"]
                     },
                     "decision": {
                       "$ref": "#/components/schemas/Decision"
@@ -7445,12 +6326,7 @@
                       "$ref": "#/components/schemas/Proposal"
                     }
                   },
-                  "required": [
-                    "record",
-                    "batch",
-                    "decision",
-                    "proposal"
-                  ]
+                  "required": ["record", "batch", "decision", "proposal"]
                 }
               }
             }
@@ -7564,18 +6440,13 @@
                           "minimum": 0
                         }
                       },
-                      "required": [
-                        "id",
-                        "proposalVersion"
-                      ],
+                      "required": ["id", "proposalVersion"],
                       "additionalProperties": false
                     },
                     "maxItems": 1000
                   }
                 },
-                "required": [
-                  "items"
-                ],
+                "required": ["items"],
                 "additionalProperties": false
               }
             }
@@ -7600,10 +6471,7 @@
                           "type": "string"
                         }
                       },
-                      "required": [
-                        "id",
-                        "status"
-                      ]
+                      "required": ["id", "status"]
                     },
                     "results": {
                       "type": "array",
@@ -7616,28 +6484,17 @@
                           },
                           "result": {
                             "type": "string",
-                            "enum": [
-                              "ok",
-                              "conflict",
-                              "forbidden",
-                              "not_auto_approvable"
-                            ]
+                            "enum": ["ok", "conflict", "forbidden", "not_auto_approvable"]
                           },
                           "version": {
                             "type": "integer"
                           }
                         },
-                        "required": [
-                          "id",
-                          "result"
-                        ]
+                        "required": ["id", "result"]
                       }
                     }
                   },
-                  "required": [
-                    "batch",
-                    "results"
-                  ]
+                  "required": ["batch", "results"]
                 }
               }
             }
@@ -7732,9 +6589,7 @@
                     "format": "uuid"
                   }
                 },
-                "required": [
-                  "masterBatchId"
-                ],
+                "required": ["masterBatchId"],
                 "additionalProperties": false
               }
             }
@@ -7752,9 +6607,7 @@
                       "$ref": "#/components/schemas/LinkRun"
                     }
                   },
-                  "required": [
-                    "run"
-                  ]
+                  "required": ["run"]
                 }
               }
             }
@@ -7770,9 +6623,7 @@
                       "$ref": "#/components/schemas/LinkRun"
                     }
                   },
-                  "required": [
-                    "run"
-                  ]
+                  "required": ["run"]
                 }
               }
             }
@@ -7864,11 +6715,7 @@
           {
             "schema": {
               "type": "string",
-              "enum": [
-                "matched",
-                "ambiguous",
-                "none"
-              ]
+              "enum": ["matched", "ambiguous", "none"]
             },
             "required": false,
             "name": "status",
@@ -7889,10 +6736,7 @@
                           "$ref": "#/components/schemas/LinkRun"
                         },
                         {
-                          "type": [
-                            "object",
-                            "null"
-                          ]
+                          "type": ["object", "null"]
                         }
                       ]
                     },
@@ -7906,11 +6750,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "run",
-                    "counts",
-                    "items"
-                  ]
+                  "required": ["run", "counts", "items"]
                 }
               }
             }
@@ -7990,16 +6830,11 @@
                 "type": "object",
                 "properties": {
                   "masterRecordId": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
+                    "type": ["string", "null"],
                     "format": "uuid"
                   }
                 },
-                "required": [
-                  "masterRecordId"
-                ],
+                "required": ["masterRecordId"],
                 "additionalProperties": false
               }
             }
@@ -8022,42 +6857,24 @@
                         },
                         "status": {
                           "type": "string",
-                          "enum": [
-                            "matched",
-                            "ambiguous",
-                            "none"
-                          ]
+                          "enum": ["matched", "ambiguous", "none"]
                         },
                         "masterRecordId": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": ["string", "null"],
                           "format": "uuid"
                         },
                         "resolution": {
                           "type": "string",
-                          "enum": [
-                            "master_record",
-                            "keep_original"
-                          ]
+                          "enum": ["master_record", "keep_original"]
                         },
                         "resolvedAt": {
                           "type": "string"
                         }
                       },
-                      "required": [
-                        "id",
-                        "status",
-                        "masterRecordId",
-                        "resolution",
-                        "resolvedAt"
-                      ]
+                      "required": ["id", "status", "masterRecordId", "resolution", "resolvedAt"]
                     }
                   },
-                  "required": [
-                    "link"
-                  ]
+                  "required": ["link"]
                 }
               }
             }
@@ -8166,10 +6983,7 @@
                     "minLength": 1
                   }
                 },
-                "required": [
-                  "packId",
-                  "packVersion"
-                ],
+                "required": ["packId", "packVersion"],
                 "additionalProperties": false
               }
             }
@@ -8187,9 +7001,7 @@
                       "$ref": "#/components/schemas/PreflightJob"
                     }
                   },
-                  "required": [
-                    "job"
-                  ]
+                  "required": ["job"]
                 }
               }
             }
@@ -8205,9 +7017,7 @@
                       "$ref": "#/components/schemas/PreflightJob"
                     }
                   },
-                  "required": [
-                    "job"
-                  ]
+                  "required": ["job"]
                 }
               }
             }
@@ -8411,17 +7221,12 @@
                               "$ref": "#/components/schemas/PreflightResults"
                             }
                           },
-                          "required": [
-                            "batchId",
-                            "results"
-                          ]
+                          "required": ["batchId", "results"]
                         }
                       ]
                     }
                   },
-                  "required": [
-                    "run"
-                  ]
+                  "required": ["run"]
                 }
               }
             }
@@ -8509,9 +7314,7 @@
                       }
                     }
                   },
-                  "required": [
-                    "deadLetters"
-                  ]
+                  "required": ["deadLetters"]
                 }
               }
             }

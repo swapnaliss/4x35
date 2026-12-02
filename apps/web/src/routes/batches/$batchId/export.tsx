@@ -358,7 +358,7 @@ function Loaded({
           </p>
         ) : null}
 
-        {isList ? (
+        {counts ? (
           <section aria-labelledby="export-summary" className="flex flex-col gap-2">
             <h2 id="export-summary" className="text-title font-semibold">
               {t("export.summary.title")}
@@ -502,7 +502,14 @@ function Loaded({
           </h2>
           {latest ? (
             <ol className="flex flex-col gap-4" data-testid="export-artefacts">
-              <ArtefactCards set={latest} data={data} download={download} />
+              <ArtefactCards
+                set={latest}
+                data={data}
+                download={download}
+                onRetry={onCreate}
+                retrying={creating}
+                preflightHref={`/w/${workspaceId}/batches/${batchId}/preflight`}
+              />
             </ol>
           ) : nothingDecided ? (
             <div data-testid="export-state-empty">
@@ -580,14 +587,20 @@ function Loaded({
                 <dd>
                   <StatusBadge status="fail" count={preflight.before.red} size="sm" />
                 </dd>
-                <dt>{t("export.m2.after")}</dt>
-                <dd>
-                  <StatusBadge
-                    status={preflight.after.red > 0 ? "fail" : "pass"}
-                    count={preflight.after.red > 0 ? preflight.after.red : preflight.after.green}
-                    size="sm"
-                  />
-                </dd>
+                {paymentFile.reason === "version_read_only" ? null : (
+                  <>
+                    <dt>{t("export.m2.after")}</dt>
+                    <dd>
+                      <StatusBadge
+                        status={preflight.after.red > 0 ? "fail" : "pass"}
+                        count={
+                          preflight.after.red > 0 ? preflight.after.red : preflight.after.green
+                        }
+                        size="sm"
+                      />
+                    </dd>
+                  </>
+                )}
               </dl>
             </>
           ) : (
@@ -642,10 +655,16 @@ function ArtefactCards({
   set,
   data,
   download,
+  onRetry,
+  retrying,
+  preflightHref,
 }: {
   set: ExportSet;
   data: ExportOverview;
   download: ReturnType<typeof useDownload>;
+  onRetry: () => void;
+  retrying: boolean;
+  preflightHref: string;
 }) {
   const t = useT();
   const find = (k: string) => set.artefacts.find((a) => a.kind === k);
@@ -657,8 +676,29 @@ function ArtefactCards({
   const notes = ((auditCsv?.meta as { notes?: string[] } | undefined)?.notes ?? []).filter(
     (n) => typeof n === "string",
   );
+  const withheld =
+    (
+      auditCsv?.meta as
+        | { withheld?: { reason?: string; detail?: string | null } | null }
+        | undefined
+    )?.withheld ?? null;
+  const keptCount = data.counts.pending + data.counts.unknown;
+  const kept =
+    keptCount > 0 ? (
+      <p className="text-dense text-fg-muted" data-testid="artefact-kept-original">
+        {t("export.artefact.keptOriginal", { count: keptCount })}
+      </p>
+    ) : null;
+  const preflightLink = (
+    <a className={linkClass} href={preflightHref} data-testid="artefact-preflight-link">
+      {t("export.m2.goPreflight")}
+    </a>
+  );
   const cards: ReactNode[] = [];
   if (data.batch.format === "pain001" || data.batch.format === "mt101") {
+    const readOnly = data.paymentFile.reason === "version_read_only";
+    const schemaFailed = !payment && withheld?.reason === "schema";
+    const version = (data.batch.messageVersion ?? "").replace(/^pain\.001\.001\./, "");
     const m = (payment?.meta ?? {}) as {
       changed?: number;
       total?: number;
@@ -690,17 +730,41 @@ function ArtefactCards({
         description={
           payment
             ? t("export.artefact.paymentChanged", { changed: m.changed ?? 0, total: m.total ?? 0 })
-            : t("export.m2.notOffered", {
-                reason:
-                  data.paymentFile.reason === "version_read_only"
+            : schemaFailed
+              ? t("export.error.schema", { version, detail: withheld?.detail ?? "" })
+              : t("export.m2.notOffered", {
+                  reason: readOnly
                     ? t("export.m2.readOnly")
                     : (notes[0] ?? t("export.artefact.notAvailable")),
-              })
+                })
         }
         files={
           payment ? [{ file: payment, label: t("export.m2.downloadPayment"), primary: true }] : []
         }
         download={download}
+        extra={
+          <>
+            {payment ? kept : null}
+            {payment && data.preflight && data.preflight.remaining > 0 ? preflightLink : null}
+            {!payment && !readOnly ? (
+              <div
+                className="flex flex-col gap-2 md:flex-row md:items-center"
+                data-testid="artefact-payment-error"
+              >
+                {schemaFailed ? preflightLink : null}
+                <Button
+                  variant="secondary"
+                  loading={retrying}
+                  onClick={onRetry}
+                  className="w-full min-h-12 md:min-h-11 md:w-auto lg:min-h-9"
+                  data-testid="artefact-retry"
+                >
+                  {t("components.errorState.retry")}
+                </Button>
+              </div>
+            ) : null}
+          </>
+        }
       />,
     );
   }
@@ -734,6 +798,7 @@ function ArtefactCards({
         })} ${t("export.m2.listColumns", { columns: (m.columns ?? []).join(", ") })}`}
         files={[{ file: list, label: t("export.m2.downloadList"), primary: true }]}
         download={download}
+        extra={kept}
       />,
     );
   }
@@ -791,6 +856,7 @@ function Card({
   description,
   files,
   download,
+  extra,
 }: {
   testId: string;
   title: string;
@@ -799,6 +865,7 @@ function Card({
   description: string;
   files: { file: ExportFile; label: string; primary: boolean }[];
   download: ReturnType<typeof useDownload>;
+  extra?: ReactNode;
 }) {
   const t = useT();
   const titleId = useId();
@@ -811,9 +878,14 @@ function Card({
       <h3 id={titleId} className="text-body font-semibold">
         {title}
       </h3>
-      <StatusBadge status={status.status} label={status.label} className="self-start" />
+      <StatusBadge
+        status={status.status}
+        label={status.label}
+        className="max-w-full self-start whitespace-normal!"
+      />
       <p className="text-dense text-fg-muted">{format}</p>
       <p className="text-body">{description}</p>
+      {extra}
       {files.map(({ file, label, primary }) => (
         <div
           key={file.id}

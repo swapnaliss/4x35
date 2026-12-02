@@ -167,6 +167,8 @@ interface Built {
   readonly pack: { ref: string; sources: { title: string; url: string; retrieved: string }[] };
   readonly signature: AuditSignature | null;
   readonly notes: string[];
+  /** Why the corrected file was not offered (the screen's per-artefact error), or null. */
+  readonly withheld?: { readonly reason: string; readonly detail: string | null } | null;
 }
 
 function packOf(id: string, version: string): Built["pack"] {
@@ -312,12 +314,15 @@ async function buildPain001(
     remaining: summary.remaining,
     transactions: summary.transactions,
   };
+  let withheld: Built["withheld"] = null;
   if (refusal === "version_read_only") {
+    withheld = { reason: "version_read_only", detail: null };
     notes.push(`${doc.version} is read-only: no corrected file is offered`);
   } else {
     const out = buildPaymentFile(batch.original, parties, req, { splice, replaceMsgId });
     const xsd = xsdText(doc.version as MessageVersion);
     if (xsd === null) {
+      withheld = { reason: "xsd_unavailable", detail: null };
       notes.push(
         "corrected payment file not offered: the schema files are not available on this server",
       );
@@ -336,6 +341,7 @@ async function buildPain001(
           },
         });
       } else {
+        withheld = { reason: "schema", detail: check.errors.slice(0, 3).join("; ") };
         notes.push(
           `corrected payment file not offered: it did not pass the ${doc.version} schema check (${check.errors.slice(0, 3).join("; ")})`,
         );
@@ -403,7 +409,7 @@ async function buildPain001(
       decidedAt: d?.at.toISOString() ?? null,
     };
   });
-  return { artefacts, records: auditRecords, pack, signature, notes };
+  return { artefacts, records: auditRecords, pack, signature, notes, withheld };
 }
 
 /** MT101: the corrected file through the M2-04 writer (party fields only; all else unchanged). */
@@ -556,7 +562,12 @@ export async function runExport(
   const decidedCount = built.records.filter((x) =>
     ["approved", "edited", "unknown"].includes(x.status),
   ).length;
-  const auditMeta = { pack: built.pack.ref, records: decidedCount, notes: built.notes };
+  const auditMeta = {
+    pack: built.pack.ref,
+    records: decidedCount,
+    notes: built.notes,
+    withheld: built.withheld ?? null,
+  };
   artefacts.push(
     { kind: "audit-csv", bytes: encoder.encode(auditReportCsv(input)), meta: auditMeta },
     {

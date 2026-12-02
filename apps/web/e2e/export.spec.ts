@@ -312,6 +312,34 @@ for (const width of WIDTHS) {
       await check(page, at("read-only-12"));
       await page.unrouteAll({ behavior: "ignoreErrors" });
 
+      // Ready with notes: pre-flight still fails some transactions and some records kept as the original.
+      type Art = { kind: string; meta: Record<string, unknown> };
+      await editOverview(page, s.done.payment, (b) => {
+        const pf = b.preflight as { remaining: number } | null;
+        if (pf) pf.remaining = 3;
+        (b.counts as { pending: number }).pending = 2;
+      });
+      await page.goto(url(s.done.payment, s.done));
+      await expect(page.getByTestId("artefact-kept-original")).toBeVisible();
+      await expect(page.getByTestId("artefact-preflight-link")).toBeVisible();
+      await check(page, at("payment-notes"));
+      await page.unrouteAll({ behavior: "ignoreErrors" });
+
+      // The corrected file failed the schema check: not offered, with the reason and Try again.
+      await editOverview(page, s.done.payment, (b) => {
+        const set = (b.sets as { artefacts: Art[] }[])[0];
+        if (!set) return;
+        set.artefacts = set.artefacts.filter((a) => a.kind !== "payment-file");
+        for (const a of set.artefacts)
+          if (a.kind === "audit-csv")
+            a.meta.withheld = { reason: "schema", detail: "Element 'TwnNm': [facet 'maxLength']" };
+      });
+      await page.goto(url(s.done.payment, s.done));
+      await expect(page.getByTestId("artefact-payment-error")).toBeVisible();
+      await expect(page.getByTestId("artefact-retry")).toBeVisible();
+      await check(page, at("schema-failed"));
+      await page.unrouteAll({ behavior: "ignoreErrors" });
+
       // Building in the background (more than 500 records): the POST answers 202.
       await page.route(`**/api/v1/workspaces/*/batches/${s.done.master}/exports`, (route) =>
         route.request().method() === "POST"
