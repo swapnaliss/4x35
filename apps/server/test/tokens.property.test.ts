@@ -137,9 +137,10 @@ describe("tokens · P-TOK-2 over the authZ matrix (every route × every scope su
     }
     // 8 scoped routes (4 batch routes, the M2-16 health report, 3 review routes since M2-17), each
     // admitted by the 8 subsets holding its scope. M2-20 adds 2 more: list links (`records:read`)
-    // and start a link run (`records:edit`).
-    expect(routes.filter(([, c]) => c.token !== null)).toHaveLength(10);
-    expect(admitted).toBe(10 * 8);
+    // and start a link run (`records:edit`). M2-21 adds 3: start a pre-flight (`records:edit`), the
+    // pre-flight overview and one run (`records:read`).
+    expect(routes.filter(([, c]) => c.token !== null)).toHaveLength(13);
+    expect(admitted).toBe(13 * 8);
   });
 
   it("catches a planted bug: a route without a scope admits any token", () => {

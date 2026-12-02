@@ -1,4 +1,5 @@
 // Pre-flight test helpers (M2-21). Test-only; every value is synthetic (the M2-24 demo set).
+import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { type Database, forWorkspace, withTx } from "@4x35/db";
 import { sql } from "drizzle-orm";
@@ -8,6 +9,7 @@ import { ingestUpload } from "../src/ingest/upload.js";
 import { startLinkRun } from "../src/modules/linking/service.js";
 import { type PreflightChunk, preflightChunk } from "../src/modules/preflight/job.js";
 import { PREFLIGHT_JOB } from "../src/modules/preflight/repository.js";
+import { startPreflight } from "../src/modules/preflight/service.js";
 import { structureChunk } from "../src/modules/structuring/structure.job.js";
 import { runLinkJobs } from "./link-support.js";
 
@@ -118,4 +120,81 @@ export function demoWithTransactions(total: number): Uint8Array {
       .replaceAll(`<NbOfTxs>${blocks.length}</NbOfTxs>`, `<NbOfTxs>${total}</NbOfTxs>`)
       .replace("<MsgId>SYNTH-4035-09</MsgId>", `<MsgId>SYNTH-4035-09-${total}</MsgId>`),
   );
+}
+
+/** A small synthetic pain.001.001.09 (two creditors, unique per call). */
+export function smallPaymentXml(tag = randomBytes(4).toString("hex")): Uint8Array {
+  const tx = (n: number) => `      <CdtTrfTxInf>
+        <PmtId><EndToEndId>E2E-${tag}-${n}</EndToEndId></PmtId>
+        <Amt><InstdAmt Ccy="EUR">100.00</InstdAmt></Amt>
+        <Cdtr>
+          <Nm>Synthetic Creditor ${tag} ${n}</Nm>
+          <PstlAdr>
+            <AdrLine>${n} Sample Street</AdrLine>
+            <AdrLine>Testville</AdrLine>
+          </PstlAdr>
+        </Cdtr>
+        <CdtrAcct><Id><Othr><Id>7001234567${n}</Id></Othr></Id></CdtrAcct>
+      </CdtTrfTxInf>`;
+  return new TextEncoder().encode(`<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09">
+  <CstmrCdtTrfInitn>
+    <GrpHdr>
+      <MsgId>PF-${tag}</MsgId>
+      <CreDtTm>2026-12-02T09:00:00</CreDtTm>
+      <NbOfTxs>2</NbOfTxs>
+      <InitgPty><Nm>Synthetic Payer ${tag}</Nm></InitgPty>
+    </GrpHdr>
+    <PmtInf>
+      <PmtInfId>PF-${tag}</PmtInfId>
+      <PmtMtd>TRF</PmtMtd>
+      <ReqdExctnDt><Dt>2026-12-15</Dt></ReqdExctnDt>
+      <Dbtr>
+        <Nm>Synthetic Payer ${tag}</Nm>
+        <PstlAdr><TwnNm>Beispielstadt</TwnNm><Ctry>DE</Ctry></PstlAdr>
+      </Dbtr>
+      <DbtrAcct><Id><IBAN>DE02120300000000202051</IBAN></Id></DbtrAcct>
+      <DbtrAgt><FinInstnId><BICFI>SYNTDEF1XXX</BICFI></FinInstnId></DbtrAgt>
+${tx(1)}
+${tx(2)}
+    </PmtInf>
+  </CstmrCdtTrfInitn>
+</Document>
+`);
+}
+
+/** A parsed small payment file of a workspace and one finished pre-flight run of it. */
+export async function seedPreflightRun(
+  db: Database,
+  o: { workspaceId: string; userId: string; packId?: string },
+): Promise<{ paymentBatchId: string; runId: string }> {
+  const { batch } = await ingestUpload(db, {
+    workspaceId: o.workspaceId,
+    userId: o.userId,
+    bytes: smallPaymentXml(),
+    form: "hybrid",
+    format: "pain001",
+    fileName: "synthetic.pain.001.001.09.xml",
+  });
+  await withTx(db, (tx) =>
+    parsePain001Batch(tx, {
+      type: "BatchUploaded",
+      workspaceId: o.workspaceId,
+      batchId: batch.id,
+    }),
+  );
+  const caller = {
+    workspaceId: o.workspaceId,
+    userId: o.userId,
+    actor: { kind: "session" as const, id: o.userId },
+  };
+  const out = await startPreflight(db, caller, batch.id, {
+    id: o.packId ?? "bnp-paribas",
+    version: "1.1.0",
+  });
+  if (out.kind !== "ok") throw new Error(`preflight: ${out.kind}`);
+  await runPreflightJobs(db, out.job.id);
+  const job = await forWorkspace({ workspaceId: o.workspaceId }, db).preflightJobs.get(out.job.id);
+  if (!job?.runId) throw new Error("preflight: no run written");
+  return { paymentBatchId: batch.id, runId: job.runId };
 }

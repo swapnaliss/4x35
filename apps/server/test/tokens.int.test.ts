@@ -28,6 +28,7 @@ import {
   type TestSession,
 } from "./identity-support.js";
 import { seedLinkFixture } from "./link-support.js";
+import { seedPreflightRun } from "./preflight-support.js";
 import { seedReviewBatch } from "./review-support.js";
 import { csvForm, syntheticCsv, uploadAndProcess } from "./slice-support.js";
 import { urlFor } from "./support.js";
@@ -203,8 +204,18 @@ describe.skipIf(!hasDatabase)("API tokens (M3-01, real Postgres)", () => {
     const lf = await seedLinkFixture(t.db, { workspaceId: a.id, userId: a.owner.id });
     const linkStart = (method: string, template: string) =>
       method === "POST" && template.endsWith("/links");
+    // M2-21: a parsed payment file of `a` with one finished pre-flight run.
+    const pf = await seedPreflightRun(t.db, { workspaceId: a.id, userId: a.owner.id });
+    const preflightStart = (method: string, template: string) =>
+      method === "POST" && template.endsWith("/preflight");
     const pathOf = (template: string, method = "GET") =>
-      (linkStart(method, template) ? template.replace("{batchId}", lf.paymentBatchId) : template)
+      (linkStart(method, template)
+        ? template.replace("{batchId}", lf.paymentBatchId)
+        : preflightStart(method, template)
+          ? template.replace("{batchId}", pf.paymentBatchId)
+          : template
+      )
+        .replace("{runId}", pf.runId)
         .replace("{id}", a.id)
         .replace("{batchId}", slice.batchId)
         .replace("{exportId}", slice.exportIds[0] ?? "")
@@ -221,17 +232,19 @@ describe.skipIf(!hasDatabase)("API tokens (M3-01, real Postgres)", () => {
           const token = tokens.get(scopes.join(",")) ?? "";
           const body = linkStart(method, template)
             ? { masterBatchId: lf.masterBatchId }
-            : method === "POST" && template.endsWith("/batches")
-              ? csvForm(syntheticCsv())
-              : template.endsWith("/decisions")
-                ? {
-                    action: "edit",
-                    proposalVersion: await versionOf(),
-                    fields: [{ element: "TwnNm", index: 0, value: "Testville" }],
-                  }
-                : method === "GET" || method === "DELETE"
-                  ? undefined
-                  : {};
+            : preflightStart(method, template)
+              ? { packId: "zkb", packVersion: "1.1.0" }
+              : method === "POST" && template.endsWith("/batches")
+                ? csvForm(syntheticCsv())
+                : template.endsWith("/decisions")
+                  ? {
+                      action: "edit",
+                      proposalVersion: await versionOf(),
+                      fields: [{ element: "TwnNm", index: 0, value: "Testville" }],
+                    }
+                  : method === "GET" || method === "DELETE"
+                    ? undefined
+                    : {};
           const res = await call(app, pathOf(template, method), {
             method,
             headers: { authorization: `Bearer ${token}` },
