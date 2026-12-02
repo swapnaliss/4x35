@@ -34,7 +34,9 @@ describe("/accuracy success (the committed report)", () => {
     const report = committedReport();
     await showReport();
     const line = document.querySelector(`dl[aria-label="${A.meta.label}"]`) as HTMLElement;
-    const link = within(line).getByRole("link", { name: `Commit ${report.commit} on GitHub` });
+    const link = within(line).getByRole("link", {
+      name: `Commit ${report.commit.slice(0, 7)} on GitHub`,
+    });
     expect(link.getAttribute("href")).toBe(
       `https://github.com/swapnaliss/4x35/commit/${report.commit}`,
     );

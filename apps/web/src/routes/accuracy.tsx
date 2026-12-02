@@ -541,7 +541,7 @@ function CommitText({ commit }: { commit: string }) {
   return (
     <a
       href={`${COMMIT_URL}${commit}`}
-      aria-label={t("accuracy.meta.commitLinkName", { commit })}
+      aria-label={t("accuracy.meta.commitLinkName", { commit: short })}
       className={LINK}
     >
       <Code>{short}</Code>

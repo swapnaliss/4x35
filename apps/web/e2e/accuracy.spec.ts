@@ -101,7 +101,7 @@ test.describe("/accuracy", () => {
     await expect(page.locator("main#main")).toBeFocused();
     // The first stop inside main is the commit link of the report line.
     await page.keyboard.press("Tab");
-    await expect(page.getByRole("link", { name: /^Commit [0-9a-f]{40} on GitHub$/ })).toBeFocused();
+    await expect(page.getByRole("link", { name: /^Commit [0-9a-f]{7} on GitHub$/ })).toBeFocused();
     // Then "On this page" (inline at 375): Synthetic set moves focus to its heading.
     const toc = page.getByRole("navigation", { name: "On this page" }).filter({ visible: true });
     await page.keyboard.press("Tab");

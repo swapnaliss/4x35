@@ -53,7 +53,7 @@ Order inside `main` (DOM, reading and tab order, every width):
 1. `h1` "Accuracy".
 2. **Report line**: an inline `dl` in `--text-sm` muted: Report date (`DateText` from `commitDate`),
    Commit (short SHA, 7 characters, `code` with `translate="no"`, a link to the commit on GitHub;
-   accessible name `accuracy.meta.commitLinkName` with the full SHA), Checked against (each id in
+   accessible name `accuracy.meta.commitLinkName` with the same short SHA, so the visible text is in the name, WCAG 2.5.3; the full SHA is in "About this report"), Checked against (each id in
    `checkedAgainst` in `code`, joined with `Intl.ListFormat`). `aria-label` `accuracy.meta.label`.
    Pairs separated by `--space-4`; they wrap as units.
 3. `accuracy.page.intro`.
