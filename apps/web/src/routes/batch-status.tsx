@@ -350,6 +350,28 @@ function Next({ batch, workspaceId }: { batch: Batch; workspaceId: string }) {
           {t("batchStatus.done.openReport")}
         </a>
       ) : null}
+      {(batch.format === "pain001" || batch.format === "mt101") &&
+      !ACTIVE_STATES.includes(batch.status) &&
+      batch.status !== "failed" &&
+      batch.status !== "purged" ? (
+        // BL-01 7340218808: a payment file's next steps, linking (M2-20) and pre-flight (M2-21).
+        <div className="mt-3 flex flex-wrap gap-3">
+          <a
+            href={`/w/${workspaceId}/batches/${batch.id}/links`}
+            className={`${button} border border-line-strong bg-panel hover:bg-row-hover`}
+          >
+            {t("preflight.link.linkAction")}
+          </a>
+          {batch.format === "pain001" ? (
+            <a
+              href={`/w/${workspaceId}/batches/${batch.id}/preflight`}
+              className={`${button} border border-line-strong bg-panel hover:bg-row-hover`}
+            >
+              {t("preflight.header.title")}
+            </a>
+          ) : null}
+        </div>
+      ) : null}
       {batch.status === "failed" ? (
         <div className="flex flex-col gap-3">
           <p className="text-body">{t("batchStatus.failed.unchanged")}</p>

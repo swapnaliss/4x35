@@ -233,7 +233,16 @@ test("AC 6, 7 keyboard: pick a pack, run, read Before / After as text, move, ope
   const p = await pair(page);
   await linkAndApprove(page, p);
   const pack = await packOf(page, p);
-  await page.goto(`/w/${p.ws}/batches/${p.payment}/preflight`);
+  // BL-01 7340218808: the payment file's batch page leads to linking and pre-flight.
+  await page.goto(`/w/${p.ws}/batches/${p.payment}`);
+  await expect(page.getByRole("link", { name: "Link to master list" })).toHaveAttribute(
+    "href",
+    `/w/${p.ws}/batches/${p.payment}/links`,
+  );
+  const toPreflight = page.getByRole("link", { name: "Pre-flight", exact: true });
+  await tabTo(page, toPreflight);
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(new RegExp(`/batches/${p.payment}/preflight$`));
   await expect(page.getByRole("heading", { level: 1, name: "Pre-flight" })).toBeFocused();
   await expect(page.getByText("No pre-flight yet")).toBeVisible();
   await expect(
