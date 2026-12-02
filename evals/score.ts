@@ -8,6 +8,8 @@
  * decision, #56 comment 7317858855).
  */
 import {
+  type ClassifyInput,
+  CONFIDENCE_TABLE_VERSION,
   CORE_MINIMAL_CLASSIFY_PACK,
   classify,
   DEFAULT_AUTO_APPROVE_THRESHOLD,
@@ -36,6 +38,8 @@ export interface RunResult {
   readonly rejected: readonly unknown[];
   /** `PipelineResult.validators.knownTown` (empty: the dataset stage is off in the eval). */
   readonly knownTown: readonly ElementRef[];
+  /** The record input the pipeline ran on; `classify` needs it to show every piece of text reached a field (table v2, C6). */
+  readonly input: ClassifyInput;
   readonly llmCalled: boolean;
   readonly llm: null | { readonly located: number; readonly unavailable: string | null };
 }
@@ -63,11 +67,11 @@ export function recordStatus(r: RunResult): RecordStatus {
     CORE_MINIMAL_CLASSIFY_PACK,
     "structured",
     THRESHOLD,
-    { knownTown: r.knownTown, source: null, sourceFindings: [] },
+    { knownTown: r.knownTown, source: null, sourceFindings: [], input: r.input },
   ).state;
 }
 
-export const AUTO_APPROVABLE_RULE = `core classify (M2-15, confidence table v1) with ${CORE_MINIMAL_CLASSIFY_PACK.id}@${CORE_MINIMAL_CLASSIFY_PACK.version}, structured form, default threshold ${DEFAULT_AUTO_APPROVE_THRESHOLD}, address lines only (no source elements)`;
+export const AUTO_APPROVABLE_RULE = `core classify (M2-15, confidence table v${CONFIDENCE_TABLE_VERSION}) with ${CORE_MINIMAL_CLASSIFY_PACK.id}@${CORE_MINIMAL_CLASSIFY_PACK.version}, structured form, default threshold ${DEFAULT_AUTO_APPROVE_THRESHOLD}, address lines only (no source elements)`;
 
 /**
  * Proposed values with no valid provenance (M3-07's re-check with core `proposeField`), plus the
@@ -97,9 +101,9 @@ export interface RecordScore {
   readonly status: RecordStatus;
   readonly scored: Readonly<Record<string, boolean>>;
   readonly mandatoryCorrect: boolean;
-  /** Auto-approvable, and a proposed value differs from gold (an empty gold element included). */
+  /** Strict: auto-approvable, and a proposed value differs from gold (gold empty included) or an element gold has is empty. */
   readonly wrong: boolean;
-  /** Auto-approvable, and an element gold has was left empty (reported, not gated). */
+  /** Auto-approvable, and an element gold has was left empty (a breakdown of `wrong`). */
   readonly incomplete: boolean;
   readonly invented: readonly string[];
 }
@@ -123,14 +127,17 @@ export function scoreRecord(record: EvalRecord, run: RunResult): RecordScore {
   }
   const status = recordStatus(run);
   const auto = status === "auto_approvable";
+  const wrongValue = [...got].some(([e, v]) => v !== want(e));
+  const incomplete = STRUCTURED_ELEMENTS.some((e) => want(e) !== "" && !got.has(e));
   return {
     id: record.id,
     country: record.country,
     status,
     scored,
     mandatoryCorrect: MANDATORY.every((e) => (got.get(e) ?? "") === want(e)),
-    wrong: auto && [...got].some(([e, v]) => v !== want(e)),
-    incomplete: auto && STRUCTURED_ELEMENTS.some((e) => want(e) !== "" && !got.has(e)),
+    // Strict (owner decision, #47 comment 7336162880): a wrong value or a missing element both fail.
+    wrong: auto && (wrongValue || incomplete),
+    incomplete: auto && incomplete,
     invented: inventedOf(record.lines, run.fields),
   };
 }
@@ -542,8 +549,8 @@ export function reportMarkdown(r: EvalReport): string {
     "- **Field exact match**: of the fields where gold or the pipeline has a value, the share equal to the gold surface form after NFC.",
     "- **All mandatory correct**: TwnNm and Ctry both equal gold.",
     `- **Auto-approvable**: ${r.autoApprovableRule}.`,
-    "- **Wrong but auto-approvable**: an auto-approvable record where a proposed value differs from gold (gold empty included). Must be 0.",
-    "- **Incomplete but auto-approvable**: an auto-approvable record where an element gold has was left empty. Reported, not gated: an empty field is never a wrong value.",
+    "- **Wrong but auto-approvable** (strict, owner decision on #47): an auto-approvable record where a proposed value differs from gold (gold empty included) or an element gold has was left empty. Must be 0.",
+    "- **Incomplete but auto-approvable**: the part of the above where an element gold has was left empty (a breakdown, included in the strict count).",
     "",
   ];
   return out.join("\n");

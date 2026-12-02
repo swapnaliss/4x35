@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "note": "First green run of npm run eval (M2-25). Update only in the PR that moves it.",
+  "note": "Green run of npm run eval (M2-25) on classify table v2 with the strict AC 2 (owner decision #47 c7336162880). Update only in the PR that moves it.",
   "deterministic": {
     "fieldExactPct": 42.4,
     "overall": {
@@ -16,12 +16,12 @@
         "pct": 25.4
       },
       "autoApprovable": {
-        "count": 127,
+        "count": 81,
         "of": 500,
-        "pct": 25.4
+        "pct": 16.2
       },
       "wrongAutoApprovable": 0,
-      "incompleteAutoApprovable": 28,
+      "incompleteAutoApprovable": 0,
       "invented": 0
     }
   },
@@ -40,12 +40,12 @@
         "pct": 30.8
       },
       "autoApprovable": {
-        "count": 100,
+        "count": 62,
         "of": 500,
-        "pct": 20
+        "pct": 12.4
       },
       "wrongAutoApprovable": 0,
-      "incompleteAutoApprovable": 22,
+      "incompleteAutoApprovable": 0,
       "invented": 0
     }
   }

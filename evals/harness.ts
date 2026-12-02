@@ -191,6 +191,10 @@ async function structure(
     findings: r.proposal.findings,
     rejected: r.proposal.rejected,
     knownTown: r.validators.knownTown,
+    input: {
+      originalLines: [...input.lines],
+      ...(input.name ? { partyName: input.name } : {}),
+    },
     llmCalled: r.llmCalled,
     llm: r.llm,
   };

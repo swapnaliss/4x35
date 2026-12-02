@@ -35,27 +35,38 @@ const CTRY: ProposedField = {
   value: "DE",
   provenance: { kind: "span", span: { start: 25, end: 27 } },
 };
+// Every piece of the input reaches a field (classify table v2 needs that for auto-approval).
+const ALL = [
+  span("StrtNm", "Musterweg", 0),
+  span("BldgNb", "4", 10),
+  span("PstCd", "10115", 12),
+  TWN,
+  CTRY,
+];
+const GOLD = { StrtNm: "Musterweg", BldgNb: "4", PstCd: "10115", TwnNm: "Berlin", Ctry: "DE" };
 const clean = (fields: ProposedField[]): RunResult => ({
   fields,
   findings: [],
   rejected: [],
   knownTown: [],
+  input: { originalLines: LINES },
   llmCalled: false,
   llm: null,
 });
 
 describe("recordStatus (the product rule)", () => {
-  it("clean core-minimal, no finding, no rejected, no LLM field: auto_approvable", () => {
-    expect(recordStatus(clean([TWN, CTRY]))).toBe("auto_approvable");
+  it("every input piece in a field, no finding, no rejected, no LLM field: auto_approvable", () => {
+    expect(recordStatus(clean(ALL))).toBe("auto_approvable");
   });
   it.each([
-    ["missing TwnNm", clean([CTRY])],
+    ["missing TwnNm", clean(ALL.filter((f) => f !== TWN))],
+    ["input text no field consumed (table v2)", clean([TWN, CTRY])],
     [
       "a Proposal finding",
-      { ...clean([TWN, CTRY]), findings: [{ ruleId: "x", severity: "warn", target: null }] },
+      { ...clean(ALL), findings: [{ ruleId: "x", severity: "warn", target: null }] },
     ],
-    ["a rejected value", { ...clean([TWN, CTRY]), rejected: [{}] }],
-    ["an LLM field", clean([TWN, CTRY, span("StrtNm", "Musterweg", 0, "llm")])],
+    ["a rejected value", { ...clean(ALL), rejected: [{}] }],
+    ["an LLM field", clean([...ALL.slice(1), span("StrtNm", "Musterweg", 0, "llm")])],
   ])("%s: needs_review", (_name, run) => {
     expect(recordStatus(run as RunResult)).toBe("needs_review");
   });
@@ -71,29 +82,33 @@ describe("wrong versus incomplete", () => {
     expected: { structured },
   });
 
-  it("a missing element gold has is incomplete, not wrong", () => {
-    const s = scoreRecord(
-      record({ StrtNm: "Musterweg", TwnNm: "Berlin", Ctry: "DE" }),
-      clean([TWN, CTRY]),
-    );
+  it("strict: a missing element gold has makes the record wrong and incomplete", () => {
+    const s = scoreRecord(record({ ...GOLD, Room: "7" }), clean(ALL));
     expect(s.status).toBe("auto_approvable");
-    expect(s.wrong).toBe(false);
+    expect(s.wrong).toBe(true);
     expect(s.incomplete).toBe(true);
   });
 
+  it("a fully matching auto-approvable record is neither wrong nor incomplete", () => {
+    const s = scoreRecord(record(GOLD), clean(ALL));
+    expect(s).toMatchObject({ status: "auto_approvable", wrong: false, incomplete: false });
+  });
+
   it("a proposed value gold does not have is wrong", () => {
-    const s = scoreRecord(record({ TwnNm: "Berlin" }), clean([TWN, CTRY]));
+    const { BldgNb: _drop, ...rest } = GOLD;
+    const s = scoreRecord(record(rest), clean(ALL));
     expect(s.wrong).toBe(true);
+    expect(s.incomplete).toBe(false);
   });
 
   it("a proposed value that differs from gold is wrong", () => {
-    const s = scoreRecord(record({ TwnNm: "BERLIN", Ctry: "DE" }), clean([TWN, CTRY]));
+    const s = scoreRecord(record({ ...GOLD, TwnNm: "BERLIN" }), clean(ALL));
     expect(s.wrong).toBe(true);
     expect(s.mandatoryCorrect).toBe(false);
   });
 
   it("a record in review is never wrong-but-auto-approvable", () => {
-    const s = scoreRecord(record({ TwnNm: "BERLIN" }), { ...clean([TWN, CTRY]), rejected: [{}] });
+    const s = scoreRecord(record({ TwnNm: "BERLIN" }), { ...clean(ALL), rejected: [{}] });
     expect(s.wrong).toBe(false);
   });
 });
