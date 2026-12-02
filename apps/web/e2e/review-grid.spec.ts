@@ -730,10 +730,18 @@ test("AC 1: a 500-record batch is cleared by keyboard only", async ({ page }) =>
   let actions = 0;
   let passes = 1;
   let stuck = 0;
+  let lost = 0;
   let reason = "guard";
   for (let guard = 0; guard < 3000; guard++) {
     const row = await focusedRow(page);
     if (!row) {
+      if (lost++ < 5) {
+        const where = await page.evaluate(() => {
+          const el = document.activeElement as HTMLElement | null;
+          return `${el?.tagName} ${el?.getAttribute("role") ?? ""} ${el?.getAttribute("data-testid") ?? ""} ${(el?.textContent ?? "").slice(0, 60)}`;
+        });
+        console.log(`AC 1: focus outside a row: ${where}`);
+      }
       await page.keyboard.press("j");
       continue;
     }

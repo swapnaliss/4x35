@@ -876,7 +876,7 @@ export function ReviewPage() {
           <PageHeading>{t("reviewQueue.page.title")}</PageHeading>
           <div className="sticky top-0 z-20 -mx-4 mt-3 flex flex-col gap-2 border-y border-line bg-panel-raised px-4 py-2 md:-mx-6 md:flex-row md:flex-wrap md:items-center md:justify-between md:px-6">
             <div className="flex min-w-0 flex-col gap-1 text-dense md:flex-row md:flex-wrap md:items-center md:gap-x-3">
-              {review && data ? (
+              {review && data && !failed && !nothing && !notReady ? (
                 <p data-testid="review-progress">
                   {t("reviewQueue.toolbar.progress", {
                     reviewed: formatNumber(review.reviewed),
@@ -887,7 +887,7 @@ export function ReviewPage() {
                     count: formatNumber(review.auto_approvable),
                   })}
                 </p>
-              ) : failed ? null : (
+              ) : !loading ? null : (
                 <Skeleton variant="text" className="w-56" />
               )}
               <Tooltip content={t("reviewQueue.toolbar.riskRules")}>
@@ -910,7 +910,7 @@ export function ReviewPage() {
                   </Button>
                 </span>
               ) : null}
-              {!notReady && !nothing ? (
+              {!notReady && !nothing && !failed && !allDone ? (
                 <>
                   <Button
                     size="sm"
@@ -1024,10 +1024,7 @@ export function ReviewPage() {
           ) : (
             <div className="mt-4">
               {complete && rows.length === 0 ? (
-                <div
-                  data-testid="review-state-no-match"
-                  className="rounded-panel border border-line bg-panel p-4"
-                >
+                <div data-testid="review-state-no-match">
                   <EmptyState
                     align="start"
                     headingLevel={2}

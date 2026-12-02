@@ -242,7 +242,7 @@ export const ReviewRow = memo(function ReviewRow(p: ReviewRowProps) {
       </div>
       {/* biome-ignore lint/a11y/useSemanticElements: grid cell */}
       <div role="gridcell" tabIndex={-1} className="min-w-0">
-        <span dir="auto" lang={lang} className="line-clamp-2 font-medium break-words text-fg">
+        <span dir="auto" lang={lang} className="font-medium break-words text-fg">
           {name}
         </span>
         {item.partyRole !== "party" ? (
@@ -348,7 +348,7 @@ function Token({ field, lang }: { field: ProposalField; lang: string | undefined
   const full = NEVER_AUTO_APPROVABLE.has(kind) || kind === "human";
   const Icon = PROVENANCE_ICON[kind];
   return (
-    <span className="inline-flex max-w-full min-w-0 flex-wrap items-center gap-1">
+    <span className="inline-flex max-w-full min-w-0 items-center gap-1">
       <code className="font-code text-cap text-fg-muted">{field.element}</code>
       <span dir="auto" lang={lang} className="min-w-0 font-code [overflow-wrap:anywhere] text-fg">
         {field.value}
@@ -399,10 +399,12 @@ function provenanceReason(
 function FindingLine({ f }: { f: ProposalFinding }) {
   const t = useT();
   return (
-    <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-      <StatusBadge status={f.severity === "reject" ? "fail" : "warning"} size="sm" />
-      <span className="font-medium">{ruleName(t, f)}</span>
-      <code className="font-code text-cap text-fg-muted">{f.ruleId}</code>
+    <span className="flex flex-col gap-0.5">
+      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <StatusBadge status={f.severity === "reject" ? "fail" : "warning"} size="sm" />
+        {ruleName(t, f) !== f.ruleId ? <span className="font-medium">{ruleName(t, f)}</span> : null}
+        <code className="font-code text-cap text-fg-muted">{f.ruleId}</code>
+      </span>
       <span dir="auto">{findingText(f)}</span>
     </span>
   );
@@ -597,7 +599,7 @@ function Region(p: ReviewRowProps & { findings: ProposalFinding[]; lang: string 
                 return (
                   <li key={r} data-reason={r}>
                     {key ? (
-                      t(key as Parameters<typeof t>[0], { pack: p.pack })
+                      <WithCode text={t(key as Parameters<typeof t>[0], { pack: p.pack })} />
                     ) : (
                       <ReasonFallback code={r} />
                     )}
