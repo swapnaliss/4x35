@@ -10,6 +10,7 @@ import { describe, expect, it } from "vitest";
 import {
   deterministicPipeline,
   type EvalRecord,
+  gitAt,
   loadHandLabelled,
   loadSynthetic,
   main,
@@ -74,4 +75,22 @@ describe("P-ACC-1 scoring is deterministic", () => {
     const second = await bytes(hand, [], drifting);
     expect(second).not.toBe(first);
   }, 60_000);
+
+  it("accuracy.md does not depend on the commit stamp, so a squash merge keeps the README in sync", async () => {
+    const hand = HAND.slice(0, 10);
+    const a = await scoreSets({ handLabelled: hand, synthetic: [], at: AT });
+    const b = await scoreSets({
+      handLabelled: hand,
+      synthetic: [],
+      at: { commit: `${"f".repeat(40)}-dirty`, commitDate: "2027-01-01" },
+    });
+    expect(reportJson(b)).not.toBe(reportJson(a));
+    expect(reportMarkdown(b)).toBe(reportMarkdown(a));
+  }, 60_000);
+
+  it("gitAt stamps the last commit that changed an input, with its date", () => {
+    const at = gitAt(process.cwd());
+    expect(at.commit).toMatch(/^[0-9a-f]{40}(-dirty)?$/);
+    expect(at.commitDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
 });

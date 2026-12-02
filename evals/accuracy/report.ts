@@ -94,7 +94,10 @@ export interface SetReport {
 
 export interface AccuracyReport {
   readonly schemaVersion: 1;
-  /** The HEAD commit the report was generated at, and that commit's date (never the wall clock). */
+  /**
+   * The last commit that changed an input of the report (pipeline, scorer, sets), suffixed `-dirty`
+   * when inputs had uncommitted changes, and that commit's date (never the wall clock).
+   */
   readonly commit: string;
   readonly commitDate: string;
   /** `<pack>@<version>` references the records were checked against. */
