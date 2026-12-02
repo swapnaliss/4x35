@@ -89,3 +89,16 @@ logs:
 
 project:
 	@echo "$(COMPOSE_PROJECT_NAME)"
+
+# Storyboard e2e on production (M2-26): fetches the pinned XSDs, then runs e2e/storyboard.spec.ts
+# against APP_BASE_URL as the dedicated e2e user (E2E_USER_EMAIL / E2E_USER_PASSWORD). The .env is
+# sourced into the command's environment, never printed; from a git worktree the main checkout's
+# .env is used. Evidence: docs/evidence/storyboard-run-<date>.json; trace and screenshots:
+# .review/M2-26/. Writes only to the e2e user's dedicated `e2e` workspace.
+.PHONY: e2e-prod
+e2e-prod:
+	@./scripts/fetch-xsd.sh >/dev/null
+	@env_file=.env; \
+	[ -f "$$env_file" ] || env_file="$$(dirname "$$(git rev-parse --path-format=absolute --git-common-dir)")/.env"; \
+	if [ -f "$$env_file" ]; then set -a; . "$$env_file"; set +a; fi; \
+	npx playwright test -c e2e/playwright.config.ts
