@@ -226,11 +226,11 @@ test("AC 6 keyboard: pick the list, link, resolve every open party with 1–9 an
   await tabTo(page, grid);
   // Row 1 is a several-match party: j moves down, k back up.
   const focusedRow = page.locator("[role='gridcell']:focus");
-  await expect(focusedRow).toHaveAttribute("aria-label", /^Row 1 of 5\..*Several matches \(2\)/);
+  await expect(focusedRow).toHaveAccessibleName(/^Row 1 of 5\..*Several matches \(2\)/);
   await page.keyboard.press("j");
-  await expect(focusedRow).toHaveAttribute("aria-label", /^Row 2 of 5\./);
+  await expect(focusedRow).toHaveAccessibleName(/^Row 2 of 5\./);
   await page.keyboard.press("k");
-  await expect(focusedRow).toHaveAttribute("aria-label", /^Row 1 of 5\./);
+  await expect(focusedRow).toHaveAccessibleName(/^Row 1 of 5\./);
 
   // 2 picks the second candidate; the live region confirms and focus moves to the next open party.
   await page.keyboard.press("2");
@@ -239,11 +239,11 @@ test("AC 6 keyboard: pick the list, link, resolve every open party with 1–9 an
   ).toBeAttached();
   await expect(waiting(page)).toHaveText("Waiting for a decision: 3");
   // The next several-match party: 1 picks its first candidate.
-  await expect(focusedRow).toHaveAttribute("aria-label", /Several matches \(2\)/);
+  await expect(focusedRow).toHaveAccessibleName(/Several matches \(2\)/);
   await page.keyboard.press("1");
   await expect(waiting(page)).toHaveText("Waiting for a decision: 2");
   // A no-match party: a number only hints; n keeps the original address.
-  await expect(focusedRow).toHaveAttribute("aria-label", /No match/);
+  await expect(focusedRow).toHaveAccessibleName(/No match/);
   await page.keyboard.press("1");
   await expect(
     page.getByText("No record matches. Press n to keep the original address."),

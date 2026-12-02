@@ -932,10 +932,6 @@ function FilterTabs({
   return (
     <div role="tablist" aria-label={t("links.filter.label")} className="flex flex-wrap gap-2">
       {FILTERS.map((f, i) => {
-        const label = t("links.filter.withCount", {
-          label: full[f],
-          count: formatNumber(counts[f]),
-        });
         return (
           <button
             key={f}
@@ -945,7 +941,6 @@ function FilterTabs({
             type="button"
             role="tab"
             aria-selected={filter === f}
-            aria-label={label}
             tabIndex={filter === f ? 0 : -1}
             onClick={() => onChange(f)}
             onKeyDown={(e) => {
@@ -964,10 +959,9 @@ function FilterTabs({
                 : "border-line bg-panel text-fg hover:bg-row-hover",
             )}
           >
-            <span aria-hidden="true">
-              {narrow ? short[f] : full[f]}{" "}
-              <span className="tabular">({formatNumber(counts[f])})</span>
-            </span>
+            {narrow ? short[f] : full[f]}{" "}
+            <span className="tabular">({formatNumber(counts[f])})</span>
+            {narrow && short[f] !== full[f] ? <span className="sr-only"> · {full[f]}</span> : null}
           </button>
         );
       })}
@@ -1000,16 +994,6 @@ function PartyRow({
 }) {
   const t = useT();
   const open = isOpen(link);
-  const suffix = suffixOf(link.maskedAccount);
-  const rowLabel = t("links.list.rowLabel", {
-    index: index + 1,
-    total,
-    role: labels.role(link.partyRole),
-    party: link.partyName ?? "",
-    suffix,
-    status: labels.status(link),
-    resolution: saving ? t("links.list.saving") : labels.resolution(link),
-  });
   return (
     // biome-ignore lint/a11y/useSemanticElements: a row of the one-column ARIA grid (link-review.md).
     // biome-ignore lint/a11y/useFocusableInteractive: focus is on its gridcell (roving tabindex).
@@ -1024,7 +1008,6 @@ function PartyRow({
         role="gridcell"
         ref={refCb}
         tabIndex={selected ? 0 : -1}
-        aria-label={rowLabel}
         onClick={onActivate}
         onKeyDown={(e) => {
           if (e.key === " ") {
@@ -1039,6 +1022,9 @@ function PartyRow({
         )}
       >
         <div className="flex flex-wrap items-center gap-2">
+          <span className="sr-only">
+            {t("links.list.rowPosition", { index: index + 1, total })}
+          </span>
           <span className="text-cap text-fg-muted">{labels.role(link.partyRole)}</span>
           <LinkTag link={link} />
         </div>
@@ -1202,18 +1188,6 @@ function DecisionPane({
             (link.resolution !== null || link.status === "matched");
           const saving = pending?.linkId === link.id && pending.choice === o.choice;
           const state = c ? recordState(c, t) : undefined;
-          const address = c?.proposedLines?.join(", ") ?? t("links.pane.noProposal");
-          const label = c
-            ? t("links.pane.optionLabel", {
-                n: o.key,
-                name: c.name ?? "",
-                suffix: suffixOf(c.maskedAccount),
-                state: state
-                  ? `${t(`status.${state.status}.label` as MessageKey)}${state.note ? `, ${state.note}` : ""}`
-                  : "",
-                address,
-              })
-            : `n: ${t("links.pane.keepOriginal")}. ${link.status === "none" ? t("links.pane.keepOriginalNone") : t("links.pane.keepOriginalAmbiguous")}`;
           return (
             // biome-ignore lint/a11y/useFocusableInteractive: listbox options take focus by aria-activedescendant (link-review.md).
             <div
@@ -1222,7 +1196,6 @@ function DecisionPane({
               role="option"
               aria-selected={isChosen}
               aria-disabled={readOnly || undefined}
-              aria-label={label}
               onClick={() => {
                 setActive(i);
                 onPick(o.choice);
@@ -1243,7 +1216,8 @@ function DecisionPane({
               >
                 {o.key}
               </span>
-              <div className="flex min-w-0 flex-1 flex-col gap-1" aria-hidden="true">
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className="sr-only">{`${o.key}:`}</span>
                 {c ? (
                   <>
                     <div className="flex flex-wrap items-center gap-2">

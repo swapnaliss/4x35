@@ -358,6 +358,7 @@ the Select or any text field; they can be turned off in the shortcuts dialog (WC
 | `links.list.readyToApply` | Ready to apply at pre-flight |
 | `links.list.notApplied` | Not applied until the list record is approved |
 | `links.list.saving` | Saving |
+| `links.list.rowPosition` | Row {{index}} of {{total}}. |
 | `links.list.rowLabel` | Row {{index}} of {{total}}. {{role}}. {{party}}, account ending {{suffix}}. {{status}}. {{resolution}} |
 | `links.pane.none` | Select a party to see its candidates. |
 | `links.pane.title` | Candidates for {{party}} |

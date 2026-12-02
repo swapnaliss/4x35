@@ -1669,7 +1669,8 @@
       "readyToApply": "Ready to apply at pre-flight",
       "notApplied": "Not applied until the list record is approved",
       "saving": "Saving",
-      "rowLabel": "Row {{index}} of {{total}}. {{role}}. {{party}}, account ending {{suffix}}. {{status}}. {{resolution}}"
+      "rowLabel": "Row {{index}} of {{total}}. {{role}}. {{party}}, account ending {{suffix}}. {{status}}. {{resolution}}",
+      "rowPosition": "Row {{index}} of {{total}}."
     },
     "pane": {
       "none": "Select a party to see its candidates.",
