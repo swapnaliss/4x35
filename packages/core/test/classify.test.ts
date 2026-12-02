@@ -1,7 +1,8 @@
 /**
  * M2-15 AC 2 (`.kiro/specs/confidence/`): every row of the confidence table and every reason code,
  * table-driven, plus the validators, the risk order, `already_valid` and the pipeline end to end.
- * Table v2 (owner decisions 2026-12-02): C6, an incomplete record is never auto-approvable.
+ * Table v2 (owner decisions 2026-12-02): C6, an incomplete record is never auto-approvable; C7,
+ * structured split signals.
  *
  * `cls` passes the record input of a `proposalFor` Proposal as evidence (C6 needs it); pipeline
  * runs pass theirs explicitly.
@@ -25,6 +26,7 @@ import {
   riskOf,
   runPipeline,
   sourcePassesPack,
+  splitValidators,
   unconsumedInput,
 } from "../src/index.js";
 import {
@@ -498,5 +500,77 @@ describe("C6: an incomplete record is never auto-approvable (table v2)", () => {
     ).toEqual([]);
     // Without the name the same line is unconsumed text.
     expect(unconsumedInput(named.proposal, { originalLines: lines })).toHaveLength(1);
+  });
+});
+
+describe("C7: structured split signals (table v2); the hybrid form never reads them", () => {
+  const run = async (lines: string[]) => {
+    const r = await runPipeline({ id: "r", originalLines: lines }, { pack: PACK, charset: null });
+    const at = (form: "structured" | "hybrid") =>
+      classify(r.proposal, PACK, form, T, { input: { originalLines: lines } });
+    return { proposal: r.proposal, structured: at("structured"), hybrid: at("hybrid") };
+  };
+  const failing = (c: ReturnType<typeof classify>) =>
+    c.fields.flatMap((f) => f.validators.filter((v) => !v.pass).map((v) => `${f.element}:${v.id}`));
+
+  it.each([
+    [
+      "street.type_once: a street glued to a locality",
+      ["162 Vintrasse Marg Connaught Place", "New Delhi 110001", "IN"],
+      ["StrtNm:street.type_once"],
+    ],
+    [
+      "street.number_glued: a number in the street and no BldgNb",
+      ["Estravin Road 165", "KWUN TONG", "Hong Kong"],
+      ["StrtNm:street.number_glued"],
+    ],
+    [
+      "split.one_token: floor and unit cut out of one token",
+      ["117 ANG MO KIO AVENUE 3 #15-169", "SINGAPORE 569933", "SG"],
+      ["Flr:split.one_token", "Room:split.one_token"],
+    ],
+  ])("%s", async (_name, lines, expected) => {
+    const { structured, hybrid } = await run(lines);
+    expect(failing(structured)).toEqual(expected);
+    expect(structured.state).toBe("needs_review");
+    expect(structured.reasons).toEqual(["classify.reason.validators_disagree"]);
+    // A field the signal marks scores as a disagreeing span (table row span/deterministic/false).
+    const marked = structured.fields.find((f) => f.validators.some((v) => !v.pass));
+    expect(marked?.confidence).toBe(confidenceRow("span", "deterministic", false).confidence);
+    // Hybrid: unchanged by C7.
+    expect(failing(hybrid)).toEqual([]);
+    expect(hybrid.state).toBe("auto_approvable");
+  });
+
+  it.each([
+    ["one street-type word and a BldgNb", ["162 Vintrasse Marg", "New Delhi 110001", "IN"]],
+    ["a number in the street with a BldgNb", ["117 ANG MO KIO AVENUE 3", "SINGAPORE 569933", "SG"]],
+    ["a German street and number", ["WACHOLDERWEG 52A", "D-10115 BERLIN", "DE"]],
+  ])("no signal with %s: structured stays auto_approvable", async (_name, lines) => {
+    const { structured } = await run(lines);
+    expect(failing(structured)).toEqual([]);
+    expect(structured.state).toBe("auto_approvable");
+  });
+
+  it("splitValidators reads only what it is given: no text, no one-token check", () => {
+    const fields = [
+      {
+        element: "Flr",
+        index: 0,
+        value: "15",
+        provenance: { kind: "span", span: { start: 1, end: 3 } },
+      },
+      {
+        element: "Room",
+        index: 0,
+        value: "169",
+        provenance: { kind: "span", span: { start: 4, end: 7 } },
+      },
+    ] as const;
+    expect(splitValidators(fields[0], { fields, text: "#15-169" })).toEqual([
+      { id: "split.one_token", pass: false },
+    ]);
+    expect(splitValidators(fields[0], { fields, text: "#15 169" })).toEqual([]);
+    expect(splitValidators(fields[0], { fields, text: null })).toEqual([]);
   });
 });

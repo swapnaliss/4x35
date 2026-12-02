@@ -99,6 +99,7 @@ export {
   riskOf,
   type SourceElement,
   sourcePassesPack,
+  splitValidators,
   unconsumedInput,
   VALIDATOR_IDS,
   type ValidatorId,

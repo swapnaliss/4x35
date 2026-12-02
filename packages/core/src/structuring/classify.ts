@@ -16,6 +16,17 @@
  * the input is not given so coverage cannot be shown, the record needs review
  * (`classify.reason.unconsumed_input`). Coverage is read from the Proposal's own provenance, never
  * from a reference.
+ *
+ * Owner decision 2026-12-02 (#37): a structured address needs more than a hybrid one, because its
+ * street, number, floor and room splits are the parser's own guesses. C7, structured form only: a
+ * field whose split shows one of three heuristic signals disagrees (`validators_disagree`):
+ * - `street.type_once`: StrtNm holds two street-type words (a street glued to a locality or a
+ *   second street; the words are the parsers' own `STREET_SUFFIX`);
+ * - `street.number_glued`: StrtNm holds a standalone number and the record has no BldgNb (the
+ *   building number may be glued to the street);
+ * - `split.one_token`: two fields with digits were cut out of one token with no space between
+ *   (`#15-169` as Flr `15` and Room `169`).
+ * The hybrid form never runs them, so its classification is unchanged.
  */
 import {
   ELEMENT_MAX_LENGTH,
@@ -33,6 +44,7 @@ import { containsValue, isBlank } from "../rules/text.js";
 import { type CountryFormat, countryFormat } from "./chromium.js";
 import { CONFIDENCE_TABLE_VERSION, confidenceRow } from "./confidence-table.js";
 import type { CountryInput } from "./country.js";
+import { STREET_SUFFIX } from "./parsers/asia-mideast-brazil/common.js";
 import { llmInput, parserLines } from "./pipeline.js";
 
 /** The states `classify` can give a `proposed` Record. */
@@ -123,6 +135,9 @@ export const VALIDATOR_IDS = [
   "country.iso",
   "finding.target",
   "postcode.zip",
+  "split.one_token",
+  "street.number_glued",
+  "street.type_once",
   "subdivision.known",
   "town.known",
 ] as const;
@@ -175,6 +190,51 @@ export function mandatoryElements(pack: ClassifyPack, form: TargetForm): Element
 const refKey = (r: { element: string; index: number }) => `${r.element}#${r.index}`;
 const fold = (s: string) => s.normalize("NFC").trim().replace(/\s+/g, " ").toLocaleUpperCase("en");
 
+const STREET_TYPE = new RegExp(
+  `(?<![\\p{L}\\p{M}\\p{N}])(?:${STREET_SUFFIX})(?![\\p{L}\\p{M}\\p{N}])`,
+  "giu",
+);
+const NUMBER_TOKEN = /(?<![\p{L}\p{M}\p{N}])\d+\p{L}?(?![\p{L}\p{M}\p{N}])/u;
+const DIGIT = /\p{N}/u;
+const SPACE = /\s/u;
+
+/**
+ * C7 (structured form only): the split signals of one field. Each applies only where its signal
+ * can be read, and is then a failing validator: there is no "pass" for a guess.
+ */
+export function splitValidators(
+  field: ClassifiableProposal["fields"][number],
+  record: {
+    readonly fields: ClassifiableProposal["fields"];
+    /** The NFC record input, or null when not given (C6 then keeps the record in review). */
+    readonly text: string | null;
+  },
+): ValidatorResult[] {
+  const out: ValidatorResult[] = [];
+  if (field.element === "StrtNm") {
+    if ((field.value.match(STREET_TYPE) ?? []).length >= 2) {
+      out.push({ id: "street.type_once", pass: false });
+    }
+    if (NUMBER_TOKEN.test(field.value) && !record.fields.some((f) => f.element === "BldgNb")) {
+      out.push({ id: "street.number_glued", pass: false });
+    }
+  }
+  const own = citedSpan(field.provenance);
+  const text = record.text;
+  if (own && text !== null && DIGIT.test(field.value)) {
+    const glued = record.fields.some((g) => {
+      if (g === field || !DIGIT.test(g.value)) return false;
+      const other = citedSpan(g.provenance);
+      if (!other || other.end > text.length || own.end > text.length) return false;
+      const [a, b] = own.start <= other.start ? [own, other] : [other, own];
+      if (b.start < a.end) return false;
+      return ![...text.slice(a.end, b.start)].some((ch) => SPACE.test(ch));
+    });
+    if (glued) out.push({ id: "split.one_token", pass: false });
+  }
+  return out;
+}
+
 /** The deterministic validators of one field. Exported for tests and the record detail (M2-19). */
 export function fieldValidators(
   field: ClassifiableProposal["fields"][number],
@@ -182,10 +242,13 @@ export function fieldValidators(
     readonly format: CountryFormat | null;
     readonly knownTown: ReadonlySet<string>;
     readonly targeted: ReadonlyMap<string, readonly Pick<Finding, "ruleId" | "severity">[]>;
+    /** Structured form only (C7): the record the field belongs to. Absent for hybrid. */
+    readonly structured?: Parameters<typeof splitValidators>[1];
   },
 ): ValidatorResult[] {
   const out: ValidatorResult[] = [];
   const key = refKey(field);
+  if (ctx.structured) out.push(...splitValidators(field, ctx.structured));
   switch (field.element) {
     case "Ctry":
       out.push({
@@ -365,9 +428,22 @@ export function classify(
     targeted.set(k, [...(targeted.get(k) ?? []), f]);
   }
 
+  // C7: the structured form reads the split signals; the hybrid form never does.
+  const structured =
+    form === "structured"
+      ? {
+          fields: proposal.fields,
+          text: evidence.input ? nfc(recordInput(evidence.input.originalLines)) : null,
+        }
+      : null;
   const reasons = new Set<ReasonCode>();
   const fields: FieldAssessment[] = proposal.fields.map((field) => {
-    const validators = fieldValidators(field, { format, knownTown, targeted });
+    const validators = fieldValidators(field, {
+      format,
+      knownTown,
+      targeted,
+      ...(structured ? { structured } : {}),
+    });
     const agree = validatorsAgree(field.origin, validators);
     const row = confidenceRow(
       field.provenance.kind,

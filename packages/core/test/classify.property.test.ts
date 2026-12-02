@@ -1,7 +1,8 @@
 /**
  * M2-15 AC 1: properties C1-C5 of `.kiro/specs/confidence/design.md` (P1-P5), 1,000 runs each, and
  * each one run against a planted bug that it must catch. Table v2 (owner decisions 2026-12-02)
- * adds P6 (C6: an incomplete record is never auto-approvable).
+ * adds P6 (C6: an incomplete record is never auto-approvable) and P7 (C7: structured split
+ * signals; the hybrid form never reads them).
  *
  * Inputs are real Proposals built by `buildProposal` from four-line records: Latin (with
  * diacritics and whitespace runs), CJK, Cyrillic, Devanagari and Arabic towns, towns around the
@@ -382,6 +383,105 @@ const P6 = (cls: Classifier) =>
     return run(cls, i, p).state !== "auto_approvable";
   });
 
+// --- C7 ------------------------------------------------------------------------------------------
+// A Singapore-style street line `[number] street [#floor-unit]`, every value a span, so the record
+// is auto-approvable unless a split signal fires. The street may hold two street-type words or a
+// trailing number; the unit may be one token (`#15-169`) or spaced (`#15 - 169`).
+const C7_TYPES = ["Road", "Marg", "Avenue", "Place", "Street", "Lane"] as const;
+const c7Arb = fc.record({
+  words: fc.array(fc.constantFrom("Vintrasse", "Merrowind", "Ang", "Mo", "Kio", "Oxley", "Saint"), {
+    minLength: 1,
+    maxLength: 3,
+  }),
+  types: fc.array(fc.constantFrom(...C7_TYPES), { maxLength: 2 }),
+  trailing: fc.option(fc.integer({ min: 1, max: 999 }), { nil: null }),
+  bldgNb: fc.option(fc.integer({ min: 1, max: 999 }), { nil: null }),
+  unit: fc.option(fc.tuple(fc.integer({ min: 1, max: 40 }), fc.integer({ min: 1, max: 999 })), {
+    nil: null,
+  }),
+  unitSpaced: fc.boolean(),
+  form: fc.constantFrom<TargetForm>("structured", "hybrid"),
+});
+type C7Input = typeof c7Arb extends fc.Arbitrary<infer T> ? T : never;
+function c7Record(i: C7Input): { lines: string[]; proposal: Proposal } {
+  const street = [
+    ...i.words,
+    ...i.types,
+    ...(i.trailing === null ? [] : [String(i.trailing)]),
+  ].join(" ");
+  const parts: [Element | null, string][] = [];
+  if (i.bldgNb !== null) parts.push(["BldgNb", String(i.bldgNb)]);
+  parts.push(["StrtNm", street]);
+  if (i.unit) {
+    parts.push([null, "#"]);
+    parts.push(["Flr", String(i.unit[0])]);
+    parts.push([null, i.unitSpaced ? " - " : "-"]);
+    parts.push(["Room", String(i.unit[1])]);
+  }
+  let line = "";
+  const candidates: Candidate[] = [];
+  for (const [k, [element, text]] of parts.entries()) {
+    if (k > 0 && element !== null && parts[k - 1]?.[0] !== null) line += " ";
+    if (k > 0 && element === null && text === "#") line += " ";
+    if (element) {
+      candidates.push({
+        element,
+        value: text,
+        provenance: { kind: "span", span: { start: line.length, end: line.length + text.length } },
+      });
+    }
+    line += text;
+  }
+  const lines = [line, "SINGAPORE 238621", "SG"];
+  const at = line.length + 1;
+  candidates.push(
+    {
+      element: "PstCd",
+      value: "238621",
+      provenance: { kind: "span", span: { start: at + 10, end: at + 16 } },
+    },
+    {
+      element: "TwnNm",
+      value: "SINGAPORE",
+      provenance: { kind: "span", span: { start: at, end: at + 9 } },
+    },
+    {
+      element: "Ctry",
+      value: "SG",
+      provenance: { kind: "span", span: { start: at + 17, end: at + 19 } },
+    },
+  );
+  const proposal = buildProposal(
+    { id: "r-7", originalLines: lines },
+    { id: "core-minimal", version: "0.1.0" },
+    candidates,
+  );
+  return { lines, proposal };
+}
+/** An independent oracle for C7: which split signal the record shows. */
+const c7Signal = (i: C7Input): boolean =>
+  i.types.length >= 2 ||
+  (i.trailing !== null && i.bldgNb === null) ||
+  (i.unit !== null && !i.unitSpaced);
+const C7_IDS = new Set(["split.one_token", "street.number_glued", "street.type_once"]);
+const P7 = (cls: Classifier) =>
+  fc.property(c7Arb, (i) => {
+    const { lines, proposal } = c7Record(i);
+    expect(proposal.rejected).toEqual([]);
+    const c = cls(proposal, CORE_MINIMAL_CLASSIFY_PACK, i.form, 0.8, {
+      input: { originalLines: lines },
+    });
+    if (i.form === "hybrid") {
+      // The hybrid form never reads the split signals: the record is auto-approvable.
+      return (
+        !c.fields.some((f) => f.validators.some((v) => C7_IDS.has(v.id))) &&
+        c.state === "auto_approvable"
+      );
+    }
+    // Structured: auto-approvable exactly when no split signal shows.
+    return (c.state === "auto_approvable") === !c7Signal(i);
+  });
+
 // --- planted bugs ----------------------------------------------------------------------------------
 const bugs: Record<Id, Classifier> = {
   // P1: a dataset value is scored as a span (its corroborating input span kept as the span, so C6
@@ -440,9 +540,12 @@ const bugs: Record<Id, Classifier> = {
     const reasons = c.reasons.filter((r) => r !== "classify.reason.unconsumed_input");
     return { ...c, reasons, state: reasons.length === 0 ? "auto_approvable" : c.state };
   },
+  // P7: the split signals are read for the hybrid form instead of the structured one.
+  P7: (p, pack, form, ...rest) =>
+    classify(p, pack, form === "structured" ? "hybrid" : "structured", ...rest),
 };
 
-type Id = "P1" | "P2" | "P3" | "P4" | "P5" | "P6";
+type Id = "P1" | "P2" | "P3" | "P4" | "P5" | "P6" | "P7";
 /** Runs one property; returns fast-check's report when it fails, else null. */
 function runProperty(
   id: Id,
@@ -465,6 +568,8 @@ function runProperty(
       return report(fc.check(P5(cls), p));
     case "P6":
       return report(fc.check(P6(cls), p));
+    case "P7":
+      return report(fc.check(P7(cls), p));
   }
 }
 const NAMES = {
@@ -474,11 +579,12 @@ const NAMES = {
   P4: "P4 C4 adding a finding or removing a field never raises confidence",
   P5: "P5 C5 classification is a pure function of its inputs",
   P6: "P6 C6 a record with input no field consumed (or no input) never auto_approvable",
+  P7: "P7 C7 structured: auto_approvable exactly without a split signal; hybrid never reads them",
 } as const;
-const SEEDS = { P1: 1501, P2: 1502, P3: 1503, P4: 1504, P5: 1505, P6: 1506 } as const;
+const SEEDS = { P1: 1501, P2: 1502, P3: 1503, P4: 1504, P5: 1505, P6: 1506, P7: 1507 } as const;
 
-describe("confidence properties (M2-15 C1-C5, table v2 C6)", () => {
-  for (const id of ["P1", "P2", "P3", "P4", "P5", "P6"] as const) {
+describe("confidence properties (M2-15 C1-C5, table v2 C6-C7)", () => {
+  for (const id of ["P1", "P2", "P3", "P4", "P5", "P6", "P7"] as const) {
     it(`${NAMES[id]} (${RUNS} runs)`, () => {
       expect(runProperty(id, classify, { numRuns: RUNS, maxSkipsPerRun: 100 })).toBeNull();
     });
