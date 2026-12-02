@@ -620,7 +620,18 @@ export function ReviewPage() {
     });
   };
 
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+  type Keys = Pick<
+    KeyboardEvent<HTMLDivElement>,
+    | "key"
+    | "shiftKey"
+    | "ctrlKey"
+    | "metaKey"
+    | "altKey"
+    | "target"
+    | "defaultPrevented"
+    | "preventDefault"
+  >;
+  const onKeyDown = (e: Keys) => {
     const target = e.target as HTMLElement;
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
     if (target.closest('[role="dialog"]') || isTextField(target)) return;
@@ -717,6 +728,18 @@ export function ReviewPage() {
         return;
     }
   };
+
+  // A closed dialog can leave focus on the body (outside the screen's keyboard scope): keys
+  // pressed there act as if on the focused row, so the shortcuts never go dead.
+  const keyRef = useRef(onKeyDown);
+  keyRef.current = onKeyDown;
+  useEffect(() => {
+    const onBody = (e: globalThis.KeyboardEvent) => {
+      if (e.target === document.body) keyRef.current(e as unknown as Keys);
+    };
+    document.addEventListener("keydown", onBody);
+    return () => document.removeEventListener("keydown", onBody);
+  }, []);
 
   const notFound =
     (list.error instanceof ApiError && (list.error.status === 404 || list.error.status === 403)) ||
