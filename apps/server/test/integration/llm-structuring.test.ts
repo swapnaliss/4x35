@@ -250,7 +250,9 @@ describe.skipIf(!hasDatabase)(
           expect(f.provenance.kind).toBe("span");
           expect(text.slice(f.provenance.span?.start, f.provenance.span?.end)).toBe(f.value);
         }
-        // A record with an LLM field is never auto-approved before M2-15's validator rule.
+        // M2-15 rule: an LLM field is auto-approvable only when an independent deterministic
+        // validator agrees (zip match, a unique dataset town, a chromium subdivision) and none
+        // disagrees. With the datasets empty here, every record with an LLM field stays in review.
         if (row.fields.some((x) => x.origin === "llm")) expect(row.status).toBe("needs_review");
       }
       expect(llmFields).toBeGreaterThan(100);
