@@ -370,7 +370,7 @@ Ticket M3-07 (issue #56). Requirements R13 to R24 in `requirements.md`, design u
   - Job `accuracy` in `.github/workflows/ci.yml`: checkout with `fetch-depth: 0`, `npm run eval:accuracy`, job summary with `if: always()`, then `git diff --exit-code -- evals/reports/accuracy.md` and `readme-snippet.ts --check README.md`. No secret, no LLM call.
   - _Requirements: R19.1, R19.2, R19.3, R19.4, R19.5, R19.6_
 
-- [ ] 18. Server route (M3-07)
+- [x] 18. Server route (M3-07)
   - [x] 18.1 Implement `apps/server/src/accuracy/route.ts`
     - `GET /api/v1/accuracy`, public entry in the authorization matrix, `Cache-Control: public, max-age=300`, zod schema, `report: null` when absent, version only for another `schemaVersion`, 500 problem on a bad file, `timeToClear500Rows` from `load.json`. `COPY evals/reports/` in the Dockerfile runtime image.
     - _Requirements: R20.1, R20.2, R20.3, R20.4, R20.5, R20.6, R20.7, R20.8_
@@ -379,7 +379,7 @@ Ticket M3-07 (issue #56). Requirements R13 to R24 in `requirements.md`, design u
     - Public access, committed report served unchanged, `report: null`, `load.json` value, newer `schemaVersion`, 500 problem on a bad report, entry in the OpenAPI document.
     - _Requirements: R20.1, R20.2, R20.4, R20.5, R20.6, R20.7_
 
-- [ ] 19. Accuracy page in `apps/web` (M3-07)
+- [x] 19. Accuracy page in `apps/web` (M3-07)
   - [x] 19.1 Build the `/accuracy` route and i18n keys
     - `apps/web/src/routes/accuracy.tsx` to `docs/design/screens/accuracy.md`. Public, TanStack Query on `GET /api/v1/accuracy`. Hand-labelled first, synthetic separate, deterministic headline, LLM-assisted blocks secondary and labelled, "not measured" note, "Time to clear 500 rows" or "not yet measured". States: loading, empty, error, unsupported format. Every string is an i18n key, and the Reference_Label has one key. The page formats `pct` and recomputes nothing.
     - _Requirements: R21.1, R21.2, R21.3, R21.4, R21.5, R21.6, R21.7, R21.8_
@@ -388,11 +388,11 @@ Ticket M3-07 (issue #56). Requirements R13 to R24 in `requirements.md`, design u
     - Replay the real response from `apps/web/test/accuracy-fixture.ts`, which reads the committed `evals/reports/accuracy.json`. Hold no copy of the report. Test each state, table captions and header scopes, keyboard-only use, and axe WCAG 2.2 AA in the loading, empty, error and loaded states.
     - _Requirements: R21.9, R21.10, R21.11, R21.13_
 
-  - [ ] 19.3 Run the `ui-reviewer` agent on the page
+  - [x] 19.3 Run the `ui-reviewer` agent on the page
     - Fix every finding and rerun until it returns PASS.
     - _Requirements: R21.12_
 
-- [ ] 20. Checkpoint - scoring, report, route and page are green
+- [x] 20. Checkpoint - scoring, report, route and page are green
   - Run `npx vitest run evals/accuracy`, the server accuracy test and the web accuracy tests. Ensure all tests pass, ask the user if questions arise.
   - _Requirements: R24.1, R24.6_
 
@@ -400,6 +400,6 @@ Ticket M3-07 (issue #56). Requirements R13 to R24 in `requirements.md`, design u
   - Add one row: date, ticket M3-07, surface, what ran, Kiro version, credits from `/usage` before and after.
   - _Requirements: R13.1_
 
-- [ ] 22. Final checkpoint - ensure all tests pass
+- [x] 22. Final checkpoint - ensure all tests pass
   - Run `./scripts/landing-checks.sh`. Ensure all tests pass, ask the user if questions arise.
   - _Requirements: R14.1, R19.1, R22.3_
