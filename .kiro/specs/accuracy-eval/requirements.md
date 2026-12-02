@@ -227,7 +227,7 @@ Decisions taken before this spec (owner decision, issue #56 comment 7317858855; 
 - **Scored_Field**: a field of a record where the reference or the proposal is non-empty.
 - **Mandatory_Fields**: `TwnNm` and `Ctry` (core-minimal@0.1.0).
 - **All_Mandatory_Correct**: a record where both Mandatory_Fields are Exact_Match.
-- **Auto_Approvable**: a record with no core-minimal finding, no proposal finding, no rejected candidate and no LLM-origin field (rule id `core-minimal-clean`).
+- **Auto_Approvable**: a record core `classify` marks `auto_approvable` for the form, against core-minimal at the default threshold, with the record input as evidence (rule id `classify, confidence table v<N>`). Until table v2 (2026-12-02) the rule was `core-minimal-clean`: no core-minimal finding, no proposal finding, no rejected candidate and no LLM-origin field.
 - **Fully_Correct**: a record where every Scored_Field is an Exact_Match.
 - **Invented_Value**: a proposed field value whose provenance the Provenance_Validator rejects.
 - **Provenance_Validator**: the independent re-check in `score.ts` (`inventedFields`) that passes each proposed field and the record input to core `proposeField`.
@@ -272,7 +272,7 @@ Decisions taken before this spec (owner decision, issue #56 comment 7317858855; 
 2. THE Score_Script SHALL score a field of a record only when it is a Scored_Field.
 3. THE Score_Script SHALL report the number of Scored_Fields, the number correct and the percentage as the `fieldExact` rate.
 4. THE Score_Script SHALL treat `TwnNm` and `Ctry` as the Mandatory_Fields and SHALL report the All_Mandatory_Correct rate over all records of the group as `allMandatoryCorrect`.
-5. THE Score_Script SHALL classify a record as Auto_Approvable by the rule `core-minimal-clean`, and SHALL report `threshold: null` and `autoApprovableRule: "core-minimal-clean"`.
+5. THE Score_Script SHALL classify a record as Auto_Approvable by core `classify` (the structuring job's rule), and SHALL report `threshold` (the confidence table default) and `autoApprovableRule` naming the confidence table version. (Before table v2: `core-minimal-clean`, `threshold: null`.)
 6. THE Score_Script SHALL report the Auto_Approvable share (Auto_Approvable records over all records) as `autoApprovable` and the precision (Fully_Correct Auto_Approvable records over Auto_Approvable records) as `autoApprovablePrecision`.
 7. IF a group has no Auto_Approvable record, THEN THE Score_Script SHALL report the precision with `of: 0` and `pct: null`, and THE Report_Markdown SHALL print it as `–`.
 8. WHEN the form is hybrid, THE Score_Script SHALL score `PstCd`, `TwnNm`, `CtrySubDvsn` and `Ctry`, and SHALL list `AdrLine` under `notScored`, because the pipeline has no AdrLine assembler yet.
