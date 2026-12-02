@@ -229,7 +229,8 @@
       "retention": "Uploads are deleted after 30 days.",
       "attributions": "Attributions",
       "privacy": "Privacy",
-      "version": "Version {{version}} ({{commit}})"
+      "version": "Version {{version}} ({{commit}})",
+      "accuracy": "Accuracy"
     },
     "shortcuts": {
       "title": "Keyboard shortcuts",
@@ -1455,6 +1456,147 @@
       "confirmed": "These columns were confirmed. The batch is being checked with them.",
       "status": "Open the batch status",
       "fixed": "Nothing to confirm here. The file is checked against {{pack}}."
+    }
+  },
+  "accuracy": {
+    "page": {
+      "title": "Accuracy",
+      "intro": "How often the 4x35 structuring pipeline proposes the same address fields as a reference, per country, with the number of addresses (n) behind every figure. The figures describe the pipeline on two test sets. They say nothing about what a bank will do with a payment."
+    },
+    "meta": {
+      "label": "Report",
+      "date": "Report date",
+      "commit": "Commit",
+      "commitLinkName": "Commit {{commit}} on GitHub",
+      "checkedAgainst": "Checked against"
+    },
+    "facts": {
+      "label": "Key facts",
+      "pipeline": "Pipeline",
+      "invented": "Invented values",
+      "inventedValue": "{{handLabelled}} in the hand-labelled set and {{synthetic}} in the synthetic set. The build fails if either is above 0.",
+      "timeToClear": "Time to clear 500 rows",
+      "timeMeasured": "{{duration}}, measured by the load test in the repository",
+      "timeNotMeasured": "Not yet measured"
+    },
+    "pipeline": {
+      "rules": "Deterministic rules",
+      "datasetOff": "Dataset lookups off",
+      "datasetOn": "Dataset lookups on",
+      "llmOff": "AI step off",
+      "llmOn": "AI step on"
+    },
+    "duration": {
+      "seconds": "{{seconds}} s",
+      "minutesSeconds": "{{minutes}} min {{seconds}} s"
+    },
+    "handLabelled": {
+      "title": "Hand-labelled set",
+      "lead": "The main result: the deterministic pipeline, with no AI step.",
+      "about": "{{n}} messy addresses in {{countries}} countries. Set {{version}}, file <code>{{source}}</code> in the repository."
+    },
+    "synthetic": {
+      "title": "Synthetic set",
+      "lead": "The deterministic pipeline, with no AI step. Reported apart from the hand-labelled set.",
+      "about": "{{n}} synthetic addresses in {{countries}} countries, made by the project's test-data generator (M2-24, seed 4035). Set {{version}}, file <code>{{source}}</code> in the repository."
+    },
+    "reference": {
+      "term": "Reference:",
+      "handLabelled": "Claude-drafted, owner sample-reviewed",
+      "handLabelledDrafted": "Claude Opus 5.5 drafted the {{drafted}} reference labels from the written rules, without reading the pipeline's code.",
+      "handLabelledSample": "The owner reviewed a sample of {{sample}} records, one per country, and made no corrections.",
+      "generator": "made by the same generator as the addresses",
+      "generatorDetail": "Because the reference values come from the same generator, this set is not independent: it shows whether the pipeline handles the patterns the generator writes.",
+      "unknown": "{{kind}}"
+    },
+    "set": {
+      "noForms": "The report has no results for this set."
+    },
+    "form": {
+      "structured": "Structured form",
+      "hybrid": "Hybrid form",
+      "scored": "Fields scored: {{elements}}",
+      "notScored": "Not scored yet: {{elements}}. These fields are left out of every figure for this form."
+    },
+    "summary": {
+      "label": "{{set}}, {{form}}, all countries together. Reference: {{reference}}."
+    },
+    "metric": {
+      "n": "Addresses (n)",
+      "fieldExact": "Exact field match",
+      "allMandatory": "All mandatory fields correct",
+      "autoApprovable": "Auto-approvable",
+      "precision": "Precision of auto-approvable",
+      "invented": "Invented values"
+    },
+    "rate": {
+      "ofFields": "{{count}} of {{of}} fields",
+      "ofAddresses": "{{count}} of {{of}} addresses",
+      "noCases": "No cases"
+    },
+    "table": {
+      "caption": "{{set}}, {{form}}, per country. Reference: {{reference}}.",
+      "country": "Country",
+      "n": "n",
+      "noCountries": "The report has no per-country rows for this form."
+    },
+    "card": {
+      "n": "n = {{n}}"
+    },
+    "country": {
+      "smallSample": "Small sample",
+      "smallSampleName": "Small sample: fewer than {{min}} addresses"
+    },
+    "note": {
+      "partialPostcode": "Postcodes in this set are partial (outward code or area only).",
+      "unknown": "Note: {{id}}"
+    },
+    "llm": {
+      "title": "AI-assisted results",
+      "lead": "The same pipeline with the AI step on. Shown separately and never combined with the results above.",
+      "handLabelledTitle": "Hand-labelled set: agreement with a Claude-drafted reference",
+      "syntheticTitle": "Synthetic set: agreement with the generator's reference",
+      "notMeasured": "Not measured here",
+      "notMeasuredBody": "The checks that run on every change spend nothing on AI, so they do not run the AI step. AI-assisted figures appear here after a separate live run is committed.",
+      "summaryLabel": "{{set}}, {{form}}, AI step on, all countries together. Agreement with reference: {{reference}}.",
+      "tableCaption": "{{set}}, {{form}}, AI step on, per country. Agreement with reference: {{reference}}."
+    },
+    "definitions": {
+      "title": "What the figures mean",
+      "n": "The number of addresses behind a figure. Every row shows it.",
+      "reference": "The values each proposal is compared with. A reference can be wrong too, so this page says how each one was made.",
+      "fieldExact": "Of all the fields scored, the share where the proposed value equals the reference value exactly, after Unicode NFC normalisation. An empty field counts as correct only when the reference is empty too.",
+      "allMandatory": "The share of addresses where both mandatory fields, town (TwnNm) and country (Ctry), match the reference. Mandatory as defined in {{pack}}.",
+      "autoApprovable": "The share of addresses with no finding from {{pack}} and no rejected value. There is no confidence threshold yet. Auto-approvable addresses still need a person to approve them, in bulk.",
+      "precision": "Of the auto-approvable addresses, the share where every scored field matches the reference.",
+      "invented": "Proposed values with no valid source in the input. It is always 0: the build fails otherwise.",
+      "smallSample": "Fewer than {{min}} addresses. Read these figures with care.",
+      "notScored": "A field the pipeline does not propose yet for that form. It is left out of the figures; for the hybrid form, AdrLine is not scored yet.",
+      "referenceTerm": "Reference",
+      "notScoredTerm": "Not scored",
+      "packFallback": "the rule pack the report names",
+      "smallSampleFallback": "Fewer addresses than the report's small-sample limit. Read these figures with care."
+    },
+    "report": {
+      "title": "About this report",
+      "transformTable": "Transform table",
+      "autoApprovableRule": "Auto-approval rule",
+      "threshold": "Confidence threshold",
+      "thresholdNone": "None yet",
+      "format": "Report format",
+      "formatValue": "Version {{version}}",
+      "generated": "The evaluation runs on every change to the code. Its report is committed with the code, and the README copies its figures from the same report. Running it twice on the same commit gives the same report."
+    },
+    "loading": "Loading the accuracy report",
+    "empty": {
+      "title": "No accuracy report yet",
+      "body": "No report has been committed to the repository, so there are no figures to show. They appear here once the evaluation runs and its report is committed."
+    },
+    "error": {
+      "title": "The accuracy report could not be loaded",
+      "body": "The figures come from the server, which did not answer. The explanations on this page do not depend on it.",
+      "unsupportedTitle": "This report is in a newer format",
+      "unsupported": "This page cannot read report format {{version}}. Reload the page to get the latest version of 4x35."
     }
   }
 }

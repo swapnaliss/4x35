@@ -8,9 +8,9 @@ import { i18n } from "../src/i18n";
 const rows = readCopyTables(join(import.meta.dirname, "..", "..", ".."));
 
 describe("copy tables in docs/design match en.json", () => {
-  it("reads the README and all twelve screen specs (M3-12 privacy-and-attributions, M3-01 api-tokens)", () => {
+  it("reads the README and all thirteen screen specs (M3-12 privacy-and-attributions, M3-01 api-tokens, M3-07 accuracy)", () => {
     const files = new Set(rows.map((r) => r.file.split("/").pop()));
-    expect(files.size).toBe(13);
+    expect(files.size).toBe(14);
     expect(rows.length).toBeGreaterThan(500);
   });
 
