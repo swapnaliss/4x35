@@ -25,7 +25,7 @@
       "end": 15
      }
     },
-    "confidence": null,
+    "confidence": 0.95,
     "placedFrom": null
    },
    {
@@ -39,7 +39,7 @@
       "end": 4
      }
     },
-    "confidence": null,
+    "confidence": 0.95,
     "placedFrom": null
    },
    {
@@ -53,7 +53,7 @@
       "end": 33
      }
     },
-    "confidence": null,
+    "confidence": 0.95,
     "placedFrom": null
    },
    {
@@ -67,7 +67,7 @@
       "end": 23
      }
     },
-    "confidence": null,
+    "confidence": 0.95,
     "placedFrom": null
    },
    {
@@ -81,7 +81,7 @@
       "end": 27
      }
     },
-    "confidence": null,
+    "confidence": 0.95,
     "placedFrom": null
    },
    {
@@ -99,7 +99,7 @@
       "end": 58
      }
     },
-    "confidence": null,
+    "confidence": 0.9,
     "placedFrom": null
    }
   ],

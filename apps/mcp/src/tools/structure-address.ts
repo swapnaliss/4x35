@@ -11,7 +11,10 @@
  * - Pure given the input and the pack: same input + same pack version -> same output (P-MCP-2).
  */
 import {
+  CORE_MINIMAL_CLASSIFY_PACK,
   checkedAgainst,
+  classify,
+  DEFAULT_AUTO_APPROVE_THRESHOLD,
   type Element,
   evaluate,
   type Finding,
@@ -136,10 +139,21 @@ export async function structureAddressTool(
   }
 
   // 2. The deterministic pipeline: no dataset, no LLM.
-  const { proposal, country } = await runPipeline(
+  const { proposal, country, validators } = await runPipeline(
     { id: RECORD_ID, originalLines: input.lines, countryLine, mtOptionF: false },
     { pack: { id: pack.id, version: pack.version }, charset: pack.charset },
   );
+  // Each field's confidence-table score (M2-15; core-minimal's mandatory elements, default
+  // threshold). An ordinal score, not a measured accuracy.
+  const scored = classify(
+    proposal,
+    CORE_MINIMAL_CLASSIFY_PACK,
+    input.form,
+    DEFAULT_AUTO_APPROVE_THRESHOLD,
+    { knownTown: validators.knownTown },
+  );
+  const scoreOf = (f: ProposalField): number | null =>
+    scored.fields.find((s) => s.element === f.element && s.index === f.index)?.confidence ?? null;
   if (hint !== undefined && country.country !== null && country.country !== hint) {
     inputFindings.push(
       inputFinding(
@@ -182,7 +196,7 @@ export async function structureAddressTool(
         index: 0,
         value: placed.value,
         provenance: structuredClone(source.provenance),
-        confidence: source.confidence,
+        confidence: scoreOf(source),
         placedFrom: null,
       });
       continue;
@@ -205,7 +219,7 @@ export async function structureAddressTool(
       index: placedLines.length,
       value: placed.value,
       provenance: structuredClone(source.provenance),
-      confidence: source.confidence,
+      confidence: scoreOf(source),
       placedFrom: overflow === undefined ? null : overflow.element,
     });
     placedLines.push(placed.value);

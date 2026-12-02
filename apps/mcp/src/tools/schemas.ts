@@ -121,7 +121,7 @@ export const StructureAddressOutput = z.object({
       index: z.number().int().min(0).max(6),
       value: z.string().min(1),
       provenance: ProvenanceSchema,
-      /** Scored by M2-15 in the hosted app; null here. */
+      /** The confidence-table score (M2-15 `classify`): an ordinal score, not accuracy. */
       confidence: z.number().min(0).max(1).nullable(),
       /** The element this value came from when the version lacks it and it went to an AdrLine. */
       placedFrom: ElementSchema.nullable(),
