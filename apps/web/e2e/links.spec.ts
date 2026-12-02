@@ -176,6 +176,52 @@ async function startViaApi(page: Page, p: Pair): Promise<void> {
     .toBe("done");
 }
 
+/** Approves the matched record, edits one Orchard candidate and marks one Bracken candidate unknown. */
+async function decideMasters(page: Page, p: Pair): Promise<void> {
+  const base = `/api/v1/workspaces/${p.ws}`;
+  await expect
+    .poll(
+      async () =>
+        (
+          (await (await page.request.get(`${base}/batches/${p.master}/status`)).json()) as {
+            batch: { status: string };
+          }
+        ).batch.status,
+      { timeout: 60_000 },
+    )
+    .toBe("ready_for_review");
+  const l = (await (await page.request.get(`${base}/batches/${p.payment}/links`)).json()) as {
+    items: { status: string; partyName: string; candidates: { recordId: string }[] }[];
+  };
+  const decide = async (recordId: string, action: "approve" | "edit" | "unknown") => {
+    const r = (await (await page.request.get(`${base}/records/${recordId}`)).json()) as {
+      record: { version: number; status: string };
+      proposal: { fields: { element: string; index: number; value: string }[] } | null;
+    };
+    if (["approved", "edited", "unknown"].includes(r.record.status)) return;
+    const fields = (r.proposal?.fields ?? []).map((f) => ({
+      element: f.element,
+      index: f.index,
+      value: f.value,
+    }));
+    const res = await page.request.post(`${base}/records/${recordId}/decisions`, {
+      data: {
+        action,
+        proposalVersion: r.record.version,
+        ...(action === "edit" ? { fields } : {}),
+      },
+      headers: { "x-csrf-token": await csrf(page) },
+    });
+    expect(res.status(), `${action} ${recordId}`).toBe(200);
+  };
+  const matched = l.items.find((i) => i.status === "matched");
+  const orchard = l.items.find((i) => i.partyName.startsWith("Orchard"));
+  const bracken = l.items.find((i) => i.partyName.startsWith("Bracken"));
+  if (matched?.candidates[0]) await decide(matched.candidates[0].recordId, "approve");
+  if (orchard?.candidates[0]) await decide(orchard.candidates[0].recordId, "edit");
+  if (bracken?.candidates[1]) await decide(bracken.candidates[1].recordId, "unknown");
+}
+
 async function check(page: Page, name: string): Promise<void> {
   await page.screenshot({ path: join(OUT, `${name}.png`), fullPage: true });
   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
@@ -320,6 +366,9 @@ test.describe("link states", () => {
       );
       expect(res.status()).toBe(200);
     }
+    // Decisions on `open`'s master list (M2-17 API), so the review set shows an approved match
+    // ("Ready to apply at pre-flight"), an edited and an unknown candidate.
+    await decideMasters(page, open);
     const many = await pair(page, true);
     await startViaApi(page, many);
     shared = { open, fresh, done, many };
@@ -378,9 +427,7 @@ test.describe("link states", () => {
           await check(page, at("results-none"));
           // The matched filter: exact match, not applied until the list record is approved.
           await page.getByRole("tab", { name: /^Matched/ }).click();
-          await expect(
-            page.getByText("Not applied until the list record is approved").first(),
-          ).toBeVisible();
+          await expect(page.getByText(/Ready to apply at pre-flight/).first()).toBeVisible();
           await check(page, at("results-matched"));
         }
 

@@ -318,7 +318,7 @@ function LoadingState() {
             <Skeleton key={i} variant="row" />
           ))}
         </div>
-        <p className="rounded-panel border border-line bg-panel p-4 text-dense text-fg-muted lg:col-span-7">
+        <p className="hidden rounded-panel border border-line bg-panel p-4 text-dense text-fg-muted md:block lg:col-span-7">
           {t("links.pane.none")}
         </p>
       </div>
@@ -733,7 +733,10 @@ function Results({
       <Announce message={announce} />
       {showPaneOnly ? null : (
         <>
-          <section aria-label={t("links.counts.label")} className="flex flex-col gap-3">
+          <section
+            aria-label={t("links.counts.label")}
+            className={cn("flex flex-col gap-3", total === 0 && "hidden")}
+          >
             <p className="order-first text-headline font-semibold text-fg tabular md:order-last">
               {t("links.counts.open", { count: formatNumber(counts.open) })}
             </p>
@@ -1330,7 +1333,10 @@ function DecisionPane({
                       <p className="text-dense text-fg-muted">{t("links.pane.noProposal")}</p>
                     )}
                     {!isApplicable(c) ? (
-                      <p className="text-cap text-st-review">{t("links.pane.recordNotApproved")}</p>
+                      <p className="inline-flex items-center gap-1 text-cap text-fg-muted">
+                        <IconReview />
+                        {t("links.pane.recordNotApproved")}
+                      </p>
                     ) : null}
                   </>
                 ) : (
