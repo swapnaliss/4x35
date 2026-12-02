@@ -241,9 +241,89 @@ export interface Legal {
   sources: DataSource[];
 }
 
+/**
+ * The committed accuracy report (`GET /api/v1/accuracy`, M3-07), mirroring `evals/accuracy/report.ts`
+ * and the server's zod schema. Ids are strings here: a newer report may carry ids this build does
+ * not know, and the page shows them raw instead of failing.
+ */
+export interface AccuracyRate {
+  count: number;
+  of: number;
+  /** One decimal, or null when `of` is 0. */
+  pct: number | null;
+}
+
+export interface AccuracyMetrics {
+  n: number;
+  smallSample: boolean;
+  fieldExact: AccuracyRate;
+  allMandatoryCorrect: AccuracyRate;
+  autoApprovable: AccuracyRate;
+  autoApprovablePrecision: AccuracyRate;
+  invented: number;
+}
+
+export interface AccuracyCountryRow extends AccuracyMetrics {
+  country: string;
+  notes: string[];
+}
+
+export interface AccuracyFormResult {
+  form: string;
+  elements: string[];
+  notScored: string[];
+  total: AccuracyMetrics;
+  countries: AccuracyCountryRow[];
+}
+
+export interface AccuracyBlock {
+  mode: "deterministic" | "llm-assisted";
+  status: "measured" | "not-measured";
+  labelledBy: string[];
+  forms: AccuracyFormResult[];
+}
+
+export interface AccuracySetReport {
+  id: "hand-labelled" | "synthetic";
+  source: string;
+  version: string;
+  n: number;
+  countries: number;
+  reference: {
+    kind: string;
+    labelledBy: Record<string, number>;
+    ownerReviewedSample: number | null;
+  };
+  invented: number;
+  deterministic: AccuracyBlock;
+  llmAssisted: AccuracyBlock;
+}
+
+export interface AccuracyReport {
+  schemaVersion: 1;
+  /** The last commit that changed an input of the report; may end in `-dirty`. */
+  commit: string;
+  commitDate: string;
+  checkedAgainst: string[];
+  transformTable: string;
+  pipeline: { dataset: string; llm: string };
+  autoApprovableRule: string;
+  threshold: number | null;
+  smallSampleBelow: number;
+  handLabelled: AccuracySetReport;
+  synthetic: AccuracySetReport;
+}
+
+/** The body of `GET /api/v1/accuracy`: a report of another format arrives as its version only. */
+export interface Accuracy {
+  report: AccuracyReport | { schemaVersion: number } | null;
+  timeToClear500Rows: { seconds: number } | null;
+}
+
 export const api = {
   me: () => getJson<Me>("/api/v1/me"),
   legal: () => getJson<Legal>("/api/v1/legal"),
+  accuracy: () => getJson<Accuracy>("/api/v1/accuracy"),
   login: (email: string, password: string) =>
     sendJson<Me>("/api/v1/auth/login", { email, password }),
   logout: () => sendJson<void>("/api/v1/auth/logout"),

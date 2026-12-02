@@ -1,7 +1,7 @@
-// The public frame of `/privacy` and `/attributions` (M3-12, docs/design/screens/
+// The public frame of `/privacy`, `/attributions` and `/accuracy` (M3-12, M3-07; docs/design/screens/
 // privacy-and-attributions.md "Frame"): skip link, header with the product name, main, footer with
-// the two-link nav. It never reads a session. Also: the shared `GET /api/v1/legal` query, the
-// "On this page" nav and the section wrapper both pages use.
+// the public-pages nav. It never reads a session. Also: the shared `GET /api/v1/legal` query, the
+// "On this page" nav and the section wrapper the pages use.
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useId, useState } from "react";
@@ -69,14 +69,11 @@ export function legalProblem(error: unknown): unknown {
 const LINK =
   "focus-ring inline-flex min-h-target items-center rounded-control underline lg:min-h-6";
 
-/** Privacy and Attributions links; the current page's link is `aria-current="page"`. */
-export function LegalLinks({
-  current,
-  className,
-}: {
-  current?: "privacy" | "attributions";
-  className?: string;
-}) {
+/** The public pages, in footer order. */
+export type PublicPage = "privacy" | "attributions" | "accuracy";
+
+/** Privacy, Attributions and Accuracy links; the current page's link is `aria-current="page"`. */
+export function LegalLinks({ current, className }: { current?: PublicPage; className?: string }) {
   const t = useT();
   const cls = (me: boolean) =>
     cn(LINK, me ? "font-medium text-fg underline-offset-4" : "text-accent");
@@ -99,6 +96,15 @@ export function LegalLinks({
             {...(current === "attributions" ? { "aria-current": "page" as const } : {})}
           >
             {t("appShell.footer.attributions")}
+          </Link>
+        </li>
+        <li>
+          <Link
+            to="/accuracy"
+            className={cls(current === "accuracy")}
+            {...(current === "accuracy" ? { "aria-current": "page" as const } : {})}
+          >
+            {t("appShell.footer.accuracy")}
           </Link>
         </li>
       </ul>
@@ -132,7 +138,7 @@ export function PublicFrame({
   aside,
   children,
 }: {
-  current: "privacy" | "attributions";
+  current: PublicPage;
   aside: ReactNode;
   children: ReactNode;
 }) {

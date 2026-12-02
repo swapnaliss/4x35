@@ -1,5 +1,6 @@
 import type { Database } from "@4x35/db";
 import { OpenAPIHono } from "@hono/zod-openapi";
+import { registerAccuracyRoutes } from "./accuracy/route.js";
 import { authorize } from "./authz/enforce.js";
 import { registerIdentityRoutes } from "./identity/routes.js";
 import { tokenInRequestGuard } from "./identity/token-auth.js";
@@ -54,6 +55,8 @@ export interface AppDeps {
   readonly readiness?: ReadinessProbe;
   /** The built web app (`apps/web/dist`) to serve on the same origin (M1-07). */
   readonly webDist?: string;
+  /** Where the committed accuracy and load reports live (M3-07). Default: `evals/reports/`. */
+  readonly accuracyReportsDir?: string;
   /** Production: adds `Strict-Transport-Security` (M1-08). Default false. */
   readonly production?: boolean;
   /** Proxies that append to `X-Forwarded-For` (M1-08 login limits). Default 1. */
@@ -109,6 +112,11 @@ export function createApp(info: BuildInfo, deps: AppDeps = {}): App {
   registerHealth(app, info, deps.readiness);
   // Public facts for the privacy and attributions pages (M3-12): no database, no session.
   registerLegalRoutes(app);
+  // The committed accuracy report for the public accuracy page (M3-07): no database, no session.
+  registerAccuracyRoutes(
+    app,
+    deps.accuracyReportsDir ? { reportsDir: deps.accuracyReportsDir } : {},
+  );
   if (identity) {
     const routeDeps = { ...identity, trustedProxyHops: deps.trustedProxyHops ?? 1 };
     registerIdentityRoutes(app, routeDeps);

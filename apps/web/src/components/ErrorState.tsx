@@ -8,6 +8,8 @@ import { Button } from "./ui/Button";
 export interface ErrorStateProps {
   /** A problem+json body, or anything thrown; unknown shapes fall back to generic copy. */
   problem?: unknown;
+  /** Already translated: a sentence of context shown before the detail (not when offline). */
+  lead?: string;
   onRetry?: () => void;
   retrying?: boolean;
   /** 401: send the person to sign-in. */
@@ -30,6 +32,7 @@ export interface ErrorStateProps {
  */
 export function ErrorState({
   problem,
+  lead,
   onRetry,
   retrying,
   onSignIn,
@@ -92,6 +95,7 @@ export function ErrorState({
               {t("components.errorState.status", { status: p.status })}
             </p>
           )}
+          {lead && !offline && <p className="text-dense text-fg">{lead}</p>}
           <p className="text-dense text-fg">{detail}</p>
           {p.errors && (
             <ul className="list-disc pl-5 text-dense text-fg">

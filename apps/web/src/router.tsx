@@ -5,6 +5,7 @@ import { Shell } from "./app/Shell";
 import { PageHeading } from "./app/ui";
 import { useT } from "./i18n";
 import { AcceptInvitePage } from "./routes/accept-invite";
+import { AccuracyPage } from "./routes/accuracy";
 import { AttributionsPage } from "./routes/attributions";
 import { BatchStatusPage } from "./routes/batch-status";
 import { MappingPage } from "./routes/batches/$batchId/mapping";
@@ -59,6 +60,12 @@ const attributions = createRoute({
   path: "/attributions",
   component: AttributionsPage,
 });
+// M3-07: the committed accuracy report, public like the pages above.
+const accuracy = createRoute({
+  getParentRoute: () => root,
+  path: "/accuracy",
+  component: AccuracyPage,
+});
 const home = createRoute({ getParentRoute: () => root, path: "/", component: HomeRedirect });
 const newWorkspace = createRoute({
   getParentRoute: () => root,
@@ -100,6 +107,7 @@ const routeTree = root.addChildren([
   invite,
   privacy,
   attributions,
+  accuracy,
   home,
   newWorkspace,
   workspace,

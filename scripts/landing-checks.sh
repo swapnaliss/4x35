@@ -41,6 +41,13 @@ changed_workspaces() {
         ? fs.readdirSync(dir).map((d) => `${dir}/${d}`).filter((p) => fs.existsSync(`${p}/package.json`))
         : [];
     });
+    // Vitest projects under evals/ that are not npm workspaces (BL-01 7307670933): each directory
+    // with a vitest.config.ts is a unit of its own, so a change there runs its typecheck and tests.
+    if (fs.existsSync("evals")) {
+      for (const d of fs.readdirSync("evals")) {
+        if (fs.existsSync(`evals/${d}/vitest.config.ts`)) ws.push(`evals/${d}`);
+      }
+    }
     if (ws.length === 0) { console.log("ALL"); process.exit(0); }
     const hit = new Set();
     for (const f of process.env.CHANGED.split("\n").filter(Boolean)) {
@@ -72,8 +79,17 @@ if [ -f package.json ]; then
     fi
     for w in $scope; do
       echo "landing-checks --fast: $w"
-      npm run typecheck -w "$w" --if-present
-      npm run test -w "$w" --if-present
+      case "$w" in
+        evals/*)
+          # Not an npm workspace: its own tsconfig (noEmit) and vitest project.
+          npx tsc -p "$w"
+          npx vitest run "$w"
+          ;;
+        *)
+          npm run typecheck -w "$w" --if-present
+          npm run test -w "$w" --if-present
+          ;;
+      esac
     done
   fi
 else
