@@ -59,17 +59,36 @@ const ESTIMATE = 76;
 const DETAIL_CONCURRENCY = 6;
 const RECORD_ROUTE = "/w/$workspaceId/batches/$batchId/records/$recordId";
 
-/** At most six record reads in flight, first come first served (the focused row is asked first). */
+/**
+ * At most six record reads in flight, first come first served (the focused row is asked first).
+ * A queued read whose row left the window is aborted (TanStack Query aborts the signal when the
+ * query loses its last observer) and leaves the queue unsent, so scrolling never spends the
+ * per-user API budget on rows nobody sees.
+ */
 let inFlight = 0;
-const waiting: (() => void)[] = [];
-async function limited<T>(run: () => Promise<T>): Promise<T> {
-  if (inFlight >= DETAIL_CONCURRENCY) await new Promise<void>((r) => waiting.push(r));
+const waiting: { go: () => void }[] = [];
+async function limited<T>(run: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (inFlight >= DETAIL_CONCURRENCY) {
+    await new Promise<void>((resolve, reject) => {
+      const entry = { go: resolve };
+      waiting.push(entry);
+      signal?.addEventListener(
+        "abort",
+        () => {
+          const i = waiting.indexOf(entry);
+          if (i >= 0) waiting.splice(i, 1);
+          reject(new DOMException("aborted", "AbortError"));
+        },
+        { once: true },
+      );
+    });
+  }
   inFlight++;
   try {
     return await run();
   } finally {
     inFlight--;
-    waiting.shift()?.();
+    waiting.shift()?.go();
   }
 }
 
@@ -235,7 +254,8 @@ export function ReviewPage() {
   const details = useQueries({
     queries: wanted.map((r) => ({
       queryKey: detailKey(workspaceId, r.id, r.version),
-      queryFn: () => limited(() => patient(() => api.record(workspaceId, r.id))),
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        limited(() => patient(() => api.record(workspaceId, r.id)), signal),
       staleTime: Number.POSITIVE_INFINITY,
       retry: 1,
     })),
