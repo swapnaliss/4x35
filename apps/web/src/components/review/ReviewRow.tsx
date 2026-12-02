@@ -155,7 +155,7 @@ export const ReviewRow = memo(function ReviewRow(p: ReviewRowProps) {
         ) : null}
       </span>
     ) : (
-      <code className="font-code break-all">{topText}</code>
+      <code className="font-code break-words">{topText}</code>
     );
   const confidence = <span>{t(BAND_KEY[band])}</span>;
 
@@ -256,7 +256,7 @@ export const ReviewRow = memo(function ReviewRow(p: ReviewRowProps) {
             .filter((l) => l.trim().length > 0)
             .map((line, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: lines are positional
-              <span key={i} dir="auto" lang={lang} className="font-code break-all">
+              <span key={i} dir="auto" lang={lang} className="font-code break-words">
                 {line}
               </span>
             ))}
@@ -286,7 +286,6 @@ export const ReviewRow = memo(function ReviewRow(p: ReviewRowProps) {
           id={regionId}
           data-region=""
           aria-colspan={COLUMN_COUNT}
-          aria-label={t("reviewQueue.expand.region", { name })}
           data-testid={`review-row-${item.id}-expanded`}
           className="col-span-full mt-1 min-w-0 md:col-start-3"
         >
@@ -344,7 +343,7 @@ function Token({ field, lang }: { field: ProposalField; lang: string | undefined
   return (
     <span className="inline-flex max-w-full items-center gap-1">
       <code className="font-code text-cap text-fg-muted">{field.element}</code>
-      <span dir="auto" lang={lang} className="font-code break-all text-fg">
+      <span dir="auto" lang={lang} className="font-code break-words text-fg">
         {field.value}
       </span>
       {full ? (
@@ -469,7 +468,7 @@ function Region(p: ReviewRowProps & { findings: ProposalFinding[]; lang: string 
                   <span
                     dir="auto"
                     lang={p.lang}
-                    className="min-w-0 font-code break-all whitespace-pre-wrap"
+                    className="min-w-0 font-code break-words whitespace-pre-wrap"
                   >
                     {line}
                   </span>
@@ -523,7 +522,7 @@ function Region(p: ReviewRowProps & { findings: ProposalFinding[]; lang: string 
                       <code className="font-code text-cap text-fg-muted">{f.element}</code>
                     </span>
                     <span className="flex flex-wrap items-center gap-2">
-                      <span dir="auto" lang={p.lang} className="font-code break-all text-fg">
+                      <span dir="auto" lang={p.lang} className="font-code break-words text-fg">
                         {f.value}
                       </span>
                       {max !== undefined ? (
