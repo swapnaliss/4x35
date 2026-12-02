@@ -1,0 +1,74 @@
+{
+  "id": "seb",
+  "version": "1.1.0",
+  "title": "SEB: discontinuation of unstructured addresses, differences from CBPR+ generic",
+  "extends": "cbpr-plus-generic@1.1.0",
+  "sources": [
+    {
+      "id": "seb-discontinuation-unstructured",
+      "url": "https://sebgroup.com/our-offering/cash-management/cash-management-news/discontinuation-of-unstructured-addresses",
+      "title": "Discontinuation of unstructured addresses",
+      "docVersion": "web page as retrieved",
+      "retrieved": "2026-11-24",
+      "evidence": "docs/evidence/sources.json#seb-discontinuation-unstructured"
+    }
+  ],
+  "effective_from": "not_set",
+  "stated_dates": [],
+  "messageVersions": {
+    "pain.001.001.03": {
+      "forms": ["structured", "hybrid"],
+      "adrLineOverflow": true
+    },
+    "pain.001.001.09": {
+      "forms": ["structured", "hybrid"],
+      "adrLineOverflow": true
+    }
+  },
+  "charset": "cbpr-plus",
+  "rules": [
+    {
+      "id": "structured-town-country",
+      "check": "required-elements",
+      "params": {
+        "elements": ["TwnNm", "Ctry"],
+        "ifAddressPresent": true
+      },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": {
+        "form": ["structured"]
+      },
+      "severity": "reject",
+      "sourceRef": "seb-discontinuation-unstructured#faq",
+      "note": "Town and country are the minimum when the address field is used; an address left out is not flagged."
+    },
+    {
+      "id": "unstructured-town-country",
+      "check": "required-elements",
+      "params": {
+        "elements": ["TwnNm", "Ctry"]
+      },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": {
+        "form": ["unstructured"]
+      },
+      "severity": "warn",
+      "sourceRef": "seb-discontinuation-unstructured#update-vendor-data",
+      "note": "Every party address needs structured town and country; lines-only addresses are still taken until a new market deadline."
+    },
+    {
+      "id": "seb-unstructured-max-seven-lines",
+      "check": "max-adrline",
+      "params": {
+        "max": 7
+      },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": {
+        "form": ["unstructured"]
+      },
+      "severity": "warn",
+      "sourceRef": "seb-discontinuation-unstructured#pain001-address-lines",
+      "note": "SEB allows up to seven address lines in a fully unstructured pain.001 v3 or v9 address."
+    }
+  ]
+}

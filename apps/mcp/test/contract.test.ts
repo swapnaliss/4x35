@@ -22,7 +22,9 @@ import { GOLDEN, MCP_ROOT, REPO_ROOT, type Running, SERVER, startServer } from "
 
 const UPDATE = process.env.UPDATE_GOLDEN === "1";
 const PACK = "cbpr-plus-generic";
-const PACK_AT = "cbpr-plus-generic@1.0.0";
+const PACK_AT = "cbpr-plus-generic@1.1.0";
+/** A bundled older version: not listed by list_packs, but it still resolves by name (BL-01 7301083196). */
+const PACK_OLD = "cbpr-plus-generic@1.0.0";
 const PRELOAD = join(MCP_ROOT, "test", "no-network.mjs");
 
 /** Lines of a gold-set row, by id: the inputs are the demo set's own synthetic records. */
@@ -96,9 +98,20 @@ const CASES: readonly Case[] = [
     args: { packId: PACK, ruleId: "structured-town-country" },
   },
   {
+    // The rule exists only in the older version (dropped in 1.1.0), which still resolves by name.
     name: "explain_rule.unstructured-max-three-lines",
     tool: "explain_rule",
-    args: { packId: PACK_AT, ruleId: "unstructured-max-three-lines" },
+    args: { packId: PACK_OLD, ruleId: "unstructured-max-three-lines" },
+  },
+  {
+    name: "explain_rule.unstructured-max-three-lines-latest-error",
+    tool: "explain_rule",
+    args: { packId: PACK, ruleId: "unstructured-max-three-lines" },
+  },
+  {
+    name: "explain_rule.placeholder-heuristic",
+    tool: "explain_rule",
+    args: { packId: PACK_AT, ruleId: "placeholder-heuristic" },
   },
   {
     name: "explain_rule.unknown-rule-error",
@@ -265,23 +278,45 @@ describe("mcp-server contract (M3-02)", () => {
     expect(statSync(file).mtimeMs).toBe(before.mtime);
   });
 
+  const BANKS = [
+    "bnp-paribas",
+    "cbpr-plus-generic",
+    "danske",
+    "deutsche-bank",
+    "handelsbanken",
+    "ing",
+    "nordea",
+    "seb",
+    "zkb",
+  ];
+
   it("the startup line goes to stderr and names the bundled packs", () => {
-    // Every published pack (test packs `_…` excluded), sorted by reference: M2-07, M2-08, M2-09.
-    const bundled = [
-      "bnp-paribas@1.0.0",
-      "cbpr-plus-generic@1.0.0",
-      "danske@1.0.0",
-      "deutsche-bank@1.0.0",
-      "handelsbanken@1.0.0",
-      "ing@1.0.0",
-      "nordea@1.0.0",
-      "seb@1.0.0",
-      "zkb@1.0.0",
-    ];
+    // Every published pack version (test packs `_…` excluded), sorted by reference: M2-07, M2-08,
+    // M2-09, and the 1.1.0 bump (BL-01 7301083196) next to the 1.0.0 versions it supersedes.
+    const bundled = BANKS.flatMap((b) => [`${b}@1.0.0`, `${b}@1.1.0`]);
     expect(bundled).toContain(PACK_AT);
+    expect(bundled).toContain(PACK_OLD);
     expect(srv.stderr()).toContain(
       `4x35-mcp 0.1.0: ready on stdio, ${bundled.length} bundled pack(s): ${bundled.join(", ")}`,
     );
+  });
+
+  it("list_packs offers only the latest version of each pack id; an older one resolves by name", async () => {
+    const listed = (await srv.client.callTool({
+      name: "list_packs",
+      arguments: {},
+    })) as CallToolResult;
+    const packs = (listed.structuredContent as { packs: { id: string; version: string }[] }).packs;
+    expect(packs.map((p) => `${p.id}@${p.version}`)).toEqual(BANKS.map((b) => `${b}@1.1.0`));
+    const old = (await srv.client.callTool({
+      name: "explain_rule",
+      arguments: { packId: PACK_OLD, ruleId: "structured-town-country" },
+    })) as CallToolResult;
+    expect(old.isError).toBeFalsy();
+    expect((old.structuredContent as { pack: unknown }).pack).toEqual({
+      id: "cbpr-plus-generic",
+      version: "1.0.0",
+    });
   });
 
   it("--version prints the package version on stdout", () => {

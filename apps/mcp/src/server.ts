@@ -50,7 +50,7 @@ export function createServer(store: PackStore, version: string): McpServer {
     {
       title: "List rule packs",
       description:
-        "Every rule pack bundled with this server: id, version, sources (URL and retrieved date), effective_from and the pain.001 message versions and forms it allows.",
+        "The latest version of each rule pack bundled with this server: id, version, sources (URL and retrieved date), effective_from and the pain.001 message versions and forms it allows. An older bundled version is not listed but still resolves when a tool names it as <id>@<version>.",
       inputSchema: ListPacksInput,
       outputSchema: ListPacksOutput,
       annotations: READ_ONLY,

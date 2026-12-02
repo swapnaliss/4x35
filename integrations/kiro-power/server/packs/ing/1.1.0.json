@@ -1,0 +1,40 @@
+{
+  "id": "ing",
+  "version": "1.1.0",
+  "title": "ING: SEPA Instant pain.001.001.09 usage guideline address restrictions, on top of CBPR+ generic",
+  "extends": "cbpr-plus-generic@1.1.0",
+  "sources": [
+    {
+      "id": "ing-sct-inst-pain001-09",
+      "url": "https://assets.ing.com/m/6d1a90ac8a142d3d/original/ING-Format-Description_SEPA-Instant-Credit-Transfer_Pain-001-001-09-InsideBusiness-Connect-SWIFT-FileAct-EBICS_August-2025.pdf",
+      "title": "Format Description SEPA Instant Credit Transfer pain.001.001.09 (InsideBusiness Connect)",
+      "docVersion": "August 2025 format description; usage guideline generated 09 March 2026",
+      "retrieved": "2026-11-24",
+      "evidence": "docs/evidence/sources.json#ing-sct-inst-pain001-09"
+    }
+  ],
+  "effective_from": "not_set",
+  "stated_dates": [
+    {
+      "date": "2026-11",
+      "scope": "Initiating party postal address, if used, must be structured or hybrid (month only, no day stated)",
+      "sourceRef": "ing-sct-inst-pain001-09#5.51.2",
+      "status": "predates_deferral"
+    }
+  ],
+  "messageVersions": {
+    "pain.001.001.09": { "forms": ["structured", "hybrid"], "adrLineOverflow": true }
+  },
+  "charset": "cbpr-plus",
+  "rules": [
+    {
+      "id": "max-adrline",
+      "check": "max-adrline",
+      "params": { "max": 2 },
+      "parties": ["debtor", "creditor", "creditor_agent"],
+      "severity": "reject",
+      "sourceRef": "ing-sct-inst-pain001-09#5.58.16",
+      "note": "ING's guideline lowers AdrLine to two occurrences for the debtor, creditor and creditor agent. Reject: a guideline restriction."
+    }
+  ]
+}

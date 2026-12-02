@@ -3,6 +3,11 @@
 The `4x35` power (`integrations/kiro-power/`) was installed into Kiro and its `check-payment-file` skill was run
 once on a synthetic payment file. The date was 2026-12-01 and the Kiro version was kiro-cli 3.8.0.
 
+> **Stale since 2026-12-02.** This run used the 1.0.0 packs. BL-01 7301083196 bumped the CBPR+ family to 1.1.0,
+> which drops `unstructured-max-three-lines`, and `list_packs` now offers only the latest version of each pack.
+> A run today would answer "checked against cbpr-plus-generic@1.1.0" and would not find that rule. The transcript
+> below is a record of the 1.0.0 run until it is recorded again (logged on BL-01 for the M3 owner).
+
 | File | What it is |
 |---|---|
 | [`transcript.txt`](transcript.txt) | The install command, `installed.json`, the CLI output of the chat turn, and every tool call and result from Kiro's session log (results cut to 400 characters) |

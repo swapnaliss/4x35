@@ -1,11 +1,15 @@
-/** `list_packs`: every bundled pack with its sources, effective date and message versions. */
+/**
+ * `list_packs`: the latest bundled version of each pack id, with its sources, effective date and
+ * message versions. An older bundled version is not listed but still resolves when a tool names it as
+ * `<id>@<version>` (BL-01 7301083196).
+ */
 import { MESSAGE_VERSIONS } from "@4x35/core";
 import type { PackStore } from "../packs.js";
 import type { ListPacksOutput } from "./schemas.js";
 
 export function listPacksTool(store: PackStore): ListPacksOutput {
   return {
-    packs: store.refs().map((ref) => {
+    packs: store.latest().map((ref) => {
       const pack = store.resolve(`${ref.id}@${ref.version}`);
       return {
         id: pack.id,

@@ -1,0 +1,9 @@
+{
+ "isError": true,
+ "result": {
+  "error": {
+   "code": "rule.not_found",
+   "message": "cbpr-plus-generic@1.1.0 has no rule \"unstructured-max-three-lines\"."
+  }
+ }
+}
