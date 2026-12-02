@@ -10,6 +10,23 @@
  * - C3: an LLM-origin field is auto-approved only when the deterministic validators agree.
  * Confidence is the minimum field confidence over the pack's mandatory elements for the form, so
  * adding a finding or removing a field never raises it (C4).
+ *
+ * Owner decision 2026-12-02 (#37, #47): an incomplete record is never auto-approvable. C6: when
+ * the record input holds address text (a letter or digit) that no proposed field's span covers, or
+ * the input is not given so coverage cannot be shown, the record needs review
+ * (`classify.reason.unconsumed_input`). Coverage is read from the Proposal's own provenance, never
+ * from a reference.
+ *
+ * Owner decision 2026-12-02 (#37): a structured address needs more than a hybrid one, because its
+ * street, number, floor and room splits are the parser's own guesses. C7, structured form only: a
+ * field whose split shows one of three heuristic signals disagrees (`validators_disagree`):
+ * - `street.type_once`: StrtNm holds two street-type words (a street glued to a locality or a
+ *   second street; the words are the parsers' own `STREET_SUFFIX`);
+ * - `street.number_glued`: StrtNm holds a standalone number and the record has no BldgNb (the
+ *   building number may be glued to the street);
+ * - `split.one_token`: two fields with digits were cut out of one token with no space between
+ *   (`#15-169` as Flr `15` and Room `169`).
+ * The hybrid form never runs them, so its classification is unchanged.
  */
 import {
   ELEMENT_MAX_LENGTH,
@@ -19,12 +36,16 @@ import {
   valueLength,
 } from "../elements.js";
 import type { Finding, PackRef } from "../proposal.js";
-import type { ElementRef, Provenance } from "../provenance.js";
+import type { ElementRef, Provenance, Span } from "../provenance.js";
+import { nfc, recordInput } from "../provenance.js";
 import { CORE_MINIMAL, CORE_MINIMAL_CHECKS, type TargetForm } from "../rules/core-minimal.js";
 import { ISO_3166_ALPHA2 } from "../rules/country-codes.js";
 import { containsValue, isBlank } from "../rules/text.js";
 import { type CountryFormat, countryFormat } from "./chromium.js";
 import { CONFIDENCE_TABLE_VERSION, confidenceRow } from "./confidence-table.js";
+import type { CountryInput } from "./country.js";
+import { STREET_SUFFIX } from "./parsers/asia-mideast-brazil/common.js";
+import { llmInput, parserLines } from "./pipeline.js";
 
 /** The states `classify` can give a `proposed` Record. */
 export const CLASSIFIED_STATES = ["auto_approvable", "needs_review", "already_valid"] as const;
@@ -43,6 +64,7 @@ export const REASON_CODES = [
   "classify.reason.rejected_candidate",
   "classify.reason.review_finding",
   "classify.reason.source_finding",
+  "classify.reason.unconsumed_input",
   "classify.reason.validators_disagree",
 ] as const;
 export type ReasonCode = (typeof REASON_CODES)[number];
@@ -85,7 +107,15 @@ export interface ClassifyEvidence {
   readonly source?: readonly SourceElement[] | null;
   /** Reader findings on the record (e.g. `ingest.xlsx.leading_zero_lost`). */
   readonly sourceFindings?: readonly string[];
+  /**
+   * The record input the pipeline ran on (C6). Without it no record is auto-approvable: whether
+   * every piece of address text reached a field cannot be shown.
+   */
+  readonly input?: ClassifyInput;
 }
+
+/** The record as the pipeline saw it: its lines, and what `llmInput` keeps out of the address text. */
+export type ClassifyInput = Pick<CountryInput, "originalLines" | "mtOptionF" | "partyName">;
 
 /** The part of a Proposal (built or stored) that classification reads. */
 export interface ClassifiableProposal {
@@ -93,6 +123,7 @@ export interface ClassifiableProposal {
     readonly element: Element;
     readonly index: number;
     readonly value: string;
+    /** The kind always; the input span it cites (`span`, `source`, `from.span`) when it has one. */
     readonly provenance: Pick<Provenance, "kind">;
     readonly origin?: "llm";
   }[];
@@ -104,6 +135,9 @@ export const VALIDATOR_IDS = [
   "country.iso",
   "finding.target",
   "postcode.zip",
+  "split.one_token",
+  "street.number_glued",
+  "street.type_once",
   "subdivision.known",
   "town.known",
 ] as const;
@@ -156,6 +190,51 @@ export function mandatoryElements(pack: ClassifyPack, form: TargetForm): Element
 const refKey = (r: { element: string; index: number }) => `${r.element}#${r.index}`;
 const fold = (s: string) => s.normalize("NFC").trim().replace(/\s+/g, " ").toLocaleUpperCase("en");
 
+const STREET_TYPE = new RegExp(
+  `(?<![\\p{L}\\p{M}\\p{N}])(?:${STREET_SUFFIX})(?![\\p{L}\\p{M}\\p{N}])`,
+  "giu",
+);
+const NUMBER_TOKEN = /(?<![\p{L}\p{M}\p{N}])\d+\p{L}?(?![\p{L}\p{M}\p{N}])/u;
+const DIGIT = /\p{N}/u;
+const SPACE = /\s/u;
+
+/**
+ * C7 (structured form only): the split signals of one field. Each applies only where its signal
+ * can be read, and is then a failing validator: there is no "pass" for a guess.
+ */
+export function splitValidators(
+  field: ClassifiableProposal["fields"][number],
+  record: {
+    readonly fields: ClassifiableProposal["fields"];
+    /** The NFC record input, or null when not given (C6 then keeps the record in review). */
+    readonly text: string | null;
+  },
+): ValidatorResult[] {
+  const out: ValidatorResult[] = [];
+  if (field.element === "StrtNm") {
+    if ((field.value.match(STREET_TYPE) ?? []).length >= 2) {
+      out.push({ id: "street.type_once", pass: false });
+    }
+    if (NUMBER_TOKEN.test(field.value) && !record.fields.some((f) => f.element === "BldgNb")) {
+      out.push({ id: "street.number_glued", pass: false });
+    }
+  }
+  const own = citedSpan(field.provenance);
+  const text = record.text;
+  if (own && text !== null && DIGIT.test(field.value)) {
+    const glued = record.fields.some((g) => {
+      if (g === field || !DIGIT.test(g.value)) return false;
+      const other = citedSpan(g.provenance);
+      if (!other || other.end > text.length || own.end > text.length) return false;
+      const [a, b] = own.start <= other.start ? [own, other] : [other, own];
+      if (b.start < a.end) return false;
+      return ![...text.slice(a.end, b.start)].some((ch) => SPACE.test(ch));
+    });
+    if (glued) out.push({ id: "split.one_token", pass: false });
+  }
+  return out;
+}
+
 /** The deterministic validators of one field. Exported for tests and the record detail (M2-19). */
 export function fieldValidators(
   field: ClassifiableProposal["fields"][number],
@@ -163,10 +242,13 @@ export function fieldValidators(
     readonly format: CountryFormat | null;
     readonly knownTown: ReadonlySet<string>;
     readonly targeted: ReadonlyMap<string, readonly Pick<Finding, "ruleId" | "severity">[]>;
+    /** Structured form only (C7): the record the field belongs to. Absent for hybrid. */
+    readonly structured?: Parameters<typeof splitValidators>[1];
   },
 ): ValidatorResult[] {
   const out: ValidatorResult[] = [];
   const key = refKey(field);
+  if (ctx.structured) out.push(...splitValidators(field, ctx.structured));
   switch (field.element) {
     case "Ctry":
       out.push({
@@ -248,6 +330,77 @@ export function sourcePassesPack(
   return !lines.some((l) => repeated.some((v) => containsValue(l, v)));
 }
 
+/** The input span a field's provenance cites, or null (`human`, `external`, field-inferred). */
+function citedSpan(p: Pick<Provenance, "kind">): Span | null {
+  const q = p as Partial<{ span: Span; source: Span; from: { span?: Span } }>;
+  const s = p.kind === "span" ? q.span : p.kind === "inferred" ? q.from?.span : q.source;
+  return s && Number.isInteger(s.start) && Number.isInteger(s.end) && s.start <= s.end ? s : null;
+}
+
+const ADDRESS_CHAR = /[\p{L}\p{N}]/u;
+
+/**
+ * The label words an element's own tag replaces: `Postfach 4242` is PstBx `4242`, `CEP 30000-000`
+ * is PstCd `30000-000`. A word in this list directly before a PstBx or PstCd span on its line (only
+ * spaces or `.`, `:`, `#`, `-` between) counts as consumed by that field. Floor and room words are
+ * not listed: `2F`, `Room 11C`, `sala 9B` keep their word in review, since the word can carry
+ * meaning the bare value loses.
+ */
+const ELEMENT_LABELS: Partial<Record<Element, RegExp>> = {
+  PstBx:
+    /(?:^|[^\p{L}\p{N}])(postfach|postbus|p\.?\s?o\.?\s?box|box|bp|bo[iî]te\s+postale|apartado(?:\s+de\s+correos)?|apdo|casella\s+postale|c\.\s?p|cp|caixa\s+postal)[\s.:#-]*$/iu,
+  PstCd: /(?:^|[^\p{L}\p{N}])(cep|pin)[\s.:#-]*$/iu,
+};
+
+/**
+ * C6: the ranges of address text in the NFC record input that no field's cited span covers. Address
+ * text is any letter or digit; punctuation, spaces and symbols (`,`, `#`, `〒`) are not. The ranges
+ * the LLM guardrail never treats as address text (a line repeating the party name, MT101 option F
+ * name lines and line codes, `llmInput`) are skipped. Exported for tests and the record detail.
+ */
+export function unconsumedInput(
+  proposal: Pick<ClassifiableProposal, "fields">,
+  input: ClassifyInput,
+): Span[] {
+  const text = nfc(recordInput(input.originalLines));
+  const covered = new Uint8Array(text.length);
+  const mark = (s: { start: number; end: number }) => {
+    for (let i = Math.max(0, s.start); i < Math.min(text.length, s.end); i += 1) covered[i] = 1;
+  };
+  const lineStart = (at: number) => text.lastIndexOf("\n", at - 1) + 1;
+  for (const f of proposal.fields) {
+    const s = citedSpan(f.provenance);
+    if (!s) continue;
+    mark(s);
+    const label = ELEMENT_LABELS[f.element];
+    const from = lineStart(s.start);
+    const m = label?.exec(text.slice(from, s.start));
+    if (m?.[1] !== undefined) {
+      const at = from + (m.index ?? 0) + m[0].indexOf(m[1]);
+      mark({ start: at, end: s.start });
+    }
+  }
+  for (const m of llmInput(input, parserLines(input.originalLines)).masked) mark(m);
+  const out: Span[] = [];
+  let open: number | null = null;
+  let last = -1;
+  // Iterate by code point so a surrogate pair is one character.
+  for (let i = 0; i < text.length; ) {
+    const ch = String.fromCodePoint(text.codePointAt(i) as number);
+    const loose = covered[i] === 0 && ADDRESS_CHAR.test(ch);
+    if (loose) {
+      if (open === null) open = i;
+      last = i + ch.length;
+    } else if (open !== null && (ch === "\n" || covered[i] === 1)) {
+      out.push({ start: open, end: last });
+      open = null;
+    }
+    i += ch.length;
+  }
+  if (open !== null) out.push({ start: open, end: last });
+  return out;
+}
+
 export function classify(
   proposal: ClassifiableProposal,
   pack: ClassifyPack,
@@ -275,9 +428,22 @@ export function classify(
     targeted.set(k, [...(targeted.get(k) ?? []), f]);
   }
 
+  // C7: the structured form reads the split signals; the hybrid form never does.
+  const structured =
+    form === "structured"
+      ? {
+          fields: proposal.fields,
+          text: evidence.input ? nfc(recordInput(evidence.input.originalLines)) : null,
+        }
+      : null;
   const reasons = new Set<ReasonCode>();
   const fields: FieldAssessment[] = proposal.fields.map((field) => {
-    const validators = fieldValidators(field, { format, knownTown, targeted });
+    const validators = fieldValidators(field, {
+      format,
+      knownTown,
+      targeted,
+      ...(structured ? { structured } : {}),
+    });
     const agree = validatorsAgree(field.origin, validators);
     const row = confidenceRow(
       field.provenance.kind,
@@ -330,6 +496,10 @@ export function classify(
   if (sourceFindings.length > 0) reasons.add("classify.reason.source_finding");
   if (proposal.rejected.length > 0) reasons.add("classify.reason.rejected_candidate");
   if (!missing && confidence < t) reasons.add("classify.reason.below_threshold");
+  // C6: an incomplete record (or one whose input is not given) is never auto-approved.
+  if (evidence.input === undefined || unconsumedInput(proposal, evidence.input).length > 0) {
+    reasons.add("classify.reason.unconsumed_input");
+  }
 
   const risk = riskOf(hasReject ? 2 : missing ? 1 : 0, confidence);
   const source = evidence.source ?? null;

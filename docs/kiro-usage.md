@@ -575,3 +575,18 @@ Claude Code implemented the code and tests from the spec's tasks while Kiro wrot
 
 Tasks were marked `[x]` after the gate passed.
 **M2-20 total: 17.14 credits** (441.57 → 458.71). This is a pool delta and may include a concurrent worker (BL-01 7183592046).
+
+### Classify tightening (owner decisions 2026-12-02, #37 and #47)
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-02 | fix worker (#37, #47) | Spec | None. The headless `kiro-cli` call (credit read and spec turn) was refused by this session's permission check, so Claude Code wrote the "Table v2" sections of `.kiro/specs/confidence/design.md` and `tasks.md` and the accuracy-eval rule lines by hand, marked as not Kiro output. | not run | 0 | not read |
+
+### M2-25 · evals spec
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-02 | M2-25 | Spec | One headless `--mode spec` turn (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`) created `.kiro/specs/evals/` from the ticket (scope and AC verbatim), engineering standards §5, ADRs 0008/0014/0020, the `llm-labeller`, `synthetic-data` and `accuracy-eval` specs, `pipeline.ts`, `locate.ts`, the M2-14 replay helpers, the M3-07 scorer and the structuring job. The prompt supplied the decisions: two never-blended runs (deterministic headline, LLM-assisted replay), the replay client keyed on the rebuilt request, "no recording" as a provider error, the network guard, the metrics (wrong versus incomplete but auto-approvable), `recordStatus` as the one auto-approval function, the adversarial file shape, the gates, the module-hook fault injection and the CI job. Output: EARS `requirements.md` (R1–R15, AC verbatim), `design.md` with E1–E3 each with a planted bug, `tasks.md` (7 waves), `.config.kiro`. Kiro flagged the run count (500, as llm-labeller), the `recordStatus` switch to M2-15's `classify`, and the reference wording for the synthetic set | CLI 3.8.0 | 4.82 (pool delta, may include a concurrent worker) | 414.59 |
+
+Claude Code implements the code and tests from the spec's tasks; Kiro wrote the spec (it touched no other file).
+**M2-25 total so far: 4.82 credits** (409.77 → 414.59; a pool delta that may include a concurrent worker, BL-01 7183592046).

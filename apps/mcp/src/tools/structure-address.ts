@@ -150,7 +150,8 @@ export async function structureAddressTool(
     CORE_MINIMAL_CLASSIFY_PACK,
     input.form,
     DEFAULT_AUTO_APPROVE_THRESHOLD,
-    { knownTown: validators.knownTown },
+    // The record input too, so the structured split signals (table v2, C7) score as in the job.
+    { knownTown: validators.knownTown, input: { originalLines: input.lines } },
   );
   const scoreOf = (f: ProposalField): number | null =>
     scored.fields.find((s) => s.element === f.element && s.index === f.index)?.confidence ?? null;

@@ -258,15 +258,25 @@ describe("/accuracy success (the committed report)", () => {
     expect(facts?.textContent).toContain("42 s, measured by the load test in the repository");
   });
 
-  it("about this report: full SHA, transform table, rule, no threshold, format 1", async () => {
+  it("about this report: full SHA, transform table, rule, threshold, format 1", async () => {
     const report = committedReport();
     await showReport();
     const about = section("report");
     expect(about.textContent).toContain(report.commit);
     expect(about.textContent).toContain(report.transformTable);
     expect(about.textContent).toContain(report.autoApprovableRule);
-    expect(about.textContent).toContain(A.report.thresholdNone);
+    expect(report.threshold).toBe(0.8);
+    expect(about.textContent).toContain("0.8");
+    expect(about.textContent).not.toContain(A.report.thresholdNone);
     expect(about.textContent).toContain("Version 1");
+  });
+
+  it("about this report: a report with no threshold says so", async () => {
+    await showReport({
+      ...accuracyResponse(),
+      report: { ...committedReport(), threshold: null },
+    });
+    expect(section("report").textContent).toContain(A.report.thresholdNone);
   });
 
   it("never claims what a bank will do", async () => {

@@ -64,6 +64,33 @@ jobs:
           git diff --exit-code -- evals/reports/accuracy.md
           npx tsx evals/accuracy/readme-snippet.ts --check README.md
 
+  eval:
+    # M2-25: the agent eval on recorded LLM responses (packages/llm/fixtures/v1), no secrets, network
+    # blocked inside the eval process. Fails on invented > 0, wrong-but-auto-approvable > 0, an
+    # adversarial pass-through or a field-exact drop of more than 2 pp below evals/baseline.json.
+    name: Agent eval (recorded responses, no network)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm run eval
+      - name: Job summary
+        if: always()
+        run: |
+          if [ -f evals/out/report.md ]; then cat evals/out/report.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: eval-report
+          path: evals/out/
+          if-no-files-found: warn
+
   integration:
     name: Integration (Postgres 17, migrations)
     runs-on: ubuntu-latest

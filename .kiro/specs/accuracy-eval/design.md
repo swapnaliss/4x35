@@ -597,7 +597,7 @@ The shape is exactly the `AccuracyReport` type in `evals/accuracy/report.ts`. Ke
   "checkedAgainst": ["core-minimal@0.1.0"],
   "transformTable": "<TRANSFORM_TABLE_VERSION>",
   "pipeline": { "dataset": "off", "llm": "off" },
-  "autoApprovableRule": "core-minimal-clean",
+  "autoApprovableRule": "classify, confidence table v2",
   "threshold": null,
   "smallSampleBelow": 10,
   "handLabelled": Set,
@@ -659,11 +659,11 @@ For one form of one set, and a group of records (all, or one country):
 | Scored element | an element of the form's list where the reference or the proposal is non-empty |
 | `fieldExact` | scored elements whose proposed value equals the reference value after NFC, over all scored elements of the group. An empty proposal is correct only when the reference is empty. |
 | `allMandatoryCorrect` | records where `TwnNm` and `Ctry` both match the reference, over n. An element that is empty on both sides matches. |
-| `autoApprovable` | records that pass `core-minimal-clean`, over n |
+| `autoApprovable` | records core `classify` marks auto-approvable for the form, over n |
 | `autoApprovablePrecision` | auto-approvable records where every scored element matches, over auto-approvable records. `of: 0` and `pct: null` when there are none. |
 | `smallSample` | n of the group is below 10 (set on every row, including the total) |
 
-- `core-minimal-clean` means: `checkCoreMinimal` on the proposed fields and the form returns no finding, the proposal has no finding, no rejected candidate, and no field has `origin: "llm"`.
+- Since table v2 (2026-12-02) the rule is core `classify` against `CORE_MINIMAL_CLASSIFY_PACK` at `DEFAULT_AUTO_APPROVE_THRESHOLD`, with `{ input: { originalLines, partyName } }` as evidence; a field with no provenance is never auto-approvable. Before that, `core-minimal-clean` meant: `checkCoreMinimal` on the proposed fields and the form returns no finding, the proposal has no finding, no rejected candidate, and no field has `origin: "llm"`.
 - Structured scores the 12 `STRUCTURED_ELEMENTS` (`StrtNm`, `BldgNb`, `BldgNm`, `Flr`, `PstBx`, `Room`, `PstCd`, `TwnNm`, `TwnLctnNm`, `DstrctNm`, `CtrySubDvsn`, `Ctry`).
 - Hybrid scores `HYBRID_ELEMENTS`: `PstCd`, `TwnNm`, `CtrySubDvsn`, `Ctry`. `AdrLine` is listed under `notScored` because the pipeline has no AdrLine assembler yet.
 - Hand-labelled references come from the gold record's `structured` and `hybrid.fields`. Synthetic references are `surfaceForm(element, value, renderOps)` of M2-24 for every element, and the ISO code for `Ctry`.

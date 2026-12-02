@@ -16,7 +16,7 @@ export const ELEMENTS = [
   "PstBx",
   "PstCd",
   "TwnNm",
-  "DstrctNm",
+  "TwnLctnNm",
   "CtrySubDvsn",
   "Ctry",
 ] as const;

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "note": "Green run of npm run eval (M2-25) on classify table v2 with the strict AC 2 (owner decision #47 c7336162880). Update only in the PR that moves it.",
+  "deterministic": {
+    "fieldExactPct": 42.4,
+    "overall": {
+      "n": 500,
+      "fieldExact": {
+        "count": 1093,
+        "of": 2580,
+        "pct": 42.4
+      },
+      "allMandatoryCorrect": {
+        "count": 127,
+        "of": 500,
+        "pct": 25.4
+      },
+      "autoApprovable": {
+        "count": 81,
+        "of": 500,
+        "pct": 16.2
+      },
+      "wrongAutoApprovable": 0,
+      "incompleteAutoApprovable": 0,
+      "invented": 0
+    }
+  },
+  "llmAssisted": {
+    "fieldExactPct": 48,
+    "overall": {
+      "n": 500,
+      "fieldExact": {
+        "count": 1243,
+        "of": 2588,
+        "pct": 48
+      },
+      "allMandatoryCorrect": {
+        "count": 154,
+        "of": 500,
+        "pct": 30.8
+      },
+      "autoApprovable": {
+        "count": 62,
+        "of": 500,
+        "pct": 12.4
+      },
+      "wrongAutoApprovable": 0,
+      "incompleteAutoApprovable": 0,
+      "invented": 0
+    }
+  }
+}

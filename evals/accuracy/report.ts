@@ -104,9 +104,10 @@ export interface AccuracyReport {
   readonly checkedAgainst: readonly string[];
   readonly transformTable: string;
   readonly pipeline: { readonly dataset: "off"; readonly llm: "off" };
-  /** The rule the structuring job applies today; a confidence threshold arrives with M2-15. */
-  readonly autoApprovableRule: "core-minimal-clean";
-  readonly threshold: null;
+  /** The rule the structuring job applies: core's `classify` and its confidence table version. */
+  readonly autoApprovableRule: string;
+  /** The auto-approve threshold the rule ran at (the confidence table default). */
+  readonly threshold: number;
   readonly smallSampleBelow: number;
   /** Listed first: the headline set. */
   readonly handLabelled: SetReport;
