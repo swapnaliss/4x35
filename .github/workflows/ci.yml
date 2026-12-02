@@ -92,9 +92,16 @@ jobs:
           if-no-files-found: warn
 
   integration:
-    name: Integration (Postgres 17, migrations)
+    # BL-01 7341688406: the Postgres integration files run as parallel shards, each with its own
+    # Postgres 17 container and migrations, split by measured per-file time
+    # (vitest.integration-sequencer.ts). More shards: add an index; the total follows.
+    name: Integration (Postgres 17, migrations) [${{ matrix.shard }}/${{ strategy.job-total }}]
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     services:
       postgres:
         image: postgres:17
@@ -121,7 +128,7 @@ jobs:
         run: |
           npm run db:migrate | tee "$RUNNER_TEMP/migrate2.log"
           grep -q 'migrate: nothing to apply' "$RUNNER_TEMP/migrate2.log"
-      - run: npm run test:integration
+      - run: npm run test:integration -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
   gitleaks:
     name: gitleaks

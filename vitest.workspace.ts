@@ -1,4 +1,5 @@
 import { defineConfig } from "vitest/config";
+import IntegrationSequencer from "./vitest.integration-sequencer.ts";
 
 // One vitest run over every workspace (root `npm test`). Each workspace is a project, so it can
 // still run alone with `npm run test -w <path>`. vitest 5 has no `workspace` file: the name is
@@ -9,6 +10,8 @@ import { defineConfig } from "vitest/config";
 // they fail instead.
 export default defineConfig({
   test: {
+    // Only `--shard` uses it (CI's integration shards, BL-01 7341688406); ordering is vitest's own.
+    sequence: { sequencer: IntegrationSequencer },
     projects: [
       "packages/*",
       "apps/*",
