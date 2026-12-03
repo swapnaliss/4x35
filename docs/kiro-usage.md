@@ -382,6 +382,11 @@ promising a rejection, the budget checked after the sleep, and no Idempotency-Ke
 property test, and all 67 tests passed after the revert. Tasks were ticked after the local gate passed.
 
 **M3-04 total: 16.31 credits** (272.56 → 288.87). This is a pool delta and may include a concurrent
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-03 | M3-04 AC 5 | Crew | Live run on production: Kiro Crew 0.14.1 (official installer, service) web dashboard chat, agent `fourx35` from swapnaliss/4x35-crew @ 2e1dc8f, one synthetic CSV upload (`docs/evidence/crew/notes.md`). One agent turn | Crew 0.14.1, CLI 3.8.1 | 0.17 (Crew's per-turn meter; the dashboard's pool badge read 574.8 before and after, it can lag by one session) | 574.8 |
+
 worker (BL-01 7183592046).
 
 ### M3-06 · accuracy-eval spec (dataset part)
