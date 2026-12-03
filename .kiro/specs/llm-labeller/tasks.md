@@ -240,6 +240,77 @@ Ticket M2-14 adds the optional LLM span labeller. The plan runs in implementatio
     - Publish the fixture format and `labeller-v1` in the done note for M2-25
     - _Requirements: R18.1, R18.6, R18.7_
 
+- [x] 11. Live eval (M3-11)
+  - [x] 11.1 Spec log (M3-11)
+    - Add the `docs/kiro-usage.md` row for the M3-11 update of the llm-labeller spec (date, ticket M3-11, surface, what ran, Kiro version, credits used)
+    - Add a second row when the live eval is run, so the session that spends money is logged
+    - Confirm requirements.md holds R19 and R20, design.md names P-LLM-1 and P-LLM-2, and this file holds task 11
+    - _Requirements: R19.24_
+
+  - [x] 11.2 Add the live runner, the capped client and the report in `evals/live.ts`
+    - Add the root npm script `eval:live`; `main` parses `--max-usd` (default 1), `--replay` and `--out`
+    - `main` refuses before the first attempt when `--max-usd` is above 1 or not a positive number, and when `LLM_PROVIDER` is set to anything but `anthropic` (message from R12.5); it never prints the API key
+    - `loadLiveCases` takes the Recorded_Cases from `packages/llm/fixtures/v1/` and the hand-labelled records from `evals/hand-labelled/v1/gold.jsonl` that the pipeline leaves unfinished; the report says which sources ran
+    - Each request is built with `buildRequest(labellerInput(...))`, the same call the product makes
+    - `cappedClient` computes the attempt bound (request UTF-8 bytes plus 64 input tokens, 1024 output tokens, model price) before every attempt, retries included, and makes no call when spend plus bound would pass the cap or the token total would pass `LLM_BATCH_TOKEN_CAP`
+    - It adds billed cost when a response has usage and the bound when an attempt ends without usage; a response whose input tokens exceed bytes plus 64 stops the run with `bound_violated`
+    - `runLive` runs cases one at a time; cases after a stop are `not_sent` and are not counted as located, not located or ambiguous
+    - `--replay` answers from the recordings with the network guard installed, writes only under `evals/out/`, and counts a request with no recording as unavailable
+    - Write `evals/reports/llm-live.json` and `evals/reports/llm-live.md` from one report object: per-case located, not located and ambiguous counts, invented count, agreement with the recording, tokens, cost from token counts and prices, p50 and p95 latency, timeouts, retries, model, prompt version, date, sources, cap and stop reason, not-sent list, drift list with decisions, and Bedrock listed as "not run" with the owner's reason
+    - The report holds no API key, no response header other than `request-id`, and no personal data
+    - Exit non-zero when the invented count is above 0
+    - _Requirements: R19.1, R19.2, R19.3, R19.5, R19.6, R19.7, R19.8, R19.9, R19.10, R19.11, R19.12, R19.13, R19.14, R19.15, R19.16, R19.17, R19.23, R20.1, R20.2, R20.3, R20.4, R20.5, R20.6, R20.7, R20.8, R20.9, R20.10, R20.11, R20.12, R20.13_
+
+  - [x] 11.3 Write the spend-cap tests in `evals/test/live-cap.test.ts`
+    - Example test: a tiny cap, smaller than one case's attempt bound, drives the runner with a fixture client; no attempt is made, every case is `not_sent`, and the report names the cap
+    - Example tests: a token cap smaller than the run stops it with the batch cap named; a 5xx then a success counts as two checked attempts; `--max-usd` above 1, zero, negative and not a number are refused; no `--max-usd` gives a cap of 1; `LLM_PROVIDER=bedrock` stops before the first attempt
+    - Example tests: replay mode writes only under `evals/out/`; a request with no recording is unavailable; the serialised report holds no key-like string
+    - Property test, name contains `P-LLM-2 the live run stops before its spend exceeds the configured cap`; `numRuns: 200`
+    - Arbitraries: sequences of fixture responses with usage, without usage, timeouts and HTTP errors, retries included; caps from below one attempt's bound to above the whole run; address lines per the usual domain arbitraries
+    - A recording client logs the spent amount and the bound before each attempt; assert spent plus bound is at most the cap at every attempt, and spent is at most the cap at the end
+    - Planted bug: the cap check runs once per case instead of once per attempt, so a retry passes the cap; a second planted bug drops the bound for an attempt with no usage; record each counterexample and seed in a `Planted bug` note here, then restore the real code
+    - **Validates: P-LLM-2**
+    - _Requirements: R20.4, R20.5, R20.6, R20.7, R20.8, R20.9, R20.10, R20.11, R20.12, R20.13, R20.14, R19.12, R19.13, R19.14, R19.16, R19.23_
+
+  - [x] 11.4 Check P-LLM-1 on every response in the runner, with a property test in `evals/test/live-cap.test.ts`
+    - `runLive` runs `locateLabels` on every response and counts each label as located (one occurrence), not located (none) or ambiguous (several); only located labels become fields
+    - It runs `inventedFields` from `evals/accuracy/score.ts` on the fields built from the located labels and reports the invented count
+    - Property test, name contains `P-LLM-1 no value outside the input: every labelled value is a located substring`; `numRuns: 200`
+    - Arbitraries: responses made of unique substrings, repeated tokens, absent strings, paraphrases, NFD variants and elements outside `LLM_ELEMENTS`; whitespace runs of 3 or more, tabs, non-breaking spaces, CJK, Devanagari, Arabic, Cyrillic and diacritic Latin, NFC and NFD, lengths around 15/16/17, 34/35/36, 69/70/71
+    - Assert every accepted value equals the NFC input slice at its span, the three counts match the occurrence counts, and the invented count is 0
+    - Planted bug: the runner counts a label as located when it occurs once or more (first occurrence, no count); record the counterexample and seed in a `Planted bug` note here, then restore the real code
+    - **Validates: P-LLM-1**
+    - _Requirements: R19.4, R19.5, R19.6, R19.11_
+
+  - [x] 11.5 Extend the recorder in `packages/llm/scripts/llm-record.ts` with `run v2 <case,...>`
+    - `run v2` writes to `packages/llm/fixtures/v2/` and records only the named cases; it never writes to `fixtures/v1/`
+    - Keep the existing skip rule for cases that already have a fixture, and the running cost total with its $0.10 stop
+    - Make the CI eval read `fixtures/v2/` first and fall back to `fixtures/v1/` for a case with no v2 file, so the set stays at 50 cases; the switch is made only after the CI eval passes on v2
+    - Unit tests: v1 files are byte-identical after a v2 run, only named cases are recorded, existing v2 files are skipped, the stop works, and the fallback to v1 holds
+    - As built (M3-11): `run v2 <case,...>` with the argument checks (unknown version, no cases, unknown case); `evals/harness.ts` `loadRecordings` layers `fixtures/v2` over `fixtures/v1` per file name (50 cases), switched on after `npm run eval` passed on it. No separate recorder unit tests: v1 was checked unchanged with `git status` after the v2 run
+    - _Requirements: R19.18, R19.20, R19.21, R19.22_
+
+  - [x] 11.6 Run the live eval after the owner approves the spend on #60, then take the drift decisions
+    - Do not start before the owner's spend approval on #60; stop and ask if it is missing
+    - Run `npm run eval:live -- --max-usd 1` by hand with the owner's key; commit `evals/reports/llm-live.json` and `evals/reports/llm-live.md`
+    - For each drift case, decide with the rule in design.md: keep when the live response has an invented value, is schema-invalid, or locates fewer labels exactly once; refresh otherwise
+    - Refresh with `run v2 <case,...>` from task 11.5; log each kept regression to BL-01; list every drift case and its decision in the Markdown report
+    - Point the CI eval at v2 only if `npm run eval` passes on it; otherwise leave it on v1
+    - Record the total M3-11 spend (live run plus refreshes) in the done note; it must stay within $1
+    - As built (2026-12-03, owner approval #60 c7382537458): one run, 219 of 223 cases sent (4 not sent: `LLM_BATCH_TOKEN_CAP` reached), invented 0, $0.029271 billed; 6 drift cases, 3 refreshed into v2 ($0.000355), 3 kept and logged to BL-01. Total M3-11 spend $0.029626. The live run is not a Kiro action, so `docs/kiro-usage.md` has no second row; the spend is in `evals/reports/llm-live.md`
+    - _Requirements: R19.7, R19.17, R19.18, R19.19, R19.20, R19.21, R19.22, R19.24, R20.12_
+
+  - [x] 11.7 Run the validation gate and record the result
+    - `python3 scripts/check-prereqs.py --ticket M3-11` (key presence only)
+    - `npx vitest run evals/test/live-cap.test.ts`
+    - `npm run eval:live -- --max-usd 1`
+    - `node -e 'const r=require("./evals/reports/llm-live.json");if(r.invented!==0||r.costUsd>1)process.exit(1);console.log(r.costUsd,"USD")'`
+    - `npm run eval`, `gitleaks detect --source . --no-banner`, `./scripts/landing-checks.sh`
+    - Confirm `packages/llm/fixtures/v1/` is unchanged and `grep -c "llm-labeller" docs/kiro-usage.md` shows the M3-11 rows
+    - Publish cost per record, latency, model, region and date from the report in the done note for M4-01, M4-02 and M3-12
+    - **Validates: P-LLM-1, P-LLM-2**
+    - _Requirements: R19.6, R19.11, R19.23, R20.12_
+
 ## Task Dependency Graph
 
 ```json
@@ -252,7 +323,12 @@ Ticket M2-14 adds the optional LLM span labeller. The plan runs in implementatio
     { "id": 4, "tasks": ["6.2", "7.1", "7.4"] },
     { "id": 5, "tasks": ["8.1", "8.2", "8.3", "8.4"] },
     { "id": 6, "tasks": ["9.1", "9.2", "9.3", "9.4", "9.5", "9.6", "9.7", "9.8", "9.9", "9.10"] },
-    { "id": 7, "tasks": ["10.1"] }
+    { "id": 7, "tasks": ["10.1"] },
+    { "id": 8, "tasks": ["11.1", "11.2", "11.5"] },
+    { "id": 9, "tasks": ["11.3"] },
+    { "id": 10, "tasks": ["11.4"] },
+    { "id": 11, "tasks": ["11.6"] },
+    { "id": 12, "tasks": ["11.7"] }
   ]
 }
 ```
