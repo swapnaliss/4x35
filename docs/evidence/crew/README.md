@@ -18,15 +18,16 @@ holds a token with exactly `batches:upload` and `batches:read_summary`.
 The recorder is `scripts/recon/m3-04-record-crew-api.mjs`. It writes only to a local database and
 refuses any other `DATABASE_URL`.
 
-## Live run on production (AC 5): blocked on the owner
+## Live run on production (AC 5): done, except the audit row read
 
-This part was not run. It needs a real token on production, a Crew gateway and a chat channel, which
-this ticket's worker does not hold (DEPLOY is not held, and there is no token). It also needs an owner
-decision on which channel to use. The steps are in the blocked note on issue #53. When the run is done,
-put these files here:
+Run on 2026-12-03 under the owner's authorisation (issue #53, comment 7383341145). Crew 0.14.1 web
+dashboard chat, agent `fourx35`, one upload of `data/demo/contractors.csv` to production.
 
-- `reply.png`: the reply in the channel. The batch id must be visible in the review link
-- `notes.md`: the channel, the synthetic file used (from the M2-24 set once it is on main), the batch id,
-  and the audit event for that batch's upload, with `actor_kind = token`, read from production
+- `reply.png`: the reply in the channel. The review link shows batch `76ab955b-0174-4078-b5ea-d40e93f8b6c4`
+- `notes.md`: the channel, the file, the batch id, the token id and prefix, and the Crew version
+
+The token's `lastUsedAt` matches the upload. The `audit_events` row with `actor_kind = token` is not yet
+read: the API has no audit route, and this session could not query the database. `notes.md` gives the
+read-only query for the owner.
 
 The demo video (M4-03) re-records this scene from the same channel and file.
