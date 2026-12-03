@@ -475,6 +475,13 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
   step("review");
 
   // ── Scene 4: the payment file, linked and pre-flighted ─────────────────────────────────────
+  // The clear spends the e2e user's per-minute API budget (M1-08). When it was hit (429s seen),
+  // start Scene 4 in a fresh minute, so the link decisions are not refused (BL-01 7381102973); the
+  // pause is outside every step timing.
+  if (limited429 > 0) {
+    await page.waitForTimeout(61_000);
+    mark = Date.now();
+  }
   const payName = `payroll-${RUN}.pain.001.001.09.xml`;
   await page.goto(withLng(`/w/${ws}`));
   const chooser2 = page.waitForEvent("filechooser");
@@ -520,15 +527,14 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
   if (await waiting.isVisible()) {
     await tabTo(page, page.getByRole("grid"));
     const focused = page.locator("[role='gridcell']:focus");
+    // The count's text without auto-waiting: the line can stop matching (count 0) between a
+    // visibility check and a read, and a waiting read would then hang until the poll times out.
+    const waitingText = async () => (await waiting.allTextContents())[0] ?? "done";
     for (let guard = 0; guard < 200 && (await waiting.isVisible()); guard++) {
-      const before = (await waiting.textContent()) ?? "";
+      const before = await waitingText();
       const label = (await focused.getAttribute("aria-label")) ?? (await focused.innerText());
       await page.keyboard.press(ui(/No match/).test(label) ? "n" : "1");
-      await expect
-        .poll(async () => ((await waiting.isVisible()) ? await waiting.textContent() : "done"), {
-          timeout: 60_000,
-        })
-        .not.toBe(before);
+      await expect.poll(waitingText, { timeout: 60_000 }).not.toBe(before);
     }
   }
   await expect(page.getByRole("heading", { name: ui("No parties need a decision") })).toBeVisible({
