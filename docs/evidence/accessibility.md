@@ -46,7 +46,9 @@ focus cycles, at 1440 and 375.
 - Fix: `scroll-padding-bottom: 6rem` on the document and `padding-bottom: 6rem` on the body while
   that fixed bar is present (`styles/app.css`, `data-fixed-actions` on the bar), so a focused element
   scrolls clear of it and the page ends below it.
-- After the fix: **461 focus stops, 0 without a visible indicator, 0 obscured**.
+- After the fix: 461 focus stops, 0 without a visible indicator, 0 obscured. Final run (after the
+  ui-review fixes, with an API token listed): **473 focus stops, 0 without a visible indicator, 0
+  obscured**.
 
 ### Screen reader transcript (Orca 50.3)
 
@@ -94,6 +96,10 @@ them through the X server (xdotool).
 | `components/review/model.ts` `langOf` | `lang` follows the script actually present (Arabic → `ar`, Devanagari → `hi`, Cyrillic → `ru` / `uk` / `bg`, CJK → `ja` / `ko` / `zh`); a romanised Japanese or Indian address is no longer marked `ja` / `hi` |
 | `src/i18n/index.ts`, `main.tsx` | `?lng=en-XA` loads the pseudo-locale (lazy chunk) before the first render and sets `<html lang>` |
 | record detail at 375 (2.4.11) | focus scrolled under the fixed action bar: scroll padding and a bottom pad while the bar is shown (see "Keyboard walk") |
+| record detail below 1440 (ui-review) | the stacked Findings list dropped the mandatory-empty Fail that the 1440 layout shows, and read "No findings … meets every rule" next to a Fail: both layouts now list it |
+| review grid (ui-review) | a mandatory element left empty with no stored finding (the Fail record detail shows) is now the row's top finding and counted, instead of "None"; the expanded proposal lists it as left empty |
+| pre-flight loading (ui-review) | every skeleton carries a visible caption ("Loading pre-flight runs" while the screen loads, "Checking transactions" during a run) |
+| batches home (ui-review) | the scope line and empty state said only the country is proposed; they now say each address field is proposed from the file's own text, with its source (`appShell.home.scope`, `appShell.empty.bodyCsv`; app-shell.md copy table updated) |
 | review grid (BL-01 7345195808) | the confirm line shows the key as `<kbd>a</kbd>` and the kind in lower case; the "nothing to review" state uses the pass icon; the bulk-approve progress bar is styled like the other progress bars |
 
 The axe sweep found no violation to fix: the per-screen reviews of M1 and M2 had already brought each
