@@ -4,6 +4,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { AppToasts } from "./app/ui";
 import { TooltipProvider } from "./components/ui/Tooltip";
+import { startLocale } from "./i18n";
 import { router } from "./router";
 import "./styles/app.css";
 
@@ -13,7 +14,9 @@ const queryClient = new QueryClient({
 });
 
 const root = document.getElementById("root");
-if (root) {
+// `?lng=en-XA` (M3-10) loads the pseudo-locale before the first render; `en` resolves at once.
+void startLocale(window.location.search).finally(() => {
+  if (!root) return;
   createRoot(root).render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>
@@ -25,4 +28,4 @@ if (root) {
       </QueryClientProvider>
     </StrictMode>,
   );
-}
+});

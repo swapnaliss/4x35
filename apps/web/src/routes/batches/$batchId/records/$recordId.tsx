@@ -180,7 +180,10 @@ export function RecordDetailBody({
 
   const d = detail.data;
   const status = d?.record.status;
-  const lang = langOf(d?.record.countryHint ?? null);
+  const lang = langOf(
+    d?.record.countryHint ?? null,
+    d ? [d.record.name ?? "", ...d.record.originalLines].join("\n") : undefined,
+  );
   const pack = d?.proposal?.pack ?? (d ? `${d.context.pack.id}@${d.context.pack.version}` : "");
   const rows = useMemo(() => (d ? fieldRows(d.context, d.proposal?.fields ?? []) : []), [d]);
   const nothing = (d?.proposal?.fields.length ?? 0) === 0;
@@ -777,6 +780,7 @@ export function RecordDetailBody({
               "max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:border-t max-md:border-line max-md:bg-panel max-md:p-3 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))]",
             )}
             data-testid="record-actions"
+            data-fixed-actions=""
           >
             {editing ? (
               <>
@@ -846,7 +850,12 @@ export function RecordDetailBody({
       </div>
       {/* Below 1440 findings and history follow the fields (reading order in the spec). */}
       <div className="flex flex-col gap-6 lg:hidden">
-        <FindingsList findings={d.proposal?.findings ?? []} pack={pack} />
+        <FindingsList
+          findings={d.proposal?.findings ?? []}
+          pack={pack}
+          gaps={mandatoryGaps(d.context, d.proposal?.fields ?? [], d.proposal?.findings ?? [])}
+          form={formWord}
+        />
         <HistoryList
           decisions={d.decisions}
           meId={me.user.id}

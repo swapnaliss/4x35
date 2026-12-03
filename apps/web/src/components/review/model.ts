@@ -235,19 +235,32 @@ export function emptyMandatory(findings: readonly ProposalFinding[]): string[] {
   return isoSorted([...out].map((element) => ({ element, index: 0 }))).map((x) => x.element);
 }
 
-/** `lang` for name, original-line and value text when the country implies a script. */
-export function langOf(country: string | null): string | undefined {
-  switch (country) {
-    case "JP":
-      return "ja";
-    case "KR":
-      return "ko";
-    case "CN":
-    case "TW":
-      return "zh";
-    default:
-      return undefined;
-  }
+/** The language a country's non-Latin script implies, with the script that shows it (M3-10, R7). */
+const SCRIPT_LANG: Record<string, { lang: string; script: RegExp }> = {
+  JP: { lang: "ja", script: /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u },
+  KR: { lang: "ko", script: /[\p{Script=Hangul}\p{Script=Han}]/u },
+  CN: { lang: "zh", script: /\p{Script=Han}/u },
+  TW: { lang: "zh", script: /\p{Script=Han}/u },
+  SA: { lang: "ar", script: /\p{Script=Arabic}/u },
+  AE: { lang: "ar", script: /\p{Script=Arabic}/u },
+  EG: { lang: "ar", script: /\p{Script=Arabic}/u },
+  QA: { lang: "ar", script: /\p{Script=Arabic}/u },
+  IN: { lang: "hi", script: /\p{Script=Devanagari}/u },
+  RU: { lang: "ru", script: /\p{Script=Cyrillic}/u },
+  UA: { lang: "uk", script: /\p{Script=Cyrillic}/u },
+  BG: { lang: "bg", script: /\p{Script=Cyrillic}/u },
+};
+
+/**
+ * `lang` for name, original-line and value text when the country implies a script. With `text`,
+ * only when that script is present (a romanised Japanese address is not `ja`); without it, the
+ * CJK countries keep their language (their records are written in it far more often than not).
+ */
+export function langOf(country: string | null, text?: string): string | undefined {
+  const entry = country ? SCRIPT_LANG[country] : undefined;
+  if (!entry) return undefined;
+  if (text === undefined) return ["ja", "ko", "zh"].includes(entry.lang) ? entry.lang : undefined;
+  return entry.script.test(text) ? entry.lang : undefined;
 }
 
 /** The next row still needing review below `from`, wrapping to the first above; -1 when none. */

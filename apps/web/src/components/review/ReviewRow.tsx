@@ -20,6 +20,7 @@ import {
   ProvenanceChip,
   type ProvenanceKind,
 } from "../ProvenanceChip";
+import { mandatoryGaps } from "../record/model";
 import { StatusBadge } from "../StatusBadge";
 import { Button } from "../ui/Button";
 import { Skeleton } from "../ui/Skeleton";
@@ -112,10 +113,16 @@ export const ReviewRow = memo(function ReviewRow(p: ReviewRowProps) {
   const proposal = detail?.proposal ?? null;
   const badge = badgeOf(item.status);
   const name = item.name ?? "";
-  const lang = langOf(item.country);
+  const lang = langOf(item.country, [name, ...item.originalLines].join("\n"));
   const findings = proposal ? sortFindings(proposal.findings) : [];
-  const top = findings[0];
-  const findingCount = detail ? findings.length : item.ruleIds.length;
+  // Mandatory elements left empty that no stored finding names: a Fail, as on record detail.
+  const gaps = detail
+    ? mandatoryGaps(detail.context, proposal?.fields ?? [], proposal?.findings ?? [])
+    : [];
+  const gapFirst = gaps.length > 0 && findings[0]?.severity !== "reject";
+  const top = gapFirst ? undefined : findings[0];
+  const gapText = gaps[0] ? t("reviewQueue.grid.mandatoryEmpty", { element: gaps[0] }) : "";
+  const findingCount = detail ? findings.length + gaps.length : item.ruleIds.length;
   const individual = proposal
     ? proposal.fields.some((f) => INDIVIDUAL.has(f.provenance.kind))
     : false;
@@ -123,7 +130,7 @@ export const ReviewRow = memo(function ReviewRow(p: ReviewRowProps) {
   const country = item.country
     ? t("reviewQueue.grid.countryValue", { name: regionName(item.country), code: item.country })
     : t("reviewQueue.grid.noCountry");
-  const topText = top ? ruleName(t, top) : (item.ruleIds[0] ?? "");
+  const topText = top ? ruleName(t, top) : gapFirst ? gapText : (item.ruleIds[0] ?? "");
   const topPlain = top !== undefined && topText !== top.ruleId;
   const style: CSSProperties = { transform: `translateY(${p.start}px)` };
   const regionId = `review-region-${item.id}`;
@@ -145,6 +152,16 @@ export const ReviewRow = memo(function ReviewRow(p: ReviewRowProps) {
   const topFinding =
     findingCount === 0 ? (
       <span className="text-fg-muted">{t("reviewQueue.grid.noFindings")}</span>
+    ) : gapFirst ? (
+      <span className="flex flex-wrap items-center gap-1">
+        <StatusBadge status="fail" size="sm" />
+        <span className="break-words">{gapText}</span>
+        {findingCount > 1 ? (
+          <span className="text-fg-muted">
+            {t("reviewQueue.grid.moreFindings", { count: findingCount - 1 })}
+          </span>
+        ) : null}
+      </span>
     ) : top ? (
       <span className="flex flex-wrap items-center gap-1">
         <StatusBadge status={top.severity === "reject" ? "fail" : "warning"} size="sm" />
@@ -153,9 +170,9 @@ export const ReviewRow = memo(function ReviewRow(p: ReviewRowProps) {
         ) : (
           <code className="font-code [overflow-wrap:anywhere]">{topText}</code>
         )}
-        {findings.length > 1 ? (
+        {findingCount > 1 ? (
           <span className="text-fg-muted">
-            {t("reviewQueue.grid.moreFindings", { count: findings.length - 1 })}
+            {t("reviewQueue.grid.moreFindings", { count: findingCount - 1 })}
           </span>
         ) : null}
       </span>
@@ -322,7 +339,13 @@ function CompactProposal({
   }
   const proposal = detail.proposal;
   const fields = proposal ? isoSorted(proposal.fields) : [];
-  const empty = proposal ? emptyMandatory(proposal.findings) : [];
+  const empty =
+    detail && proposal
+      ? [
+          ...emptyMandatory(proposal.findings),
+          ...mandatoryGaps(detail.context, proposal.fields, proposal.findings),
+        ]
+      : [];
   return (
     <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
       {fields.map((f) => (
@@ -417,7 +440,13 @@ function Region(p: ReviewRowProps & { findings: ProposalFinding[]; lang: string 
   const tab = p.focused ? 0 : -1;
   const open = isOpen(item.status);
   const fields = proposal ? isoSorted(proposal.fields) : [];
-  const empty = proposal ? emptyMandatory(proposal.findings) : [];
+  const empty =
+    detail && proposal
+      ? [
+          ...emptyMandatory(proposal.findings),
+          ...mandatoryGaps(detail.context, proposal.fields, proposal.findings),
+        ]
+      : [];
   const placed = (f: ProposalFinding) =>
     f.target !== null &&
     (fields.some((x) => x.element === f.target?.element && x.index === f.target.index) ||
@@ -634,7 +663,7 @@ function Region(p: ReviewRowProps & { findings: ProposalFinding[]; lang: string 
       </div>
       {p.confirming ? (
         <p data-testid={`review-confirm-${item.id}`} className="mt-3 font-medium text-fg">
-          {confirmText(t, proposal?.fields ?? [])}
+          <ConfirmLine text={confirmText(t, proposal?.fields ?? [])} />
         </p>
       ) : null}
       <div className="mt-3 flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center">
@@ -705,11 +734,38 @@ function ReasonFallback({ code }: { code: string }) {
   );
 }
 
+/** Stands in for the key in the confirm line, so the line can show it as `<kbd>a</kbd>`. */
+const KEY_MARK = "\u0001";
+/** The approve shortcut (a key, not copy). */
+const APPROVE_KEY = "a";
+
 function confirmText(t: ReturnType<typeof useT>, fields: readonly ProposalField[]): string {
   const f = fields.find((x) => INDIVIDUAL.has(x.provenance.kind));
-  if (!f) return t("reviewQueue.actions.confirmIndividualGeneric");
+  if (!f) return t("reviewQueue.actions.confirmIndividualGeneric", { key: KEY_MARK });
   return t("reviewQueue.actions.confirmIndividual", {
-    kind: t(`provenance.${f.provenance.kind}.label`),
+    key: KEY_MARK,
+    // Running text: the kind label in lower case ("dataset match", not "Dataset match").
+    kind: t(`provenance.${f.provenance.kind}.label`).toLocaleLowerCase(),
     element: f.element,
   });
+}
+
+/** The confirm line with the key it asks for as a keycap. */
+function ConfirmLine({ text }: { text: string }) {
+  const parts = text.split(KEY_MARK);
+  return (
+    <>
+      {parts.map((part, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: the parts are positional
+        <span key={i}>
+          {i > 0 ? (
+            <kbd className="rounded-chip border border-line-strong bg-panel-raised px-1.5 font-code text-cap">
+              {APPROVE_KEY}
+            </kbd>
+          ) : null}
+          {part}
+        </span>
+      ))}
+    </>
+  );
 }

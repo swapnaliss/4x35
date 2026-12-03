@@ -179,7 +179,7 @@
       "stepThreeTitle": "Pre-flight and export",
       "stepThreeBody": "Check the payment file against the pack, then download it with an audit report.",
       "upload": "Upload a file",
-      "scope": "This version proposes only the country of each address, taken from your file's own text, and checks every record against {{pack}}: structural checks only; no bank rules."
+      "scope": "4x35 proposes each address field from your file's own text, shows where every value came from, and checks every record against {{pack}}."
     },
     "table": {
       "caption": "Batches in {{workspace}}",
@@ -211,7 +211,7 @@
       "title": "No batches yet",
       "body": "Upload a supplier or employee list, or a pain.001 or MT101 payment file. 4x35 checks every address against the bank pack you choose and proposes structured fields with a reason for each.",
       "sandboxResetting": "The sandbox is being reset. Sample batches return in a few minutes.",
-      "bodyCsv": "Upload a supplier or employee list as a CSV file. 4x35 proposes the country of each address from the file's own text and checks every record against {{pack}}."
+      "bodyCsv": "Upload a supplier or employee list as a CSV file. 4x35 proposes each address field from the file's own text, with its source, and checks every record against {{pack}}."
     },
     "loading": {
       "batches": "Loading batches",
@@ -679,6 +679,7 @@
     "progress": {
       "title": "Pre-flighting {{file}} against {{pack}}",
       "checking": "Checking transactions",
+      "loading": "Loading pre-flight runs",
       "count": "{{done}} of {{total}} transactions",
       "queued": "Queued. Waiting for a worker.",
       "running": "Checking each transaction as uploaded and with approved addresses, in chunks",
@@ -1119,12 +1120,12 @@
       "leaveEmpty": "Leave empty",
       "markUnknown": "Mark unknown",
       "openRecord": "Open full record",
-      "confirmIndividual": "Press a again to approve, including the {{kind}} value for {{element}}.",
+      "confirmIndividual": "Press {{key}} again to approve, including the {{kind}} value for {{element}}.",
       "fourEyes": "This workspace needs a second person: you uploaded this batch, so someone else approves it.",
       "unknownReason": "Marked unknown by {{name}}",
       "markingUnknown": "Marking unknown",
       "confirmApprove": "Confirm approve",
-      "confirmIndividualGeneric": "Press a again to approve, including the value that needs individual approval."
+      "confirmIndividualGeneric": "Press {{key}} again to approve, including the value that needs individual approval."
     },
     "bulk": {
       "title": "Approve {{count}} records?",

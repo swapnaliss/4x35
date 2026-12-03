@@ -28,6 +28,7 @@ import {
   IconWarning,
 } from "../../components/icons";
 import { ProgressPanel } from "../../components/ProgressPanel";
+import { langOf } from "../../components/review/model";
 import { STATUS_ICON, StatusBadge } from "../../components/StatusBadge";
 import { Button } from "../../components/ui/Button";
 import { Dialog, DialogContent } from "../../components/ui/Dialog";
@@ -449,7 +450,7 @@ export function Preflight({ workspaceId, batchId, statusError, onRetryStatus }: 
         <ErrorState problem={problemOf(statusError)} onRetry={onRetryStatus} headingLevel={2} />
       ) : null}
       {overview.isPending ? (
-        <LoadingRows />
+        <LoadingRows caption="loading" />
       ) : overview.isError && !data ? (
         <ErrorState
           problem={problemOf(overview.error)}
@@ -488,7 +489,7 @@ export function Preflight({ workspaceId, batchId, statusError, onRetryStatus }: 
                 updatedAt={overview.dataUpdatedAt}
               />
               <LinkPanel workspaceId={workspaceId} linksHref={linksHref} links={links} />
-              <LoadingRows caption />
+              <LoadingRows />
             </>
           ) : job?.status === "failed" ? (
             <FailedRun
@@ -508,7 +509,7 @@ export function Preflight({ workspaceId, batchId, statusError, onRetryStatus }: 
               <LinkPanel workspaceId={workspaceId} linksHref={linksHref} links={links} />
             </>
           ) : run.isPending ? (
-            <LoadingRows caption />
+            <LoadingRows />
           ) : run.isError || !shown ? (
             <ErrorState
               problem={problemOf(run.error)}
@@ -539,17 +540,14 @@ export function Preflight({ workspaceId, batchId, statusError, onRetryStatus }: 
   );
 }
 
-function LoadingRows({ caption }: { caption?: boolean }) {
+function LoadingRows({ caption = "checking" }: { caption?: "checking" | "loading" }) {
   const t = useT();
+  const label =
+    caption === "loading" ? t("preflight.progress.loading") : t("preflight.progress.checking");
+  // A skeleton always carries a visible label (design README; M3-10).
   return (
-    <section
-      aria-busy="true"
-      aria-label={t("preflight.progress.checking")}
-      className="flex flex-col gap-2"
-    >
-      {caption ? (
-        <p className="text-dense text-fg-muted">{t("preflight.progress.checking")}</p>
-      ) : null}
+    <section aria-busy="true" aria-label={label} className="flex flex-col gap-2">
+      <p className="text-dense text-fg-muted">{label}</p>
       {Array.from({ length: 10 }, (_, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: placeholders
         <Skeleton key={i} variant="row" />
@@ -1426,7 +1424,11 @@ function TxRow({
         <div aria-hidden="true" className="flex flex-col gap-1 md:hidden">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-code text-dense text-fg">{tx.endToEndId}</span>
-            <span dir="auto" className="text-dense font-medium text-fg">
+            <span
+              dir="auto"
+              lang={langOf(party?.country ?? null, party?.name ?? "")}
+              className="text-dense font-medium [overflow-wrap:anywhere] text-fg"
+            >
               {party?.name}
             </span>
           </div>
@@ -1457,8 +1459,14 @@ function TxRow({
               <span className="text-cap text-fg-muted">{t("preflight.grid.notApprovedYet")}</span>
             ) : null}
           </span>
-          <span className="truncate font-code text-dense text-fg">{tx.endToEndId}</span>
-          <span dir="auto" className="truncate text-dense font-medium text-fg">
+          <span className="min-w-0 font-code text-dense [overflow-wrap:anywhere] text-fg">
+            {tx.endToEndId}
+          </span>
+          <span
+            dir="auto"
+            lang={langOf(party?.country ?? null, party?.name ?? "")}
+            className="min-w-0 text-dense font-medium [overflow-wrap:anywhere] text-fg"
+          >
             {party?.name}
           </span>
           {findings}

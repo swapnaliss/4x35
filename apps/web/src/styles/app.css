@@ -153,3 +153,15 @@
   background-size: 35ch 100%;
   background-repeat: no-repeat;
 }
+
+/* M3-10 (WCAG 2.4.11): below md, record detail pins its actions to the bottom of the viewport. Keep
+   focused elements clear of that bar: scrolling into view stops above it, and the page ends below
+   it so the last footer link can scroll clear too. */
+@media (width < 48rem) {
+  html:has([data-fixed-actions]) {
+    scroll-padding-bottom: 6rem;
+  }
+  body:has([data-fixed-actions]) {
+    padding-bottom: 6rem;
+  }
+}

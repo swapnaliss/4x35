@@ -210,8 +210,8 @@ the right screen (for example "Review 41 records" or "Pre-flight the payment fil
 
 | Key | en |
 |---|---|
-| `appShell.home.scope` | This version proposes only the country of each address, taken from your file's own text, and checks every record against {{pack}}: structural checks only; no bank rules. |
-| `appShell.empty.bodyCsv` | Upload a supplier or employee list as a CSV file. 4x35 proposes the country of each address from the file's own text and checks every record against {{pack}}. |
+| `appShell.home.scope` | 4x35 proposes each address field from your file's own text, shows where every value came from, and checks every record against {{pack}}. |
+| `appShell.empty.bodyCsv` | Upload a supplier or employee list as a CSV file. 4x35 proposes each address field from the file's own text, with its source, and checks every record against {{pack}}. |
 | `appShell.table.sha256` | SHA-256 |
 | `appShell.table.recordsCounting` | Counting |
 | `appShell.table.recordsCount` | Records: {{count}} |

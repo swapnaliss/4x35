@@ -22,6 +22,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { validateXML } from "xmllint-wasm";
+import { ACCENTS, FILLER } from "../apps/web/scripts/pseudo-locale.mjs";
 
 const REPO = join(import.meta.dirname, "..");
 const DEMO = join(REPO, "data", "demo");
@@ -38,6 +39,58 @@ const PROVENANCE = ["span", "transform", "dataset", "inferred", "human", "extern
 const PROMISE = /will (accept|reject)/i;
 /** The seeded records the scene opens: Japanese in kanji (r0061), Indian (r0002), German (r0003). */
 const SEEDED = { JP: "r0061", IN: "r0002", DE: "r0003" } as const;
+
+// M3-10 AC 3: PLAYWRIGHT_LNG=en-XA walks the storyboard in the pseudo-locale (accented, ≥ 35 %
+// longer copy). Each navigation carries `?lng=`, each UI-copy matcher also accepts the accented
+// form, and every address value shown is checked against its source string (never cut off).
+const LNG = process.env.PLAYWRIGHT_LNG ?? "";
+const withLng = (path: string): string => {
+  if (!LNG) return path;
+  const [p, hash] = path.split("#");
+  const url = `${p}${p?.includes("?") ? "&" : "?"}lng=${encodeURIComponent(LNG)}`;
+  return hash === undefined ? url : `${url}#${hash}`;
+};
+const letterClass = (c: string): string => {
+  const accented = ACCENTS[c];
+  return accented ? `[${c}${accented}]` : c;
+};
+/** Escapes a literal string for a RegExp, letters widened to their pseudo-locale form. */
+const widen = (text: string): string =>
+  [...text]
+    .map((c) => (/[A-Za-z]/.test(c) ? letterClass(c) : c.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")))
+    .join("");
+/** The pseudo-locale's frame: `[` before, ` ···]` after. */
+const OPEN_FRAME = "\\[?";
+const CLOSE_FRAME = `(?: ${FILLER}+\\])?`;
+/** Widens a RegExp source: letters outside escapes and classes, `^` / `$` past the frame. */
+function widenSource(src: string): string {
+  let out = "";
+  let inClass = false;
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i] as string;
+    if (c === "\\") {
+      out += c + (src[i + 1] ?? "");
+      i++;
+    } else if (inClass) {
+      out += c;
+      if (c === "]") inClass = false;
+    } else if (c === "[") {
+      out += c;
+      inClass = true;
+    } else if (c === "^" && i === 0) out += `^${OPEN_FRAME}`;
+    else if (c === "$" && i === src.length - 1) out += `${CLOSE_FRAME}$`;
+    else out += /[A-Za-z]/.test(c) ? letterClass(c) : c;
+  }
+  return out;
+}
+/** UI copy as written in en.json, matching the en-XA form too when PLAYWRIGHT_LNG=en-XA. */
+function ui(copy: string, exact?: boolean): string | RegExp;
+function ui(copy: RegExp): RegExp;
+function ui(copy: string | RegExp, exact = false): string | RegExp {
+  if (LNG !== "en-XA") return copy;
+  if (copy instanceof RegExp) return new RegExp(widenSource(copy.source), copy.flags);
+  return new RegExp(exact ? `^${OPEN_FRAME}${widen(copy)}${CLOSE_FRAME}$` : widen(copy));
+}
 
 const sha = (b: Buffer | string) => createHash("sha256").update(b).digest("hex");
 const stripBom = (s: string) => s.replace(/^﻿/, "");
@@ -182,10 +235,10 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
   const email = process.env.E2E_USER_EMAIL ?? "";
   const password = process.env.E2E_USER_PASSWORD ?? "";
   expect(email, "E2E_USER_EMAIL is set").not.toBe("");
-  await gotoPatient(page, "/sign-in");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await gotoPatient(page, withLng("/sign-in"));
+  await page.getByLabel(ui("Email")).fill(email);
+  await page.getByLabel(ui("Password", true)).fill(password);
+  await page.getByRole("button", { name: ui("Sign in") }).click();
   await expect(page).toHaveURL(/\/w\/[0-9a-f-]{36}/);
   const me = await getJson<{
     memberships: { workspaceId: string; workspaceName: string; role: string }[];
@@ -198,29 +251,29 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
   // ── Scene 1: upload the list, accept the detected mapping, CBPR+ pack, Structured ──────────
   const list = demoList();
   const masterName = `contractors-${RUN}.csv`;
-  await gotoPatient(page, `/w/${ws}`);
-  await expect(page.getByRole("heading", { level: 1, name: "Batches" })).toBeVisible();
+  await gotoPatient(page, withLng(`/w/${ws}`));
+  await expect(page.getByRole("heading", { level: 1, name: ui("Batches") })).toBeVisible();
   const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "Choose a file" }).click();
+  await page.getByRole("button", { name: ui("Choose a file") }).click();
   await (await chooser).setFiles({
     name: masterName,
     mimeType: "text/csv",
     buffer: Buffer.from(list.text),
   });
-  await page.getByRole("button", { name: "Upload and check" }).click();
+  await page.getByRole("button", { name: ui("Upload and check") }).click();
   await expect(page).toHaveURL(/\/batches\/[0-9a-f-]{36}\/mapping$/, { timeout: 60_000 });
   const master = page.url().split("/").at(-2) ?? "";
-  await expect(page.getByRole("heading", { level: 1, name: "Map columns" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: ui("Map columns") })).toBeVisible();
   // The detected mapping is accepted as it is: name in column 2, the four address lines after it.
-  await expect(page.getByTestId("mapping-role-1")).toContainText("Name");
-  await expect(page.getByTestId("mapping-role-3")).toContainText("Address line 1");
+  await expect(page.getByTestId("mapping-role-1")).toContainText(ui("Name"));
+  await expect(page.getByTestId("mapping-role-3")).toContainText(ui("Address line 1"));
   const pack = page.getByTestId("mapping-pack").getByRole("combobox");
   await pack.click();
   await page.getByRole("option", { name: MASTER_PACK }).click();
   await expect(pack).toContainText(MASTER_PACK);
-  await page.getByRole("radio", { name: /Structured/ }).check();
+  await page.getByRole("radio", { name: ui(/Structured/) }).check();
   const confirm = page.getByTestId("mapping-confirm");
-  await expect(confirm).toContainText("500 records");
+  await expect(confirm).toContainText(ui("500 records"));
   await shot(page, "1-mapping");
   await confirm.click();
   await expect(page).toHaveURL(new RegExp(`/batches/${master}$`), { timeout: 60_000 });
@@ -245,10 +298,13 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
     .toBe(true);
   const h0 = health as Health;
   step("structure");
-  await gotoPatient(page, `/w/${ws}/batches/${master}/health`);
-  await expect(page.getByTestId("health-total")).toHaveText(`${fmt(h0.totals.records)} records`, {
-    timeout: 30_000,
-  });
+  await gotoPatient(page, withLng(`/w/${ws}/batches/${master}/health`));
+  await expect(page.getByTestId("health-total")).toHaveText(
+    ui(`${fmt(h0.totals.records)} records`, true),
+    {
+      timeout: 30_000,
+    },
+  );
   expect(h0.totals.records).toBe(500);
   for (const side of ["before", "after"] as const)
     for (const k of ["pass", "fail"] as const)
@@ -259,7 +315,7 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
   await expect(page.locator('tbody tr[data-testid^="health-country-"]')).toHaveCount(
     h0.byCountry.length,
   );
-  expect(await page.locator("body").innerText()).not.toMatch(PROMISE);
+  expect(await page.locator("body").innerText()).not.toMatch(ui(PROMISE));
   await shot(page, "2-health");
   step("health");
 
@@ -268,14 +324,35 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
   expect(items).toHaveLength(500);
   const seeded: Record<string, { fields: number; provenance: Record<string, number> }> = {};
   let emptyNotGuessed = 0;
+  let valuesChecked = 0;
   for (const [country, gold] of Object.entries(SEEDED)) {
     const name = nameOf(gold);
     const rec = items.find((i) => i.name === name);
     expect(rec, `${country} record ${gold} (${name})`).toBeDefined();
-    await gotoPatient(page, `/w/${ws}/batches/${master}/records/${rec?.id}`);
+    await gotoPatient(page, withLng(`/w/${ws}/batches/${master}/records/${rec?.id}`));
     await expect(page.getByTestId("record-detail")).toBeVisible({ timeout: 30_000 });
     const rows = page.locator('[data-testid^="field-row-"]');
     await expect(rows.first()).toBeVisible();
+    // M3-10 AC 3: every address value shown equals its source string, byte for byte (never cut).
+    const detail = await getJson<{
+      record: { originalLines: string[] };
+      proposal: { fields: { element: string; index: number; value: string }[] } | null;
+    }>(page, `${base}/records/${rec?.id}`);
+    for (const [i, line] of detail.record.originalLines.entries()) {
+      const shown = page.getByTestId(`ruler-line-${i + 1}`).locator("[dir=auto]");
+      expect(await shown.textContent(), `${country} line ${i + 1}`).toBe(line.normalize("NFC"));
+      await expect(shown).not.toHaveCSS("text-overflow", "ellipsis");
+      valuesChecked++;
+    }
+    for (const f of detail.proposal?.fields ?? []) {
+      const shown = page
+        .getByTestId(`field-row-${f.element}-${f.index}`)
+        .getByTestId("field-value");
+      if ((await shown.count()) === 0) continue; // a field shown as an edit or a conflict
+      expect(await shown.textContent(), `${country} ${f.element}`).toBe(f.value);
+      await expect(shown).not.toHaveCSS("text-overflow", "ellipsis");
+      valuesChecked++;
+    }
     const kinds = await rows.evaluateAll((els) =>
       els.map((e) => e.getAttribute("data-provenance")),
     );
@@ -286,11 +363,11 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
     }
     const empty = page.locator('[data-testid^="field-row-"][data-provenance="empty"]');
     for (const row of await empty.all()) {
-      await expect(row.getByTestId("field-empty")).toHaveText("Left empty");
+      await expect(row.getByTestId("field-empty")).toHaveText(ui("Left empty", true));
       // The reason says why nothing was placed ("Not found in the input; not guessed." or "Nothing
       // in the input could be placed in this field.").
       await expect(row.getByTestId("field-reason")).toHaveText(
-        /not guessed|Nothing in the input could be placed/,
+        ui(/not guessed|Nothing in the input could be placed/),
       );
       emptyNotGuessed++;
     }
@@ -298,6 +375,7 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
     await shot(page, `3-record-${country}`);
   }
   expect(emptyNotGuessed, "one field left empty, not guessed").toBeGreaterThan(0);
+  expect(valuesChecked, "address values compared with their source").toBeGreaterThan(0);
   step("records");
 
   // Bulk approve every auto-approvable record, then clear the rest by keyboard: the timer runs
@@ -306,7 +384,7 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
   page.on("response", (r) => {
     if (r.status() === 429) limited429++;
   });
-  await gotoPatient(page, `/w/${ws}/batches/${master}/review?sort=risk`);
+  await gotoPatient(page, withLng(`/w/${ws}/batches/${master}/review?sort=risk`));
   await expect(page.getByTestId("review-grid")).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('[data-testid^="review-row-"][role="row"]').first()).toBeVisible();
   const clearStarted = Date.now();
@@ -319,7 +397,7 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
     const bulk = page.getByTestId("review-bulk-confirm");
     await tabTo(page, bulk, 12);
     await page.keyboard.press("Enter");
-    await expect(page.getByRole("dialog", { name: "Bulk approve results" })).toBeVisible({
+    await expect(page.getByRole("dialog", { name: ui("Bulk approve results") })).toBeVisible({
       timeout: 120_000,
     });
     await shot(page, "3-bulk-result");
@@ -411,16 +489,23 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
   step("review");
 
   // ── Scene 4: the payment file, linked and pre-flighted ─────────────────────────────────────
+  // The clear spends the e2e user's per-minute API budget (M1-08). When it was hit (429s seen),
+  // start Scene 4 in a fresh minute, so the link decisions are not refused (BL-01 7381102973); the
+  // pause is outside every step timing.
+  if (limited429 > 0) {
+    await page.waitForTimeout(61_000);
+    mark = Date.now();
+  }
   const payName = `payroll-${RUN}.pain.001.001.09.xml`;
-  await gotoPatient(page, `/w/${ws}`);
+  await gotoPatient(page, withLng(`/w/${ws}`));
   const chooser2 = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "Choose a file" }).click();
+  await page.getByRole("button", { name: ui("Choose a file") }).click();
   await (await chooser2).setFiles({
     name: payName,
     mimeType: "application/xml",
     buffer: demoPayment(),
   });
-  await page.getByRole("button", { name: "Upload and check" }).click();
+  await page.getByRole("button", { name: ui("Upload and check") }).click();
   await expect(page).toHaveURL(/\/batches\/[0-9a-f-]{36}/, { timeout: 60_000 });
   const payment = /\/batches\/([0-9a-f-]{36})/.exec(page.url())?.[1] ?? "";
   await expect
@@ -431,16 +516,18 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
       { timeout: 300_000, intervals: [2000] },
     )
     .toMatch(/parsed|structuring|ready_for_review|reviewed/);
-  await gotoPatient(page, `/w/${ws}/batches/${payment}/links`);
-  await expect(page.getByRole("heading", { level: 1, name: "Link to master list" })).toBeVisible();
-  const select = page.getByRole("combobox", { name: "Master list" });
+  await gotoPatient(page, withLng(`/w/${ws}/batches/${payment}/links`));
+  await expect(
+    page.getByRole("heading", { level: 1, name: ui("Link to master list") }),
+  ).toBeVisible();
+  const select = page.getByRole("combobox", { name: ui("Master list") });
   await select.click();
   await page.getByRole("option", { name: new RegExp(masterName.replace(/\./g, "\\.")) }).click();
   await expect(select).toContainText(masterName);
-  await page.getByRole("button", { name: "Link parties" }).click();
-  const waiting = page.getByText(/^Waiting for a decision: [1-9]/);
+  await page.getByRole("button", { name: ui("Link parties") }).click();
+  const waiting = page.getByText(ui(/^Waiting for a decision: [1-9]/));
   await expect(
-    waiting.or(page.getByRole("heading", { name: "No parties need a decision" })),
+    waiting.or(page.getByRole("heading", { name: ui("No parties need a decision") })),
   ).toBeVisible({ timeout: 300_000 });
   const linkRun = await getJson<{
     counts: Record<string, number>;
@@ -454,18 +541,17 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
   if (await waiting.isVisible()) {
     await tabTo(page, page.getByRole("grid"));
     const focused = page.locator("[role='gridcell']:focus");
+    // The count's text without auto-waiting: the line can stop matching (count 0) between a
+    // visibility check and a read, and a waiting read would then hang until the poll times out.
+    const waitingText = async () => (await waiting.allTextContents())[0] ?? "done";
     for (let guard = 0; guard < 200 && (await waiting.isVisible()); guard++) {
-      const before = (await waiting.textContent()) ?? "";
+      const before = await waitingText();
       const label = (await focused.getAttribute("aria-label")) ?? (await focused.innerText());
-      await page.keyboard.press(/No match/.test(label) ? "n" : "1");
-      await expect
-        .poll(async () => ((await waiting.isVisible()) ? await waiting.textContent() : "done"), {
-          timeout: 60_000,
-        })
-        .not.toBe(before);
+      await page.keyboard.press(ui(/No match/).test(label) ? "n" : "1");
+      await expect.poll(waitingText, { timeout: 60_000 }).not.toBe(before);
     }
   }
-  await expect(page.getByRole("heading", { name: "No parties need a decision" })).toBeVisible({
+  await expect(page.getByRole("heading", { name: ui("No parties need a decision") })).toBeVisible({
     timeout: 60_000,
   });
   step("link");
@@ -476,15 +562,15 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
   }>(page, `${base}/batches/${payment}/preflight-runs`);
   const bank = overview.packs.find((p) => p.id === BANK_PACK);
   expect(bank, `${BANK_PACK} is offered`).toBeDefined();
-  await gotoPatient(page, `/w/${ws}/batches/${payment}/preflight`);
-  await expect(page.getByRole("heading", { level: 1, name: "Pre-flight" })).toBeVisible();
-  const packSelect = page.getByRole("combobox", { name: "Rule pack" });
+  await gotoPatient(page, withLng(`/w/${ws}/batches/${payment}/preflight`));
+  await expect(page.getByRole("heading", { level: 1, name: ui("Pre-flight") })).toBeVisible();
+  const packSelect = page.getByRole("combobox", { name: ui("Rule pack") });
   await packSelect.click();
   await page
     .getByRole("option", { name: bank?.title ?? "" })
     .first()
     .click();
-  await page.getByRole("button", { name: "Run pre-flight" }).click();
+  await page.getByRole("button", { name: ui("Run pre-flight") }).click();
   await expect(page.getByTestId("preflight-change")).toBeVisible({ timeout: 300_000 });
   const runs = await getJson<{
     runs: {
@@ -506,11 +592,11 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
   await expect(page.getByTestId("preflight-change")).toContainText(fmt(s.fixed));
   if (s.remaining > 0)
     await expect(page.getByTestId("preflight-remaining")).toContainText(fmt(s.remaining));
-  await expect(page.getByText(/^Checked against /).first()).toContainText(bank?.ref ?? "");
+  await expect(page.getByText(ui(/^Checked against /)).first()).toContainText(bank?.ref ?? "");
   expect(s.before.red, "red before").toBeGreaterThan(0);
   expect(s.after.red, "fewer red after").toBeLessThan(s.before.red);
   expect(s.fixed, "red → green").toBeGreaterThan(0);
-  expect(await page.locator("body").innerText()).not.toMatch(PROMISE);
+  expect(await page.locator("body").innerText()).not.toMatch(ui(PROMISE));
   await shot(page, "4-preflight");
   step("preflight");
 
@@ -523,8 +609,8 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
     return { name: d.suggestedFilename(), bytes: readFileSync((await d.path()) as string) };
   };
   const exportOf = async (batch: string, kinds: string[]) => {
-    await gotoPatient(page, `/w/${ws}/batches/${batch}/export`);
-    await page.getByRole("button", { name: /^Create (a new )?export$/ }).click();
+    await gotoPatient(page, withLng(`/w/${ws}/batches/${batch}/export`));
+    await page.getByRole("button", { name: ui(/^Create (a new )?export$/) }).click();
     await expect(page.getByTestId(`download-${kinds[0]}`).first()).toBeVisible({
       timeout: 300_000,
     });
@@ -635,6 +721,14 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
     },
     stepSeconds: steps,
   };
+  if (LNG) {
+    // A pseudo-locale walk on the local stack (M3-10) is not a production measurement.
+    const local = join(REPO, ".review", "M3-10", `storyboard-${LNG}-${RUN}.json`);
+    mkdirSync(join(REPO, ".review", "M3-10"), { recursive: true });
+    writeFileSync(local, `${JSON.stringify({ lng: LNG, valuesChecked, ...entry }, null, 2)}\n`);
+    console.log(`storyboard ${RUN} (${LNG}): ${valuesChecked} address values equal their source`);
+    return;
+  }
   const doc = existsSync(EVIDENCE)
     ? (JSON.parse(readFileSync(EVIDENCE, "utf8")) as { runs: unknown[] })
     : {

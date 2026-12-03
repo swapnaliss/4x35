@@ -8,7 +8,7 @@
   "scripts": {
     "build": "node ../../scripts/licences.mjs && tsc -b && vite build",
     "typecheck": "tsc -b test",
-    "lint": "biome check .",
+    "lint": "biome check . && tsx scripts/check-i18n.ts",
     "test": "vitest run",
     "dev": "vite",
     "gallery": "vite --open /dev/gallery.html",
