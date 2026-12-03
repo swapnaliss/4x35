@@ -1,0 +1,243 @@
+{
+  "id": "cbpr-plus-generic",
+  "version": "1.2.0",
+  "title": "CBPR+ generic: structured and hybrid address rules and the PMPG practice list (public sources only)",
+  "sources": [
+    {
+      "id": "pmpg-hybrid-grace-period-guide",
+      "url": "https://www.bde.es/f/webbe/INF/MenuHorizontal/entidades-profesionales/operativa_gestiones/sispago/target/01_PMPG_Hybrid_Postal_Address.pdf",
+      "title": "Hybrid Postal Address: Grace Period Guide for Banks",
+      "docVersion": "December 2025",
+      "retrieved": "2026-11-30",
+      "evidence": "docs/evidence/sources.json#pmpg-hybrid-grace-period-guide"
+    },
+    {
+      "id": "epc153-22-v2-1-addresses",
+      "url": "https://www.europeanpaymentscouncil.eu/sites/default/files/kb/file/2025-10/EPC153-22%20v2.1%20EPC%20guidance%20document%20-%20Provision%20of%20Addresses%20under%20the%20EPC%20Payment%20Schemes.pdf",
+      "title": "EPC153-22 Guidance on the provision of addresses under the EPC payment schemes",
+      "docVersion": "v2.1",
+      "retrieved": "2026-11-30",
+      "evidence": "docs/evidence/sources.json#epc153-22-v2-1-addresses"
+    },
+    {
+      "id": "betaalvereniging-structured-address",
+      "url": "https://www.betaalvereniging.nl/en/knowledge-base/standards-in-payments/iso-20022/structured-iso-20022-address/",
+      "title": "Structured ISO 20022 address",
+      "docVersion": "web page as retrieved",
+      "retrieved": "2026-11-30",
+      "evidence": "docs/evidence/sources.json#betaalvereniging-structured-address"
+    },
+    {
+      "id": "finance-finland-payments-guide-2025",
+      "url": "https://www.finanssiala.fi/wp-content/uploads/2025/08/iso-20022-payments-guide-2025-en.pdf",
+      "title": "ISO 20022 Payments Guide",
+      "docVersion": "2025",
+      "retrieved": "2026-11-30",
+      "evidence": "docs/evidence/sources.json#finance-finland-payments-guide-2025"
+    },
+    {
+      "id": "clearstream-cbpr-camt052-usage-guideline",
+      "url": "https://www.clearstream.com/resource/blob/4151626/98d0457c88cd913a39e2bed1686dc699/camt-052-data.pdf",
+      "title": "Usage Guideline CBPRPlus camt.052.001.08 BankToCustomerAccountReport",
+      "docVersion": "CBPR+ camt.052.001.08 usage guideline",
+      "retrieved": "2026-11-30",
+      "evidence": "docs/evidence/sources.json#clearstream-cbpr-camt052-usage-guideline"
+    },
+    {
+      "id": "bofa-camt052-reference-guide",
+      "url": "https://images.em.bankofamerica.com/GTS/ISO_20022/ReferenceGuideBanktoCustomerStatement(CAMT.052).pdf",
+      "title": "SWIFT Reference Guide: Bank to Customer Account Report (camt.052)",
+      "docVersion": "as retrieved",
+      "retrieved": "2026-11-30",
+      "evidence": "docs/evidence/sources.json#bofa-camt052-reference-guide"
+    },
+    {
+      "id": "geonames-postal-codes",
+      "url": "https://download.geonames.org/export/zip/",
+      "title": "GeoNames postal codes (HK record)",
+      "docVersion": "allCountries.zip as pinned by M0-08",
+      "retrieved": "2026-11-24",
+      "evidence": "docs/evidence/datasets.md"
+    }
+  ],
+  "effective_from": "not_set",
+  "stated_dates": [],
+  "messageVersions": {
+    "pain.001.001.03": { "forms": ["structured", "hybrid"], "adrLineOverflow": true },
+    "pain.001.001.09": { "forms": ["structured", "hybrid"], "adrLineOverflow": true },
+    "pain.001.001.12": { "forms": ["structured", "hybrid"], "adrLineOverflow": true }
+  },
+  "charset": "cbpr-plus",
+  "rules": [
+    {
+      "id": "structured-town-country",
+      "check": "required-elements",
+      "params": { "elements": ["TwnNm", "Ctry"], "ifAddressPresent": true },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": { "form": ["structured"] },
+      "severity": "reject",
+      "sourceRef": "epc153-22-v2-1-addresses#4",
+      "note": "A structured address, when given, needs town and country. Reject: the source states both. No address at all is not flagged: no cited source makes it mandatory."
+    },
+    {
+      "id": "structured-no-adrline",
+      "check": "forbidden-elements",
+      "params": { "elements": ["AdrLine"] },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": { "form": ["structured"] },
+      "severity": "reject",
+      "sourceRef": "epc153-22-v2-1-addresses#4",
+      "note": "Structured form carries no address lines. Reject: the source rules lines out."
+    },
+    {
+      "id": "hybrid-town-country",
+      "check": "required-elements",
+      "params": { "elements": ["TwnNm", "Ctry"] },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": { "form": ["hybrid"] },
+      "severity": "reject",
+      "sourceRef": "pmpg-hybrid-grace-period-guide#2",
+      "note": "Hybrid form needs town and country as elements. Reject: listed as minimum rules."
+    },
+    {
+      "id": "hybrid-max-two-lines",
+      "check": "max-adrline",
+      "params": { "max": 2 },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": { "form": ["hybrid"] },
+      "severity": "reject",
+      "sourceRef": "pmpg-hybrid-grace-period-guide#2",
+      "note": "Hybrid form allows two address lines at most. Reject: listed as minimum rules."
+    },
+    {
+      "id": "hybrid-line-length",
+      "check": "adrline-length",
+      "params": { "max": 70 },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": { "form": ["hybrid"] },
+      "severity": "reject",
+      "sourceRef": "pmpg-hybrid-grace-period-guide#2",
+      "note": "Hybrid address lines hold 70 characters at most. Reject: listed as minimum rules."
+    },
+    {
+      "id": "no-duplication",
+      "check": "no-duplication",
+      "params": {},
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": { "form": ["hybrid"] },
+      "severity": "reject",
+      "sourceRef": "epc153-22-v2-1-addresses#5",
+      "note": "A structured value must not reappear in a hybrid line. Reject: stated as not allowed."
+    },
+    {
+      "id": "unstructured-line-length",
+      "check": "adrline-length",
+      "params": { "max": 35 },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "when": { "form": ["unstructured"] },
+      "severity": "warn",
+      "sourceRef": "pmpg-hybrid-grace-period-guide#3",
+      "note": "Lines-only address with a line over 35. Warn: reported as a misuse pattern."
+    },
+    {
+      "id": "placeholder-value",
+      "check": "placeholder-value",
+      "params": { "values": ["N/A", "NOTPROVIDED"], "exclude": ["Ctry"], "listedOnly": true },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "severity": "warn",
+      "sourceRef": "pmpg-hybrid-grace-period-guide#2",
+      "note": "N/A or NOTPROVIDED in any element: the two filler examples the source gives. Warn: a do-not practice item."
+    },
+    {
+      "id": "placeholder-hk-postcode",
+      "check": "placeholder-value",
+      "params": { "values": ["999077"], "exclude": ["Ctry"], "listedOnly": true },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "severity": "warn",
+      "sourceRef": "geonames-postal-codes",
+      "note": "999077 stands in for Hong Kong, which has no postcodes; the GeoNames record holds it as one. Warn: filler, not a postcode."
+    },
+    {
+      "id": "placeholder-heuristic",
+      "check": "placeholder-value",
+      "params": { "values": ["NA", "UNKNOWN", "-", "."], "exclude": ["Ctry"] },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "severity": "warn",
+      "sourceRef": "pmpg-hybrid-grace-period-guide#3",
+      "note": "Our own heuristic, not a source list: NA, UNKNOWN, or a value that is blank or has no letter or digit. The source mentions other placeholders but lists none. Warn."
+    },
+    {
+      "id": "country-in-town",
+      "check": "country-in-town",
+      "params": {
+        "names": {
+          "AT": ["Austria"],
+          "AU": ["Australia"],
+          "BE": ["Belgium"],
+          "CA": ["Canada"],
+          "CH": ["Switzerland"],
+          "CN": ["China", "P.R. China"],
+          "DE": ["Germany"],
+          "DK": ["Denmark"],
+          "ES": ["Spain"],
+          "FI": ["Finland"],
+          "FR": ["France"],
+          "GB": ["United Kingdom", "UK", "Great Britain"],
+          "HK": ["Hong Kong", "Hongkong"],
+          "IE": ["Ireland"],
+          "IN": ["India"],
+          "IT": ["Italy"],
+          "JP": ["Japan"],
+          "LU": ["Luxembourg"],
+          "NL": ["Netherlands", "The Netherlands"],
+          "NO": ["Norway"],
+          "PL": ["Poland"],
+          "PT": ["Portugal"],
+          "SE": ["Sweden"],
+          "SG": ["Singapore"],
+          "US": ["United States", "USA"]
+        }
+      },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "severity": "warn",
+      "sourceRef": "pmpg-hybrid-grace-period-guide#2",
+      "note": "Town carries the country code or an English country name. Warn: a do-not practice item."
+    },
+    {
+      "id": "town-is-postcode",
+      "check": "town-is-postcode",
+      "params": { "compareWith": ["PstCd", "StrtNm"] },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "severity": "warn",
+      "sourceRef": "pmpg-hybrid-grace-period-guide#3",
+      "note": "Town holds a postcode or the street instead of a town. Warn: an observed misuse."
+    },
+    {
+      "id": "address-in-name",
+      "check": "address-in-name",
+      "params": { "elements": ["StrtNm", "PstCd"] },
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "severity": "warn",
+      "sourceRef": "pmpg-hybrid-grace-period-guide#3",
+      "note": "Party name repeats the street or postcode. Warn: an observed misuse."
+    },
+    {
+      "id": "country-code-valid",
+      "check": "country-code-valid",
+      "params": {},
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "severity": "reject",
+      "sourceRef": "betaalvereniging-structured-address",
+      "note": "Country is an ISO 3166-1 alpha-2 code. Reject: the source states the code format."
+    },
+    {
+      "id": "charset",
+      "check": "charset",
+      "params": {},
+      "parties": ["debtor", "creditor", "ultimate_debtor", "ultimate_creditor"],
+      "severity": "reject",
+      "sourceRef": "clearstream-cbpr-camt052-usage-guideline",
+      "note": "Name and address characters stay in the CBPR+ set. Reject: the set is a restriction."
+    }
+  ]
+}

@@ -8,9 +8,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   compareVersions,
-  latestOf,
   listPacks,
   loadPack,
+  offeredOf,
   PackError,
   type PackRef,
   type ResolvedPack,
@@ -39,9 +39,9 @@ export interface PackStore {
   readonly dir: string;
   /** Every bundled pack ref, every version, sorted by `<id>@<version>`. */
   readonly refs: () => PackRef[];
-  /** The highest bundled version of each pack id, sorted: what `list_packs` offers (BL-01 7301083196). */
+  /** One bundled version per pack id (`offeredOf`: pinned, else highest), sorted: what `list_packs` offers. */
   readonly latest: () => PackRef[];
-  /** `<id>` (the highest bundled version) or `<id>@<version>`; throws `ToolError` `pack.not_found`. */
+  /** `<id>` (the offered version) or `<id>@<version>`; throws `ToolError` `pack.not_found`. */
   readonly resolve: (packId: string) => ResolvedPack;
 }
 
@@ -54,11 +54,7 @@ export function packStore(dir: string = defaultPacksDir()): PackStore {
     const id = at > 0 ? packId.slice(0, at) : packId;
     let version = at > 0 ? packId.slice(at + 1) : undefined;
     if (version === undefined) {
-      const versions = refs()
-        .filter((r) => r.id === id)
-        .map((r) => r.version)
-        .sort(compareVersions);
-      version = versions[versions.length - 1];
+      version = offeredOf(refs()).find((r) => r.id === id)?.version;
     }
     if (version === undefined) {
       throw new ToolError("pack.not_found", `No bundled pack has the id "${id}".`);
@@ -77,5 +73,5 @@ export function packStore(dir: string = defaultPacksDir()): PackStore {
       throw e;
     }
   };
-  return { dir, refs, latest: () => latestOf(refs()), resolve };
+  return { dir, refs, latest: () => offeredOf(refs()), resolve };
 }

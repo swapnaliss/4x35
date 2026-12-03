@@ -21,12 +21,12 @@ import { z } from "zod";
 const PACK_ID_INPUT =
   /^_?[a-z0-9]+(-[a-z0-9]+)*(@(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?)?$/;
 
-/** A pack as `<id>` (the highest bundled version) or `<id>@<version>`. */
+/** A pack as `<id>` (its offered version) or `<id>@<version>`. */
 export const PackIdInput = z
   .string()
   .regex(PACK_ID_INPUT, "a pack id, or <id>@<version>")
   .describe(
-    "A bundled rule pack: `<id>` (its highest version) or `<id>@<version>`. See list_packs.",
+    "A bundled rule pack: `<id>` (its offered version, as in list_packs) or `<id>@<version>`. See list_packs.",
   );
 
 export const MessageVersionSchema = z.enum(MESSAGE_VERSIONS);

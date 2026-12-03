@@ -126,7 +126,7 @@ is the place to change it.
 **Charsets** (`charsets.ts`):
 
 ```ts
-export const CHARSET_IDS = ["cbpr-plus", "sepa-latin", "swift-x"] as const;
+export const CHARSET_IDS = ["cbpr-plus", "sepa-latin", "swift-x", "nordea-latin"] as const;
 export type CharsetId = (typeof CHARSET_IDS)[number];
 export interface Charset {
   readonly id: CharsetId;
@@ -1063,3 +1063,22 @@ fixtures, and still loads by name. The eight bank packs that extend it move to `
 - **Pickers.** The mapping screen and the MCP `list_packs` tool offer only the latest version of each
   pack id (`latestPacks` / `latestOf`). Any version on disk still resolves when it is named:
   `findPack(id, version)` on the server, and `<id>@<version>` in MCP.
+
+### Version 1.2.0 and the `nordea-latin` charset (BL-01 7312310331, 7312311468, 2026-12-03)
+
+- **`cbpr-plus-generic@1.2.0`.** `structured-town-country` gains `ifAddressPresent: true`. In 1.1.0
+  an absent address has form `structured`, so the rule gave two `reject`s (TwnNm, Ctry) for any party
+  with no `PstlAdr`. No cited source makes the address itself mandatory, so the owner decided it is
+  optional. A structured address that is given still needs town and country. New fixture
+  `structured-town-country.pass.no-address`. `1.1.0` and its fixtures stay unchanged.
+- **`nordea-latin`** (`CHARSETS`, `verified: true`, `evidenceId: "nordea-mig-pain001-09"`): the set
+  that Nordea's captured MIG pain.001.001.09 v1.4 states in section 5. It is the Latin letters plus
+  å ä ö æ ø (both cases), digits, `/-?:().,'+`, `@` and space. It is narrower than `cbpr-plus` in
+  one way: of the CBPR+ extra characters it keeps only `@`, so `&` is a `charset` finding when checked
+  against `nordea@1.2.0`. The test pins the set to the section 5 list.
+- **Offered versions.** Pickers (mapping, pre-flight, MCP `list_packs`, a bare `<id>` in MCP tools)
+  offer `offeredOf`, not just the latest: `OFFERED_VERSIONS` in `@4x35/rulepacks` holds
+  `cbpr-plus-generic` and `nordea` at `1.1.0`, because the measured claims, the sandbox seed and the
+  storyboard reference 1.1.0. 1.2.0 loads when it is named. Repointing means deleting the entry and
+  re-measuring.
+- Bank packs still extend `cbpr-plus-generic@1.1.0`. None moves in this change.

@@ -15,7 +15,8 @@ const historical = listPacks()
 describe("historical pack versions", () => {
   it("there are historical versions (the 1.0.0 CBPR+ family)", () => {
     expect(historical).toContain("cbpr-plus-generic@1.0.0");
-    expect(historical).toHaveLength(9);
+    // The nine 1.0.0 packs, plus cbpr-plus-generic@1.1.0 and nordea@1.1.0 (1.2.0 is the latest on disk).
+    expect(historical).toHaveLength(11);
   });
 
   it.each(historical)("%s loads and its own fixtures give 0 mismatches, 0 coverage gaps", (ref) => {

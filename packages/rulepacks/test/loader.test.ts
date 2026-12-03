@@ -141,6 +141,7 @@ describe("loader: extends resolution", () => {
       "bnp-paribas@1.1.0",
       "cbpr-plus-generic@1.0.0",
       "cbpr-plus-generic@1.1.0",
+      "cbpr-plus-generic@1.2.0",
       "danske@1.0.0",
       "danske@1.1.0",
       "deutsche-bank@1.0.0",
@@ -151,6 +152,7 @@ describe("loader: extends resolution", () => {
       "ing@1.1.0",
       "nordea@1.0.0",
       "nordea@1.1.0",
+      "nordea@1.2.0",
       "seb@1.0.0",
       "seb@1.1.0",
       "zkb@1.0.0",
@@ -205,7 +207,9 @@ describe("loader: latest version per pack id (BL-01 7301083196)", () => {
     expect(latestPacks().map((r) => `${r.id}@${r.version}`)).toEqual([
       "_test-child@0.0.1",
       "_test@0.0.1",
-      ...BANKS.map((b) => `${b}@1.1.0`),
+      ...BANKS.map(
+        (b) => `${b}@${b === "cbpr-plus-generic" || b === "nordea" ? "1.2.0" : "1.1.0"}`,
+      ),
     ]);
   });
 
