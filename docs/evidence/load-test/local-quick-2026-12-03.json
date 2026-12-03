@@ -237,9 +237,7 @@
         "errors": 0
       }
     },
-    "uploadedBatches": [
-      "ea382c9b-b48d-4ac0-8ed3-626d07c1a678"
-    ],
+    "uploadedBatches": ["ea382c9b-b48d-4ac0-8ed3-626d07c1a678"],
     "target": {
       "metric": "error rate at 20 concurrent users",
       "maxRate": 0.01

@@ -321,9 +321,18 @@ export async function deadLetters(s, ws) {
   return { readable: true, status: 200, items: Array.isArray(items) ? items : [] };
 }
 
+/** Writes JSON, then formats it with the repo's biome (so a committed report passes the lint). */
 export function writeJson(path, value) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
+  const biome = join(REPO, "node_modules", ".bin", "biome");
+  if (existsSync(biome)) {
+    try {
+      execFileSync(biome, ["format", "--write", path], { cwd: REPO, stdio: "ignore" });
+    } catch {
+      // a path outside the biome includes (e.g. .review/) is left as written
+    }
+  }
 }
 
 export const newRunId = () => `ld${Date.now().toString(36)}${randomUUID().slice(0, 4)}`;
