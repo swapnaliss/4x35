@@ -28,6 +28,7 @@ import {
   IconWarning,
 } from "../../components/icons";
 import { ProgressPanel } from "../../components/ProgressPanel";
+import { langOf } from "../../components/review/model";
 import { STATUS_ICON, StatusBadge } from "../../components/StatusBadge";
 import { Button } from "../../components/ui/Button";
 import { Dialog, DialogContent } from "../../components/ui/Dialog";
@@ -1426,7 +1427,11 @@ function TxRow({
         <div aria-hidden="true" className="flex flex-col gap-1 md:hidden">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-code text-dense text-fg">{tx.endToEndId}</span>
-            <span dir="auto" className="text-dense font-medium text-fg">
+            <span
+              dir="auto"
+              lang={langOf(party?.country ?? null, party?.name ?? "")}
+              className="text-dense font-medium [overflow-wrap:anywhere] text-fg"
+            >
               {party?.name}
             </span>
           </div>
@@ -1457,8 +1462,14 @@ function TxRow({
               <span className="text-cap text-fg-muted">{t("preflight.grid.notApprovedYet")}</span>
             ) : null}
           </span>
-          <span className="truncate font-code text-dense text-fg">{tx.endToEndId}</span>
-          <span dir="auto" className="truncate text-dense font-medium text-fg">
+          <span className="min-w-0 font-code text-dense [overflow-wrap:anywhere] text-fg">
+            {tx.endToEndId}
+          </span>
+          <span
+            dir="auto"
+            lang={langOf(party?.country ?? null, party?.name ?? "")}
+            className="min-w-0 text-dense font-medium [overflow-wrap:anywhere] text-fg"
+          >
             {party?.name}
           </span>
           {findings}

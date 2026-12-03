@@ -180,7 +180,10 @@ export function RecordDetailBody({
 
   const d = detail.data;
   const status = d?.record.status;
-  const lang = langOf(d?.record.countryHint ?? null);
+  const lang = langOf(
+    d?.record.countryHint ?? null,
+    d ? [d.record.name ?? "", ...d.record.originalLines].join("\n") : undefined,
+  );
   const pack = d?.proposal?.pack ?? (d ? `${d.context.pack.id}@${d.context.pack.version}` : "");
   const rows = useMemo(() => (d ? fieldRows(d.context, d.proposal?.fields ?? []) : []), [d]);
   const nothing = (d?.proposal?.fields.length ?? 0) === 0;
