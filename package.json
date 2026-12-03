@@ -26,6 +26,7 @@
     "db:generate": "tsc -b packages/db && drizzle-kit generate --config packages/db/drizzle.config.ts",
     "eval": "tsc -b packages/llm && tsx evals/run.ts",
     "eval:accuracy": "tsx evals/accuracy/score.ts",
+    "eval:live": "tsc -b packages/llm && tsx --env-file-if-exists=.env evals/live.ts",
     "sandbox:provision": "tsc -b apps/server && node apps/server/scripts/sandbox.ts provision",
     "sandbox:reset": "tsc -b apps/server && node apps/server/scripts/sandbox.ts reset",
     "sandbox:status": "tsc -b apps/server && node apps/server/scripts/sandbox.ts status"
