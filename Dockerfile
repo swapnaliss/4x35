@@ -95,7 +95,7 @@ COPY evals/reports/ evals/reports/
 COPY packages/db/seed packages/db/seed
 COPY data/sources.json data/
 # The judge-sandbox seed (M3-09): the nightly `sandbox.reset-workspace` job and
-# `apps/server/scripts/sandbox.ts provision` read these two synthetic demo files (M2-24) from the
+# `apps/server/scripts/sandbox.ts provision` read these two committed demo files (M2-24) from the
 # repo-root `data/demo/` (sha256 pinned in `apps/server/src/sandbox/seed.ts`).
 COPY data/demo/contractors.csv data/demo/payroll.pain.001.001.09.xml data/demo/
 RUN mkdir -p data/raw && chown node:node data/raw
