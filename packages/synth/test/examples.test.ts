@@ -104,6 +104,19 @@ describe("cli arguments", () => {
     expect(parseArgs(["--rows", "5", "--out", "x"], {})).toMatch(/--seed/);
     expect(parseArgs(["--seed", "1", "--rows", "0", "--out", "x"], {})).toMatch(/--rows/);
     expect(parseArgs(["--seed", "1", "--rows", "5"], {})).toMatch(/--out/);
+    expect(parseArgs(["--seed", "1", "--rows", "20001", "--out", "x"], {})).toMatch(/--rows/);
+  });
+  it("takes up to 20,000 rows (M3-08 load files); ids widen to 5 digits only above 9,999", () => {
+    expect(parseArgs(["--seed", "1", "--rows", "20000", "--out", "x"], {})).toMatchObject({
+      rows: 20_000,
+    });
+    const big = generate(7, 10_000);
+    expect(big.rows).toHaveLength(10_000);
+    expect(big.rows[0]?.id).toBe("r00001");
+    expect(big.rows.at(-1)?.id).toBe("r10000");
+    expect(new Set(big.rows.map((r) => r.id)).size).toBe(10_000);
+    expect(generate(7, 9999).rows[0]?.id).toBe("r0001");
+    expect(() => generate(7, 20_001)).toThrow(RangeError);
   });
 });
 

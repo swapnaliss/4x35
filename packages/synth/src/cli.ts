@@ -4,7 +4,7 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { generate } from "./generate.js";
+import { generate, MAX_ROWS } from "./generate.js";
 import { writeDemoSet } from "./writers.js";
 
 export interface CliArgs {
@@ -24,8 +24,8 @@ export function parseArgs(argv: readonly string[], env: NodeJS.ProcessEnv): CliA
   if (seed === undefined || !/^\d{1,10}$/.test(seed) || Number(seed) > 0xffffffff) {
     return "synth: --seed <0..4294967295> is required";
   }
-  if (rows === undefined || !/^\d{1,4}$/.test(rows) || Number(rows) < 1)
-    return "synth: --rows <1..9999> is required";
+  if (rows === undefined || !/^\d{1,5}$/.test(rows) || Number(rows) < 1 || Number(rows) > MAX_ROWS)
+    return `synth: --rows <1..${MAX_ROWS}> is required`;
   if (out === undefined || out === "") return "synth: --out <dir> is required";
   return {
     seed: Number(seed),

@@ -652,3 +652,12 @@ Claude Code implements the code and tests from the spec's tasks; Kiro wrote the 
 
 Claude Code implements the code, tests and evidence; Kiro wrote the spec (it touched no other file).
 **M3-10 total: 5.43 credits** (537.01 → 542.44; a pool delta that may include a concurrent worker, BL-01 7183592046).
+
+### M3-08 · performance spec (load test)
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-03 | M3-08 | Spec | One headless `--mode spec` turn (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`, sub-agent `feature-requirements-first-workflow`) created `.kiro/specs/performance/` from the ticket (its 6 AC verbatim in a traceability table), architecture §1 (R2, R3), ADR 0017, the M0-09 load spike, the storyboard-e2e spec and the rate limiter. The prompt supplied the decisions: Node built-ins only, `--target local\|prod`, one e2e account sharing the per-user limits (5 sessions, runner pacing, 429s counted), batch-list polling at 1 s, S1–S6 timing points, dead letters from pg-boss states plus the owner route (BL-01 7191123123), the synth 20,000-row cap. Output: EARS `requirements.md` (R1–R12 with AC traceability), `design.md` (runner modules, scenarios, report schema, properties P1–P7 with planted bugs, failure handling), `tasks.md` (18 tasks with a dependency graph), `.config.kiro`. Kiro listed five open points: no on-demand purge (AC 6), the e2e user's role for the owner-only dead-letter route, throttle waits inside S3's p95, the S5 launch-rate derivation, Render graphs taken by hand | CLI 3.8.x | 23.41 (pool delta 537.01 → 560.42, may include a concurrent worker) | 560.42 |
+
+Claude Code built tasks 2–11 and 13 from that list (P1, P2, P3, P5, P6 as `scripts/load/lib.test.mjs`; P4 and P7 are covered by the runner's own report fields, not separate tests). Tasks 14–16 (production run, evidence numbers, cleanup) wait for the owner decision on the purge path (BL-01 7379294519) and the deploy of the CSV fix found by S2 (BL-01 7379723167). Kiro wrote the spec (it touched no other file).
+**M3-08 total: 23.41 credits** (537.01 → 560.42; a pool delta that may include a concurrent worker, BL-01 7183592046).
