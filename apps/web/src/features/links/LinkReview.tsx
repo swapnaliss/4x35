@@ -565,11 +565,11 @@ function Results({
     [focusRow],
   );
 
-  const move = (delta: number, focus: boolean) => {
+  const move = (delta: number, focus: boolean, from: PaymentFileLink | undefined = selected) => {
     if (rows.length === 0) return;
     const i = Math.max(
       0,
-      rows.findIndex((l) => l.id === selected?.id),
+      rows.findIndex((l) => l.id === from?.id),
     );
     select(rows[Math.min(rows.length - 1, Math.max(0, i + delta))], focus);
   };
@@ -606,7 +606,8 @@ function Results({
       { linkId: l.id, choice, key },
       {
         onSuccess: async () => {
-          await refetch();
+          // The choice is recorded: focus moves to the next open party now, before the list is
+          // read again, so a key pressed as soon as the counts change acts on the row it is on.
           setPending(null);
           const left = before.filter((x) => isOpen(x) && x.id !== l.id);
           const party = l.partyName ?? "";
@@ -626,11 +627,11 @@ function Results({
             before.slice(0, at).find((x) => isOpen(x));
           if (next && (filter === "all" || next.status === filter)) {
             setSelectedId(next.id);
-            window.setTimeout(() => {
-              if (narrow && paneOpen) paneHeadingRef.current?.focus();
-              else focusRow(next.id);
-            }, 0);
-          } else if (left.length === 0) {
+            if (narrow && paneOpen) window.setTimeout(() => paneHeadingRef.current?.focus(), 0);
+            else focusRow(next.id);
+          }
+          await refetch();
+          if (left.length === 0) {
             setAnnounce(t("links.success.allDone"));
             setPaneOpen(false);
             window.setTimeout(() => doneRef.current?.focus(), 0);
@@ -661,6 +662,10 @@ function Results({
     if (target.closest("input, textarea, select, [role='combobox'], [role='tablist']")) return;
     const inListbox = target.closest("[role='listbox']") !== null;
     const single = shortcuts;
+    // A key acts on the party whose row holds keyboard focus (what a screen reader just read),
+    // falling back to the selected party from the pane.
+    const cellId = target.closest<HTMLElement>("[role='gridcell'][data-link-id]")?.dataset.linkId;
+    const current = (cellId ? rows.find((l) => l.id === cellId) : undefined) ?? selected;
     if (e.key === "?" && single) {
       e.preventDefault();
       setHelpOpen(true);
@@ -668,12 +673,12 @@ function Results({
     }
     if ((e.key === "j" && single) || (e.key === "ArrowDown" && !inListbox)) {
       e.preventDefault();
-      move(1, target.closest("[role='grid']") !== null);
+      move(1, target.closest("[role='grid']") !== null, current);
       return;
     }
     if ((e.key === "k" && single) || (e.key === "ArrowUp" && !inListbox)) {
       e.preventDefault();
-      move(-1, target.closest("[role='grid']") !== null);
+      move(-1, target.closest("[role='grid']") !== null, current);
       return;
     }
     if ((e.key === "Home" || e.key === "End") && target.closest("[role='grid']")) {
@@ -681,26 +686,26 @@ function Results({
       select(e.key === "Home" ? rows[0] : rows[rows.length - 1], true);
       return;
     }
-    if (single && /^[1-9]$/.test(e.key) && selected) {
+    if (single && /^[1-9]$/.test(e.key) && current) {
       e.preventDefault();
       const n = Number(e.key);
-      const c = selected.status === "ambiguous" ? selected.candidates[n - 1] : undefined;
-      if (selected.status === "ambiguous" && !c && !selected.resolution) {
+      const c = current.status === "ambiguous" ? current.candidates[n - 1] : undefined;
+      if (current.status === "ambiguous" && !c && !current.resolution) {
         setHint(t("links.hint.noCandidate", { n }));
         return;
       }
-      pick(selected, c?.recordId ?? (selected.status === "none" ? "" : null), n);
+      pick(current, c?.recordId ?? (current.status === "none" ? "" : null), n);
       return;
     }
-    if (single && e.key === "n" && selected) {
+    if (single && e.key === "n" && current) {
       e.preventDefault();
-      pick(selected, null);
+      pick(current, null);
       return;
     }
-    if (e.key === "Enter" && narrow && target.closest("[role='grid']") && selected) {
+    if (e.key === "Enter" && narrow && target.closest("[role='grid']") && current) {
       e.preventDefault();
       setPaneOpen(true);
-      setSearch({ party: selected.id });
+      setSearch({ party: current.id });
       window.setTimeout(() => paneHeadingRef.current?.focus(), 0);
       return;
     }
@@ -1071,6 +1076,7 @@ function PartyRow({
       {/* biome-ignore lint/a11y/useSemanticElements: the focusable cell of the one-column ARIA grid. */}
       <div
         role="gridcell"
+        data-link-id={link.id}
         ref={refCb}
         tabIndex={selected ? 0 : -1}
         onClick={onActivate}
