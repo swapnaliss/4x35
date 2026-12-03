@@ -780,6 +780,7 @@ export function RecordDetailBody({
               "max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:border-t max-md:border-line max-md:bg-panel max-md:p-3 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))]",
             )}
             data-testid="record-actions"
+            data-fixed-actions=""
           >
             {editing ? (
               <>
