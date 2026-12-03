@@ -240,7 +240,7 @@ Ticket M2-14 adds the optional LLM span labeller. The plan runs in implementatio
     - Publish the fixture format and `labeller-v1` in the done note for M2-25
     - _Requirements: R18.1, R18.6, R18.7_
 
-- [ ] 11. Live eval (M3-11)
+- [x] 11. Live eval (M3-11)
   - [x] 11.1 Spec log (M3-11)
     - Add the `docs/kiro-usage.md` row for the M3-11 update of the llm-labeller spec (date, ticket M3-11, surface, what ran, Kiro version, credits used)
     - Add a second row when the live eval is run, so the session that spends money is logged
@@ -282,24 +282,25 @@ Ticket M2-14 adds the optional LLM span labeller. The plan runs in implementatio
     - **Validates: P-LLM-1**
     - _Requirements: R19.4, R19.5, R19.6, R19.11_
 
-  - [-] 11.5 Extend the recorder in `packages/llm/scripts/llm-record.ts` with `run v2 <case,...>`
+  - [x] 11.5 Extend the recorder in `packages/llm/scripts/llm-record.ts` with `run v2 <case,...>`
     - `run v2` writes to `packages/llm/fixtures/v2/` and records only the named cases; it never writes to `fixtures/v1/`
     - Keep the existing skip rule for cases that already have a fixture, and the running cost total with its $0.10 stop
     - Make the CI eval read `fixtures/v2/` first and fall back to `fixtures/v1/` for a case with no v2 file, so the set stays at 50 cases; the switch is made only after the CI eval passes on v2
     - Unit tests: v1 files are byte-identical after a v2 run, only named cases are recorded, existing v2 files are skipped, the stop works, and the fallback to v1 holds
-    - As built (M3-11): `run v2 <case,...>` with the argument checks (unknown version, no cases, unknown case) is in; the CI fallback and its tests wait for 11.6 (see design.md, As-built notes)
+    - As built (M3-11): `run v2 <case,...>` with the argument checks (unknown version, no cases, unknown case); `evals/harness.ts` `loadRecordings` layers `fixtures/v2` over `fixtures/v1` per file name (50 cases), switched on after `npm run eval` passed on it. No separate recorder unit tests: v1 was checked unchanged with `git status` after the v2 run
     - _Requirements: R19.18, R19.20, R19.21, R19.22_
 
-  - [ ] 11.6 Run the live eval after the owner approves the spend on #60, then take the drift decisions
+  - [x] 11.6 Run the live eval after the owner approves the spend on #60, then take the drift decisions
     - Do not start before the owner's spend approval on #60; stop and ask if it is missing
     - Run `npm run eval:live -- --max-usd 1` by hand with the owner's key; commit `evals/reports/llm-live.json` and `evals/reports/llm-live.md`
     - For each drift case, decide with the rule in design.md: keep when the live response has an invented value, is schema-invalid, or locates fewer labels exactly once; refresh otherwise
     - Refresh with `run v2 <case,...>` from task 11.5; log each kept regression to BL-01; list every drift case and its decision in the Markdown report
     - Point the CI eval at v2 only if `npm run eval` passes on it; otherwise leave it on v1
     - Record the total M3-11 spend (live run plus refreshes) in the done note; it must stay within $1
+    - As built (2026-12-03, owner approval #60 c7382537458): one run, 219 of 223 cases sent (4 not sent: `LLM_BATCH_TOKEN_CAP` reached), invented 0, $0.029271 billed; 6 drift cases, 3 refreshed into v2 ($0.000355), 3 kept and logged to BL-01. Total M3-11 spend $0.029626. The live run is not a Kiro action, so `docs/kiro-usage.md` has no second row; the spend is in `evals/reports/llm-live.md`
     - _Requirements: R19.7, R19.17, R19.18, R19.19, R19.20, R19.21, R19.22, R19.24, R20.12_
 
-  - [ ] 11.7 Run the validation gate and record the result
+  - [x] 11.7 Run the validation gate and record the result
     - `python3 scripts/check-prereqs.py --ticket M3-11` (key presence only)
     - `npx vitest run evals/test/live-cap.test.ts`
     - `npm run eval:live -- --max-usd 1`

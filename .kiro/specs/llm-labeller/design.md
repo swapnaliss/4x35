@@ -439,4 +439,7 @@ Claude Code built task 11 from this section. Where the code differs, the code an
 - **`bound_violated`.** A response whose billed input or output tokens exceed the bound stops the run (`stopped: "bound_violated"`).
 - **Replay.** `--replay` runs the 50 recorded cases only; the hand-labelled cases have no recording, so they are listed in `set.handLabelled` with the note "not run in replay" rather than counted `unavailable`.
 - **Drift rule.** `refresh` needs P-LLM-1 to hold *and* every live label located exactly once (no not-located or ambiguous label) *and* `liveUnique ≥ recordedUnique`; otherwise `keep`. A schema-invalid live answer to a recorded case is drift with `keep`.
-- **Not yet built:** the CI eval's v2-then-v1 fallback (task 11.5, last bullet) waits for task 11.6: it matters only once a v2 fixture exists, and the ticket points CI at v2 only if it passes. The planted-bug notes of 11.3 and 11.4 were not recorded.
+- **v2 layering.** `loadRecordings` reads each v1 file name from `fixtures/v2/` when it exists there, else from v1. It was switched on after `npm run eval` passed with the three refreshed recordings.
+- **Reviewed drift decisions.** The runner's rule is a location rule. The decision in the report was reviewed against the synthetic gold (`data/demo/gold.jsonl`): a refresh needs the live answer to be better or equal there. The report keeps both columns (`rule`, `decision`).
+- **The batch token cap's value is not reported.** It comes from `.env`, so a live report names the key (`LLM_BATCH_TOKEN_CAP`).
+- The planted-bug notes of 11.3 and 11.4 were not recorded.
