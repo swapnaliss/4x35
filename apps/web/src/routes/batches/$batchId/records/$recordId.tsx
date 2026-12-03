@@ -850,7 +850,12 @@ export function RecordDetailBody({
       </div>
       {/* Below 1440 findings and history follow the fields (reading order in the spec). */}
       <div className="flex flex-col gap-6 lg:hidden">
-        <FindingsList findings={d.proposal?.findings ?? []} pack={pack} />
+        <FindingsList
+          findings={d.proposal?.findings ?? []}
+          pack={pack}
+          gaps={mandatoryGaps(d.context, d.proposal?.fields ?? [], d.proposal?.findings ?? [])}
+          form={formWord}
+        />
         <HistoryList
           decisions={d.decisions}
           meId={me.user.id}

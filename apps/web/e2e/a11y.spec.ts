@@ -132,6 +132,13 @@ async function fixture(page: Page): Promise<Fixture> {
   });
   expect(made.status()).toBe(201);
   const emptyWs = ((await made.json()) as { id: string }).id;
+  // The tokens screen's populated state: one read-only token in the e2e workspace (synthetic, never
+  // used; the token value is not read).
+  const token = await page.request.post(`/api/v1/workspaces/${ws}/tokens`, {
+    data: { scopes: ["batches:read_summary"], expiresInDays: 30 },
+    headers: { "x-csrf-token": await csrf(page), "idempotency-key": `a11y-${tag}` },
+  });
+  expect(token.status()).toBe(201);
 
   const scripts = await upload(page, ws, `a11y-scripts-${tag}.csv`, "text/csv", scriptsCsv(tag));
   const mapping = await upload(

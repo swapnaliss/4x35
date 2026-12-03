@@ -450,7 +450,7 @@ export function Preflight({ workspaceId, batchId, statusError, onRetryStatus }: 
         <ErrorState problem={problemOf(statusError)} onRetry={onRetryStatus} headingLevel={2} />
       ) : null}
       {overview.isPending ? (
-        <LoadingRows />
+        <LoadingRows caption="loading" />
       ) : overview.isError && !data ? (
         <ErrorState
           problem={problemOf(overview.error)}
@@ -489,7 +489,7 @@ export function Preflight({ workspaceId, batchId, statusError, onRetryStatus }: 
                 updatedAt={overview.dataUpdatedAt}
               />
               <LinkPanel workspaceId={workspaceId} linksHref={linksHref} links={links} />
-              <LoadingRows caption />
+              <LoadingRows />
             </>
           ) : job?.status === "failed" ? (
             <FailedRun
@@ -509,7 +509,7 @@ export function Preflight({ workspaceId, batchId, statusError, onRetryStatus }: 
               <LinkPanel workspaceId={workspaceId} linksHref={linksHref} links={links} />
             </>
           ) : run.isPending ? (
-            <LoadingRows caption />
+            <LoadingRows />
           ) : run.isError || !shown ? (
             <ErrorState
               problem={problemOf(run.error)}
@@ -540,17 +540,14 @@ export function Preflight({ workspaceId, batchId, statusError, onRetryStatus }: 
   );
 }
 
-function LoadingRows({ caption }: { caption?: boolean }) {
+function LoadingRows({ caption = "checking" }: { caption?: "checking" | "loading" }) {
   const t = useT();
+  const label =
+    caption === "loading" ? t("preflight.progress.loading") : t("preflight.progress.checking");
+  // A skeleton always carries a visible label (design README; M3-10).
   return (
-    <section
-      aria-busy="true"
-      aria-label={t("preflight.progress.checking")}
-      className="flex flex-col gap-2"
-    >
-      {caption ? (
-        <p className="text-dense text-fg-muted">{t("preflight.progress.checking")}</p>
-      ) : null}
+    <section aria-busy="true" aria-label={label} className="flex flex-col gap-2">
+      <p className="text-dense text-fg-muted">{label}</p>
       {Array.from({ length: 10 }, (_, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: placeholders
         <Skeleton key={i} variant="row" />

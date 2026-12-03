@@ -70,7 +70,8 @@ ProgressPanel above the grid: "Pre-flighting {{file}} against {{pack}}", "Step 2
 approved addresses", "{{done}} of {{total}} transactions", "Updated 2 seconds ago", polling every
 2 s. Rows already checked render immediately with their Before badge and the After badge `running`
 until their result arrives. Before the first rows arrive, 10 Skeleton rows with the caption
-"Checking transactions".
+"Checking transactions". While the screen's own data loads (before any run is known), the same 10
+Skeleton rows with the caption "Loading pre-flight runs" (M3-10: a skeleton always has a label).
 
 ### Error
 
@@ -447,6 +448,7 @@ and `preflight.help.line` sits under the grid.
 | `preflight.actions.export` | Go to export |
 | `preflight.progress.title` | Pre-flighting {{file}} against {{pack}} |
 | `preflight.progress.checking` | Checking transactions |
+| `preflight.progress.loading` | Loading pre-flight runs |
 | `preflight.empty.noFileTitle` | No payment file to pre-flight |
 | `preflight.empty.noFileBody` | Upload a pain.001 or MT101 file. Its parties are linked to this list by IBAN or account and name. |
 | `preflight.empty.uploadPayment` | Upload a payment file |
