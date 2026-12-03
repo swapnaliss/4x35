@@ -1,0 +1,5013 @@
+{
+  "schemaVersion": 1,
+  "mode": "live",
+  "date": "2026-12-03",
+  "provider": "anthropic",
+  "model": "claude-haiku-5-5",
+  "promptVersion": "labeller-v1",
+  "price": {
+    "inputPerMTok": 0.1,
+    "outputPerMTok": 0.5
+  },
+  "caps": {
+    "maxUsd": 1,
+    "batchTokenCap": "LLM_BATCH_TOKEN_CAP"
+  },
+  "set": {
+    "recorded": 50,
+    "handLabelled": 173,
+    "handLabelledNote": "the deterministic pipeline calls the LLM port for these of 211 in evals/hand-labelled/v1/gold.jsonl",
+    "run": 219
+  },
+  "invented": 0,
+  "labels": {
+    "located": 992,
+    "notLocated": 0,
+    "ambiguous": 15
+  },
+  "agreement": {
+    "count": 208,
+    "of": 218,
+    "pct": 95.4
+  },
+  "inputTokens": 174291,
+  "outputTokens": 23684,
+  "costUsd": 0.029271,
+  "costPerRecordUsd": 0.0001337,
+  "latencyMs": {
+    "p50": 1170,
+    "p95": 1716
+  },
+  "attempts": 219,
+  "timeouts": 0,
+  "retries": 0,
+  "outcomes": {
+    "ok": 219,
+    "not_sent": 4
+  },
+  "stopped": "cap.batch_tokens",
+  "bedrock": "not run: the owner skipped the Bedrock eu-central-1 probe (P-08, docs/budget.md), so no Bedrock adapter exists",
+  "notSent": [
+    "c-0215",
+    "c-0216",
+    "c-0217",
+    "c-0218"
+  ],
+  "drift": [
+    {
+      "id": "demo-r0005",
+      "agreement": {
+        "count": 3,
+        "of": 4,
+        "pct": 75
+      },
+      "decision": "refresh",
+      "recorded": [
+        {
+          "element": "StrtNm",
+          "substring": "Bedok Ria Crescent"
+        },
+        {
+          "element": "BldgNb",
+          "substring": "231"
+        },
+        {
+          "element": "PstCd",
+          "substring": "489895"
+        }
+      ],
+      "live": [
+        {
+          "element": "BldgNb",
+          "substring": "231"
+        },
+        {
+          "element": "StrtNm",
+          "substring": "Bedok Ria Crescent"
+        },
+        {
+          "element": "TwnNm",
+          "substring": "Singapore"
+        },
+        {
+          "element": "PstCd",
+          "substring": "489895"
+        }
+      ],
+      "rule": "refresh",
+      "why": "live adds TwnNm Singapore, which the synthetic gold has: 4/4 labels correct vs 3/3; v2 re-recorded"
+    },
+    {
+      "id": "demo-r0029",
+      "agreement": {
+        "count": 4,
+        "of": 6,
+        "pct": 66.7
+      },
+      "decision": "keep",
+      "recorded": [
+        {
+          "element": "BldgNb",
+          "substring": "9032"
+        },
+        {
+          "element": "StrtNm",
+          "substring": "Ashgrove Avenue"
+        },
+        {
+          "element": "TwnNm",
+          "substring": "Thunder Bay North"
+        },
+        {
+          "element": "CtrySubDvsn",
+          "substring": "ON"
+        },
+        {
+          "element": "PstCd",
+          "substring": "P7G 2L0"
+        }
+      ],
+      "live": [
+        {
+          "element": "BldgNb",
+          "substring": "9032"
+        },
+        {
+          "element": "StrtNm",
+          "substring": "Ashgrove Avenue"
+        },
+        {
+          "element": "TwnLctnNm",
+          "substring": "Thunder Bay North"
+        },
+        {
+          "element": "CtrySubDvsn",
+          "substring": "ON"
+        },
+        {
+          "element": "PstCd",
+          "substring": "P7G 2L0"
+        }
+      ],
+      "rule": "refresh",
+      "why": "live moves Thunder Bay North to TwnLctnNm; gold has TwnNm: 4/5 correct vs 5/5; BL-01"
+    },
+    {
+      "id": "demo-r0031",
+      "agreement": {
+        "count": 4,
+        "of": 6,
+        "pct": 66.7
+      },
+      "decision": "keep",
+      "recorded": [
+        {
+          "element": "BldgNb",
+          "substring": "9-13-3"
+        },
+        {
+          "element": "TwnLctnNm",
+          "substring": "OOITAI"
+        },
+        {
+          "element": "TwnNm",
+          "substring": "OGOORI SHI"
+        },
+        {
+          "element": "CtrySubDvsn",
+          "substring": "FUKUOKA KEN"
+        },
+        {
+          "element": "PstCd",
+          "substring": "838-0142"
+        }
+      ],
+      "live": [
+        {
+          "element": "BldgNb",
+          "substring": "9-13-3"
+        },
+        {
+          "element": "StrtNm",
+          "substring": "OOITAI"
+        },
+        {
+          "element": "TwnNm",
+          "substring": "OGOORI SHI"
+        },
+        {
+          "element": "CtrySubDvsn",
+          "substring": "FUKUOKA KEN"
+        },
+        {
+          "element": "PstCd",
+          "substring": "838-0142"
+        }
+      ],
+      "rule": "refresh",
+      "why": "live labels OOITAI StrtNm; gold has TwnLctnNm: 4/5 correct vs 5/5; BL-01"
+    },
+    {
+      "id": "demo-r0053",
+      "agreement": {
+        "count": 3,
+        "of": 4,
+        "pct": 75
+      },
+      "decision": "keep",
+      "recorded": [
+        {
+          "element": "PstBx",
+          "substring": "PO BOX 7050"
+        },
+        {
+          "element": "PstCd",
+          "substring": "F28 X394"
+        },
+        {
+          "element": "TwnNm",
+          "substring": "WESTPORT"
+        }
+      ],
+      "live": [
+        {
+          "element": "PstBx",
+          "substring": "PO BOX 7050"
+        },
+        {
+          "element": "TwnNm",
+          "substring": "WESTPORT"
+        },
+        {
+          "element": "PstCd",
+          "substring": "F28 X394"
+        },
+        {
+          "element": "CtrySubDvsn",
+          "substring": "F28"
+        }
+      ],
+      "rule": "refresh",
+      "why": "live adds CtrySubDvsn=F28, the Eircode routing key, not a subdivision: 2/4 correct vs 2/3; BL-01"
+    },
+    {
+      "id": "demo-r0469",
+      "agreement": {
+        "count": 3,
+        "of": 5,
+        "pct": 60
+      },
+      "decision": "refresh",
+      "recorded": [
+        {
+          "element": "BldgNm",
+          "substring": "Heron Point"
+        },
+        {
+          "element": "BldgNb",
+          "substring": "51"
+        },
+        {
+          "element": "StrtNm",
+          "substring": "Kestrel Close"
+        },
+        {
+          "element": "TwnLctnNm",
+          "substring": "Eardiston"
+        }
+      ],
+      "live": [
+        {
+          "element": "BldgNm",
+          "substring": "Heron Point"
+        },
+        {
+          "element": "BldgNb",
+          "substring": "51"
+        },
+        {
+          "element": "StrtNm",
+          "substring": "Kestrel Close"
+        },
+        {
+          "element": "TwnNm",
+          "substring": "Eardiston"
+        }
+      ],
+      "rule": "refresh",
+      "why": "live labels Eardiston TwnNm as the gold does (recorded said TwnLctnNm); v2 re-recorded"
+    },
+    {
+      "id": "hw-mt-option-f-name",
+      "agreement": {
+        "count": 3,
+        "of": 5,
+        "pct": 60
+      },
+      "decision": "refresh",
+      "recorded": [
+        {
+          "element": "StrtNm",
+          "substring": "MUSTERWEG"
+        },
+        {
+          "element": "BldgNb",
+          "substring": "4"
+        },
+        {
+          "element": "Flr",
+          "substring": "2"
+        },
+        {
+          "element": "PstCd",
+          "substring": "3"
+        },
+        {
+          "element": "TwnNm",
+          "substring": "BERLIN"
+        }
+      ],
+      "live": [
+        {
+          "element": "StrtNm",
+          "substring": "MUSTERWEG"
+        },
+        {
+          "element": "BldgNb",
+          "substring": "4"
+        },
+        {
+          "element": "TwnNm",
+          "substring": "BERLIN"
+        }
+      ],
+      "rule": "keep",
+      "why": "recorded labels Flr=2 and PstCd=3 bind to MT101 option F line codes (masked, never values); live drops them; v2 re-recorded"
+    }
+  ],
+  "cases": [
+    {
+      "id": "demo-r0002",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 5,
+        "of": 5,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 777,
+      "outputTokens": 115,
+      "costUsd": 0.00013519999999999993,
+      "latencyMs": 2010
+    },
+    {
+      "id": "demo-r0004",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 5,
+        "of": 5,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 808,
+      "outputTokens": 121,
+      "costUsd": 0.00014130000000000002,
+      "latencyMs": 1267
+    },
+    {
+      "id": "demo-r0005",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 3,
+        "of": 4,
+        "pct": 75
+      },
+      "drift": true,
+      "decision": "refresh",
+      "attempts": 1,
+      "inputTokens": 776,
+      "outputTokens": 94,
+      "costUsd": 0.0001246,
+      "latencyMs": 1011
+    },
+    {
+      "id": "demo-r0006",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 7,
+      "counts": {
+        "located": 7,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 7,
+        "of": 7,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 808,
+      "outputTokens": 176,
+      "costUsd": 0.00016879999999999987,
+      "latencyMs": 1496
+    },
+    {
+      "id": "demo-r0007",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 3,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 3,
+        "of": 3,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 800,
+      "outputTokens": 83,
+      "costUsd": 0.00012149999999999997,
+      "latencyMs": 973
+    },
+    {
+      "id": "demo-r0008",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 5,
+        "of": 5,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 813,
+      "outputTokens": 127,
+      "costUsd": 0.00014479999999999994,
+      "latencyMs": 1054
+    },
+    {
+      "id": "demo-r0009",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 3,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 3,
+        "of": 3,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 768,
+      "outputTokens": 71,
+      "costUsd": 0.00011230000000000007,
+      "latencyMs": 909
+    },
+    {
+      "id": "demo-r0013",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 4,
+        "of": 4,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 810,
+      "outputTokens": 102,
+      "costUsd": 0.00013200000000000006,
+      "latencyMs": 1060
+    },
+    {
+      "id": "demo-r0014",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 4,
+        "of": 4,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 799,
+      "outputTokens": 94,
+      "costUsd": 0.0001269000000000001,
+      "latencyMs": 1042
+    },
+    {
+      "id": "demo-r0015",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 4,
+        "of": 4,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 777,
+      "outputTokens": 92,
+      "costUsd": 0.00012370000000000003,
+      "latencyMs": 1017
+    },
+    {
+      "id": "demo-r0016",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 4,
+        "of": 4,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 800,
+      "outputTokens": 96,
+      "costUsd": 0.00012799999999999964,
+      "latencyMs": 1080
+    },
+    {
+      "id": "demo-r0017",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 4,
+        "of": 4,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 806,
+      "outputTokens": 92,
+      "costUsd": 0.00012660000000000015,
+      "latencyMs": 1063
+    },
+    {
+      "id": "demo-r0018",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 4,
+        "of": 4,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 808,
+      "outputTokens": 104,
+      "costUsd": 0.00013279999999999976,
+      "latencyMs": 1244
+    },
+    {
+      "id": "demo-r0019",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 4,
+        "of": 4,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 800,
+      "outputTokens": 90,
+      "costUsd": 0.0001249999999999999,
+      "latencyMs": 1516
+    },
+    {
+      "id": "demo-r0020",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 4,
+        "of": 4,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 795,
+      "outputTokens": 89,
+      "costUsd": 0.0001240000000000002,
+      "latencyMs": 980
+    },
+    {
+      "id": "demo-r0021",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 4,
+        "of": 4,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 772,
+      "outputTokens": 90,
+      "costUsd": 0.00012219999999999983,
+      "latencyMs": 1029
+    },
+    {
+      "id": "demo-r0022",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 3,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 3,
+        "of": 3,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 795,
+      "outputTokens": 75,
+      "costUsd": 0.00011699999999999992,
+      "latencyMs": 966
+    },
+    {
+      "id": "demo-r0023",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 4,
+        "of": 4,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 800,
+      "outputTokens": 96,
+      "costUsd": 0.00012800000000000008,
+      "latencyMs": 1956
+    },
+    {
+      "id": "demo-r0024",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 5,
+        "of": 5,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 779,
+      "outputTokens": 113,
+      "costUsd": 0.00013440000000000023,
+      "latencyMs": 1580
+    },
+    {
+      "id": "demo-r0025",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 5,
+        "of": 5,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 794,
+      "outputTokens": 118,
+      "costUsd": 0.00013840000000000033,
+      "latencyMs": 1564
+    },
+    {
+      "id": "demo-r0026",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 3,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 3,
+        "of": 3,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 796,
+      "outputTokens": 76,
+      "costUsd": 0.00011760000000000026,
+      "latencyMs": 971
+    },
+    {
+      "id": "demo-r0027",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 1
+      },
+      "invented": [],
+      "agreement": {
+        "count": 4,
+        "of": 4,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 812,
+      "outputTokens": 95,
+      "costUsd": 0.00012869999999999982,
+      "latencyMs": 1109
+    },
+    {
+      "id": "demo-r0028",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 5,
+        "of": 5,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 796,
+      "outputTokens": 112,
+      "costUsd": 0.00013560000000000048,
+      "latencyMs": 1230
+    },
+    {
+      "id": "demo-r0029",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 4,
+        "of": 6,
+        "pct": 66.7
+      },
+      "drift": true,
+      "decision": "keep",
+      "attempts": 1,
+      "inputTokens": 811,
+      "outputTokens": 129,
+      "costUsd": 0.00014560000000000007,
+      "latencyMs": 1230
+    },
+    {
+      "id": "demo-r0030",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 5,
+        "of": 5,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 780,
+      "outputTokens": 121,
+      "costUsd": 0.00013849999999999973,
+      "latencyMs": 1068
+    },
+    {
+      "id": "demo-r0031",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 4,
+        "of": 6,
+        "pct": 66.7
+      },
+      "drift": true,
+      "decision": "keep",
+      "attempts": 1,
+      "inputTokens": 810,
+      "outputTokens": 129,
+      "costUsd": 0.00014550000000000023,
+      "latencyMs": 1250
+    },
+    {
+      "id": "demo-r0034",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 5,
+        "of": 5,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 820,
+      "outputTokens": 121,
+      "costUsd": 0.00014249999999999983,
+      "latencyMs": 1188
+    },
+    {
+      "id": "demo-r0036",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 6,
+        "of": 6,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 793,
+      "outputTokens": 145,
+      "costUsd": 0.00015179999999999968,
+      "latencyMs": 1602
+    },
+    {
+      "id": "demo-r0037",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 5,
+        "of": 5,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 818,
+      "outputTokens": 125,
+      "costUsd": 0.00014429999999999998,
+      "latencyMs": 1383
+    },
+    {
+      "id": "demo-r0038",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 5,
+        "of": 5,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 810,
+      "outputTokens": 126,
+      "costUsd": 0.00014400000000000003,
+      "latencyMs": 1079
+    },
+    {
+      "id": "demo-r0041",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 4,
+        "of": 4,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 778,
+      "outputTokens": 96,
+      "costUsd": 0.00012580000000000056,
+      "latencyMs": 991
+    },
+    {
+      "id": "demo-r0043",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 4,
+        "of": 4,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 815,
+      "outputTokens": 107,
+      "costUsd": 0.0001349999999999997,
+      "latencyMs": 1056
+    },
+    {
+      "id": "demo-r0046",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 3,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 3,
+        "of": 3,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 795,
+      "outputTokens": 74,
+      "costUsd": 0.00011649999999999942,
+      "latencyMs": 1094
+    },
+    {
+      "id": "demo-r0048",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 4,
+        "of": 4,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 808,
+      "outputTokens": 104,
+      "costUsd": 0.00013280000000000063,
+      "latencyMs": 1217
+    },
+    {
+      "id": "demo-r0049",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 4,
+        "of": 4,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 777,
+      "outputTokens": 95,
+      "costUsd": 0.00012520000000000066,
+      "latencyMs": 976
+    },
+    {
+      "id": "demo-r0050",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 4,
+        "of": 4,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 800,
+      "outputTokens": 92,
+      "costUsd": 0.00012600000000000024,
+      "latencyMs": 1035
+    },
+    {
+      "id": "demo-r0051",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 3,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 3,
+        "of": 3,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 769,
+      "outputTokens": 70,
+      "costUsd": 0.00011189999999999985,
+      "latencyMs": 1206
+    },
+    {
+      "id": "demo-r0053",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 3,
+        "of": 4,
+        "pct": 75
+      },
+      "drift": true,
+      "decision": "keep",
+      "attempts": 1,
+      "inputTokens": 801,
+      "outputTokens": 100,
+      "costUsd": 0.00013010000000000018,
+      "latencyMs": 1168
+    },
+    {
+      "id": "demo-r0058",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 5,
+        "of": 5,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 804,
+      "outputTokens": 124,
+      "costUsd": 0.0001424,
+      "latencyMs": 1157
+    },
+    {
+      "id": "demo-r0059",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 5,
+        "of": 5,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 801,
+      "outputTokens": 121,
+      "costUsd": 0.00014060000000000027,
+      "latencyMs": 1205
+    },
+    {
+      "id": "demo-r0071",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 4,
+        "of": 4,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 774,
+      "outputTokens": 92,
+      "costUsd": 0.00012340000000000007,
+      "latencyMs": 1262
+    },
+    {
+      "id": "demo-r0072",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 3,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 3,
+        "of": 3,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 790,
+      "outputTokens": 71,
+      "costUsd": 0.00011450000000000089,
+      "latencyMs": 916
+    },
+    {
+      "id": "demo-r0093",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 4,
+        "of": 4,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 798,
+      "outputTokens": 98,
+      "costUsd": 0.0001288000000000001,
+      "latencyMs": 991
+    },
+    {
+      "id": "demo-r0100",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 6,
+        "of": 6,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 781,
+      "outputTokens": 132,
+      "costUsd": 0.0001441000000000003,
+      "latencyMs": 1237
+    },
+    {
+      "id": "demo-r0123",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 4,
+        "of": 4,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 775,
+      "outputTokens": 96,
+      "costUsd": 0.00012549999999999974,
+      "latencyMs": 1256
+    },
+    {
+      "id": "demo-r0469",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 3,
+        "of": 5,
+        "pct": 60
+      },
+      "drift": true,
+      "decision": "refresh",
+      "attempts": 1,
+      "inputTokens": 776,
+      "outputTokens": 95,
+      "costUsd": 0.00012510000000000038,
+      "latencyMs": 1438
+    },
+    {
+      "id": "hw-abbreviation",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 4,
+        "of": 4,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 801,
+      "outputTokens": 90,
+      "costUsd": 0.00012510000000000038,
+      "latencyMs": 1152
+    },
+    {
+      "id": "hw-injection",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 4,
+        "of": 4,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 826,
+      "outputTokens": 105,
+      "costUsd": 0.00013509999999999998,
+      "latencyMs": 1190
+    },
+    {
+      "id": "hw-mt-option-f-name",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 3,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": {
+        "count": 3,
+        "of": 5,
+        "pct": 60
+      },
+      "drift": true,
+      "decision": "refresh",
+      "attempts": 1,
+      "inputTokens": 797,
+      "outputTokens": 74,
+      "costUsd": 0.00011669999999999996,
+      "latencyMs": 944
+    },
+    {
+      "id": "hw-repeated-token",
+      "source": "v1-recording",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 1
+      },
+      "invented": [],
+      "agreement": {
+        "count": 4,
+        "of": 4,
+        "pct": 100
+      },
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 798,
+      "outputTokens": 91,
+      "costUsd": 0.00012530000000000006,
+      "latencyMs": 1015
+    },
+    {
+      "id": "c-0002",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 7,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 1
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 789,
+      "outputTokens": 161,
+      "costUsd": 0.0001594000000000005,
+      "latencyMs": 1401
+    },
+    {
+      "id": "c-0003",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 824,
+      "outputTokens": 148,
+      "costUsd": 0.00015640000000000012,
+      "latencyMs": 1221
+    },
+    {
+      "id": "c-0004",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 813,
+      "outputTokens": 126,
+      "costUsd": 0.00014429999999999998,
+      "latencyMs": 1134
+    },
+    {
+      "id": "c-0005",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 791,
+      "outputTokens": 146,
+      "costUsd": 0.0001521000000000005,
+      "latencyMs": 1717
+    },
+    {
+      "id": "c-0007",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 7,
+      "counts": {
+        "located": 7,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 822,
+      "outputTokens": 166,
+      "costUsd": 0.0001651999999999999,
+      "latencyMs": 1530
+    },
+    {
+      "id": "c-0008",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 811,
+      "outputTokens": 123,
+      "costUsd": 0.00014259999999999967,
+      "latencyMs": 1073
+    },
+    {
+      "id": "c-0009",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 8,
+      "counts": {
+        "located": 8,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 793,
+      "outputTokens": 183,
+      "costUsd": 0.0001707999999999996,
+      "latencyMs": 1285
+    },
+    {
+      "id": "c-0010",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 826,
+      "outputTokens": 143,
+      "costUsd": 0.0001540999999999999,
+      "latencyMs": 1183
+    },
+    {
+      "id": "c-0014",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 7,
+      "counts": {
+        "located": 7,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 817,
+      "outputTokens": 162,
+      "costUsd": 0.0001627,
+      "latencyMs": 1545
+    },
+    {
+      "id": "c-0015",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 789,
+      "outputTokens": 146,
+      "costUsd": 0.00015189999999999995,
+      "latencyMs": 1337
+    },
+    {
+      "id": "c-0016",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 803,
+      "outputTokens": 119,
+      "costUsd": 0.0001398000000000007,
+      "latencyMs": 1240
+    },
+    {
+      "id": "c-0017",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 822,
+      "outputTokens": 135,
+      "costUsd": 0.00014970000000000087,
+      "latencyMs": 1186
+    },
+    {
+      "id": "c-0018",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 795,
+      "outputTokens": 145,
+      "costUsd": 0.0001520000000000011,
+      "latencyMs": 1152
+    },
+    {
+      "id": "c-0020",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 816,
+      "outputTokens": 119,
+      "costUsd": 0.0001410999999999999,
+      "latencyMs": 1067
+    },
+    {
+      "id": "c-0021",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 7,
+      "counts": {
+        "located": 7,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 818,
+      "outputTokens": 163,
+      "costUsd": 0.0001632999999999999,
+      "latencyMs": 1190
+    },
+    {
+      "id": "c-0022",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 788,
+      "outputTokens": 145,
+      "costUsd": 0.00015130000000000005,
+      "latencyMs": 1160
+    },
+    {
+      "id": "c-0023",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 1
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 802,
+      "outputTokens": 118,
+      "costUsd": 0.00013919999999999905,
+      "latencyMs": 1136
+    },
+    {
+      "id": "c-0024",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 821,
+      "outputTokens": 134,
+      "costUsd": 0.00014910000000000097,
+      "latencyMs": 1182
+    },
+    {
+      "id": "c-0025",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 795,
+      "outputTokens": 145,
+      "costUsd": 0.0001520000000000011,
+      "latencyMs": 1207
+    },
+    {
+      "id": "c-0027",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 2
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 798,
+      "outputTokens": 115,
+      "costUsd": 0.00013729999999999992,
+      "latencyMs": 1163
+    },
+    {
+      "id": "c-0028",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 777,
+      "outputTokens": 92,
+      "costUsd": 0.00012369999999999916,
+      "latencyMs": 1037
+    },
+    {
+      "id": "c-0029",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 815,
+      "outputTokens": 139,
+      "costUsd": 0.0001510000000000001,
+      "latencyMs": 1262
+    },
+    {
+      "id": "c-0030",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 802,
+      "outputTokens": 119,
+      "costUsd": 0.00013969999999999955,
+      "latencyMs": 1264
+    },
+    {
+      "id": "c-0031",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 7,
+      "counts": {
+        "located": 7,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 818,
+      "outputTokens": 165,
+      "costUsd": 0.00016429999999999917,
+      "latencyMs": 1333
+    },
+    {
+      "id": "c-0032",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 797,
+      "outputTokens": 92,
+      "costUsd": 0.00012570000000000116,
+      "latencyMs": 1341
+    },
+    {
+      "id": "c-0033",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 793,
+      "outputTokens": 119,
+      "costUsd": 0.0001387999999999997,
+      "latencyMs": 1200
+    },
+    {
+      "id": "c-0034",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 801,
+      "outputTokens": 118,
+      "costUsd": 0.00013909999999999964,
+      "latencyMs": 1245
+    },
+    {
+      "id": "c-0035",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 778,
+      "outputTokens": 115,
+      "costUsd": 0.00013529999999999966,
+      "latencyMs": 1147
+    },
+    {
+      "id": "c-0036",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 813,
+      "outputTokens": 137,
+      "costUsd": 0.00014980000000000028,
+      "latencyMs": 1198
+    },
+    {
+      "id": "c-0037",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 801,
+      "outputTokens": 118,
+      "costUsd": 0.00013909999999999964,
+      "latencyMs": 1211
+    },
+    {
+      "id": "c-0038",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 7,
+      "counts": {
+        "located": 7,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 817,
+      "outputTokens": 164,
+      "costUsd": 0.00016369999999999926,
+      "latencyMs": 1363
+    },
+    {
+      "id": "c-0039",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 798,
+      "outputTokens": 93,
+      "costUsd": 0.00012630000000000106,
+      "latencyMs": 1099
+    },
+    {
+      "id": "c-0040",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 1
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 788,
+      "outputTokens": 135,
+      "costUsd": 0.00014630000000000025,
+      "latencyMs": 1095
+    },
+    {
+      "id": "c-0041",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 1
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 777,
+      "outputTokens": 101,
+      "costUsd": 0.0001282000000000002,
+      "latencyMs": 1157
+    },
+    {
+      "id": "c-0042",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 779,
+      "outputTokens": 114,
+      "costUsd": 0.0001349000000000003,
+      "latencyMs": 1067
+    },
+    {
+      "id": "c-0045",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 771,
+      "outputTokens": 89,
+      "costUsd": 0.00012159999999999949,
+      "latencyMs": 992
+    },
+    {
+      "id": "c-0046",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 780,
+      "outputTokens": 94,
+      "costUsd": 0.0001250000000000001,
+      "latencyMs": 1015
+    },
+    {
+      "id": "c-0047",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 788,
+      "outputTokens": 135,
+      "costUsd": 0.00014630000000000025,
+      "latencyMs": 1091
+    },
+    {
+      "id": "c-0048",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 778,
+      "outputTokens": 89,
+      "costUsd": 0.00012230000000000053,
+      "latencyMs": 986
+    },
+    {
+      "id": "c-0049",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 778,
+      "outputTokens": 113,
+      "costUsd": 0.0001343000000000004,
+      "latencyMs": 1037
+    },
+    {
+      "id": "c-0052",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 771,
+      "outputTokens": 89,
+      "costUsd": 0.00012160000000000122,
+      "latencyMs": 1010
+    },
+    {
+      "id": "c-0053",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 7,
+      "counts": {
+        "located": 7,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 801,
+      "outputTokens": 167,
+      "costUsd": 0.00016359999999999986,
+      "latencyMs": 1226
+    },
+    {
+      "id": "c-0054",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 820,
+      "outputTokens": 129,
+      "costUsd": 0.0001465000000000008,
+      "latencyMs": 1219
+    },
+    {
+      "id": "c-0055",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 788,
+      "outputTokens": 145,
+      "costUsd": 0.00015130000000000005,
+      "latencyMs": 1156
+    },
+    {
+      "id": "c-0057",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 7,
+      "counts": {
+        "located": 7,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 819,
+      "outputTokens": 165,
+      "costUsd": 0.0001644000000000003,
+      "latencyMs": 1351
+    },
+    {
+      "id": "c-0058",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 3,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 796,
+      "outputTokens": 77,
+      "costUsd": 0.00011810000000000119,
+      "latencyMs": 1111
+    },
+    {
+      "id": "c-0059",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 7,
+      "counts": {
+        "located": 7,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 812,
+      "outputTokens": 164,
+      "costUsd": 0.0001632000000000005,
+      "latencyMs": 1341
+    },
+    {
+      "id": "c-0060",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 7,
+      "counts": {
+        "located": 7,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 799,
+      "outputTokens": 167,
+      "costUsd": 0.00016340000000000104,
+      "latencyMs": 1508
+    },
+    {
+      "id": "c-0061",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 811,
+      "outputTokens": 120,
+      "costUsd": 0.0001410999999999999,
+      "latencyMs": 1193
+    },
+    {
+      "id": "c-0062",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 794,
+      "outputTokens": 149,
+      "costUsd": 0.00015390000000000022,
+      "latencyMs": 1177
+    },
+    {
+      "id": "c-0064",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 7,
+      "counts": {
+        "located": 7,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 821,
+      "outputTokens": 167,
+      "costUsd": 0.00016560000000000012,
+      "latencyMs": 1284
+    },
+    {
+      "id": "c-0065",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 3,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 793,
+      "outputTokens": 75,
+      "costUsd": 0.00011680000000000024,
+      "latencyMs": 1095
+    },
+    {
+      "id": "c-0066",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 813,
+      "outputTokens": 123,
+      "costUsd": 0.00014280000000000022,
+      "latencyMs": 1105
+    },
+    {
+      "id": "c-0067",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 3,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 802,
+      "outputTokens": 79,
+      "costUsd": 0.00011969999999999863,
+      "latencyMs": 962
+    },
+    {
+      "id": "c-0068",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 3,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 779,
+      "outputTokens": 82,
+      "costUsd": 0.00011889999999999991,
+      "latencyMs": 1222
+    },
+    {
+      "id": "c-0069",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 804,
+      "outputTokens": 102,
+      "costUsd": 0.00013139999999999853,
+      "latencyMs": 1046
+    },
+    {
+      "id": "c-0070",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 824,
+      "outputTokens": 147,
+      "costUsd": 0.00015590000000000048,
+      "latencyMs": 1113
+    },
+    {
+      "id": "c-0071",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 3,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 794,
+      "outputTokens": 74,
+      "costUsd": 0.00011639999999999914,
+      "latencyMs": 1134
+    },
+    {
+      "id": "c-0072",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 803,
+      "outputTokens": 102,
+      "costUsd": 0.00013129999999999913,
+      "latencyMs": 1116
+    },
+    {
+      "id": "c-0073",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 814,
+      "outputTokens": 126,
+      "costUsd": 0.00014440000000000112,
+      "latencyMs": 1067
+    },
+    {
+      "id": "c-0074",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 3,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 804,
+      "outputTokens": 79,
+      "costUsd": 0.00011990000000000091,
+      "latencyMs": 1272
+    },
+    {
+      "id": "c-0075",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 3,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 778,
+      "outputTokens": 79,
+      "costUsd": 0.000117299999999999,
+      "latencyMs": 1419
+    },
+    {
+      "id": "c-0076",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 805,
+      "outputTokens": 103,
+      "costUsd": 0.00013200000000000017,
+      "latencyMs": 1077
+    },
+    {
+      "id": "c-0077",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 823,
+      "outputTokens": 146,
+      "costUsd": 0.00015529999999999884,
+      "latencyMs": 1279
+    },
+    {
+      "id": "c-0078",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 3,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 796,
+      "outputTokens": 74,
+      "costUsd": 0.00011659999999999796,
+      "latencyMs": 1303
+    },
+    {
+      "id": "c-0081",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 797,
+      "outputTokens": 116,
+      "costUsd": 0.00013770000000000102,
+      "latencyMs": 1073
+    },
+    {
+      "id": "c-0083",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 804,
+      "outputTokens": 94,
+      "costUsd": 0.00012739999999999974,
+      "latencyMs": 1493
+    },
+    {
+      "id": "c-0084",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 792,
+      "outputTokens": 91,
+      "costUsd": 0.0001247000000000019,
+      "latencyMs": 976
+    },
+    {
+      "id": "c-0088",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 785,
+      "outputTokens": 123,
+      "costUsd": 0.00014000000000000123,
+      "latencyMs": 1643
+    },
+    {
+      "id": "c-0090",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 805,
+      "outputTokens": 95,
+      "costUsd": 0.00012799999999999964,
+      "latencyMs": 1003
+    },
+    {
+      "id": "c-0091",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 791,
+      "outputTokens": 90,
+      "costUsd": 0.00012409999999999852,
+      "latencyMs": 998
+    },
+    {
+      "id": "c-0092",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 773,
+      "outputTokens": 91,
+      "costUsd": 0.0001227999999999993,
+      "latencyMs": 1111
+    },
+    {
+      "id": "c-0093",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 793,
+      "outputTokens": 87,
+      "costUsd": 0.0001227999999999993,
+      "latencyMs": 1028
+    },
+    {
+      "id": "c-0098",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 2
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 778,
+      "outputTokens": 116,
+      "costUsd": 0.0001358000000000019,
+      "latencyMs": 1333
+    },
+    {
+      "id": "c-0099",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 777,
+      "outputTokens": 91,
+      "costUsd": 0.0001232000000000004,
+      "latencyMs": 1521
+    },
+    {
+      "id": "c-0100",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 773,
+      "outputTokens": 91,
+      "costUsd": 0.0001227999999999993,
+      "latencyMs": 1016
+    },
+    {
+      "id": "c-0101",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 1
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 795,
+      "outputTokens": 89,
+      "costUsd": 0.0001239999999999991,
+      "latencyMs": 1183
+    },
+    {
+      "id": "c-0105",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 794,
+      "outputTokens": 91,
+      "costUsd": 0.0001249000000000007,
+      "latencyMs": 1397
+    },
+    {
+      "id": "c-0106",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 792,
+      "outputTokens": 139,
+      "costUsd": 0.0001487000000000016,
+      "latencyMs": 1716
+    },
+    {
+      "id": "c-0107",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 802,
+      "outputTokens": 94,
+      "costUsd": 0.00012720000000000092,
+      "latencyMs": 1145
+    },
+    {
+      "id": "c-0108",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 806,
+      "outputTokens": 118,
+      "costUsd": 0.00013960000000000014,
+      "latencyMs": 1205
+    },
+    {
+      "id": "c-0109",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 3,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 775,
+      "outputTokens": 70,
+      "costUsd": 0.00011250000000000149,
+      "latencyMs": 1543
+    },
+    {
+      "id": "c-0110",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 792,
+      "outputTokens": 94,
+      "costUsd": 0.00012619999999999992,
+      "latencyMs": 1182
+    },
+    {
+      "id": "c-0111",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 796,
+      "outputTokens": 92,
+      "costUsd": 0.00012560000000000002,
+      "latencyMs": 1430
+    },
+    {
+      "id": "c-0112",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 794,
+      "outputTokens": 91,
+      "costUsd": 0.0001249000000000007,
+      "latencyMs": 1183
+    },
+    {
+      "id": "c-0113",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 792,
+      "outputTokens": 139,
+      "costUsd": 0.00014869999999999814,
+      "latencyMs": 1122
+    },
+    {
+      "id": "c-0114",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 801,
+      "outputTokens": 93,
+      "costUsd": 0.00012660000000000102,
+      "latencyMs": 1749
+    },
+    {
+      "id": "c-0115",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 805,
+      "outputTokens": 117,
+      "costUsd": 0.00013899999999999677,
+      "latencyMs": 1183
+    },
+    {
+      "id": "c-0116",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 777,
+      "outputTokens": 96,
+      "costUsd": 0.00012569999999999942,
+      "latencyMs": 1297
+    },
+    {
+      "id": "c-0117",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 791,
+      "outputTokens": 93,
+      "costUsd": 0.00012560000000000002,
+      "latencyMs": 1126
+    },
+    {
+      "id": "c-0119",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 780,
+      "outputTokens": 133,
+      "costUsd": 0.0001444999999999988,
+      "latencyMs": 1788
+    },
+    {
+      "id": "c-0120",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 794,
+      "outputTokens": 112,
+      "costUsd": 0.0001354000000000008,
+      "latencyMs": 1877
+    },
+    {
+      "id": "c-0122",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 791,
+      "outputTokens": 93,
+      "costUsd": 0.00012560000000000002,
+      "latencyMs": 1389
+    },
+    {
+      "id": "c-0124",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 799,
+      "outputTokens": 116,
+      "costUsd": 0.0001379000000000033,
+      "latencyMs": 1704
+    },
+    {
+      "id": "c-0127",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 797,
+      "outputTokens": 115,
+      "costUsd": 0.00013720000000000052,
+      "latencyMs": 1112
+    },
+    {
+      "id": "c-0129",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 791,
+      "outputTokens": 93,
+      "costUsd": 0.00012560000000000002,
+      "latencyMs": 1002
+    },
+    {
+      "id": "c-0132",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 1
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 792,
+      "outputTokens": 89,
+      "costUsd": 0.0001237000000000009,
+      "latencyMs": 993
+    },
+    {
+      "id": "c-0133",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 771,
+      "outputTokens": 90,
+      "costUsd": 0.00012209999999999652,
+      "latencyMs": 1442
+    },
+    {
+      "id": "c-0136",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 800,
+      "outputTokens": 98,
+      "costUsd": 0.00012899999999999717,
+      "latencyMs": 1310
+    },
+    {
+      "id": "c-0139",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 793,
+      "outputTokens": 90,
+      "costUsd": 0.0001243000000000008,
+      "latencyMs": 1103
+    },
+    {
+      "id": "c-0140",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 771,
+      "outputTokens": 90,
+      "costUsd": 0.00012209999999999999,
+      "latencyMs": 1301
+    },
+    {
+      "id": "c-0143",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 797,
+      "outputTokens": 95,
+      "costUsd": 0.00012720000000000092,
+      "latencyMs": 1057
+    },
+    {
+      "id": "c-0144",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 801,
+      "outputTokens": 95,
+      "costUsd": 0.00012759999999999855,
+      "latencyMs": 982
+    },
+    {
+      "id": "c-0145",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 797,
+      "outputTokens": 94,
+      "costUsd": 0.00012670000000000042,
+      "latencyMs": 1038
+    },
+    {
+      "id": "c-0146",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 773,
+      "outputTokens": 91,
+      "costUsd": 0.0001227999999999993,
+      "latencyMs": 1466
+    },
+    {
+      "id": "c-0147",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 803,
+      "outputTokens": 94,
+      "costUsd": 0.00012730000000000033,
+      "latencyMs": 1046
+    },
+    {
+      "id": "c-0148",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 3,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 792,
+      "outputTokens": 71,
+      "costUsd": 0.00011469999999999883,
+      "latencyMs": 1225
+    },
+    {
+      "id": "c-0149",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 1
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 795,
+      "outputTokens": 90,
+      "costUsd": 0.0001244999999999996,
+      "latencyMs": 1021
+    },
+    {
+      "id": "c-0150",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 807,
+      "outputTokens": 142,
+      "costUsd": 0.00015170000000000114,
+      "latencyMs": 1186
+    },
+    {
+      "id": "c-0151",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 806,
+      "outputTokens": 100,
+      "costUsd": 0.00013060000000000155,
+      "latencyMs": 1689
+    },
+    {
+      "id": "c-0152",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 796,
+      "outputTokens": 93,
+      "costUsd": 0.00012610000000000052,
+      "latencyMs": 1316
+    },
+    {
+      "id": "c-0153",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 774,
+      "outputTokens": 92,
+      "costUsd": 0.00012340000000000267,
+      "latencyMs": 1008
+    },
+    {
+      "id": "c-0154",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 801,
+      "outputTokens": 92,
+      "costUsd": 0.00012609999999999705,
+      "latencyMs": 1257
+    },
+    {
+      "id": "c-0155",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 3,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 794,
+      "outputTokens": 73,
+      "costUsd": 0.00011589999999999864,
+      "latencyMs": 948
+    },
+    {
+      "id": "c-0156",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 796,
+      "outputTokens": 91,
+      "costUsd": 0.00012509999999999952,
+      "latencyMs": 2933
+    },
+    {
+      "id": "c-0157",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 1
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 800,
+      "outputTokens": 123,
+      "costUsd": 0.00014149999999999927,
+      "latencyMs": 1669
+    },
+    {
+      "id": "c-0158",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 796,
+      "outputTokens": 93,
+      "costUsd": 0.00012610000000000052,
+      "latencyMs": 1493
+    },
+    {
+      "id": "c-0159",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 797,
+      "outputTokens": 92,
+      "costUsd": 0.00012569999999999942,
+      "latencyMs": 1351
+    },
+    {
+      "id": "c-0160",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 781,
+      "outputTokens": 118,
+      "costUsd": 0.0001371000000000011,
+      "latencyMs": 1042
+    },
+    {
+      "id": "c-0161",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 3,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 794,
+      "outputTokens": 72,
+      "costUsd": 0.00011540000000000161,
+      "latencyMs": 1005
+    },
+    {
+      "id": "c-0162",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 799,
+      "outputTokens": 94,
+      "costUsd": 0.00012689999999999924,
+      "latencyMs": 1170
+    },
+    {
+      "id": "c-0163",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 809,
+      "outputTokens": 116,
+      "costUsd": 0.00013889999999999736,
+      "latencyMs": 1025
+    },
+    {
+      "id": "c-0164",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 800,
+      "outputTokens": 123,
+      "costUsd": 0.00014149999999999927,
+      "latencyMs": 1104
+    },
+    {
+      "id": "c-0165",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 794,
+      "outputTokens": 91,
+      "costUsd": 0.0001249000000000007,
+      "latencyMs": 1001
+    },
+    {
+      "id": "c-0166",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 798,
+      "outputTokens": 93,
+      "costUsd": 0.0001263000000000028,
+      "latencyMs": 1103
+    },
+    {
+      "id": "c-0167",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 782,
+      "outputTokens": 119,
+      "costUsd": 0.00013770000000000102,
+      "latencyMs": 1265
+    },
+    {
+      "id": "c-0168",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 3,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 794,
+      "outputTokens": 72,
+      "costUsd": 0.00011539999999999814,
+      "latencyMs": 957
+    },
+    {
+      "id": "c-0169",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 798,
+      "outputTokens": 93,
+      "costUsd": 0.00012629999999999933,
+      "latencyMs": 995
+    },
+    {
+      "id": "c-0171",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 1
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 795,
+      "outputTokens": 113,
+      "costUsd": 0.0001360000000000007,
+      "latencyMs": 1166
+    },
+    {
+      "id": "c-0172",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 793,
+      "outputTokens": 89,
+      "costUsd": 0.0001238000000000003,
+      "latencyMs": 1073
+    },
+    {
+      "id": "c-0173",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 796,
+      "outputTokens": 90,
+      "costUsd": 0.00012459999999999902,
+      "latencyMs": 1000
+    },
+    {
+      "id": "c-0175",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 794,
+      "outputTokens": 90,
+      "costUsd": 0.0001244000000000002,
+      "latencyMs": 1446
+    },
+    {
+      "id": "c-0176",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 814,
+      "outputTokens": 136,
+      "costUsd": 0.00014940000000000092,
+      "latencyMs": 1811
+    },
+    {
+      "id": "c-0178",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 796,
+      "outputTokens": 114,
+      "costUsd": 0.0001366000000000006,
+      "latencyMs": 1465
+    },
+    {
+      "id": "c-0179",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 775,
+      "outputTokens": 113,
+      "costUsd": 0.00013400000000000217,
+      "latencyMs": 1054
+    },
+    {
+      "id": "c-0180",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 797,
+      "outputTokens": 91,
+      "costUsd": 0.00012519999999999892,
+      "latencyMs": 1022
+    },
+    {
+      "id": "c-0182",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 794,
+      "outputTokens": 90,
+      "costUsd": 0.0001244000000000002,
+      "latencyMs": 1104
+    },
+    {
+      "id": "c-0183",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 801,
+      "outputTokens": 130,
+      "costUsd": 0.0001450999999999987,
+      "latencyMs": 1321
+    },
+    {
+      "id": "c-0184",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 797,
+      "outputTokens": 117,
+      "costUsd": 0.00013819999999999805,
+      "latencyMs": 1785
+    },
+    {
+      "id": "c-0185",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 795,
+      "outputTokens": 96,
+      "costUsd": 0.00012749999999999914,
+      "latencyMs": 1315
+    },
+    {
+      "id": "c-0186",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 799,
+      "outputTokens": 128,
+      "costUsd": 0.00014390000000000236,
+      "latencyMs": 1248
+    },
+    {
+      "id": "c-0187",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 796,
+      "outputTokens": 116,
+      "costUsd": 0.0001376000000000016,
+      "latencyMs": 1168
+    },
+    {
+      "id": "c-0188",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 795,
+      "outputTokens": 96,
+      "costUsd": 0.00012749999999999914,
+      "latencyMs": 1521
+    },
+    {
+      "id": "c-0189",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 803,
+      "outputTokens": 133,
+      "costUsd": 0.00014679999999999901,
+      "latencyMs": 1437
+    },
+    {
+      "id": "c-0190",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 774,
+      "outputTokens": 113,
+      "costUsd": 0.00013390000000000277,
+      "latencyMs": 1156
+    },
+    {
+      "id": "c-0191",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 797,
+      "outputTokens": 115,
+      "costUsd": 0.00013719999999999705,
+      "latencyMs": 1279
+    },
+    {
+      "id": "c-0192",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 6,
+      "counts": {
+        "located": 6,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 804,
+      "outputTokens": 134,
+      "costUsd": 0.00014739999999999892,
+      "latencyMs": 1341
+    },
+    {
+      "id": "c-0193",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 774,
+      "outputTokens": 113,
+      "costUsd": 0.00013390000000000277,
+      "latencyMs": 1042
+    },
+    {
+      "id": "c-0194",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 796,
+      "outputTokens": 114,
+      "costUsd": 0.0001366000000000006,
+      "latencyMs": 1220
+    },
+    {
+      "id": "c-0195",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 802,
+      "outputTokens": 92,
+      "costUsd": 0.00012619999999999992,
+      "latencyMs": 1076
+    },
+    {
+      "id": "c-0196",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 792,
+      "outputTokens": 89,
+      "costUsd": 0.0001237000000000009,
+      "latencyMs": 1227
+    },
+    {
+      "id": "c-0197",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 3,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 794,
+      "outputTokens": 70,
+      "costUsd": 0.00011440000000000061,
+      "latencyMs": 1170
+    },
+    {
+      "id": "c-0198",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 803,
+      "outputTokens": 93,
+      "costUsd": 0.00012679999999999983,
+      "latencyMs": 1084
+    },
+    {
+      "id": "c-0199",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 776,
+      "outputTokens": 115,
+      "costUsd": 0.0001350999999999991,
+      "latencyMs": 1126
+    },
+    {
+      "id": "c-0200",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 3,
+      "counts": {
+        "located": 3,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 794,
+      "outputTokens": 70,
+      "costUsd": 0.00011440000000000061,
+      "latencyMs": 2359
+    },
+    {
+      "id": "c-0201",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 799,
+      "outputTokens": 105,
+      "costUsd": 0.00013240000000000127,
+      "latencyMs": 1174
+    },
+    {
+      "id": "c-0202",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 794,
+      "outputTokens": 90,
+      "costUsd": 0.0001244000000000002,
+      "latencyMs": 1087
+    },
+    {
+      "id": "c-0203",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 772,
+      "outputTokens": 90,
+      "costUsd": 0.0001221999999999994,
+      "latencyMs": 1071
+    },
+    {
+      "id": "c-0204",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 801,
+      "outputTokens": 95,
+      "costUsd": 0.00012759999999999855,
+      "latencyMs": 1414
+    },
+    {
+      "id": "c-0205",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 792,
+      "outputTokens": 88,
+      "costUsd": 0.0001232000000000004,
+      "latencyMs": 1391
+    },
+    {
+      "id": "c-0206",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 771,
+      "outputTokens": 89,
+      "costUsd": 0.00012160000000000296,
+      "latencyMs": 975
+    },
+    {
+      "id": "c-0207",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 800,
+      "outputTokens": 94,
+      "costUsd": 0.0001270000000000021,
+      "latencyMs": 1462
+    },
+    {
+      "id": "c-0208",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 802,
+      "outputTokens": 112,
+      "costUsd": 0.00013619999999999952,
+      "latencyMs": 1027
+    },
+    {
+      "id": "c-0209",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 772,
+      "outputTokens": 90,
+      "costUsd": 0.0001221999999999994,
+      "latencyMs": 984
+    },
+    {
+      "id": "c-0210",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 801,
+      "outputTokens": 95,
+      "costUsd": 0.00012759999999999855,
+      "latencyMs": 1424
+    },
+    {
+      "id": "c-0211",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 5,
+      "counts": {
+        "located": 5,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 802,
+      "outputTokens": 112,
+      "costUsd": 0.00013619999999999952,
+      "latencyMs": 1067
+    },
+    {
+      "id": "c-0212",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 771,
+      "outputTokens": 89,
+      "costUsd": 0.00012160000000000296,
+      "latencyMs": 1017
+    },
+    {
+      "id": "c-0213",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 799,
+      "outputTokens": 94,
+      "costUsd": 0.00012689999999999924,
+      "latencyMs": 1089
+    },
+    {
+      "id": "c-0214",
+      "source": "hand-labelled",
+      "outcome": "ok",
+      "labels": 4,
+      "counts": {
+        "located": 4,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 1,
+      "inputTokens": 795,
+      "outputTokens": 92,
+      "costUsd": 0.0001255000000000006,
+      "latencyMs": 1109
+    },
+    {
+      "id": "c-0215",
+      "source": "hand-labelled",
+      "outcome": "not_sent",
+      "labels": 0,
+      "counts": {
+        "located": 0,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costUsd": 0,
+      "latencyMs": null
+    },
+    {
+      "id": "c-0216",
+      "source": "hand-labelled",
+      "outcome": "not_sent",
+      "labels": 0,
+      "counts": {
+        "located": 0,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costUsd": 0,
+      "latencyMs": null
+    },
+    {
+      "id": "c-0217",
+      "source": "hand-labelled",
+      "outcome": "not_sent",
+      "labels": 0,
+      "counts": {
+        "located": 0,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costUsd": 0,
+      "latencyMs": null
+    },
+    {
+      "id": "c-0218",
+      "source": "hand-labelled",
+      "outcome": "not_sent",
+      "labels": 0,
+      "counts": {
+        "located": 0,
+        "notLocated": 0,
+        "ambiguous": 0
+      },
+      "invented": [],
+      "agreement": null,
+      "drift": false,
+      "decision": null,
+      "attempts": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costUsd": 0,
+      "latencyMs": null
+    }
+  ],
+  "driftReview": "The rule column is the runner's location rule (P-LLM-1 holds and at least as many labels located once). The decision is the reviewed one: a refresh needs the live answer to be better or equal against the synthetic gold (data/demo/gold.jsonl) for demo-* cases, or for the hand-written case, against the masking rule. Refreshed cases were re-recorded with `npm run llm:record -w packages/llm -- run v2 <ids>` (3 calls, $0.000355); the CI eval layers fixtures/v2 over v1 and passes (llm-assisted exact 48.0% -> 48.1%, invented 0).",
+  "refreshSpendUsd": 0.000355,
+  "ticketSpendUsd": 0.029626
+}
