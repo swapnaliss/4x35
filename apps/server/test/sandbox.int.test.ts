@@ -130,12 +130,20 @@ describe.skipIf(!hasDatabase)("judge sandboxes (M3-09, real Postgres + pg-boss, 
 
   /** Waits until the worker brought the sandbox's seed to ready_for_review with every record. */
   async function seeded(workspaceId: string): Promise<void> {
-    await waitFor(
-      `the seed of ${workspaceId}`,
-      async () =>
-        (await withTx(appDb, (tx) => checkSandbox(tx, workspaceId))).ok ? true : undefined,
-      SEED_WAIT_MS,
-    );
+    let last = "";
+    try {
+      await waitFor(
+        `the seed of ${workspaceId}`,
+        async () => {
+          const r = await withTx(appDb, (tx) => checkSandbox(tx, workspaceId));
+          last = r.files.map((f) => `${f.file}: ${f.status} ${f.records}/${f.expected}`).join("; ");
+          return r.ok ? true : undefined;
+        },
+        SEED_WAIT_MS,
+      );
+    } catch (err) {
+      throw new Error(`${(err as Error).message} (${last})`);
+    }
   }
 
   async function reset(workspaceId: string) {
@@ -415,8 +423,8 @@ describe.skipIf(!hasDatabase)("judge sandboxes (M3-09, real Postgres + pg-boss, 
     );
     expect(timings.rows).toEqual(
       expect.arrayContaining([
-        { kind: SANDBOX_RESET_JOB, outcome: "ok" },
-        { kind: SANDBOX_RESET_WORKSPACE_JOB, outcome: "ok" },
+        { kind: SANDBOX_RESET_JOB, outcome: "completed" },
+        { kind: SANDBOX_RESET_WORKSPACE_JOB, outcome: "completed" },
       ]),
     );
     const me = await call(app, `${API}/me`, { session });

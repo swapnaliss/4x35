@@ -18,8 +18,10 @@ batch stepper (inside a batch), main content, footer.
 - **Top bar** (48px, `--color-surface`, bottom hairline): product name "4x35" as the home link;
   workspace name with a switcher (owners of several workspaces); right side: keyboard shortcuts
   button (`?`), user menu (name, role, theme: System / Light / Dark, sign out).
-- **Sandbox banner** (above the top bar, `--status-warning-bg` with the warning icon): "Sandbox:
-  synthetic data, reset nightly." Not dismissable; it is a fact about the data.
+- **Sandbox banner** (top of the `header` landmark, above the top bar row, aligned to the content
+  gutter, `--status-warning-bg` with the warning icon): "Sandbox: resets nightly at 03:00 UTC;
+  synthetic data only." Not dismissable; it is a fact about the data. In normal flow, never sticky,
+  so it never covers a focused element (M3-09).
 - **Batch stepper** (inside a batch route only): five steps, Upload, Health report, Review,
   Pre-flight, Export. Each step shows a StatusBadge-style marker: done (`approved` icon), current
   (filled primary dot and bold label, `aria-current="step"`), blocked (muted, with a reason
@@ -146,7 +148,7 @@ the right screen (for example "Review 41 records" or "Pre-flight the payment fil
 | `appShell.userMenu.themeLight` | Light |
 | `appShell.userMenu.themeDark` | Dark |
 | `appShell.userMenu.signOut` | Sign out |
-| `appShell.sandbox.banner` | Sandbox: synthetic data, reset nightly. |
+| `appShell.sandbox.banner` | Sandbox: resets nightly at 03:00 UTC; synthetic data only. |
 | `appShell.stepper.label` | Batch steps |
 | `appShell.stepper.upload` | Upload |
 | `appShell.stepper.healthReport` | Health report |

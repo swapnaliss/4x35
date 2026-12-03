@@ -54,7 +54,7 @@ export const SANDBOX_SEED: readonly SeedFile[] = [
     format: "pain001",
     sha256: "c88a4ea502f3db46b0b0a364869641bc3d82b99ac21d2d120d753a2c80aa63e5",
     form: "structured",
-    records: 494,
+    records: 495,
   },
 ];
 
