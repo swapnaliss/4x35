@@ -2,6 +2,7 @@
 //
 //   npm run llm:record -w packages/llm -- select   # offline: writes fixtures/v1-inputs.json
 //   npm run llm:record -w packages/llm -- run      # LIVE: spends real tokens (owner approval needed)
+//   npm run llm:record -w packages/llm -- run v2 <case,...>   # LIVE: M3-11 drift refresh into fixtures/v2
 //
 // `select` picks 46 synthetic records from data/demo/gold.jsonl (M2-24, seed 4035) that the
 // deterministic pipeline leaves without a required element the LLM may fill (the records the LLM
@@ -34,7 +35,9 @@ import { VERSION as SDK_VERSION } from "@anthropic-ai/sdk/version";
 const ROOT = resolve(import.meta.dirname, "..", "..", "..");
 const PKG = resolve(import.meta.dirname, "..");
 const INPUTS = join(PKG, "fixtures", "v1-inputs.json");
-const OUT = join(PKG, "fixtures", "v1");
+/** Fixture versions the recorder may write. v1 is never rewritten: a refresh goes to v2 (M3-11). */
+export const VERSIONS = ["v1", "v2"] as const;
+const outDir = (version: (typeof VERSIONS)[number]) => join(PKG, "fixtures", version);
 export const SPEND_LIMIT_USD = 0.1;
 const FROM_DEMO = 46;
 /** A generous worst case for one call's input (system prompt ≈ 800 tokens plus four lines). */
@@ -137,8 +140,17 @@ async function select(): Promise<FixtureInput[]> {
   return [...picked, ...HAND_WRITTEN];
 }
 
-async function run(): Promise<void> {
-  const inputs = JSON.parse(readFileSync(INPUTS, "utf8")) as FixtureInput[];
+/**
+ * `run` records the v1 set; `run v2 <case,...>` records only the named cases into fixtures/v2/
+ * (the drift refreshes the live eval decided, M3-11). Both skip a case that has a fixture.
+ */
+async function run(version: (typeof VERSIONS)[number], only: readonly string[]): Promise<void> {
+  const all = JSON.parse(readFileSync(INPUTS, "utf8")) as FixtureInput[];
+  if (version === "v2" && only.length === 0) throw new Error("run v2 needs a list of cases");
+  const unknown = only.filter((c) => !all.some((i) => i.case === c));
+  if (unknown.length > 0) throw new Error(`unknown cases: ${unknown.join(", ")}`);
+  const inputs = only.length > 0 ? all.filter((i) => only.includes(i.case)) : all;
+  const OUT = outDir(version);
   const apiKey = process.env.ANTHROPIC_API_KEY;
   const model = process.env.LLM_MODEL;
   if (!apiKey || !model) {
@@ -208,8 +220,16 @@ if (mode === "select") {
   writeFileSync(INPUTS, `${JSON.stringify(inputs, null, 2)}\n`);
   console.log(`select: ${inputs.length} inputs written to fixtures/v1-inputs.json`);
 } else if (mode === "run") {
-  await run();
+  const version = process.argv[3] ?? "v1";
+  if (!(VERSIONS as readonly string[]).includes(version)) {
+    console.error(`unknown fixture version ${version} (${VERSIONS.join(", ")})`);
+    process.exit(2);
+  }
+  await run(
+    version as (typeof VERSIONS)[number],
+    (process.argv[4] ?? "").split(",").filter((c) => c !== ""),
+  );
 } else {
-  console.error("usage: llm-record.ts select | run");
+  console.error("usage: llm-record.ts select | run [v1 | v2 <case,...>]");
   process.exit(2);
 }
