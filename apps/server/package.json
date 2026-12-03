@@ -16,6 +16,7 @@
     "typecheck": "tsc -b test",
     "test": "vitest run",
     "start": "node dist/main.js",
+    "dev": "tsc -b && node scripts/dev.mjs",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "jobs:dead-letters": "tsc -b && node scripts/dead-letters.ts",
     "bootstrap:admin": "tsc -b && node scripts/bootstrap-admin.ts"
