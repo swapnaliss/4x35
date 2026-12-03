@@ -203,6 +203,12 @@ export const AUTHZ_MATRIX: Readonly<Record<string, RouteClass>> = {
     workspace: true,
     token: null,
   },
+  // Judge sandboxes (M3-09): the pg-boss schedules (purge sweep, sandbox reset, synthetic check).
+  "GET /api/v1/workspaces/{id}/admin/schedules": {
+    access: "owner",
+    workspace: true,
+    token: null,
+  },
 };
 // Not in the matrix, by design: the web app's static files (`web/static.ts`, M1-07), served before
 // the session middleware for GET/HEAD outside `/api`, `/healthz` and `/readyz`. They are the same

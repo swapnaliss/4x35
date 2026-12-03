@@ -4,6 +4,7 @@
 import type { Database } from "@4x35/db";
 import type { OpenAPIHono } from "@hono/zod-openapi";
 import { registerDeadLetterRoutes } from "./admin/dead-letters.routes.js";
+import { registerScheduleRoutes } from "./admin/schedules.routes.js";
 import type { AppEnv } from "./app.js";
 import { registerStatusRoute } from "./batches/status.js";
 import { parseCsvJob } from "./ingest/parse-csv.job.js";
@@ -23,6 +24,7 @@ import { registerReviewRoutes } from "./modules/review/routes.js";
 import { structureJob } from "./modules/structuring/structure.job.js";
 import { registerHealthRoutes } from "./report/health.js";
 import { registerReportRoutes } from "./report/routes.js";
+import { sandboxCheckJob, sandboxResetJob, sandboxResetWorkspaceJob } from "./sandbox/reset.js";
 import type { Clock } from "./security/rate-limit.js";
 import { registerWorkspaceRoutes } from "./workspaces/routes.js";
 
@@ -42,6 +44,10 @@ export const PRODUCT_JOBS = [
   preflightJob.kind,
   // M2-22: an export of a batch of more than 500 records.
   exportJob.kind,
+  // M3-09: the nightly judge-sandbox reset (scheduled), one sandbox's reset, the synthetic check.
+  sandboxResetJob.kind,
+  sandboxResetWorkspaceJob.kind,
+  sandboxCheckJob.kind,
 ] as const;
 
 export function registerProductRoutes(
@@ -62,4 +68,6 @@ export function registerProductRoutes(
   // Pre-flight (M2-21): start a pre-flight, the batch's pre-flight overview, one run.
   registerPreflightRoutes(app, deps);
   registerDeadLetterRoutes(app, deps);
+  // M3-09: the pg-boss schedules (owner admin view).
+  registerScheduleRoutes(app);
 }

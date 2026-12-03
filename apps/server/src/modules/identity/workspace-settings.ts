@@ -4,7 +4,7 @@
 // Off by default. The change and its previous value are audited (`workspace.llm_opt_in_changed`).
 // The answer states where opted-in address lines may be processed: the Anthropic API offers no EU
 // inference geography, so it is "global" (architecture §10 Data residency, BL-01 7138734174).
-// The UI toggle is M2-16.
+// The UI toggle is M2-16. M3-09: a judge sandbox answers 409 to turning it on.
 import { type Database, forWorkspace, withTx } from "@4x35/db";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import type { AppEnv } from "../../app.js";
@@ -38,7 +38,7 @@ const patchSettings = createRoute({
       description: "Settings changed",
       content: { "application/json": { schema: SettingsSchema } },
     },
-    ...problems(400, 401, 403, 404),
+    ...problems(400, 401, 403, 404, 409),
   },
 });
 
@@ -54,6 +54,10 @@ export function registerWorkspaceSettingsRoutes(
     }
     const { llmOptIn } = c.req.valid("json");
     const changed = await withTx(deps.db, async (tx) => {
+      // M3-09: the LLM step stays off in judge sandboxes (no spend from judges).
+      if (llmOptIn && (await forWorkspace({ workspaceId }, tx).workspace.get())?.isSandbox) {
+        return "sandbox" as const;
+      }
       const prev = await forWorkspace({ workspaceId }, tx).workspace.setLlmOptIn(llmOptIn);
       if (!prev) return undefined;
       await recordAudit(tx, {
@@ -67,6 +71,9 @@ export function registerWorkspaceSettingsRoutes(
       return prev;
     });
     if (!changed) return problem(c, 404, "No such workspace.");
+    if (changed === "sandbox") {
+      return problem(c, 409, "The LLM step stays off in sandbox workspaces.");
+    }
     return c.json({ llmOptIn, inferenceGeography: "global" as const }, 200);
   });
 }

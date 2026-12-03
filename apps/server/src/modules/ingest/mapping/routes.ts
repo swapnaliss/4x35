@@ -6,8 +6,8 @@
 // PUT, in one transaction: stores the map (`batches.column_map`), the pack and the form, moves the
 // batch uploaded → parsing, writes the audit event and enqueues the parse job (the BatchUploaded
 // event). `Idempotency-Key` replays the first answer (middleware/idempotency.ts).
-import { TARGET_FORMS, transitionBatch } from "@4x35/core";
-import { type BatchRow, type Database, forWorkspace, withTx } from "@4x35/db";
+import { TARGET_FORMS, type TargetForm, transitionBatch } from "@4x35/core";
+import { type BatchRow, type Database, forWorkspace, type Tx, withTx } from "@4x35/db";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import type { AppEnv } from "../../../app.js";
 import { recordAudit } from "../../../audit/record.js";
@@ -23,6 +23,7 @@ import { callerOf } from "../../../workspaces/caller.js";
 import { TARGET_ROLES } from "./aliases.js";
 import {
   assignmentsOf,
+  type ColumnAssignment,
   type MapProblem,
   mappingState,
   SHEET_KEY,
@@ -190,6 +191,73 @@ const rejected = (reason: MapProblem | MappingReason) => ({
   reason,
 });
 
+export interface ConfirmMappingInput {
+  readonly workspaceId: string;
+  readonly batchId: string;
+  readonly actor: { readonly kind: "session" | "token"; readonly id: string };
+  readonly pack: PackOption;
+  readonly form: TargetForm;
+  readonly columns: readonly ColumnAssignment[];
+  /** The stored map (`storedMap`) of `columns`, already validated. */
+  readonly columnMap: Record<string, string>;
+}
+
+export type ConfirmMappingOutcome =
+  | { readonly kind: "gone" }
+  | { readonly kind: "state" }
+  | { readonly kind: "duplicate"; readonly batchId: string }
+  | { readonly kind: "ok"; readonly batch: BatchRow };
+
+/**
+ * The confirmed mapping's writes in `tx` (the PUT's transaction; M3-09: the sandbox seed's too):
+ * the map, pack and form, uploaded → parsing, the audit event and the parse job.
+ */
+export async function confirmMappingInTx(
+  tx: Tx,
+  input: ConfirmMappingInput,
+): Promise<ConfirmMappingOutcome> {
+  const { workspaceId, pack, form } = input;
+  const repos = forWorkspace({ workspaceId }, tx);
+  const row = await repos.batches.lock(input.batchId);
+  if (!row) return { kind: "gone" };
+  if (row.status !== "uploaded" || mappingState(row.columnMap) !== "pending") {
+    return { kind: "state" };
+  }
+  const dup = await repos.batches.findByDedupKey(
+    { sha256: row.sha256, packId: pack.id, packVersion: pack.version, form },
+    row.id,
+  );
+  if (dup) return { kind: "duplicate", batchId: dup.id };
+  const moved = await repos.batches.transition(
+    row.id,
+    ["uploaded"],
+    transitionBatch("uploaded", "parsing"),
+    { columnMap: input.columnMap, packId: pack.id, packVersion: pack.version, form },
+  );
+  if (!moved) return { kind: "state" };
+  await recordAudit(tx, {
+    workspaceId,
+    actor: input.actor.id,
+    actorKind: input.actor.kind,
+    action: "batch.mapping_confirmed",
+    subject: `batch:${row.id}`,
+    // Roles and ids only, never a header or a cell.
+    data: {
+      pack: pack.ref,
+      form,
+      roles: input.columns.filter((a) => a.role !== "ignore").map((a) => a.role),
+      sheet: row.format === "xlsx",
+    },
+  });
+  await enqueueInTx(
+    tx,
+    row.format === "xlsx" ? PARSE_XLSX_JOB : PARSE_CSV_JOB,
+    { type: "BatchUploaded", workspaceId, batchId: row.id },
+    { batchId: row.id, packRef: pack.ref, step: PARSE_STEP, chunk: 0 },
+  );
+  return { kind: "ok", batch: moved };
+}
+
 export function registerMappingRoutes(app: OpenAPIHono<AppEnv>, deps: { db: Database }): void {
   const { db } = deps;
 
@@ -315,47 +383,17 @@ export function registerMappingRoutes(app: OpenAPIHono<AppEnv>, deps: { db: Data
       current.format === "xlsx" ? preview.sheet : undefined,
     );
 
-    const outcome = await withTx(db, async (tx) => {
-      const repos = forWorkspace({ workspaceId }, tx);
-      const row = await repos.batches.lock(batchId);
-      if (!row) return { kind: "gone" as const };
-      if (row.status !== "uploaded" || mappingState(row.columnMap) !== "pending") {
-        return { kind: "state" as const };
-      }
-      const dup = await repos.batches.findByDedupKey(
-        { sha256: row.sha256, packId: pack.id, packVersion: pack.version, form: body.form },
-        row.id,
-      );
-      if (dup) return { kind: "duplicate" as const, batchId: dup.id };
-      const moved = await repos.batches.transition(
-        row.id,
-        ["uploaded"],
-        transitionBatch("uploaded", "parsing"),
-        { columnMap, packId: pack.id, packVersion: pack.version, form: body.form },
-      );
-      if (!moved) return { kind: "state" as const };
-      await recordAudit(tx, {
+    const outcome = await withTx(db, (tx) =>
+      confirmMappingInTx(tx, {
         workspaceId,
-        actor: actor?.id ?? userId,
-        actorKind: actor?.kind ?? "session",
-        action: "batch.mapping_confirmed",
-        subject: `batch:${row.id}`,
-        // Roles and ids only, never a header or a cell.
-        data: {
-          pack: pack.ref,
-          form: body.form,
-          roles: body.columns.filter((a) => a.role !== "ignore").map((a) => a.role),
-          sheet: current.format === "xlsx",
-        },
-      });
-      await enqueueInTx(
-        tx,
-        row.format === "xlsx" ? PARSE_XLSX_JOB : PARSE_CSV_JOB,
-        { type: "BatchUploaded", workspaceId, batchId: row.id },
-        { batchId: row.id, packRef: pack.ref, step: PARSE_STEP, chunk: 0 },
-      );
-      return { kind: "ok" as const, batch: moved };
-    });
+        batchId,
+        actor: actor ?? { kind: "session", id: userId },
+        pack,
+        form: body.form,
+        columns: body.columns,
+        columnMap,
+      }),
+    );
 
     switch (outcome.kind) {
       case "gone":

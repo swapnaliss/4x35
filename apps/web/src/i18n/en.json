@@ -154,7 +154,7 @@
       "createWorkspace": "Create a workspace"
     },
     "sandbox": {
-      "banner": "Sandbox: synthetic data, reset nightly."
+      "banner": "Sandbox: resets nightly at 03:00 UTC; synthetic data only."
     },
     "stepper": {
       "label": "Batch steps",

@@ -27,7 +27,15 @@ export function readCopyTables(repoRoot) {
         .slice(1, -1)
         .map((c) => c.trim());
       const key = (cells[0] ?? "").replace(/^`|`$/g, "");
-      if (!KEY.test(key) || cells.length < 2) continue;
+      if (cells.length < 2) continue;
+      if (!KEY.test(key)) {
+        // A dotted key that is not camelCase would be dropped without a word (BL-01 7344600235).
+        // `rules.*` keys are kept in en.json by hand (pack rule ids use snake_case).
+        if (!key.startsWith("rules.") && /^[A-Za-z][\w-]*(\.[\w-]+)+$/.test(key)) {
+          throw new Error(`${file}: Copy-table key \`${key}\` is not camelCase dotted; rename it`);
+        }
+        continue;
+      }
       rows.push({ file, key, en: (cells[1] ?? "").replace(/\\\|/g, "|") });
     }
   }

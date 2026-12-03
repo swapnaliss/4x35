@@ -21,6 +21,9 @@ services:
         value: all
       - key: NODE_ENV
         value: production
+      # Cloudflare -> Render LB: the client is the 2nd entry from the right (BL-01 7260025047, measured 2026-12-03)
+      - key: TRUSTED_PROXY_HOPS
+        value: "2"
       - key: LOG_LEVEL
         value: info
       # PORT is set by Render; the server reads it.
