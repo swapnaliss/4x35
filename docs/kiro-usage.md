@@ -635,3 +635,12 @@ Claude Code implements the code and tests; Kiro wrote the spec (it touched no ot
 
 Claude Code wrote the spec file, config and Makefile target and ran them on production; Kiro wrote the spec (it touched no other file).
 **M2-26 total: 7.67 credits** (529.34 → 537.01; a pool delta that may include a concurrent worker, BL-01 7183592046).
+
+### M3-10 · accessibility-i18n spec
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-03 | M3-10 | Spec | One headless `--mode spec` turn (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`) created `.kiro/specs/accessibility-i18n/` from the ticket (its 6 AC verbatim in a traceability table), ADRs 0012 and 0018, the i18n module, the router and the Playwright config. The prompt supplied the decisions: property **P-I18N-1** checked statically by `apps/web/scripts/check-i18n.ts` (TypeScript compiler API, `--root`, run from the web `lint` script), the `en-XA` generator and `?lng=en-XA`, `dir="auto"` + script-aware `lang` on address values, `apps/web/e2e/a11y.spec.ts` (every route × state × width × theme, the four axe tags, zero violations), the storyboard under `PLAYWRIGHT_LNG=en-XA`, the manual checks and the out-of-scope list. Output: EARS `requirements.md` (R1–R8 with AC traceability), `design.md` (checker, generator, `AddressText`/language map, spec layout, properties P1–P3 with planted bugs), `tasks.md` (14 tasks, dependency waves), `.config.kiro`. Kiro flagged: it did not read every listed file (engineering standards, design docs) so the design needs a conflict skim; the existing `apps/web/test/no-literal-strings.test.ts` overlaps the new check; `tsx` for the lint script; tasks 9 and 11 need a person or the ui-reviewer. Claude Code built the tasks from that list; as built, the address rendering reused the existing `dir="auto"` spans and extended `langOf` rather than adding an `AddressText` component, and the lint script runs `tsx` from the root dev dependencies (no lockfile change). | CLI 3.8.1 | 5.43 (pool delta, may include a concurrent worker) | 542.44 |
+
+Claude Code implements the code, tests and evidence; Kiro wrote the spec (it touched no other file).
+**M3-10 total: 5.43 credits** (537.01 → 542.44; a pool delta that may include a concurrent worker, BL-01 7183592046).
