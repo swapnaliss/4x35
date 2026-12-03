@@ -140,11 +140,20 @@ The M2-24 synthetic set: 500 rows, 30 countries, generator seed 4035. Its refere
 <!-- accuracy:end -->
 
 ## Demo
-- App: _placeholder (M1-07)_. Judge credentials: in the Devpost submission (M3-09).
+- App: https://fourx35-7k5q.onrender.com (serves `main`; `GET /healthz` reports the deployed commit). Judge credentials: in the Devpost submission (M3-09).
 - Video: _placeholder (M4-03)_.
 
 ## How Kiro built it
 _Placeholder, filled by M4-02: specs, steering, hooks, custom agent, MCP, property tests, power, Crew app._
+
+## AI tools used
+- **Claude Code** (Anthropic, Claude Opus models) wrote most of the code, tests and docs under the owner's direction.
+- **Kiro** was used for the specs, steering, hooks and the Kiro power. The log of every Kiro session is in
+  [docs/kiro-usage.md](docs/kiro-usage.md).
+- The **hand-labelled reference set** used in the accuracy eval was drafted by Claude and sample-reviewed by the owner
+  (see [Accuracy](#accuracy)).
+- The optional **in-app LLM labeller** uses `claude-haiku-5-5`. It is opt-in per workspace and returns labels and
+  substrings of the input only, never values (ADR 0014).
 
 ## Future vision
 _Placeholder, filled by M4-01._
