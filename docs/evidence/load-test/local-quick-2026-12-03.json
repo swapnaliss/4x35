@@ -1,0 +1,795 @@
+{
+  "ticket": "M3-08",
+  "spec": ".kiro/specs/performance/",
+  "target": "local",
+  "quick": true,
+  "runId": "ldmx7l44xe5aa8",
+  "date": "2026-12-03",
+  "startedAt": "2026-12-03T13:22:43.539Z",
+  "commit": "dfe8fbf-m308",
+  "version": "0.1.0",
+  "instance": "local rehearsal: Dockerfile image, docker run --cpus 1 --memory 2g --memory-swap 2g (MODE=all), local Postgres 17",
+  "method": {
+    "account": "one synthetic e2e account; all virtual users share its rate-limit buckets (API 300/min, upload 10/min)",
+    "sessions": 5,
+    "runnerPacePerMinute": 270,
+    "percentiles": "nearest rank over admitted requests; client-side wall time (network included)",
+    "llm": "off in the e2e workspace; no LLM call, $0"
+  },
+  "windows": {
+    "S1": {
+      "from": "2026-12-03T13:22:43.539Z",
+      "to": "2026-12-03T13:22:54.620Z"
+    },
+    "S2": {
+      "from": "2026-12-03T13:22:54.622Z",
+      "to": "2026-12-03T13:26:22.909Z"
+    },
+    "S3": {
+      "from": "2026-12-03T13:26:22.916Z",
+      "to": "2026-12-03T13:26:24.710Z"
+    },
+    "S4": {
+      "from": "2026-12-03T13:26:24.711Z",
+      "to": "2026-12-03T13:26:40.414Z"
+    },
+    "S5": {
+      "from": "2026-12-03T13:26:40.416Z",
+      "to": "2026-12-03T13:27:47.523Z"
+    },
+    "S6": {
+      "from": "2026-12-03T13:27:47.527Z",
+      "to": "2026-12-03T13:31:08.064Z"
+    }
+  },
+  "S1": {
+    "n": 1,
+    "p50": 11079.5,
+    "p95": 11079.5,
+    "max": 11079.5,
+    "unit": "ms",
+    "attempted": 1,
+    "failed": 0,
+    "inFlight": 3,
+    "pollResolutionMs": 1000,
+    "batches": [
+      {
+        "id": "8a56a982-e9eb-453a-a2d7-19cf841a6fa9",
+        "rows": 500,
+        "sha256": "3681522237a0db43db65df5fe62e0ea848be7b723e20052ba6c23609d86a4b55",
+        "status": "ready_for_review",
+        "ms": 11080
+      }
+    ],
+    "throttled429": 0,
+    "target": {
+      "metric": "health report p95, 500 rows",
+      "maxMs": 30000
+    },
+    "met": true
+  },
+  "S2": {
+    "n": 1,
+    "p50": 208257,
+    "p95": 208257,
+    "max": 208257,
+    "unit": "ms",
+    "attempted": 1,
+    "failed": 0,
+    "inFlight": 1,
+    "pollResolutionMs": 1000,
+    "batches": [
+      {
+        "id": "c1e5dd15-f0bb-4206-8b1d-34398e347d64",
+        "rows": 20000,
+        "sha256": "73efff46925082b3c5ec978104ca4914e8c335c8d85faeb923ce248079cb3b4b",
+        "status": "ready_for_review",
+        "ms": 208257
+      }
+    ],
+    "deadLetters": 0,
+    "throttled429": 0,
+    "target": {
+      "metric": "health report p95, 20,000 rows",
+      "maxMs": 300000
+    },
+    "met": true
+  },
+  "S3": {
+    "n": 10,
+    "p50": 353,
+    "p95": 1441.6,
+    "max": 1441.6,
+    "unit": "ms",
+    "attempted": 10,
+    "failed": 0,
+    "failures": [],
+    "sessions": 5,
+    "wallSeconds": 1.5,
+    "byAction": {
+      "approve": {
+        "n": 6,
+        "p50": 353,
+        "p95": 1441.6,
+        "max": 1441.6
+      },
+      "edit": {
+        "n": 2,
+        "p50": 98.2,
+        "p95": 1163.2,
+        "max": 1163.2
+      },
+      "unknown": {
+        "n": 1,
+        "p50": 1240.5,
+        "p95": 1240.5,
+        "max": 1240.5
+      },
+      "bulk": {
+        "n": 1,
+        "p50": 208.9,
+        "p95": 208.9,
+        "max": 208.9
+      }
+    },
+    "throttled429": 0,
+    "target": {
+      "metric": "review action p95",
+      "maxMs": 300
+    },
+    "met": false
+  },
+  "S4": {
+    "n": 1,
+    "p50": 10718,
+    "p95": 10718,
+    "max": 10718,
+    "unit": "ms",
+    "attempted": 1,
+    "failed": 0,
+    "pack": "nordea@1.1.0",
+    "pollResolutionMs": 500,
+    "runs": [
+      {
+        "batch": "3e222712-11be-463b-94cf-9f1b5cb46535",
+        "transactions": 500,
+        "status": "done",
+        "ms": 10718
+      }
+    ],
+    "throttled429": 0,
+    "target": {
+      "metric": "pre-flight p95, 500 transactions",
+      "maxMs": 10000
+    },
+    "met": false
+  },
+  "S5": {
+    "n": 199,
+    "p50": 67.7,
+    "p95": 416.3,
+    "max": 1800.4,
+    "unit": "ms",
+    "users": 20,
+    "seconds": 60,
+    "thinkMs": 6000,
+    "requests": 199,
+    "requestsPerMinute": 178.5,
+    "errors": 0,
+    "errorRate": 0,
+    "throttled429": 0,
+    "errorStatuses": {},
+    "perEndpoint": {
+      "POST /api/v1/workspaces/{id}/records/{recordId}/decisions": {
+        "n": 97,
+        "p50": 64.8,
+        "p95": 362.7,
+        "max": 1055.8,
+        "errors": 0
+      },
+      "GET /api/v1/workspaces/{id}/batches/{batchId}/health": {
+        "n": 24,
+        "p50": 72.3,
+        "p95": 406.8,
+        "max": 434,
+        "errors": 0
+      },
+      "GET /api/v1/workspaces/{id}/batches/{batchId}/records": {
+        "n": 49,
+        "p50": 39,
+        "p95": 370,
+        "max": 661.7,
+        "errors": 0
+      },
+      "POST /api/v1/workspaces/{id}/batches": {
+        "n": 1,
+        "p50": 1345.3,
+        "p95": 1345.3,
+        "max": 1345.3,
+        "errors": 0
+      },
+      "GET /api/v1/workspaces/{id}/batches/{batchId}/mapping": {
+        "n": 1,
+        "p50": 891.2,
+        "p95": 891.2,
+        "max": 891.2,
+        "errors": 0
+      },
+      "PUT /api/v1/workspaces/{id}/batches/{batchId}/mapping": {
+        "n": 1,
+        "p50": 1800.4,
+        "p95": 1800.4,
+        "max": 1800.4,
+        "errors": 0
+      },
+      "GET /api/v1/workspaces/{id}/batches/{batchId}/preflight-runs": {
+        "n": 25,
+        "p50": 163.9,
+        "p95": 343.5,
+        "max": 564.7,
+        "errors": 0
+      },
+      "POST /api/v1/workspaces/{id}/batches/{batchId}/preflight": {
+        "n": 1,
+        "p50": 153.8,
+        "p95": 153.8,
+        "max": 153.8,
+        "errors": 0
+      }
+    },
+    "uploadedBatches": ["ea382c9b-b48d-4ac0-8ed3-626d07c1a678"],
+    "target": {
+      "metric": "error rate at 20 concurrent users",
+      "maxRate": 0.01
+    },
+    "met": true
+  },
+  "S6": {
+    "n": 1,
+    "p50": 181300,
+    "p95": 181300,
+    "max": 181300,
+    "unit": "ms",
+    "batch": "8d2abf9c-ebb9-4ba3-bbd7-c95a565a9788",
+    "seconds": 181.3,
+    "bulkSeconds": 2,
+    "bulkApproved": 66,
+    "approvedByKey": 391,
+    "unknownByKey": 43,
+    "limited429": 38,
+    "note": "scripted, excludes human reading time",
+    "throttled429": 0,
+    "target": {
+      "metric": "time to clear 500 rows (scripted)",
+      "maxMs": 600000
+    },
+    "met": true
+  },
+  "jobs": {
+    "role": "owner",
+    "deadLettersReadable": true,
+    "deadLettersForRunBatches": 0,
+    "deadLettersWorkspaceDelta": 0,
+    "statusJobsFailed": 0,
+    "statusJobsDead": 0,
+    "source": "pg-boss states via GET …/batches/{id}/status (jobs.failed, jobs.dead) for every batch this run created, plus GET …/admin/dead-letters (owner); job_timings is not read (BL-01 7191123123)"
+  },
+  "memory": {
+    "source": "docker stats every 5 s",
+    "peakMiB": 263,
+    "limitMiB": 2048,
+    "samples": [
+      {
+        "t": "2026-12-03T13:22:49.574Z",
+        "memMiB": 168,
+        "cpuPct": 33.73
+      },
+      {
+        "t": "2026-12-03T13:22:54.580Z",
+        "memMiB": 168,
+        "cpuPct": 5.11
+      },
+      {
+        "t": "2026-12-03T13:22:59.611Z",
+        "memMiB": 238,
+        "cpuPct": 81.73
+      },
+      {
+        "t": "2026-12-03T13:23:04.575Z",
+        "memMiB": 250,
+        "cpuPct": 28.43
+      },
+      {
+        "t": "2026-12-03T13:23:09.587Z",
+        "memMiB": 251,
+        "cpuPct": 34.72
+      },
+      {
+        "t": "2026-12-03T13:23:14.627Z",
+        "memMiB": 251,
+        "cpuPct": 50.35
+      },
+      {
+        "t": "2026-12-03T13:23:19.578Z",
+        "memMiB": 251,
+        "cpuPct": 24.87
+      },
+      {
+        "t": "2026-12-03T13:23:24.592Z",
+        "memMiB": 251,
+        "cpuPct": 36.67
+      },
+      {
+        "t": "2026-12-03T13:23:29.607Z",
+        "memMiB": 251,
+        "cpuPct": 31.34
+      },
+      {
+        "t": "2026-12-03T13:23:34.579Z",
+        "memMiB": 251,
+        "cpuPct": 17.51
+      },
+      {
+        "t": "2026-12-03T13:23:39.588Z",
+        "memMiB": 251,
+        "cpuPct": 28.15
+      },
+      {
+        "t": "2026-12-03T13:23:44.628Z",
+        "memMiB": 251,
+        "cpuPct": 42.98
+      },
+      {
+        "t": "2026-12-03T13:23:49.703Z",
+        "memMiB": 252,
+        "cpuPct": 34.93
+      },
+      {
+        "t": "2026-12-03T13:23:54.613Z",
+        "memMiB": 252,
+        "cpuPct": 42.4
+      },
+      {
+        "t": "2026-12-03T13:23:59.655Z",
+        "memMiB": 251,
+        "cpuPct": 37.67
+      },
+      {
+        "t": "2026-12-03T13:24:04.613Z",
+        "memMiB": 252,
+        "cpuPct": 41.87
+      },
+      {
+        "t": "2026-12-03T13:24:09.688Z",
+        "memMiB": 252,
+        "cpuPct": 36.04
+      },
+      {
+        "t": "2026-12-03T13:24:14.688Z",
+        "memMiB": 252,
+        "cpuPct": 63.48
+      },
+      {
+        "t": "2026-12-03T13:24:19.743Z",
+        "memMiB": 252,
+        "cpuPct": 40.06
+      },
+      {
+        "t": "2026-12-03T13:24:24.688Z",
+        "memMiB": 252,
+        "cpuPct": 35.92
+      },
+      {
+        "t": "2026-12-03T13:24:29.658Z",
+        "memMiB": 252,
+        "cpuPct": 46.79
+      },
+      {
+        "t": "2026-12-03T13:24:34.693Z",
+        "memMiB": 252,
+        "cpuPct": 44.18
+      },
+      {
+        "t": "2026-12-03T13:24:39.643Z",
+        "memMiB": 252,
+        "cpuPct": 36.8
+      },
+      {
+        "t": "2026-12-03T13:24:44.694Z",
+        "memMiB": 261,
+        "cpuPct": 53.52
+      },
+      {
+        "t": "2026-12-03T13:24:49.672Z",
+        "memMiB": 252,
+        "cpuPct": 35.21
+      },
+      {
+        "t": "2026-12-03T13:24:54.617Z",
+        "memMiB": 252,
+        "cpuPct": 46.43
+      },
+      {
+        "t": "2026-12-03T13:24:59.603Z",
+        "memMiB": 253,
+        "cpuPct": 34.84
+      },
+      {
+        "t": "2026-12-03T13:25:04.615Z",
+        "memMiB": 252,
+        "cpuPct": 46.55
+      },
+      {
+        "t": "2026-12-03T13:25:09.620Z",
+        "memMiB": 252,
+        "cpuPct": 34.67
+      },
+      {
+        "t": "2026-12-03T13:25:14.667Z",
+        "memMiB": 253,
+        "cpuPct": 44.98
+      },
+      {
+        "t": "2026-12-03T13:25:19.620Z",
+        "memMiB": 253,
+        "cpuPct": 37.37
+      },
+      {
+        "t": "2026-12-03T13:25:24.652Z",
+        "memMiB": 252,
+        "cpuPct": 42.78
+      },
+      {
+        "t": "2026-12-03T13:25:29.661Z",
+        "memMiB": 253,
+        "cpuPct": 27.99
+      },
+      {
+        "t": "2026-12-03T13:25:34.612Z",
+        "memMiB": 252,
+        "cpuPct": 27.69
+      },
+      {
+        "t": "2026-12-03T13:25:39.614Z",
+        "memMiB": 253,
+        "cpuPct": 29.93
+      },
+      {
+        "t": "2026-12-03T13:25:44.608Z",
+        "memMiB": 252,
+        "cpuPct": 33.19
+      },
+      {
+        "t": "2026-12-03T13:25:49.610Z",
+        "memMiB": 253,
+        "cpuPct": 25.85
+      },
+      {
+        "t": "2026-12-03T13:25:54.608Z",
+        "memMiB": 253,
+        "cpuPct": 42.69
+      },
+      {
+        "t": "2026-12-03T13:25:59.628Z",
+        "memMiB": 253,
+        "cpuPct": 30.35
+      },
+      {
+        "t": "2026-12-03T13:26:04.668Z",
+        "memMiB": 253,
+        "cpuPct": 42.51
+      },
+      {
+        "t": "2026-12-03T13:26:09.702Z",
+        "memMiB": 253,
+        "cpuPct": 42
+      },
+      {
+        "t": "2026-12-03T13:26:14.704Z",
+        "memMiB": 253,
+        "cpuPct": 42.8
+      },
+      {
+        "t": "2026-12-03T13:26:19.673Z",
+        "memMiB": 253,
+        "cpuPct": 37.42
+      },
+      {
+        "t": "2026-12-03T13:26:24.645Z",
+        "memMiB": 253,
+        "cpuPct": 2.93
+      },
+      {
+        "t": "2026-12-03T13:26:29.664Z",
+        "memMiB": 263,
+        "cpuPct": 57.82
+      },
+      {
+        "t": "2026-12-03T13:26:34.689Z",
+        "memMiB": 257,
+        "cpuPct": 63.26
+      },
+      {
+        "t": "2026-12-03T13:26:39.709Z",
+        "memMiB": 244,
+        "cpuPct": 45.72
+      },
+      {
+        "t": "2026-12-03T13:26:44.687Z",
+        "memMiB": 260,
+        "cpuPct": 16.33
+      },
+      {
+        "t": "2026-12-03T13:26:49.674Z",
+        "memMiB": 262,
+        "cpuPct": 51.87
+      },
+      {
+        "t": "2026-12-03T13:26:54.636Z",
+        "memMiB": 238,
+        "cpuPct": 0.88
+      },
+      {
+        "t": "2026-12-03T13:26:59.629Z",
+        "memMiB": 244,
+        "cpuPct": 0.29
+      },
+      {
+        "t": "2026-12-03T13:27:04.630Z",
+        "memMiB": 238,
+        "cpuPct": 0.46
+      },
+      {
+        "t": "2026-12-03T13:27:09.633Z",
+        "memMiB": 240,
+        "cpuPct": 0.28
+      },
+      {
+        "t": "2026-12-03T13:27:14.629Z",
+        "memMiB": 246,
+        "cpuPct": 0.52
+      },
+      {
+        "t": "2026-12-03T13:27:19.637Z",
+        "memMiB": 246,
+        "cpuPct": 0.28
+      },
+      {
+        "t": "2026-12-03T13:27:24.677Z",
+        "memMiB": 240,
+        "cpuPct": 0.62
+      },
+      {
+        "t": "2026-12-03T13:27:29.682Z",
+        "memMiB": 242,
+        "cpuPct": 0.28
+      },
+      {
+        "t": "2026-12-03T13:27:34.659Z",
+        "memMiB": 243,
+        "cpuPct": 0.43
+      },
+      {
+        "t": "2026-12-03T13:27:39.667Z",
+        "memMiB": 243,
+        "cpuPct": 0.28
+      },
+      {
+        "t": "2026-12-03T13:27:44.678Z",
+        "memMiB": 239,
+        "cpuPct": 0.48
+      },
+      {
+        "t": "2026-12-03T13:27:49.675Z",
+        "memMiB": 149,
+        "cpuPct": 49.75
+      },
+      {
+        "t": "2026-12-03T13:27:54.656Z",
+        "memMiB": 154,
+        "cpuPct": 42.32
+      },
+      {
+        "t": "2026-12-03T13:27:59.662Z",
+        "memMiB": 163,
+        "cpuPct": 0.33
+      },
+      {
+        "t": "2026-12-03T13:28:04.748Z",
+        "memMiB": 163,
+        "cpuPct": 6.1
+      },
+      {
+        "t": "2026-12-03T13:28:09.735Z",
+        "memMiB": 165,
+        "cpuPct": 6.35
+      },
+      {
+        "t": "2026-12-03T13:28:14.766Z",
+        "memMiB": 167,
+        "cpuPct": 8.26
+      },
+      {
+        "t": "2026-12-03T13:28:19.719Z",
+        "memMiB": 168,
+        "cpuPct": 15.66
+      },
+      {
+        "t": "2026-12-03T13:28:24.703Z",
+        "memMiB": 178,
+        "cpuPct": 7.15
+      },
+      {
+        "t": "2026-12-03T13:28:29.717Z",
+        "memMiB": 188,
+        "cpuPct": 7.91
+      },
+      {
+        "t": "2026-12-03T13:28:34.701Z",
+        "memMiB": 189,
+        "cpuPct": 7.09
+      },
+      {
+        "t": "2026-12-03T13:28:39.759Z",
+        "memMiB": 189,
+        "cpuPct": 8.53
+      },
+      {
+        "t": "2026-12-03T13:28:44.717Z",
+        "memMiB": 189,
+        "cpuPct": 9.06
+      },
+      {
+        "t": "2026-12-03T13:28:49.712Z",
+        "memMiB": 189,
+        "cpuPct": 22.73
+      },
+      {
+        "t": "2026-12-03T13:28:54.734Z",
+        "memMiB": 189,
+        "cpuPct": 9.54
+      },
+      {
+        "t": "2026-12-03T13:28:59.783Z",
+        "memMiB": 189,
+        "cpuPct": 3.99
+      },
+      {
+        "t": "2026-12-03T13:29:04.759Z",
+        "memMiB": 189,
+        "cpuPct": 6.02
+      },
+      {
+        "t": "2026-12-03T13:29:09.754Z",
+        "memMiB": 189,
+        "cpuPct": 7.35
+      },
+      {
+        "t": "2026-12-03T13:29:14.730Z",
+        "memMiB": 190,
+        "cpuPct": 8.75
+      },
+      {
+        "t": "2026-12-03T13:29:19.733Z",
+        "memMiB": 189,
+        "cpuPct": 32.77
+      },
+      {
+        "t": "2026-12-03T13:29:25.226Z",
+        "memMiB": 189,
+        "cpuPct": 10.77
+      },
+      {
+        "t": "2026-12-03T13:29:29.742Z",
+        "memMiB": 189,
+        "cpuPct": 12.1
+      },
+      {
+        "t": "2026-12-03T13:29:34.772Z",
+        "memMiB": 190,
+        "cpuPct": 18.95
+      },
+      {
+        "t": "2026-12-03T13:29:39.777Z",
+        "memMiB": 190,
+        "cpuPct": 8.09
+      },
+      {
+        "t": "2026-12-03T13:29:44.736Z",
+        "memMiB": 190,
+        "cpuPct": 16.35
+      },
+      {
+        "t": "2026-12-03T13:29:49.725Z",
+        "memMiB": 190,
+        "cpuPct": 21.74
+      },
+      {
+        "t": "2026-12-03T13:29:54.751Z",
+        "memMiB": 190,
+        "cpuPct": 0.64
+      },
+      {
+        "t": "2026-12-03T13:29:59.758Z",
+        "memMiB": 190,
+        "cpuPct": 0.28
+      },
+      {
+        "t": "2026-12-03T13:30:04.816Z",
+        "memMiB": 190,
+        "cpuPct": 8.76
+      },
+      {
+        "t": "2026-12-03T13:30:09.778Z",
+        "memMiB": 190,
+        "cpuPct": 19.82
+      },
+      {
+        "t": "2026-12-03T13:30:14.813Z",
+        "memMiB": 190,
+        "cpuPct": 7.09
+      },
+      {
+        "t": "2026-12-03T13:30:19.803Z",
+        "memMiB": 191,
+        "cpuPct": 35.57
+      },
+      {
+        "t": "2026-12-03T13:30:24.796Z",
+        "memMiB": 190,
+        "cpuPct": 5.95
+      },
+      {
+        "t": "2026-12-03T13:30:29.812Z",
+        "memMiB": 191,
+        "cpuPct": 25.73
+      },
+      {
+        "t": "2026-12-03T13:30:34.810Z",
+        "memMiB": 190,
+        "cpuPct": 18.65
+      },
+      {
+        "t": "2026-12-03T13:30:39.766Z",
+        "memMiB": 190,
+        "cpuPct": 0.26
+      },
+      {
+        "t": "2026-12-03T13:30:44.770Z",
+        "memMiB": 190,
+        "cpuPct": 0.7
+      },
+      {
+        "t": "2026-12-03T13:30:49.776Z",
+        "memMiB": 206,
+        "cpuPct": 14.29
+      },
+      {
+        "t": "2026-12-03T13:30:54.780Z",
+        "memMiB": 190,
+        "cpuPct": 0.54
+      },
+      {
+        "t": "2026-12-03T13:30:59.789Z",
+        "memMiB": 190,
+        "cpuPct": 0.37
+      },
+      {
+        "t": "2026-12-03T13:31:04.820Z",
+        "memMiB": 191,
+        "cpuPct": 22.54
+      }
+    ]
+  },
+  "finishedAt": "2026-12-03T13:31:08.267Z",
+  "created": 5,
+  "login429": 0,
+  "requests": 432,
+  "throttled429": 0,
+  "timeToClear500Rows": {
+    "seconds": 181.3,
+    "note": "scripted, excludes human reading time",
+    "bulkApproved": 66
+  },
+  "summary": "local quick 2026-12-03 commit dfe8fbf-m308: S1 met (health report p95, 500 rows: p95 11079.5 ms (target 30000 ms)); S2 met (health report p95, 20,000 rows: p95 208257 ms (target 300000 ms)); S3 MISSED (review action p95: p95 1441.6 ms (target 300 ms)); S4 MISSED (pre-flight p95, 500 transactions: p95 10718 ms (target 10000 ms)); S5 met (error rate at 20 concurrent users: error rate 0% (0/199), dead jobs 0); S6 met (time to clear 500 rows (scripted): p95 181300 ms (target 600000 ms)); dead jobs 0"
+}

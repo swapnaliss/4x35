@@ -164,9 +164,14 @@ export function scanRecords(
 
 const FIELD_START = "(?:^|[,;\\t|\\r\\n])";
 
-/** Fields that open and close with `q` (doubled quotes inside, newlines allowed). */
+/**
+ * Fields that open and close with `q` (doubled quotes inside). A `"` field may span lines; a `'`
+ * field must close on its own line (M3-08): unquoted values that start or end with an apostrophe
+ * ('s-Gravenhage, San Nicolo') would otherwise pair up across records and read as one quoted field.
+ */
 function quotedFields(text: string, q: string): number {
-  const re = new RegExp(`${FIELD_START}${q}(?:[^${q}]|${q}${q})*${q}(?=[,;\\t|\\r\\n]|$)`, "g");
+  const inner = q === "'" ? `[^'\\r\\n]|''` : `[^${q}]|${q}${q}`;
+  const re = new RegExp(`${FIELD_START}${q}(?:${inner})*${q}(?=[,;\\t|\\r\\n]|$)`, "g");
   return (text.match(re) ?? []).length;
 }
 

@@ -145,6 +145,8 @@ if [ "$kiro_tests" = 1 ]; then
 else
   echo "landing-checks --fast: scripts/kiro, .kiro/hooks, core and rulepacks unchanged; kiro hook tests skipped"
 fi
+# 4x35: the load runner's pure functions (M3-08, `.kiro/specs/performance/` task 11).
+node --test scripts/load/lib.test.mjs
 # 4x35: slow checks: integration tests on Postgres and the accuracy eval (created by M1-02 / M2-25).
 if [ "$FAST" = 0 ]; then
   if [ -f package.json ]; then

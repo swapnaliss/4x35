@@ -69,6 +69,22 @@ describe("detectCsvFormat: never a silent guess", () => {
     expect(r.findings[0]?.code).toBe(CSV_FINDINGS.quoteAmbiguous);
   });
 
+  it("apostrophes at the start and end of unquoted values on different lines are not a quote (M3-08)", () => {
+    // The pattern of the 20,000-row synthetic list that was refused as csv.malformed_quotes.
+    const text =
+      "id;name;address1;address2\r\n" +
+      "r1;Lea;Esdoornlaan 106;'s-Gravenhage\r\n" +
+      "r2;Tara;VIA DEL MANDORLO, 130;39016 SAN NICOLO'\r\n" +
+      "r3;Pablo;Wilgenweg 109;'s-Gravenhage\r\n";
+    const r = detectCsvFormat(enc(text, "utf-8"));
+    expect(r.ok).toBe(true);
+    expect(r.ok && r.format.quote).toBe('"');
+    expect(r.ok && r.format.delimiter).toBe(";");
+    // A single-quoted field on one line is still detected.
+    const sq = detectCsvFormat(enc("a;b\n'x;y';z\n", "utf-8"));
+    expect(sq.ok && sq.format.quote).toBe("'");
+  });
+
   it("a delimiter inside quotes does not vote; a one-column file is `,`", () => {
     const quoted = detectCsvFormat(enc(`name;city\n"a,b";c\n"d,e";f\n`, "utf-8"));
     expect(quoted.ok && quoted.format.delimiter).toBe(";");
