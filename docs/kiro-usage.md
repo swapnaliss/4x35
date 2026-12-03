@@ -635,3 +635,11 @@ Claude Code implements the code and tests; Kiro wrote the spec (it touched no ot
 
 Claude Code wrote the spec file, config and Makefile target and ran them on production; Kiro wrote the spec (it touched no other file).
 **M2-26 total: 7.67 credits** (529.34 → 537.01; a pool delta that may include a concurrent worker, BL-01 7183592046).
+
+### M3-09 · judge-sandboxes spec
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-03 | M3-09 | Spec | One headless `--mode spec` turn (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`, sub-agent `feature-requirements-first-workflow`) created `.kiro/specs/judge-sandboxes/` from the ticket (its 6 AC verbatim in a traceability table), ADRs 0013/0015/0023, the `retention` spec, the app-shell screen spec, the M2-24 demo README and the purge, job, upload and mapping code. The prompt supplied the decisions (seed through the upload and mapping-confirm paths with pinned sha256, reset through the purge cascade's steps plus deletion of the batch rows, `sandbox.reset` 03:00 UTC and `sandbox.check` 03:30 UTC, LLM forced off, the CLI with `--target prod` over `render ssh`, the admin schedules route, the banner). Output: EARS `requirements.md` (11 requirements), `design.md` (P-SBX-1/P-SBX-2 with a planted-bug table), `tasks.md` (13 groups), `.config.kiro`; `validate_spec_format` clean. Kiro flagged `numRuns`, two additions beyond the ticket (refuse an unknown workspace, idempotent provisioning) and the banner copy conflict with the design doc. Claude Code built the tasks; the as-built note in `tasks.md` lists what differs. | CLI 3.8.x | not read (headless turn; `/usage` not read before or after) | not read |
+
+Claude Code implements the code and tests from the spec's tasks; Kiro wrote the spec (it touched no other file).

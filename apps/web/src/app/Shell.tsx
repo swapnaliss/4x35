@@ -13,7 +13,8 @@ import {
   useState,
 } from "react";
 import { ErrorState } from "../components/ErrorState";
-import { IconChevronDown, IconWarning } from "../components/icons";
+import { IconChevronDown } from "../components/icons";
+import { SandboxBanner } from "../components/SandboxBanner";
 import { Button } from "../components/ui/Button";
 import { Select } from "../components/ui/Select";
 import { Skeleton } from "../components/ui/Skeleton";
@@ -238,16 +239,8 @@ export function Shell({
       >
         {t("appShell.skipLink.main")}
       </a>
-      {membership?.isSandbox ? (
-        <div
-          role="note"
-          className="flex items-center gap-2 border-b border-st-warning-line bg-st-warning-bg px-4 py-2 text-dense"
-        >
-          <IconWarning className="text-st-warning" aria-hidden="true" />
-          {t("appShell.sandbox.banner")}
-        </div>
-      ) : null}
       <header className="border-b border-line bg-panel">
+        <SandboxBanner sandbox={membership?.isSandbox === true} />
         <div className="mx-auto flex min-h-12 w-full max-w-7xl flex-wrap items-center gap-3 px-4 md:px-6">
           <Link
             to="/"

@@ -25,7 +25,10 @@
     "db:seed": "tsc -b packages/db && node packages/db/dist/seed.js",
     "db:generate": "tsc -b packages/db && drizzle-kit generate --config packages/db/drizzle.config.ts",
     "eval": "tsc -b packages/llm && tsx evals/run.ts",
-    "eval:accuracy": "tsx evals/accuracy/score.ts"
+    "eval:accuracy": "tsx evals/accuracy/score.ts",
+    "sandbox:provision": "tsc -b apps/server && node apps/server/scripts/sandbox.ts provision",
+    "sandbox:reset": "tsc -b apps/server && node apps/server/scripts/sandbox.ts reset",
+    "sandbox:status": "tsc -b apps/server && node apps/server/scripts/sandbox.ts status"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",

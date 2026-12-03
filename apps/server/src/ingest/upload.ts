@@ -151,80 +151,100 @@ const FORMATS: Readonly<
   xlsx: { check: checkXlsx, kind: "master_list", job: PARSE_XLSX_JOB },
 };
 
+/** The format check of an upload (in the parse worker), run before its transaction. */
+export type UploadCheck = Checked;
+
+/** Runs the upload's format check in the resource-limited parse worker (outside any transaction). */
+export function checkUpload(input: Pick<UploadInput, "bytes" | "format">): Promise<UploadCheck> {
+  return FORMATS[input.format ?? "csv"].check(input.bytes);
+}
+
 export async function ingestUpload(
   db: Database,
   input: UploadInput,
   hooks: UploadHooks = {},
 ): Promise<UploadResult> {
+  const checked = await checkUpload(input);
+  return withTx(db, (tx) => writeUpload(tx, input, checked, hooks));
+}
+
+/**
+ * The upload's writes in `tx` (M3-09: the sandbox seed writes its uploads inside the reset's
+ * transaction): the batch, its audit event, then the parse job or the failure.
+ */
+export async function writeUpload(
+  tx: Tx,
+  input: UploadInput,
+  checked: UploadCheck,
+  hooks: UploadHooks = {},
+): Promise<UploadResult> {
   const format = input.format ?? "csv";
   const spec = FORMATS[format];
   const review = input.mapping === "review" && spec.kind === "master_list";
-  const { verdict, columns } = await spec.check(input.bytes);
-  return withTx(db, async (tx) => {
-    const repos = forWorkspace({ workspaceId: input.workspaceId }, tx);
-    let check: { ok: true } | { ok: false; reason: string } = verdict.ok ? { ok: true } : verdict;
-    if (verdict.ok) {
-      const quota = await rowQuota(tx, input.workspaceId);
-      if (quota.used + verdict.rows > quota.limit) check = { ok: false, reason: QUOTA_REASON };
-    }
-    const { row, created } = await repos.batches.insertOrGetExisting({
-      kind: spec.kind,
-      format,
-      original: input.bytes,
-      sha256: sha256Hex(input.bytes),
-      fileName: input.fileName ?? null,
-      ...columns,
-      packId: CORE_MINIMAL.id,
-      packVersion: CORE_MINIMAL.version,
-      form: input.form,
-      ...(review ? { columnMap: { [MAPPING_KEY]: "pending" } } : {}),
-      createdBy: input.userId,
-    });
-    // One audit event per upload, new, duplicate or rejected, in the upload's transaction: ids, the
-    // hash and the size only, never the file name or its content.
-    await recordAudit(tx, {
-      workspaceId: input.workspaceId,
-      actor: input.actor?.id ?? input.userId,
-      actorKind: input.actor?.kind ?? "session",
-      action: "batch.uploaded",
-      subject: `batch:${row.id}`,
-      data: {
-        sha256: row.sha256,
-        size: input.bytes.byteLength,
-        form: input.form,
-        duplicate: !created,
-        rejected: check.ok ? null : check.reason,
-      },
-    });
-    if (!check.ok) {
-      if (!created) return { batch: row, created, rejected: row.failureReason ?? check.reason };
-      const failed = await repos.batches.transition(
-        row.id,
-        ["uploaded"],
-        transitionBatch("uploaded", "failed"),
-        { failureReason: check.reason },
-      );
-      const batch = failed ?? row;
-      await hooks.afterInsert?.(tx, batch);
-      return { batch, created, rejected: check.reason };
-    }
-    if (created && review) {
-      // Awaiting its column map: the mapping PUT enqueues the parse job (M2-05).
-      await hooks.afterInsert?.(tx, row);
-    } else if (created) {
-      const event: BatchUploaded = {
-        type: "BatchUploaded",
-        workspaceId: input.workspaceId,
-        batchId: row.id,
-      };
-      await enqueueInTx(tx, spec.job, event, {
-        batchId: row.id,
-        packRef: `${CORE_MINIMAL.id}@${CORE_MINIMAL.version}`,
-        step: PARSE_STEP,
-        chunk: 0,
-      });
-      await hooks.afterInsert?.(tx, row);
-    }
-    return { batch: row, created };
+  const { verdict, columns } = checked;
+  const repos = forWorkspace({ workspaceId: input.workspaceId }, tx);
+  let check: { ok: true } | { ok: false; reason: string } = verdict.ok ? { ok: true } : verdict;
+  if (verdict.ok) {
+    const quota = await rowQuota(tx, input.workspaceId);
+    if (quota.used + verdict.rows > quota.limit) check = { ok: false, reason: QUOTA_REASON };
+  }
+  const { row, created } = await repos.batches.insertOrGetExisting({
+    kind: spec.kind,
+    format,
+    original: input.bytes,
+    sha256: sha256Hex(input.bytes),
+    fileName: input.fileName ?? null,
+    ...columns,
+    packId: CORE_MINIMAL.id,
+    packVersion: CORE_MINIMAL.version,
+    form: input.form,
+    ...(review ? { columnMap: { [MAPPING_KEY]: "pending" } } : {}),
+    createdBy: input.userId,
   });
+  // One audit event per upload, new, duplicate or rejected, in the upload's transaction: ids, the
+  // hash and the size only, never the file name or its content.
+  await recordAudit(tx, {
+    workspaceId: input.workspaceId,
+    actor: input.actor?.id ?? input.userId,
+    actorKind: input.actor?.kind ?? "session",
+    action: "batch.uploaded",
+    subject: `batch:${row.id}`,
+    data: {
+      sha256: row.sha256,
+      size: input.bytes.byteLength,
+      form: input.form,
+      duplicate: !created,
+      rejected: check.ok ? null : check.reason,
+    },
+  });
+  if (!check.ok) {
+    if (!created) return { batch: row, created, rejected: row.failureReason ?? check.reason };
+    const failed = await repos.batches.transition(
+      row.id,
+      ["uploaded"],
+      transitionBatch("uploaded", "failed"),
+      { failureReason: check.reason },
+    );
+    const batch = failed ?? row;
+    await hooks.afterInsert?.(tx, batch);
+    return { batch, created, rejected: check.reason };
+  }
+  if (created && review) {
+    // Awaiting its column map: the mapping PUT enqueues the parse job (M2-05).
+    await hooks.afterInsert?.(tx, row);
+  } else if (created) {
+    const event: BatchUploaded = {
+      type: "BatchUploaded",
+      workspaceId: input.workspaceId,
+      batchId: row.id,
+    };
+    await enqueueInTx(tx, spec.job, event, {
+      batchId: row.id,
+      packRef: `${CORE_MINIMAL.id}@${CORE_MINIMAL.version}`,
+      step: PARSE_STEP,
+      chunk: 0,
+    });
+    await hooks.afterInsert?.(tx, row);
+  }
+  return { batch: row, created };
 }
