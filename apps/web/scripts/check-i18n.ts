@@ -117,9 +117,8 @@ export function checkRoot(root: string): Finding[] {
 
 function main(argv: string[]): number {
   const i = argv.indexOf("--root");
-  const root = resolve(
-    i >= 0 && argv[i + 1] ? argv[i + 1] : join(import.meta.dirname, "..", "src"),
-  );
+  const asked = i >= 0 ? argv[i + 1] : undefined;
+  const root = resolve(asked ?? join(import.meta.dirname, "..", "src"));
   const found = checkRoot(root);
   for (const f of found) console.error(`${f.file}:${f.line}:${f.col} ${f.reason}`);
   if (found.length > 0) {
