@@ -1,0 +1,4052 @@
+{
+  "ticket": "M2-26",
+  "spec": "e2e/storyboard.spec.ts",
+  "note": "Measured on production with the synthetic demo set (data/demo, seed 4035). Rule results are 'checked against <pack>@<version>', never a bank outcome. BL-01 7312356401: gold rows still reject under every pack (no Ctry in the text, charset).",
+  "runs": [
+    {
+      "run": "sbmx73dr1y",
+      "startedAt": "2026-12-03T05:06:11.680Z",
+      "finishedAt": "2026-12-03T05:10:49.741Z",
+      "deployed": {
+        "commit": "2f519936e99a08c88ad5ca94703864ebdf99e420",
+        "version": "0.1.0"
+      },
+      "packs": {
+        "masterList": "cbpr-plus-generic@1.1.0",
+        "preflight": "nordea@1.1.0",
+        "form": "structured"
+      },
+      "input": {
+        "list": "data/demo/contractors.csv (+ run column)",
+        "payment": "data/demo/payroll.pain.001.001.09.xml (MsgId suffixed)"
+      },
+      "health": {
+        "records": 500,
+        "before": {
+          "pass": 0,
+          "fail": 500
+        },
+        "after": {
+          "pass": 171,
+          "fail": 329,
+          "pending": 0
+        },
+        "reviewBeforeClearing": {
+          "auto_approvable": 81,
+          "needs_review": 419,
+          "already_valid": 0,
+          "reviewed": 0,
+          "pending": 0
+        },
+        "reviewAfterClearing": {
+          "auto_approvable": 0,
+          "needs_review": 0,
+          "already_valid": 0,
+          "reviewed": 500,
+          "pending": 0
+        },
+        "byCountry": [
+          {
+            "country": "BR",
+            "records": 19,
+            "before": {
+              "pass": 0,
+              "fail": 19
+            },
+            "after": {
+              "pass": 18,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 2,
+              "needs_review": 17,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "CN",
+            "records": 18,
+            "before": {
+              "pass": 0,
+              "fail": 18
+            },
+            "after": {
+              "pass": 18,
+              "fail": 0,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 1,
+              "needs_review": 17,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "GB",
+            "records": 18,
+            "before": {
+              "pass": 0,
+              "fail": 18
+            },
+            "after": {
+              "pass": 18,
+              "fail": 0,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 15,
+              "needs_review": 3,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "US",
+            "records": 17,
+            "before": {
+              "pass": 0,
+              "fail": 17
+            },
+            "after": {
+              "pass": 14,
+              "fail": 3,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 7,
+              "needs_review": 10,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "AU",
+            "records": 15,
+            "before": {
+              "pass": 0,
+              "fail": 15
+            },
+            "after": {
+              "pass": 0,
+              "fail": 15,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 15,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "CA",
+            "records": 15,
+            "before": {
+              "pass": 0,
+              "fail": 15
+            },
+            "after": {
+              "pass": 0,
+              "fail": 15,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 15,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "PL",
+            "records": 15,
+            "before": {
+              "pass": 0,
+              "fail": 15
+            },
+            "after": {
+              "pass": 0,
+              "fail": 15,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 15,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "NL",
+            "records": 15,
+            "before": {
+              "pass": 0,
+              "fail": 15
+            },
+            "after": {
+              "pass": 13,
+              "fail": 2,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 11,
+              "needs_review": 4,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "FI",
+            "records": 14,
+            "before": {
+              "pass": 0,
+              "fail": 14
+            },
+            "after": {
+              "pass": 0,
+              "fail": 14,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 14,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "IE",
+            "records": 14,
+            "before": {
+              "pass": 0,
+              "fail": 14
+            },
+            "after": {
+              "pass": 0,
+              "fail": 14,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 14,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "DE",
+            "records": 14,
+            "before": {
+              "pass": 0,
+              "fail": 14
+            },
+            "after": {
+              "pass": 11,
+              "fail": 3,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 10,
+              "needs_review": 4,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "SG",
+            "records": 14,
+            "before": {
+              "pass": 0,
+              "fail": 14
+            },
+            "after": {
+              "pass": 13,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 14,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "AE",
+            "records": 13,
+            "before": {
+              "pass": 0,
+              "fail": 13
+            },
+            "after": {
+              "pass": 0,
+              "fail": 13,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 13,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "BE",
+            "records": 13,
+            "before": {
+              "pass": 0,
+              "fail": 13
+            },
+            "after": {
+              "pass": 0,
+              "fail": 13,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 13,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "IN",
+            "records": 13,
+            "before": {
+              "pass": 0,
+              "fail": 13
+            },
+            "after": {
+              "pass": 11,
+              "fail": 2,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 3,
+              "needs_review": 10,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "ES",
+            "records": 13,
+            "before": {
+              "pass": 0,
+              "fail": 13
+            },
+            "after": {
+              "pass": 12,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 12,
+              "needs_review": 1,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "JP",
+            "records": 13,
+            "before": {
+              "pass": 0,
+              "fail": 13
+            },
+            "after": {
+              "pass": 13,
+              "fail": 0,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 13,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "AT",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "CH",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "KR",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "MY",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "NO",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "TW",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "DK",
+            "records": 11,
+            "before": {
+              "pass": 0,
+              "fail": 11
+            },
+            "after": {
+              "pass": 0,
+              "fail": 11,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 11,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "SE",
+            "records": 11,
+            "before": {
+              "pass": 0,
+              "fail": 11
+            },
+            "after": {
+              "pass": 0,
+              "fail": 11,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 11,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "IT",
+            "records": 11,
+            "before": {
+              "pass": 0,
+              "fail": 11
+            },
+            "after": {
+              "pass": 10,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 9,
+              "needs_review": 2,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "FR",
+            "records": 11,
+            "before": {
+              "pass": 0,
+              "fail": 11
+            },
+            "after": {
+              "pass": 11,
+              "fail": 0,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 11,
+              "needs_review": 0,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "HK",
+            "records": 10,
+            "before": {
+              "pass": 0,
+              "fail": 10
+            },
+            "after": {
+              "pass": 9,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 10,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "PH",
+            "records": 6,
+            "before": {
+              "pass": 0,
+              "fail": 6
+            },
+            "after": {
+              "pass": 0,
+              "fail": 6,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 6,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "MX",
+            "records": 5,
+            "before": {
+              "pass": 0,
+              "fail": 5
+            },
+            "after": {
+              "pass": 0,
+              "fail": 5,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 5,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "KE",
+            "records": 1,
+            "before": {
+              "pass": 0,
+              "fail": 1
+            },
+            "after": {
+              "pass": 0,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 1,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "MT",
+            "records": 1,
+            "before": {
+              "pass": 0,
+              "fail": 1
+            },
+            "after": {
+              "pass": 0,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 1,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": null,
+            "records": 108,
+            "before": {
+              "pass": 0,
+              "fail": 108
+            },
+            "after": {
+              "pass": 0,
+              "fail": 108,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 108,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          }
+        ]
+      },
+      "recordStates": {
+        "beforeReview": {
+          "needs_review": 419,
+          "auto_approvable": 81
+        },
+        "afterReview": {
+          "approved": 459,
+          "unknown": 41
+        }
+      },
+      "seededRecords": {
+        "ids": {
+          "JP": "r0061",
+          "IN": "r0002",
+          "DE": "r0003"
+        },
+        "JP": {
+          "fields": 12,
+          "provenance": {
+            "empty": 7,
+            "span": 1,
+            "dataset": 3,
+            "transform": 1
+          }
+        },
+        "IN": {
+          "fields": 12,
+          "provenance": {
+            "empty": 12
+          }
+        },
+        "DE": {
+          "fields": 12,
+          "provenance": {
+            "span": 2,
+            "empty": 7,
+            "transform": 3
+          }
+        },
+        "fieldsLeftEmptyNotGuessed": 26
+      },
+      "review": {
+        "bulkApproved": 81,
+        "bulkSeconds": 4.2,
+        "approvedByKeyboard": 378,
+        "unknownByKeyboard": 41,
+        "clear500Seconds": 163.9,
+        "clear500TargetSeconds": 600,
+        "rateLimited429Waited": 21
+      },
+      "links": {
+        "matched": 482,
+        "ambiguous": 6,
+        "none": 7,
+        "notApplied": 39,
+        "open": 13
+      },
+      "preflight": {
+        "pack": "nordea@1.1.0",
+        "transactions": 494,
+        "before": {
+          "red": 494,
+          "amber": 0,
+          "green": 0
+        },
+        "after": {
+          "red": 336,
+          "amber": 10,
+          "green": 148
+        },
+        "fixed": 158,
+        "remaining": 336,
+        "xsd": {
+          "checked": true,
+          "valid": true,
+          "findings": 0
+        }
+      },
+      "export": {
+        "paymentFile": {
+          "name": "payroll-sbmx73dr1y.pain.001.001.09.corrected.xml",
+          "sha256": "6e605d22867789f5fa4bafdb4112ec6ce14f6e346cd61d2f6458c0900154ebf6",
+          "xsdValid": true
+        },
+        "correctedList": {
+          "name": "contractors-sbmx73dr1y.corrected.csv",
+          "sha256": "c9ddd240f8e20556fce0293dbf637e7518e80639cbdc75a91ac16bd0f15f0e69",
+          "lines": 501
+        },
+        "auditListsBothHashes": true,
+        "reimportOriginalHeadersUnchanged": true
+      },
+      "stepSeconds": {
+        "signIn": 2.8,
+        "upload": 5.8,
+        "structure": 9.6,
+        "health": 1.7,
+        "records": 6.1,
+        "review": 166.9,
+        "link": 48.5,
+        "preflight": 22.2,
+        "export": 14.4
+      }
+    },
+    {
+      "run": "sbmx73wxr9",
+      "startedAt": "2026-12-03T05:21:06.453Z",
+      "finishedAt": "2026-12-03T05:25:15.364Z",
+      "deployed": {
+        "commit": "2f519936e99a08c88ad5ca94703864ebdf99e420",
+        "version": "0.1.0"
+      },
+      "packs": {
+        "masterList": "cbpr-plus-generic@1.1.0",
+        "preflight": "nordea@1.1.0",
+        "form": "structured"
+      },
+      "input": {
+        "list": "data/demo/contractors.csv (+ run column)",
+        "payment": "data/demo/payroll.pain.001.001.09.xml (MsgId suffixed)"
+      },
+      "health": {
+        "records": 500,
+        "before": {
+          "pass": 0,
+          "fail": 500
+        },
+        "after": {
+          "pass": 171,
+          "fail": 329,
+          "pending": 0
+        },
+        "reviewBeforeClearing": {
+          "auto_approvable": 81,
+          "needs_review": 419,
+          "already_valid": 0,
+          "reviewed": 0,
+          "pending": 0
+        },
+        "reviewAfterClearing": {
+          "auto_approvable": 0,
+          "needs_review": 0,
+          "already_valid": 0,
+          "reviewed": 500,
+          "pending": 0
+        },
+        "byCountry": [
+          {
+            "country": "BR",
+            "records": 19,
+            "before": {
+              "pass": 0,
+              "fail": 19
+            },
+            "after": {
+              "pass": 18,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 2,
+              "needs_review": 17,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "CN",
+            "records": 18,
+            "before": {
+              "pass": 0,
+              "fail": 18
+            },
+            "after": {
+              "pass": 18,
+              "fail": 0,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 1,
+              "needs_review": 17,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "GB",
+            "records": 18,
+            "before": {
+              "pass": 0,
+              "fail": 18
+            },
+            "after": {
+              "pass": 18,
+              "fail": 0,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 15,
+              "needs_review": 3,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "US",
+            "records": 17,
+            "before": {
+              "pass": 0,
+              "fail": 17
+            },
+            "after": {
+              "pass": 14,
+              "fail": 3,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 7,
+              "needs_review": 10,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "AU",
+            "records": 15,
+            "before": {
+              "pass": 0,
+              "fail": 15
+            },
+            "after": {
+              "pass": 0,
+              "fail": 15,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 15,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "CA",
+            "records": 15,
+            "before": {
+              "pass": 0,
+              "fail": 15
+            },
+            "after": {
+              "pass": 0,
+              "fail": 15,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 15,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "PL",
+            "records": 15,
+            "before": {
+              "pass": 0,
+              "fail": 15
+            },
+            "after": {
+              "pass": 0,
+              "fail": 15,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 15,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "NL",
+            "records": 15,
+            "before": {
+              "pass": 0,
+              "fail": 15
+            },
+            "after": {
+              "pass": 13,
+              "fail": 2,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 11,
+              "needs_review": 4,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "FI",
+            "records": 14,
+            "before": {
+              "pass": 0,
+              "fail": 14
+            },
+            "after": {
+              "pass": 0,
+              "fail": 14,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 14,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "IE",
+            "records": 14,
+            "before": {
+              "pass": 0,
+              "fail": 14
+            },
+            "after": {
+              "pass": 0,
+              "fail": 14,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 14,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "DE",
+            "records": 14,
+            "before": {
+              "pass": 0,
+              "fail": 14
+            },
+            "after": {
+              "pass": 11,
+              "fail": 3,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 10,
+              "needs_review": 4,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "SG",
+            "records": 14,
+            "before": {
+              "pass": 0,
+              "fail": 14
+            },
+            "after": {
+              "pass": 13,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 14,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "AE",
+            "records": 13,
+            "before": {
+              "pass": 0,
+              "fail": 13
+            },
+            "after": {
+              "pass": 0,
+              "fail": 13,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 13,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "BE",
+            "records": 13,
+            "before": {
+              "pass": 0,
+              "fail": 13
+            },
+            "after": {
+              "pass": 0,
+              "fail": 13,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 13,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "IN",
+            "records": 13,
+            "before": {
+              "pass": 0,
+              "fail": 13
+            },
+            "after": {
+              "pass": 11,
+              "fail": 2,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 3,
+              "needs_review": 10,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "ES",
+            "records": 13,
+            "before": {
+              "pass": 0,
+              "fail": 13
+            },
+            "after": {
+              "pass": 12,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 12,
+              "needs_review": 1,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "JP",
+            "records": 13,
+            "before": {
+              "pass": 0,
+              "fail": 13
+            },
+            "after": {
+              "pass": 13,
+              "fail": 0,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 13,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "AT",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "CH",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "KR",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "MY",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "NO",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "TW",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "DK",
+            "records": 11,
+            "before": {
+              "pass": 0,
+              "fail": 11
+            },
+            "after": {
+              "pass": 0,
+              "fail": 11,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 11,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "SE",
+            "records": 11,
+            "before": {
+              "pass": 0,
+              "fail": 11
+            },
+            "after": {
+              "pass": 0,
+              "fail": 11,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 11,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "IT",
+            "records": 11,
+            "before": {
+              "pass": 0,
+              "fail": 11
+            },
+            "after": {
+              "pass": 10,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 9,
+              "needs_review": 2,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "FR",
+            "records": 11,
+            "before": {
+              "pass": 0,
+              "fail": 11
+            },
+            "after": {
+              "pass": 11,
+              "fail": 0,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 11,
+              "needs_review": 0,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "HK",
+            "records": 10,
+            "before": {
+              "pass": 0,
+              "fail": 10
+            },
+            "after": {
+              "pass": 9,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 10,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "PH",
+            "records": 6,
+            "before": {
+              "pass": 0,
+              "fail": 6
+            },
+            "after": {
+              "pass": 0,
+              "fail": 6,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 6,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "MX",
+            "records": 5,
+            "before": {
+              "pass": 0,
+              "fail": 5
+            },
+            "after": {
+              "pass": 0,
+              "fail": 5,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 5,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "KE",
+            "records": 1,
+            "before": {
+              "pass": 0,
+              "fail": 1
+            },
+            "after": {
+              "pass": 0,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 1,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "MT",
+            "records": 1,
+            "before": {
+              "pass": 0,
+              "fail": 1
+            },
+            "after": {
+              "pass": 0,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 1,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": null,
+            "records": 108,
+            "before": {
+              "pass": 0,
+              "fail": 108
+            },
+            "after": {
+              "pass": 0,
+              "fail": 108,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 108,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          }
+        ]
+      },
+      "recordStates": {
+        "beforeReview": {
+          "needs_review": 419,
+          "auto_approvable": 81
+        },
+        "afterReview": {
+          "approved": 459,
+          "unknown": 41
+        }
+      },
+      "seededRecords": {
+        "ids": {
+          "JP": "r0061",
+          "IN": "r0002",
+          "DE": "r0003"
+        },
+        "JP": {
+          "fields": 12,
+          "provenance": {
+            "empty": 7,
+            "span": 1,
+            "dataset": 3,
+            "transform": 1
+          }
+        },
+        "IN": {
+          "fields": 12,
+          "provenance": {
+            "empty": 12
+          }
+        },
+        "DE": {
+          "fields": 12,
+          "provenance": {
+            "span": 2,
+            "empty": 7,
+            "transform": 3
+          }
+        },
+        "fieldsLeftEmptyNotGuessed": 26
+      },
+      "review": {
+        "bulkApproved": 81,
+        "bulkSeconds": 2.5,
+        "approvedByKeyboard": 378,
+        "unknownByKeyboard": 41,
+        "clear500Seconds": 160.7,
+        "clear500TargetSeconds": 600,
+        "rateLimited429Waited": 46
+      },
+      "links": {
+        "matched": 482,
+        "ambiguous": 6,
+        "none": 7,
+        "notApplied": 41,
+        "open": 13
+      },
+      "preflight": {
+        "pack": "nordea@1.1.0",
+        "transactions": 494,
+        "before": {
+          "red": 494,
+          "amber": 0,
+          "green": 0
+        },
+        "after": {
+          "red": 336,
+          "amber": 10,
+          "green": 148
+        },
+        "fixed": 158,
+        "remaining": 336,
+        "xsd": {
+          "checked": true,
+          "valid": true,
+          "findings": 0
+        }
+      },
+      "export": {
+        "paymentFile": {
+          "name": "payroll-sbmx73wxr9.pain.001.001.09.corrected.xml",
+          "sha256": "b180d924f52b5ffd7d6830703e89a9ed653ba1a459d06d116e0cc26b5b00ad66",
+          "xsdValid": true
+        },
+        "correctedList": {
+          "name": "contractors-sbmx73wxr9.corrected.csv",
+          "sha256": "c49b414711ce0fe28d1be465e0787368934f17f67a8f9e37529d0e5189703ceb",
+          "lines": 501
+        },
+        "auditListsBothHashes": true,
+        "reimportOriginalHeadersUnchanged": true
+      },
+      "stepSeconds": {
+        "signIn": 2.2,
+        "upload": 3.6,
+        "structure": 9.6,
+        "health": 1.4,
+        "records": 3.8,
+        "review": 163.1,
+        "link": 35,
+        "preflight": 13,
+        "export": 17.1
+      }
+    },
+    {
+      "run": "sbmx7ceyu5",
+      "startedAt": "2026-12-03T09:19:04.965Z",
+      "finishedAt": "2026-12-03T09:23:26.064Z",
+      "deployed": {
+        "commit": "256fa2e2c9b442f6063bdaa95b16faef0bff93e4",
+        "version": "0.1.0"
+      },
+      "packs": {
+        "masterList": "cbpr-plus-generic@1.1.0",
+        "preflight": "nordea@1.1.0",
+        "form": "structured"
+      },
+      "input": {
+        "list": "data/demo/contractors.csv (+ run column)",
+        "payment": "data/demo/payroll.pain.001.001.09.xml (MsgId suffixed)"
+      },
+      "health": {
+        "records": 500,
+        "before": {
+          "pass": 0,
+          "fail": 500
+        },
+        "after": {
+          "pass": 171,
+          "fail": 329,
+          "pending": 0
+        },
+        "reviewBeforeClearing": {
+          "auto_approvable": 81,
+          "needs_review": 419,
+          "already_valid": 0,
+          "reviewed": 0,
+          "pending": 0
+        },
+        "reviewAfterClearing": {
+          "auto_approvable": 0,
+          "needs_review": 0,
+          "already_valid": 0,
+          "reviewed": 500,
+          "pending": 0
+        },
+        "byCountry": [
+          {
+            "country": "BR",
+            "records": 19,
+            "before": {
+              "pass": 0,
+              "fail": 19
+            },
+            "after": {
+              "pass": 18,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 2,
+              "needs_review": 17,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "CN",
+            "records": 18,
+            "before": {
+              "pass": 0,
+              "fail": 18
+            },
+            "after": {
+              "pass": 18,
+              "fail": 0,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 1,
+              "needs_review": 17,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "GB",
+            "records": 18,
+            "before": {
+              "pass": 0,
+              "fail": 18
+            },
+            "after": {
+              "pass": 18,
+              "fail": 0,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 15,
+              "needs_review": 3,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "US",
+            "records": 17,
+            "before": {
+              "pass": 0,
+              "fail": 17
+            },
+            "after": {
+              "pass": 14,
+              "fail": 3,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 7,
+              "needs_review": 10,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "AU",
+            "records": 15,
+            "before": {
+              "pass": 0,
+              "fail": 15
+            },
+            "after": {
+              "pass": 0,
+              "fail": 15,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 15,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "CA",
+            "records": 15,
+            "before": {
+              "pass": 0,
+              "fail": 15
+            },
+            "after": {
+              "pass": 0,
+              "fail": 15,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 15,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "PL",
+            "records": 15,
+            "before": {
+              "pass": 0,
+              "fail": 15
+            },
+            "after": {
+              "pass": 0,
+              "fail": 15,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 15,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "NL",
+            "records": 15,
+            "before": {
+              "pass": 0,
+              "fail": 15
+            },
+            "after": {
+              "pass": 13,
+              "fail": 2,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 11,
+              "needs_review": 4,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "FI",
+            "records": 14,
+            "before": {
+              "pass": 0,
+              "fail": 14
+            },
+            "after": {
+              "pass": 0,
+              "fail": 14,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 14,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "IE",
+            "records": 14,
+            "before": {
+              "pass": 0,
+              "fail": 14
+            },
+            "after": {
+              "pass": 0,
+              "fail": 14,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 14,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "DE",
+            "records": 14,
+            "before": {
+              "pass": 0,
+              "fail": 14
+            },
+            "after": {
+              "pass": 11,
+              "fail": 3,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 10,
+              "needs_review": 4,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "SG",
+            "records": 14,
+            "before": {
+              "pass": 0,
+              "fail": 14
+            },
+            "after": {
+              "pass": 13,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 14,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "AE",
+            "records": 13,
+            "before": {
+              "pass": 0,
+              "fail": 13
+            },
+            "after": {
+              "pass": 0,
+              "fail": 13,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 13,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "BE",
+            "records": 13,
+            "before": {
+              "pass": 0,
+              "fail": 13
+            },
+            "after": {
+              "pass": 0,
+              "fail": 13,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 13,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "IN",
+            "records": 13,
+            "before": {
+              "pass": 0,
+              "fail": 13
+            },
+            "after": {
+              "pass": 11,
+              "fail": 2,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 3,
+              "needs_review": 10,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "ES",
+            "records": 13,
+            "before": {
+              "pass": 0,
+              "fail": 13
+            },
+            "after": {
+              "pass": 12,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 12,
+              "needs_review": 1,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "JP",
+            "records": 13,
+            "before": {
+              "pass": 0,
+              "fail": 13
+            },
+            "after": {
+              "pass": 13,
+              "fail": 0,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 13,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "AT",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "CH",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "KR",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "MY",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "NO",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "TW",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "DK",
+            "records": 11,
+            "before": {
+              "pass": 0,
+              "fail": 11
+            },
+            "after": {
+              "pass": 0,
+              "fail": 11,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 11,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "SE",
+            "records": 11,
+            "before": {
+              "pass": 0,
+              "fail": 11
+            },
+            "after": {
+              "pass": 0,
+              "fail": 11,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 11,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "IT",
+            "records": 11,
+            "before": {
+              "pass": 0,
+              "fail": 11
+            },
+            "after": {
+              "pass": 10,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 9,
+              "needs_review": 2,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "FR",
+            "records": 11,
+            "before": {
+              "pass": 0,
+              "fail": 11
+            },
+            "after": {
+              "pass": 11,
+              "fail": 0,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 11,
+              "needs_review": 0,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "HK",
+            "records": 10,
+            "before": {
+              "pass": 0,
+              "fail": 10
+            },
+            "after": {
+              "pass": 9,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 10,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "PH",
+            "records": 6,
+            "before": {
+              "pass": 0,
+              "fail": 6
+            },
+            "after": {
+              "pass": 0,
+              "fail": 6,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 6,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "MX",
+            "records": 5,
+            "before": {
+              "pass": 0,
+              "fail": 5
+            },
+            "after": {
+              "pass": 0,
+              "fail": 5,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 5,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "KE",
+            "records": 1,
+            "before": {
+              "pass": 0,
+              "fail": 1
+            },
+            "after": {
+              "pass": 0,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 1,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "MT",
+            "records": 1,
+            "before": {
+              "pass": 0,
+              "fail": 1
+            },
+            "after": {
+              "pass": 0,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 1,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": null,
+            "records": 108,
+            "before": {
+              "pass": 0,
+              "fail": 108
+            },
+            "after": {
+              "pass": 0,
+              "fail": 108,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 108,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          }
+        ]
+      },
+      "recordStates": {
+        "beforeReview": {
+          "needs_review": 419,
+          "auto_approvable": 81
+        },
+        "afterReview": {
+          "approved": 459,
+          "unknown": 41
+        }
+      },
+      "seededRecords": {
+        "ids": {
+          "JP": "r0061",
+          "IN": "r0002",
+          "DE": "r0003"
+        },
+        "JP": {
+          "fields": 12,
+          "provenance": {
+            "empty": 7,
+            "span": 1,
+            "dataset": 3,
+            "transform": 1
+          }
+        },
+        "IN": {
+          "fields": 12,
+          "provenance": {
+            "empty": 12
+          }
+        },
+        "DE": {
+          "fields": 12,
+          "provenance": {
+            "span": 2,
+            "empty": 7,
+            "transform": 3
+          }
+        },
+        "fieldsLeftEmptyNotGuessed": 26
+      },
+      "review": {
+        "bulkApproved": 81,
+        "bulkSeconds": 3.2,
+        "approvedByKeyboard": 378,
+        "unknownByKeyboard": 41,
+        "clear500Seconds": 159.2,
+        "clear500TargetSeconds": 600,
+        "rateLimited429Waited": 41
+      },
+      "links": {
+        "matched": 482,
+        "ambiguous": 6,
+        "none": 7,
+        "notApplied": 41,
+        "open": 13
+      },
+      "preflight": {
+        "pack": "nordea@1.1.0",
+        "transactions": 494,
+        "before": {
+          "red": 494,
+          "amber": 0,
+          "green": 0
+        },
+        "after": {
+          "red": 337,
+          "amber": 10,
+          "green": 147
+        },
+        "fixed": 157,
+        "remaining": 337,
+        "xsd": {
+          "checked": true,
+          "valid": true,
+          "findings": 0
+        }
+      },
+      "export": {
+        "paymentFile": {
+          "name": "payroll-sbmx7ceyu5.pain.001.001.09.corrected.xml",
+          "sha256": "b76c8be5d362e00c9afccf7581a86b083942d81361e431b711a439e04b617b31",
+          "xsdValid": true
+        },
+        "correctedList": {
+          "name": "contractors-sbmx7ceyu5.corrected.csv",
+          "sha256": "3fd35a5f044b52b8daccdeba48dd90d418a6974535afe02d079801ed6e841f98",
+          "lines": 501
+        },
+        "auditListsBothHashes": true,
+        "reimportOriginalHeadersUnchanged": true
+      },
+      "stepSeconds": {
+        "signIn": 2.6,
+        "upload": 4.9,
+        "structure": 9.6,
+        "health": 1,
+        "records": 5.5,
+        "review": 162,
+        "link": 39.4,
+        "preflight": 16.4,
+        "export": 19.6
+      }
+    },
+    {
+      "run": "sbmx7g0vpq",
+      "startedAt": "2026-12-03T11:00:05.822Z",
+      "finishedAt": "2026-12-03T11:04:19.884Z",
+      "deployed": {
+        "commit": "dfe8fbf39f2c185b70d317bcbea036496c93f4ec",
+        "version": "0.1.0"
+      },
+      "packs": {
+        "masterList": "cbpr-plus-generic@1.1.0",
+        "preflight": "nordea@1.1.0",
+        "form": "structured"
+      },
+      "input": {
+        "list": "data/demo/contractors.csv (+ run column)",
+        "payment": "data/demo/payroll.pain.001.001.09.xml (MsgId suffixed)"
+      },
+      "health": {
+        "records": 500,
+        "before": {
+          "pass": 0,
+          "fail": 500
+        },
+        "after": {
+          "pass": 171,
+          "fail": 329,
+          "pending": 0
+        },
+        "reviewBeforeClearing": {
+          "auto_approvable": 81,
+          "needs_review": 419,
+          "already_valid": 0,
+          "reviewed": 0,
+          "pending": 0
+        },
+        "reviewAfterClearing": {
+          "auto_approvable": 0,
+          "needs_review": 0,
+          "already_valid": 0,
+          "reviewed": 500,
+          "pending": 0
+        },
+        "byCountry": [
+          {
+            "country": "BR",
+            "records": 19,
+            "before": {
+              "pass": 0,
+              "fail": 19
+            },
+            "after": {
+              "pass": 18,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 2,
+              "needs_review": 17,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "CN",
+            "records": 18,
+            "before": {
+              "pass": 0,
+              "fail": 18
+            },
+            "after": {
+              "pass": 18,
+              "fail": 0,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 1,
+              "needs_review": 17,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "GB",
+            "records": 18,
+            "before": {
+              "pass": 0,
+              "fail": 18
+            },
+            "after": {
+              "pass": 18,
+              "fail": 0,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 15,
+              "needs_review": 3,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "US",
+            "records": 17,
+            "before": {
+              "pass": 0,
+              "fail": 17
+            },
+            "after": {
+              "pass": 14,
+              "fail": 3,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 7,
+              "needs_review": 10,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "AU",
+            "records": 15,
+            "before": {
+              "pass": 0,
+              "fail": 15
+            },
+            "after": {
+              "pass": 0,
+              "fail": 15,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 15,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "CA",
+            "records": 15,
+            "before": {
+              "pass": 0,
+              "fail": 15
+            },
+            "after": {
+              "pass": 0,
+              "fail": 15,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 15,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "PL",
+            "records": 15,
+            "before": {
+              "pass": 0,
+              "fail": 15
+            },
+            "after": {
+              "pass": 0,
+              "fail": 15,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 15,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "NL",
+            "records": 15,
+            "before": {
+              "pass": 0,
+              "fail": 15
+            },
+            "after": {
+              "pass": 13,
+              "fail": 2,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 11,
+              "needs_review": 4,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "FI",
+            "records": 14,
+            "before": {
+              "pass": 0,
+              "fail": 14
+            },
+            "after": {
+              "pass": 0,
+              "fail": 14,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 14,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "IE",
+            "records": 14,
+            "before": {
+              "pass": 0,
+              "fail": 14
+            },
+            "after": {
+              "pass": 0,
+              "fail": 14,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 14,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "DE",
+            "records": 14,
+            "before": {
+              "pass": 0,
+              "fail": 14
+            },
+            "after": {
+              "pass": 11,
+              "fail": 3,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 10,
+              "needs_review": 4,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "SG",
+            "records": 14,
+            "before": {
+              "pass": 0,
+              "fail": 14
+            },
+            "after": {
+              "pass": 13,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 14,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "AE",
+            "records": 13,
+            "before": {
+              "pass": 0,
+              "fail": 13
+            },
+            "after": {
+              "pass": 0,
+              "fail": 13,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 13,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "BE",
+            "records": 13,
+            "before": {
+              "pass": 0,
+              "fail": 13
+            },
+            "after": {
+              "pass": 0,
+              "fail": 13,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 13,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "IN",
+            "records": 13,
+            "before": {
+              "pass": 0,
+              "fail": 13
+            },
+            "after": {
+              "pass": 11,
+              "fail": 2,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 3,
+              "needs_review": 10,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "ES",
+            "records": 13,
+            "before": {
+              "pass": 0,
+              "fail": 13
+            },
+            "after": {
+              "pass": 12,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 12,
+              "needs_review": 1,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "JP",
+            "records": 13,
+            "before": {
+              "pass": 0,
+              "fail": 13
+            },
+            "after": {
+              "pass": 13,
+              "fail": 0,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 13,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "AT",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "CH",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "KR",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "MY",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "NO",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "TW",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "DK",
+            "records": 11,
+            "before": {
+              "pass": 0,
+              "fail": 11
+            },
+            "after": {
+              "pass": 0,
+              "fail": 11,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 11,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "SE",
+            "records": 11,
+            "before": {
+              "pass": 0,
+              "fail": 11
+            },
+            "after": {
+              "pass": 0,
+              "fail": 11,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 11,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "IT",
+            "records": 11,
+            "before": {
+              "pass": 0,
+              "fail": 11
+            },
+            "after": {
+              "pass": 10,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 9,
+              "needs_review": 2,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "FR",
+            "records": 11,
+            "before": {
+              "pass": 0,
+              "fail": 11
+            },
+            "after": {
+              "pass": 11,
+              "fail": 0,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 11,
+              "needs_review": 0,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "HK",
+            "records": 10,
+            "before": {
+              "pass": 0,
+              "fail": 10
+            },
+            "after": {
+              "pass": 9,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 10,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "PH",
+            "records": 6,
+            "before": {
+              "pass": 0,
+              "fail": 6
+            },
+            "after": {
+              "pass": 0,
+              "fail": 6,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 6,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "MX",
+            "records": 5,
+            "before": {
+              "pass": 0,
+              "fail": 5
+            },
+            "after": {
+              "pass": 0,
+              "fail": 5,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 5,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "KE",
+            "records": 1,
+            "before": {
+              "pass": 0,
+              "fail": 1
+            },
+            "after": {
+              "pass": 0,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 1,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "MT",
+            "records": 1,
+            "before": {
+              "pass": 0,
+              "fail": 1
+            },
+            "after": {
+              "pass": 0,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 1,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": null,
+            "records": 108,
+            "before": {
+              "pass": 0,
+              "fail": 108
+            },
+            "after": {
+              "pass": 0,
+              "fail": 108,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 108,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          }
+        ]
+      },
+      "recordStates": {
+        "beforeReview": {
+          "needs_review": 419,
+          "auto_approvable": 81
+        },
+        "afterReview": {
+          "approved": 459,
+          "unknown": 41
+        }
+      },
+      "seededRecords": {
+        "ids": {
+          "JP": "r0061",
+          "IN": "r0002",
+          "DE": "r0003"
+        },
+        "JP": {
+          "fields": 12,
+          "provenance": {
+            "empty": 7,
+            "span": 1,
+            "dataset": 3,
+            "transform": 1
+          }
+        },
+        "IN": {
+          "fields": 12,
+          "provenance": {
+            "empty": 12
+          }
+        },
+        "DE": {
+          "fields": 12,
+          "provenance": {
+            "span": 2,
+            "empty": 7,
+            "transform": 3
+          }
+        },
+        "fieldsLeftEmptyNotGuessed": 26
+      },
+      "review": {
+        "bulkApproved": 81,
+        "bulkSeconds": 2.6,
+        "approvedByKeyboard": 378,
+        "unknownByKeyboard": 41,
+        "clear500Seconds": 158.6,
+        "clear500TargetSeconds": 600,
+        "rateLimited429Waited": 44
+      },
+      "links": {
+        "matched": 482,
+        "ambiguous": 6,
+        "none": 7,
+        "notApplied": 40,
+        "open": 13
+      },
+      "preflight": {
+        "pack": "nordea@1.1.0",
+        "transactions": 494,
+        "before": {
+          "red": 494,
+          "amber": 0,
+          "green": 0
+        },
+        "after": {
+          "red": 337,
+          "amber": 10,
+          "green": 147
+        },
+        "fixed": 157,
+        "remaining": 337,
+        "xsd": {
+          "checked": true,
+          "valid": true,
+          "findings": 0
+        }
+      },
+      "export": {
+        "paymentFile": {
+          "name": "payroll-sbmx7g0vpq.pain.001.001.09.corrected.xml",
+          "sha256": "93b1b5d105ac1c3e7089dd2692bd82d4a3961f216e3fa9af1880a452905770f9",
+          "xsdValid": true
+        },
+        "correctedList": {
+          "name": "contractors-sbmx7g0vpq.corrected.csv",
+          "sha256": "8dc6da082e2e4508f2c5ec9b3808adfa8234600c64191ec3e2cdb2e272a2eaa8",
+          "lines": 501
+        },
+        "auditListsBothHashes": true,
+        "reimportOriginalHeadersUnchanged": true
+      },
+      "stepSeconds": {
+        "signIn": 2.2,
+        "upload": 5.5,
+        "structure": 9.7,
+        "health": 1.6,
+        "records": 4.7,
+        "review": 160.5,
+        "link": 36.3,
+        "preflight": 13.4,
+        "export": 20.1
+      }
+    },
+    {
+      "run": "sbmx7icfdj",
+      "startedAt": "2026-12-03T12:05:03.796Z",
+      "finishedAt": "2026-12-03T12:09:16.455Z",
+      "deployed": {
+        "commit": "dfe8fbf39f2c185b70d317bcbea036496c93f4ec",
+        "version": "0.1.0"
+      },
+      "packs": {
+        "masterList": "cbpr-plus-generic@1.1.0",
+        "preflight": "nordea@1.1.0",
+        "form": "structured"
+      },
+      "input": {
+        "list": "data/demo/contractors.csv (+ run column)",
+        "payment": "data/demo/payroll.pain.001.001.09.xml (MsgId suffixed)"
+      },
+      "health": {
+        "records": 500,
+        "before": {
+          "pass": 0,
+          "fail": 500
+        },
+        "after": {
+          "pass": 171,
+          "fail": 329,
+          "pending": 0
+        },
+        "reviewBeforeClearing": {
+          "auto_approvable": 81,
+          "needs_review": 419,
+          "already_valid": 0,
+          "reviewed": 0,
+          "pending": 0
+        },
+        "reviewAfterClearing": {
+          "auto_approvable": 0,
+          "needs_review": 0,
+          "already_valid": 0,
+          "reviewed": 500,
+          "pending": 0
+        },
+        "byCountry": [
+          {
+            "country": "BR",
+            "records": 19,
+            "before": {
+              "pass": 0,
+              "fail": 19
+            },
+            "after": {
+              "pass": 18,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 2,
+              "needs_review": 17,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "CN",
+            "records": 18,
+            "before": {
+              "pass": 0,
+              "fail": 18
+            },
+            "after": {
+              "pass": 18,
+              "fail": 0,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 1,
+              "needs_review": 17,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "GB",
+            "records": 18,
+            "before": {
+              "pass": 0,
+              "fail": 18
+            },
+            "after": {
+              "pass": 18,
+              "fail": 0,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 15,
+              "needs_review": 3,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "US",
+            "records": 17,
+            "before": {
+              "pass": 0,
+              "fail": 17
+            },
+            "after": {
+              "pass": 14,
+              "fail": 3,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 7,
+              "needs_review": 10,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "AU",
+            "records": 15,
+            "before": {
+              "pass": 0,
+              "fail": 15
+            },
+            "after": {
+              "pass": 0,
+              "fail": 15,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 15,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "CA",
+            "records": 15,
+            "before": {
+              "pass": 0,
+              "fail": 15
+            },
+            "after": {
+              "pass": 0,
+              "fail": 15,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 15,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "PL",
+            "records": 15,
+            "before": {
+              "pass": 0,
+              "fail": 15
+            },
+            "after": {
+              "pass": 0,
+              "fail": 15,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 15,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "NL",
+            "records": 15,
+            "before": {
+              "pass": 0,
+              "fail": 15
+            },
+            "after": {
+              "pass": 13,
+              "fail": 2,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 11,
+              "needs_review": 4,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "FI",
+            "records": 14,
+            "before": {
+              "pass": 0,
+              "fail": 14
+            },
+            "after": {
+              "pass": 0,
+              "fail": 14,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 14,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "IE",
+            "records": 14,
+            "before": {
+              "pass": 0,
+              "fail": 14
+            },
+            "after": {
+              "pass": 0,
+              "fail": 14,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 14,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "DE",
+            "records": 14,
+            "before": {
+              "pass": 0,
+              "fail": 14
+            },
+            "after": {
+              "pass": 11,
+              "fail": 3,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 10,
+              "needs_review": 4,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "SG",
+            "records": 14,
+            "before": {
+              "pass": 0,
+              "fail": 14
+            },
+            "after": {
+              "pass": 13,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 14,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "AE",
+            "records": 13,
+            "before": {
+              "pass": 0,
+              "fail": 13
+            },
+            "after": {
+              "pass": 0,
+              "fail": 13,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 13,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "BE",
+            "records": 13,
+            "before": {
+              "pass": 0,
+              "fail": 13
+            },
+            "after": {
+              "pass": 0,
+              "fail": 13,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 13,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "IN",
+            "records": 13,
+            "before": {
+              "pass": 0,
+              "fail": 13
+            },
+            "after": {
+              "pass": 11,
+              "fail": 2,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 3,
+              "needs_review": 10,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "ES",
+            "records": 13,
+            "before": {
+              "pass": 0,
+              "fail": 13
+            },
+            "after": {
+              "pass": 12,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 12,
+              "needs_review": 1,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "JP",
+            "records": 13,
+            "before": {
+              "pass": 0,
+              "fail": 13
+            },
+            "after": {
+              "pass": 13,
+              "fail": 0,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 13,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "AT",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "CH",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "KR",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "MY",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "NO",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "TW",
+            "records": 12,
+            "before": {
+              "pass": 0,
+              "fail": 12
+            },
+            "after": {
+              "pass": 0,
+              "fail": 12,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 12,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "DK",
+            "records": 11,
+            "before": {
+              "pass": 0,
+              "fail": 11
+            },
+            "after": {
+              "pass": 0,
+              "fail": 11,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 11,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "SE",
+            "records": 11,
+            "before": {
+              "pass": 0,
+              "fail": 11
+            },
+            "after": {
+              "pass": 0,
+              "fail": 11,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 11,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "IT",
+            "records": 11,
+            "before": {
+              "pass": 0,
+              "fail": 11
+            },
+            "after": {
+              "pass": 10,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 9,
+              "needs_review": 2,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "FR",
+            "records": 11,
+            "before": {
+              "pass": 0,
+              "fail": 11
+            },
+            "after": {
+              "pass": 11,
+              "fail": 0,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 11,
+              "needs_review": 0,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "HK",
+            "records": 10,
+            "before": {
+              "pass": 0,
+              "fail": 10
+            },
+            "after": {
+              "pass": 9,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 10,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "PH",
+            "records": 6,
+            "before": {
+              "pass": 0,
+              "fail": 6
+            },
+            "after": {
+              "pass": 0,
+              "fail": 6,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 6,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "MX",
+            "records": 5,
+            "before": {
+              "pass": 0,
+              "fail": 5
+            },
+            "after": {
+              "pass": 0,
+              "fail": 5,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 5,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "KE",
+            "records": 1,
+            "before": {
+              "pass": 0,
+              "fail": 1
+            },
+            "after": {
+              "pass": 0,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 1,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": "MT",
+            "records": 1,
+            "before": {
+              "pass": 0,
+              "fail": 1
+            },
+            "after": {
+              "pass": 0,
+              "fail": 1,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 1,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          },
+          {
+            "country": null,
+            "records": 108,
+            "before": {
+              "pass": 0,
+              "fail": 108
+            },
+            "after": {
+              "pass": 0,
+              "fail": 108,
+              "pending": 0
+            },
+            "review": {
+              "auto_approvable": 0,
+              "needs_review": 108,
+              "already_valid": 0,
+              "reviewed": 0,
+              "pending": 0
+            }
+          }
+        ]
+      },
+      "recordStates": {
+        "beforeReview": {
+          "needs_review": 419,
+          "auto_approvable": 81
+        },
+        "afterReview": {
+          "approved": 459,
+          "unknown": 41
+        }
+      },
+      "seededRecords": {
+        "ids": {
+          "JP": "r0061",
+          "IN": "r0002",
+          "DE": "r0003"
+        },
+        "JP": {
+          "fields": 12,
+          "provenance": {
+            "empty": 7,
+            "span": 1,
+            "dataset": 3,
+            "transform": 1
+          }
+        },
+        "IN": {
+          "fields": 12,
+          "provenance": {
+            "empty": 12
+          }
+        },
+        "DE": {
+          "fields": 12,
+          "provenance": {
+            "span": 2,
+            "empty": 7,
+            "transform": 3
+          }
+        },
+        "fieldsLeftEmptyNotGuessed": 26
+      },
+      "review": {
+        "bulkApproved": 81,
+        "bulkSeconds": 2.5,
+        "approvedByKeyboard": 378,
+        "unknownByKeyboard": 41,
+        "clear500Seconds": 163.4,
+        "clear500TargetSeconds": 600,
+        "rateLimited429Waited": 32
+      },
+      "links": {
+        "matched": 482,
+        "ambiguous": 6,
+        "none": 7,
+        "notApplied": 38,
+        "open": 13
+      },
+      "preflight": {
+        "pack": "nordea@1.1.0",
+        "transactions": 494,
+        "before": {
+          "red": 494,
+          "amber": 0,
+          "green": 0
+        },
+        "after": {
+          "red": 337,
+          "amber": 10,
+          "green": 147
+        },
+        "fixed": 157,
+        "remaining": 337,
+        "xsd": {
+          "checked": true,
+          "valid": true,
+          "findings": 0
+        }
+      },
+      "export": {
+        "paymentFile": {
+          "name": "payroll-sbmx7icfdj.pain.001.001.09.corrected.xml",
+          "sha256": "5def56ab18f34b2e054e3c3e10b7f500a7cf3b8376ebec00d73a8ddbf68a015f",
+          "xsdValid": true
+        },
+        "correctedList": {
+          "name": "contractors-sbmx7icfdj.corrected.csv",
+          "sha256": "0792421afe3254c026dc96550a2d91bae425910ca240545f8dc1c57513b043cf",
+          "lines": 501
+        },
+        "auditListsBothHashes": true,
+        "reimportOriginalHeadersUnchanged": true
+      },
+      "stepSeconds": {
+        "signIn": 2.3,
+        "upload": 5.3,
+        "structure": 7.3,
+        "health": 1,
+        "records": 4.6,
+        "review": 165.9,
+        "link": 36.5,
+        "preflight": 14.2,
+        "export": 15.4
+      }
+    }
+  ]
+}
