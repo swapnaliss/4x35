@@ -8,7 +8,7 @@
  * from the 50 recordings in `packages/llm/fixtures/v1/`). Then the adversarial cases in
  * `evals/adversarial/`. The M2-14 constructed cases are never part of the eval set.
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CORE_MINIMAL, CORE_MINIMAL_REF, type LlmPort, runPipeline } from "@4x35/core";
@@ -48,6 +48,12 @@ import {
 
 export const ROOT = fileURLToPath(new URL("../", import.meta.url));
 export const FIXTURES_DIR = "packages/llm/fixtures/v1";
+/**
+ * Refreshed recordings (M3-11 drift decisions). A case with a file here replaces its v1 recording;
+ * every other case keeps v1, so the set stays at 50. v1 is never edited.
+ */
+export const FIXTURES_V2_DIR = "packages/llm/fixtures/v2";
+export const FIXTURES_LABEL = `${FIXTURES_DIR} + ${FIXTURES_V2_DIR} (v2 overrides)`;
 export const ADVERSARIAL_DIR = "evals/adversarial";
 export const BASELINE_PATH = "evals/baseline.json";
 /** The labeller timeout inside the harness for the `timeout` adversarial case only. */
@@ -71,11 +77,15 @@ export interface Recording {
 
 const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, "utf8")) as T;
 
-export function loadRecordings(dir = join(ROOT, FIXTURES_DIR)): Recording[] {
+export function loadRecordings(
+  dir = join(ROOT, FIXTURES_DIR),
+  overrides: string | null = join(ROOT, FIXTURES_V2_DIR),
+): Recording[] {
+  const v2 = overrides !== null && existsSync(overrides) ? overrides : null;
   return readdirSync(dir)
     .filter((f) => f.endsWith(".json"))
     .sort()
-    .map((f) => readJson<Recording>(join(dir, f)));
+    .map((f) => readJson<Recording>(v2 && existsSync(join(v2, f)) ? join(v2, f) : join(dir, f)));
 }
 
 /** The lookup key of a request: its messages (the user message holds the address lines). */
@@ -342,7 +352,7 @@ export async function evaluate(o: EvaluateOptions): Promise<EvalReport> {
       pack: CORE_MINIMAL_REF,
       dataset: "off",
       llm: "recorded replay",
-      fixtures: FIXTURES_DIR,
+      fixtures: FIXTURES_LABEL,
       promptVersion: PROMPT_VERSION,
       model,
       network: "blocked",

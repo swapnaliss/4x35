@@ -52,7 +52,7 @@ import {
 } from "@4x35/llm";
 import { HAND_LABELLED_PATH, loadHandLabelled } from "./accuracy/score.js";
 import {
-  FIXTURES_DIR,
+  FIXTURES_LABEL,
   loadRecordings,
   modelOf,
   newCounters,
@@ -434,7 +434,11 @@ export interface LiveReport {
   readonly model: string;
   readonly promptVersion: string;
   readonly price: { readonly inputPerMTok: number; readonly outputPerMTok: number };
-  readonly caps: { readonly maxUsd: number; readonly batchTokenCap: number };
+  /** The batch token cap of a live run comes from `.env`: the report names the key, never its value. */
+  readonly caps: {
+    readonly maxUsd: number;
+    readonly batchTokenCap: number | "LLM_BATCH_TOKEN_CAP";
+  };
   readonly set: {
     readonly recorded: number;
     readonly handLabelled: number;
@@ -473,7 +477,7 @@ export function buildReport(input: {
   readonly date: string;
   readonly model: string;
   readonly maxUsd: number;
-  readonly batchTokenCap: number;
+  readonly batchTokenCap: number | "LLM_BATCH_TOKEN_CAP";
   readonly results: readonly CaseResult[];
   readonly ledger: Ledger;
   readonly recorded: number;
@@ -676,7 +680,7 @@ async function main(): Promise<number> {
     date: new Date().toISOString().slice(0, 10),
     model,
     maxUsd: args.maxUsd,
-    batchTokenCap,
+    batchTokenCap: args.replay ? batchTokenCap : "LLM_BATCH_TOKEN_CAP",
     results,
     ledger,
     recorded: recordings.length,
@@ -690,7 +694,9 @@ async function main(): Promise<number> {
   log(
     `eval:live (${report.mode}): ${report.set.run} cases, invented ${report.invented}, located ${report.labels.located}/${report.labels.located + report.labels.notLocated + report.labels.ambiguous}, agreement ${pct(report.agreement)}, cost ${usd(report.costUsd)}, p50 ${ms(report.latencyMs.p50)}, p95 ${ms(report.latencyMs.p95)}, drift ${report.drift.length}, stopped ${report.stopped ?? "no"}`,
   );
-  log(`eval:live: wrote ${join(out, "llm-live.json")} and llm-live.md (fixtures ${FIXTURES_DIR})`);
+  log(
+    `eval:live: wrote ${join(out, "llm-live.json")} and llm-live.md (fixtures ${FIXTURES_LABEL})`,
+  );
   return report.invented === 0 && report.costUsd <= args.maxUsd ? 0 : 1;
 }
 
