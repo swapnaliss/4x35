@@ -53,6 +53,12 @@ export default defineConfig({
       use: { baseURL: appURL, acceptDownloads: true },
     },
     {
+      // M3-10: WCAG 2.2 AA over every route x state x width x theme (one serial walk, one fixture).
+      name: "a11y",
+      testMatch: /a11y\.spec\.ts/,
+      use: { baseURL: appURL },
+    },
+    {
       // The review grid clears 500 records by keyboard (AC 1) and so spends the e2e owner's whole
       // per-user API budget (300 a minute, M1-08) and waits out its 429s, as a client should. Every
       // spec signs in as that one owner, so it runs after the other app specs, never beside them:
