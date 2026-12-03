@@ -101,6 +101,22 @@ Requirements come only from the ticket and the ADRs (0007, 0008, 0014, 0020). R1
 - **Fixture_Set**: the 50 recorded responses in `packages/llm/fixtures/v1/`.
 - **Constructed_Fixture**: a hand-built adversarial response under `packages/llm/test/fixtures/`, marked `"constructed": true`.
 - **Log_Output**: the pino output captured during a test run.
+- **Live_Eval**: the command `npm run eval:live` (`evals/live.ts`, M3-11). It sends the Live_Cases to the provider named by `LLM_PROVIDER` and `LLM_MODEL` and writes the Live_Report.
+- **Live_Case**: one input of the Live_Eval. It is either a Recorded_Case or a Hand_Labelled_Case.
+- **Recorded_Case**: one of the 50 recordings in `packages/llm/fixtures/v1/`.
+- **Hand_Labelled_Case**: a record of `evals/hand-labelled/v1/gold.jsonl` for which the Structuring_Pipeline, run without an LLM answer, calls the LlmPort.
+- **Spend_Cap**: the money limit of one Live_Eval run, set by `--max-usd`. The default and the maximum are 1 USD.
+- **MAX_TOKENS**: the output token limit of the v1 request, exported from `packages/llm`. Its value is 1024.
+- **Attempt_Bound**: the highest cost one provider attempt can reach. It is the sum of the input cost of (UTF-8 bytes of the serialised request + 64) tokens and the output cost of MAX_TOKENS tokens, both at the price of the model in `PRICES`.
+- **Attempt**: one provider call. A retry is an Attempt.
+- **P-LLM-1**: the check that every label of a response either is located exactly once in the NFC_Input by the Locator or is counted as not located or ambiguous, and that no accepted value is anything other than that located substring.
+- **Invented_Count**: the number of accepted LLM fields whose value is not the NFC_Input slice at its span offsets.
+- **Live_Report**: the pair `evals/reports/llm-live.json` and `evals/reports/llm-live.md`.
+- **Replay_Mode**: the Live_Eval run with `--replay`, which answers from the Recorded_Cases and makes no provider call.
+- **Eval_Network_Guard**: the guard in `evals/network.ts` that counts and blocks network attempts during the CI eval.
+- **Drift_Case**: a Live_Case for which the live labels differ from the labels of the recorded response for the same request.
+- **Fixtures_V2**: the directory `packages/llm/fixtures/v2/`, written by the Recorder for refreshed recordings.
+- **Backlog**: the issue BL-01, where regressions and ideas are logged.
 
 ## Requirements
 
@@ -314,3 +330,59 @@ Requirements come only from the ticket and the ADRs (0007, 0008, 0014, 0020). R1
 5. THE Constructed_Fixtures for AC 3 and AC 4 SHALL live under `packages/llm/test/fixtures/` and SHALL NOT live in `packages/llm/fixtures/v1/`.
 6. THE test suite SHALL replay the Fixture_Set and the Constructed_Fixtures and make no call to the provider API.
 7. WHEN this spec is created, refined or run, THE session SHALL be logged as a row in `docs/kiro-usage.md`.
+
+## M3-11 additions: live eval against the real model
+
+Ticket M3-11 adds a separate eval run against the real model, to catch drift between the recorded and the live answers and to measure real cost and latency. R1 to R18 above are unchanged. R19 and R20 trace to the ticket's Scope items 1 to 5 and Acceptance Criteria 1 to 5. The prompt does not change in this ticket. Turning the LLM on for a workspace is out of scope.
+
+### Requirement 19: Live eval (M3-11)
+
+**User Story:** As the product owner, I want the labeller suite run against the real model, so that I can see whether recorded and live behaviour differ and what a record costs.
+
+#### Acceptance Criteria
+
+1. WHEN `npm run eval:live` runs, THE Live_Eval SHALL send every Recorded_Case and every Hand_Labelled_Case to the provider named by `LLM_PROVIDER` with the model named by `LLM_MODEL`.
+2. THE Live_Eval SHALL select a Hand_Labelled_Case from `evals/hand-labelled/v1/gold.jsonl` only when the Structuring_Pipeline calls the LlmPort for that record.
+3. THE Live_Eval SHALL build each request with `buildRequest(labellerInput(...))`, the same call the product makes.
+4. WHEN a live response is received, THE Live_Eval SHALL check it against P-LLM-1.
+5. THE Live_Report SHALL hold, for every Live_Case, the count of labels located, the count not located and the count ambiguous.
+6. THE Live_Report SHALL hold the Invented_Count of the run.
+7. THE Live_Report SHALL hold, for every Recorded_Case, the per-field agreement between the live labels and the recorded labels.
+8. THE Live_Report SHALL hold input tokens, output tokens and cost in USD, with the cost computed from the token counts and `PRICES`.
+9. THE Live_Report SHALL hold the p50 and p95 latency, the count of timeouts, the count of retries, the model id, the Prompt_Version and the date of the run.
+10. THE Live_Report SHALL state which Live_Case sources were run, so that a run without Hand_Labelled_Cases says so.
+11. IF the Invented_Count of a live run is greater than 0, THEN THE Live_Eval SHALL exit with a non-zero status.
+12. WHEN `npm run eval:live -- --replay` runs, THE Live_Eval SHALL answer each request from the Recorded_Cases with the Eval_Network_Guard installed and SHALL make no provider call.
+13. WHILE the Live_Eval runs in Replay_Mode, THE Live_Eval SHALL write its files only under `evals/out/`.
+14. IF a request has no Recorded_Case in Replay_Mode, THEN THE Live_Eval SHALL count the case as unavailable and SHALL NOT call the provider.
+15. THE Live_Report SHALL list Bedrock as "not run" with the reason that the owner chose to skip P-08, and THE Live_Eval SHALL make no Bedrock call.
+16. IF `LLM_PROVIDER` is set to a value other than `anthropic`, THEN THE Live_Eval SHALL stop before the first Attempt with the message of R12.5.
+17. WHEN a Live_Case is a Drift_Case, THE Live_Report SHALL list it with the recorded labels, the live labels and the decision taken.
+18. WHEN the live response of a Drift_Case passes P-LLM-1 and locates at least as many labels exactly once as the recorded response, THE Live_Eval workflow SHALL refresh the recording by running the Recorder, which writes the new fixture to Fixtures_V2.
+19. WHEN the live response of a Drift_Case fails P-LLM-1 or locates fewer labels exactly once than the recorded response, THE Live_Eval workflow SHALL keep the recording in `packages/llm/fixtures/v1/` and log the regression to the Backlog.
+20. THE Live_Eval workflow SHALL leave every file in `packages/llm/fixtures/v1/` unchanged.
+21. WHEN the CI eval run on Fixtures_V2 passes, THE CI eval SHALL read its recordings from Fixtures_V2.
+22. IF the CI eval run on Fixtures_V2 fails, THEN THE CI eval SHALL keep reading its recordings from `packages/llm/fixtures/v1/`.
+23. THE Live_Report SHALL hold no API key, no provider response header value other than `request-id`, and no personal data.
+24. WHEN this spec is updated for M3-11 or the Live_Eval is run, THE session SHALL be logged as a row in `docs/kiro-usage.md`.
+
+### Requirement 20: Live spend cap (P-LLM-2)
+
+**User Story:** As the product owner, I want the live run to stop before it can pass its money limit, so that the ticket stays inside the approved LLM budget.
+
+#### Acceptance Criteria
+
+1. WHEN `--max-usd` is not given, THE Live_Eval SHALL use a Spend_Cap of 1 USD.
+2. IF `--max-usd` is greater than 1, THEN THE Live_Eval SHALL refuse the run before the first Attempt and exit with a non-zero status.
+3. IF `--max-usd` is not a positive number, THEN THE Live_Eval SHALL refuse the run before the first Attempt and exit with a non-zero status.
+4. WHEN the Live_Eval is about to start an Attempt, THE Live_Eval SHALL compute the Attempt_Bound from the UTF-8 byte length of the serialised request, 64 further input tokens, MAX_TOKENS output tokens and the model price.
+5. IF the spent amount plus the Attempt_Bound is greater than the Spend_Cap, THEN THE Live_Eval SHALL make no further Attempt.
+6. THE Live_Eval SHALL apply the check of criterion 5 before every Attempt, retries included.
+7. WHEN a response with usage is received, THE Live_Eval SHALL add the cost of its billed input and output tokens to the spent amount.
+8. WHEN an Attempt ends without usage, for example a timeout, a connection error or an HTTP error, THE Live_Eval SHALL add the Attempt_Bound of that Attempt to the spent amount.
+9. IF the total tokens of the run plus the token share of the Attempt_Bound is greater than `LLM_BATCH_TOKEN_CAP`, THEN THE Live_Eval SHALL make no further Attempt.
+10. WHEN the Live_Eval stops for a cap, THE Live_Report SHALL name the cap, hold the spent amount and list every Live_Case that was not sent.
+11. IF a Live_Case was not sent because of a cap, THEN THE Live_Report SHALL count it as not run and SHALL NOT count it as located, not located or ambiguous.
+12. THE Live_Report SHALL hold a total cost that is less than or equal to the Spend_Cap.
+13. THE Live_Eval SHALL run the Live_Cases one at a time, so that the check of criterion 5 sees the spent amount of every earlier Attempt.
+14. WHEN a test sets a Spend_Cap smaller than the cost of the Live_Cases and drives the runner with a fixture client, THE Live_Eval SHALL stop before the Attempt whose Attempt_Bound would pass the Spend_Cap (P-LLM-2).

@@ -661,3 +661,12 @@ Claude Code implements the code, tests and evidence; Kiro wrote the spec (it tou
 
 Claude Code built tasks 2–11 and 13 from that list (P1, P2, P3, P5, P6 as `scripts/load/lib.test.mjs`; P4 and P7 are covered by the runner's own report fields, not separate tests). Tasks 14–16 (production run, evidence numbers, cleanup) wait for the owner decision on the purge path (BL-01 7379294519) and the deploy of the CSV fix found by S2 (BL-01 7379723167). Kiro wrote the spec (it touched no other file).
 **M3-08 total: 23.41 credits** (537.01 → 560.42; a pool delta that may include a concurrent worker, BL-01 7183592046).
+
+### M3-11 · llm-labeller spec (live eval)
+
+| Date | Ticket | Surface | What ran | Kiro | Credits | Balance |
+|---|---|---|---|---|---|---|
+| 2026-12-03 | M3-11 | Spec | One headless `--mode spec` turn (`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec`) updated `.kiro/specs/llm-labeller/` from the ticket: glossary terms, EARS Requirement 19 (live eval, 24 criteria) and Requirement 20 (live spend cap, 14 criteria), a "Live eval (M3-11)" design section with the report shape, the drift rule and the cost-bound argument, P-LLM-1 restated and P-LLM-2 added, and task 11 (11.1–11.7) with new dependency waves. Kiro ran `validate_spec_format` on each file and flagged its additions beyond the brief (`bound_violated`, a v2-then-v1 CI fallback, a v1-unchanged gate check). A first attempt failed with a Kiro `ClientNetworkError` before writing anything. Claude Code built tasks 11.1–11.4 and the recorder half of 11.5; the as-built note in `design.md` records the differences. Tasks 11.6 and 11.7 wait for the owner's spend approval on #60. | CLI 3.8.1 | 16.97 (pool delta, may include a concurrent worker) | 553.98 |
+
+Claude Code wrote `evals/live.ts`, `evals/test/live-cap.test.ts` and the recorder's `run v2`; Kiro wrote the spec (it touched no other file).
+**M3-11 total so far: 16.97 credits** (537.01 → 553.98; a pool delta that may include a concurrent worker, BL-01 7183592046).

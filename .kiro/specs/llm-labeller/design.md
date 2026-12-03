@@ -256,3 +256,187 @@ Review edits by Claude Code after implementation. Kiro wrote the sections above.
   - P1 and P2 run in `packages/core/test/locate.property.test.ts` (500 runs each, seeds 1401 and 1402).
 - **The `llm_cache` prune** is tested against the real table in `apps/server/test/integration/purge.test.ts` (BL-01 7274811630).
 - **Recording.** The owner ran `npm run llm:record -w packages/llm -- run`: 50 calls, $0.006548 (#36 comment 7315021451). Replay through `locateLabels`: 213 labels, 211 located exactly once, 2 not unique.
+
+## Live eval (M3-11)
+
+Ticket M3-11 adds a second eval that sends the labeller's requests to the real model. It covers R19 and R20. The M2-25 eval (`evals/run.ts`, `evals/harness.ts`) stays as it is: it replays recordings with the network blocked. The live eval reuses its loaders and the product's own request builder, so a live request is the request the product would send. The prompt does not change in this ticket.
+
+### Decisions
+
+1. **Run the real adapter, not the stage.** The live eval builds an `AnthropicLabeller` over a `cappedClient`. It does not use `createLlmStage`, because the stage's cache would hide calls and its caps are per batch in a database. The eval keeps its own totals in memory.
+2. **One case at a time.** Every cap check sees the spend of all earlier attempts (R20.13).
+3. **Cap check per attempt, not per case.** The adapter retries inside `label()`. The check lives in the client the adapter calls, so a retry is checked like a first attempt (R20.6).
+4. **Bedrock is not run.** The report lists it as "not run" with the reason from R19.15. `LLM_PROVIDER` other than `anthropic` stops the run with the R12.5 message before the first attempt (R19.16).
+5. **Fixtures are never edited in place.** A refreshed recording goes to `packages/llm/fixtures/v2/` through the Recorder (R19.18 to R19.20).
+
+### Architecture
+
+```mermaid
+flowchart LR
+  CLI[evals/live.ts main] --> Load[loadLiveCases]
+  Load --> Run[runLive]
+  Run -->|one case at a time| Lab[AnthropicLabeller]
+  Lab --> Cap[cappedClient]
+  Cap -->|bound check, then call| Prov[sdkClient or replay client]
+  Run --> Loc[locateLabels and inventedFields]
+  Run --> Rep[report builders]
+  Rep --> Out[evals/reports/llm-live.json and .md]
+```
+
+With `--replay`, `Prov` is `replayClient` from `evals/harness.ts` over the recordings, the Eval_Network_Guard is installed, and the output directory is `evals/out/` (R19.12, R19.13). A request with no recording is counted `unavailable` and nothing is sent (R19.14). The replay run exists so CI and the cap test can exercise the whole runner without a key.
+
+### Components and interfaces
+
+`evals/live.ts` exports the pieces below. `main` is the only code that reads the environment, argv or the API key. Everything else takes its inputs as arguments, so tests drive it with fixtures.
+
+- **Case loading.**
+  - `loadLiveCases(options) → { cases: LiveCase[]; sources: LiveSources }`.
+  - A `LiveCase` is `{ id, source: "recorded" | "hand-labelled", lines, name?, mtOptionF?, countryHint?, recorded? }`. `recorded` holds the recorded labels of a Recorded_Case, for the agreement and drift checks.
+  - Recorded_Cases come from `loadRecordings()` in `evals/harness.ts` (`packages/llm/fixtures/v1/`).
+  - A Hand_Labelled_Case is a row of `evals/hand-labelled/v1/gold.jsonl` kept only when `runPipeline` without an LLM answer calls the LlmPort for it. This is the same probe `llm-record.ts` uses in `select`: a port that records that it was called and returns no labels (R19.2).
+  - `LiveSources` records which sources ran and how many cases each gave, so a run that has no Hand_Labelled_Cases says so in the report (R19.10).
+  - Each case's request is `buildRequest(labellerInput(case), model)`, the call the product and the Recorder make (R19.3).
+- **`cappedClient(inner, limits, ledger) → MessagesClient`.**
+  - `limits` is `{ maxUsd, batchTokenCap, model }`. `ledger` is the mutable `{ spentUsd, tokens, attempts, stoppedBy }`.
+  - Before each `create`, it computes `attemptBound(body, model)` (see the cost-bound argument). If `spentUsd + bound.usd > maxUsd`, it sets `stoppedBy = "spend_cap"`. If `tokens + bound.tokens > batchTokenCap`, it sets `stoppedBy = "batch_token_cap"`. In either case it throws a plain `Error` without a `status`, and makes no call. The adapter reads a status-less, non-connection error as `provider_error` and does not retry it, so the stopped attempt is not repeated.
+  - On a response with `usage`, it adds the cost of the billed input and output tokens to `spentUsd` and the billed tokens to `tokens` (R20.7).
+  - On an attempt that ends with no usage (timeout, connection error, HTTP error), it adds the bound of that attempt to `spentUsd` and `tokens` and rethrows (R20.8). Money for a failed attempt may or may not have been billed. Counting the bound keeps the total an upper limit.
+- **`attemptBound(body, model) → { usd, tokens }`.**
+  - `inputTokens = utf8ByteLength(JSON.stringify(body)) + 64`, `outputTokens = MAX_TOKENS`.
+  - `usd = costUsd(model, inputTokens, outputTokens)` from `PRICES`. `tokens = inputTokens + outputTokens`.
+- **`runLive(cases, deps) → LiveRun`.**
+  - `deps` is `{ client, model, limits, now, sleep? }`. It builds `AnthropicLabeller({ client: cappedClient(client, …), model })` and loops over `cases` in order.
+  - Before each case, if `ledger.stoppedBy` is set, it puts the case in `notSent` and does not call the labeller. Otherwise it calls `label()`, then `locateLabels` on the NFC input lines and, for the P-LLM-1 check, `inventedFields` from `evals/accuracy/score.ts` over the fields the pipeline builds from the located candidates.
+  - It counts labels per case as `located` (exactly one occurrence), `notLocated` (0) and `ambiguous` (more than 1). An `invalid_response`, a timeout or a `provider_error` makes the case `failed` with the reason. Such a case has no labels and still costs what the ledger says.
+  - A case the stop reached while it was running is `failed` with reason `provider_error`. The next case is `notSent`. The report names the cap through `stoppedBy`.
+  - It never throws on a provider failure. It returns the ledger, the per-case results, the latencies and the retry and timeout counts.
+- **Report builders.** `buildReport(run, meta) → LiveReport`, `reportJson(report)`, `reportMarkdown(report)`. Both files come from the same object. `main` writes them to `evals/reports/` in a live run and to `evals/out/` in replay (R19.13).
+- **`main`.** Parses `--max-usd` (default 1), `--replay` and `--out`. It refuses before the first attempt when `--max-usd` is above 1 or not a positive number (R20.2, R20.3), and when `LLM_PROVIDER` is not `anthropic` (R19.16). It reads `ANTHROPIC_API_KEY` and `LLM_MODEL` and never prints them. It exits non-zero when `invented > 0` (R19.11), when a gate on the report fails, or when it refuses.
+- **`evals/test/live-cap.test.ts`.** The P-LLM-2 property test, plus example tests for the refusals, the not-sent accounting, the retry check, and the report holding no key (see Testing Strategy below).
+
+### Report JSON shape
+
+`evals/reports/llm-live.json`. The field names are the contract for M4-01, M4-02 and M3-12.
+
+```
+{
+  "schemaVersion": 1,
+  "mode": "live" | "replay",
+  "date": "<ISO 8601 date of the run>",
+  "provider": "anthropic",
+  "model": "<LLM_MODEL>",
+  "promptVersion": "labeller-v1",
+  "sources": { "recorded": <n run>, "handLabelled": <n run>,
+               "handLabelledNote": "<why none ran, or null>" },
+  "bedrock": { "status": "not run", "reason": "<R19.15 reason>" },
+  "spendCap": { "maxUsd": <n>, "batchTokenCap": <n>, "stoppedBy": null | "spend_cap" | "batch_token_cap" },
+  "costUsd": <n>,                      // sum of ledger spend, <= maxUsd
+  "inputTokens": <n>, "outputTokens": <n>,
+  "latencyMs": { "p50": <n>, "p95": <n> },
+  "timeouts": <n>, "retries": <n>,
+  "invented": <n>,                     // Invented_Count, must be 0
+  "totals": { "cases": <n>, "sent": <n>, "notSent": <n>, "failed": <n>,
+              "located": <n>, "notLocated": <n>, "ambiguous": <n>, "unavailable": <n> },
+  "cases": [ { "id", "source", "status": "ok" | "failed" | "not_sent" | "unavailable",
+               "reason": null | "<failure or cap name>",
+               "located": <n>, "notLocated": <n>, "ambiguous": <n>, "invented": <n>,
+               "inputTokens": <n>, "outputTokens": <n>, "costUsd": <n>, "latencyMs": <n>,
+               "agreement": null | { "fields": <n compared>, "same": <n>, "pct": <n> },
+               "requestId": null | "<request-id header>" } ],
+  "notSent": [ "<case id>", ... ],
+  "drift": [ { "id", "recorded": [ { "element", "substring" } ],
+               "live": [ { "element", "substring" } ],
+               "decision": "refresh" | "keep", "why": "<rule outcome>" } ]
+}
+```
+
+Rules for the shape:
+- A case with status `not_sent` or `unavailable` has zero `located`, `notLocated` and `ambiguous`. It is not counted in those totals (R20.11).
+- `agreement` is set only for a Recorded_Case. It compares the live labels and the recorded labels per element: a field is the same when both runs give the same element with the same substring (R19.7).
+- `requestId` is the only provider header value stored (R19.23). The report holds no key, no response body and no address text beyond the synthetic case lines the report already names by id only. The Markdown lists case ids, not lines.
+- `p50` and `p95` use the nearest-rank method over the latencies of sent cases.
+- `costUsd` is computed from token counts and `PRICES` (R19.8), not read from any provider figure.
+
+`evals/reports/llm-live.md` renders the same object: a header (date, model, prompt version, sources, mode), the spend and cap lines, the totals, a drift table with the decision per case, the not-sent list and the Bedrock line.
+
+### Drift decision rule
+
+A case is a Drift_Case when its live labels are not equal to the recorded labels for the same request. Equal means the same multiset of (element, substring) pairs. Only Recorded_Cases can drift.
+
+For each Drift_Case, in order:
+
+1. If the live response fails P-LLM-1 (an invented value, or a response that is not schema-valid), the decision is **keep**. The recording in `v1` stays, and the case is logged to BL-01 as a regression (R19.19).
+2. Else let `liveUnique` and `recordedUnique` be the counts of labels located exactly once in the NFC input for the live and the recorded response. If `liveUnique < recordedUnique`, the decision is **keep** and the case is logged to BL-01 (R19.19).
+3. Else (`liveUnique ≥ recordedUnique` and P-LLM-1 holds) the decision is **refresh** (R19.18).
+
+A refresh is made by running the Recorder for the case. The Recorder writes the new fixture to `packages/llm/fixtures/v2/` and does not touch `v1` (R19.20). The `run` mode of `packages/llm/scripts/llm-record.ts` currently writes to `fixtures/v1/`. The ticket needs a `v2` target, so a small change to the Recorder (an output directory option, `fixtures/v2/` for this use, and a run limited to the named cases) belongs to M3-11. Its own $0.10 stop stays. The M3-11 spend for refreshes counts against the same $1 ticket budget as the live run, and the tasks record the total.
+
+After refresh recordings exist, the CI eval is pointed at `v2` only when the CI eval passes on `v2`. If it fails, the CI eval keeps reading `v1` (R19.21, R19.22). `v2` holds only the refreshed cases. A case with no `v2` file falls back to its `v1` recording, so the CI set stays at 50 cases. The report's `drift` list holds every drift case with its decision (R19.17).
+
+### Cost-bound argument
+
+The runner must not start an attempt that could take the total past the cap, and it cannot know an attempt's cost before the provider answers. It therefore uses an upper bound on the cost of one attempt and checks `spent + bound ≤ cap` first.
+
+- **Output.** A request sets `max_tokens = MAX_TOKENS` (1024). The provider cannot bill more output tokens than that. So the output cost is at most `MAX_TOKENS × price.output`.
+- **Input.** A token covers at least one byte of the UTF-8 text it came from, so the number of tokens of a text is at most its byte count. The request body is JSON. Its serialised UTF-8 length is therefore an upper limit on the input tokens that the system prompt, the user message and the schema add. The provider also adds a few framing tokens for roles and the structured-output format. The bound adds a fixed 64 tokens for these (R20.4). It is a margin, not a measured figure.
+- **Bound.** `bound = ((bytes + 64) × price.input + MAX_TOKENS × price.output) / 1,000,000`. The inputs are the request body, the constants and `PRICES`. The same function gives the token share for the batch cap.
+- **Why it is safe to add to the spend.** The spend only grows by the billed cost of a response, or by the bound when there is no usage (R20.7, R20.8). The billed cost of an attempt is at most its bound, so `spent` after any attempt never exceeds the `spent + bound` that the runner had checked before it. If the cap check passes before every attempt, then `spent ≤ cap` after every attempt, and so at the end of the run (R20.12).
+- **What this relies on.** The 64-token margin and "a token is at least one byte" are assumptions about the provider. The runner checks the first: when a response reports `usage.input_tokens` greater than `bytes + 64`, the runner stops (`stoppedBy: "bound_violated"`), records the case and reports it. The bound is then wrong and the run does not continue. This is a check on the margin, not a guarantee that the provider bills the same way tomorrow.
+- **Size.** For the v1 prompt the bound is a small fraction of a cent per attempt (about 1,200 input tokens and a 1,024-token output ceiling at $0.10 and $0.50 per million tokens give about $0.0006). The recorded run of 50 calls cost $0.006548. The bound is high because it assumes full output on every call, so a run stops earlier than the real spend would require only when the cap is close.
+
+## Correctness Properties (M3-11)
+
+These properties are added to the four above. They use the same style and the same domain arbitraries. The ticket gives the IDs P-LLM-1 and P-LLM-2, and they are kept verbatim.
+
+### Property 5: P-LLM-1 no value outside the input: every labelled value is a located substring
+
+**Validates: Requirements 19.4, 19.5, 19.6, 19.11, 2.1, 2.2, 3.1, 3.2**
+
+FOR ALL record lines and FOR ALL live responses (recorded, generated or constructed), THE Live_Eval SHALL satisfy: each label's substring, after NFC normalisation, is counted `located` when it occurs exactly once in the NFC input lines, `not_located` when it occurs 0 times and `ambiguous` when it occurs more than once. A label counted `not_located` or `ambiguous` yields no value. Every accepted value is the NFC input slice at its span offsets. The provenance checker `inventedFields` over the fields the pipeline builds from the response finds 0, so the Invented_Count of the run is 0.
+
+- Test: `evals/test/live-cap.test.ts`, name `P-LLM-1 no value outside the input: every labelled value is a located substring`. Responses are generated as unique substrings of the input, repeated tokens, absent strings, paraphrases, NFD variants and elements outside `LLM_ELEMENTS`, with the arbitraries described under Correctness Properties above. `numRuns` is at least 200; the ticket gives no number, and this spec follows P-LLM-2.
+- This property restates P1 and P2 at the live runner's boundary. P1 and P2 prove `locateLabels` and the Proposal constructor. P-LLM-1 proves that `runLive` counts through them and does not add a path around them.
+- Planted bug: the runner counts a label as located when its substring occurs once or more (`indexOf` without a count), so a repeated token is accepted. The task that adds the property records the counterexample and seed.
+
+### Property 6: P-LLM-2 the live run stops before its spend exceeds the configured cap
+
+**Validates: Requirements 20.4, 20.5, 20.6, 20.7, 20.8, 20.9, 20.10, 20.11, 20.12, 20.13, 20.14**
+
+FOR ALL sequences of fixture responses (each with its usage, or none, or a failure) and FOR ALL caps, THE Live_Eval SHALL satisfy: the spent amount at the end of the run is less than or equal to the cap, and the runner never starts an Attempt whose Attempt_Bound added to the spent amount before it would pass the cap. Every case after the stop is `not_sent`, and it is not counted as located, not located or ambiguous.
+
+- Test: `evals/test/live-cap.test.ts`, name `P-LLM-2 the live run stops before its spend exceeds the configured cap`. A fixture client returns generated responses with usage, responses with no usage, timeouts and HTTP errors. A recording client logs, before each `create`, the spent amount and the bound; the test asserts `spent + bound ≤ cap` at every logged attempt and `spent ≤ cap` at the end. The caps range from below one attempt's bound to above the whole run. Retries are in the sequence, so the check covers them. `numRuns: 200`.
+- Planted bug: the cap check runs once per case instead of once per attempt, so a retry can pass the cap. A second planted bug drops the bound for an attempt with no usage. The task records the counterexample and seed of the first, since the ticket's property is the per-attempt stop.
+
+The two properties are exercised by fast-check tests. The Live_Report shape, the refusals of `main` and the drift rule are exercised by example tests, listed next.
+
+### Testing Strategy (M3-11)
+
+- **Property tests.** P-LLM-1 and P-LLM-2 as above, both in `evals/test/live-cap.test.ts`, one test each.
+- **Example tests** in the same file or beside it:
+  - `--max-usd` above 1, zero, negative and not a number are refused before any attempt (R20.2, R20.3). No `--max-usd` gives a cap of 1 (R20.1).
+  - A tiny cap (smaller than one case's bound) sends nothing and puts every case in `notSent`, with the report naming the cap (R20.10, AC 3 of the ticket).
+  - A batch token cap smaller than the run stops it with `stoppedBy: "batch_token_cap"` (R20.9).
+  - A retry (a 5xx then a success) is checked and counted as two attempts (R20.6).
+  - `LLM_PROVIDER=bedrock` stops before the first attempt with the R12.5 message (R19.16). No Bedrock call is made (R19.15).
+  - `--replay` answers from the recordings with the network guard installed, writes only under `evals/out/`, and a request with no recording is `unavailable` (R19.12 to R19.14).
+  - The drift rule: an invented value gives `keep`, fewer unique labels gives `keep`, equal or more gives `refresh`. `v1` files are byte-identical after a run (R19.18 to R19.20).
+  - The serialised report holds no string that looks like an API key and no header value other than `request-id` (R19.23).
+- **Gate.** `npx vitest run evals/test/live-cap.test.ts`, then `npm run eval:live -- --max-usd 1`, then a check that `invented` is 0 and `costUsd` is at most 1, then `npm run eval` (M2-25) and `gitleaks`, as in the ticket's Validation Gate.
+- **No test calls the provider.** Only `npm run eval:live` without `--replay` and the Recorder do. Both run by hand with the owner's key.
+
+### Open points (M3-11)
+
+- The ticket says the live run adds the hand-labelled records only if M3-06 has landed. `evals/hand-labelled/v1/gold.jsonl` exists in the tree. If the file is empty or missing at run time, the report states that only the Recorded_Cases ran (R19.10).
+- The 64-token framing margin is an assumption. The `bound_violated` stop in the cost-bound argument is the check on it. If the first live run triggers it, raise the margin in a follow-up and re-run. Do not widen it silently.
+- The Recorder change for a `v2` output directory touches `packages/llm/scripts/llm-record.ts`, which is not a hot file. It is the only edit this ticket makes outside `evals/` and the spec, apart from the CI eval's choice of fixture directory.
+
+### As-built notes (M3-11)
+
+Claude Code built task 11 from this section. Where the code differs, the code and this note are the contract:
+
+- **Report field names.** `evals/reports/llm-live.json` as built: `schemaVersion`, `mode`, `date`, `provider`, `model`, `promptVersion`, `price {inputPerMTok, outputPerMTok}`, `caps {maxUsd, batchTokenCap}`, `set {recorded, handLabelled, handLabelledNote, run}`, `invented`, `labels {located, notLocated, ambiguous}`, `agreement {count, of, pct}`, `inputTokens`, `outputTokens`, `costUsd`, `costPerRecordUsd`, `latencyMs {p50, p95}`, `attempts`, `timeouts`, `retries`, `outcomes {ok|timeout|provider_error|invalid_response|not_sent: n}`, `stopped` (`null | "cap.usd" | "cap.batch_tokens" | "bound_violated"`), `bedrock` (one string), `notSent [id]`, `drift [{id, agreement, decision, recorded, live}]`, `cases [{id, source: "v1-recording" | "hand-labelled", outcome, labels, counts {located, notLocated, ambiguous}, invented [element#index], agreement, drift, decision, attempts, inputTokens, outputTokens, costUsd, latencyMs}]`. The gate reads `invented` and `costUsd` at the top level. No `requestId` is stored: the report needs none, so no header value is kept at all.
+- **Reserve first.** `cappedClient` adds the attempt's bound to the ledger *before* the call and replaces it with the billed cost when usage comes back. The design above adds the bound after a failed attempt; reserving first gives the same totals and also covers a late answer to an attempt the labeller already timed out.
+- **`bound_violated`.** A response whose billed input or output tokens exceed the bound stops the run (`stopped: "bound_violated"`).
+- **Replay.** `--replay` runs the 50 recorded cases only; the hand-labelled cases have no recording, so they are listed in `set.handLabelled` with the note "not run in replay" rather than counted `unavailable`.
+- **Drift rule.** `refresh` needs P-LLM-1 to hold *and* every live label located exactly once (no not-located or ambiguous label) *and* `liveUnique ≥ recordedUnique`; otherwise `keep`. A schema-invalid live answer to a recorded case is drift with `keep`.
+- **Not yet built:** the CI eval's v2-then-v1 fallback (task 11.5, last bullet) waits for task 11.6: it matters only once a v2 fixture exists, and the ticket points CI at v2 only if it passes. The planted-bug notes of 11.3 and 11.4 were not recorded.
