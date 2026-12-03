@@ -156,13 +156,15 @@ export async function structureChunk(
     }),
   );
   // The optional LLM step (M2-14): only for a workspace that opted in; otherwise no port at all.
-  const settings = (await repos.workspace.get())?.settings;
+  // A judge sandbox never runs it (M3-09: no spend from judges), whatever its settings say.
+  const workspace = await repos.workspace.get();
+  const settings = workspace?.settings;
   // The auto-approve threshold (M2-15): the workspace's, else the confidence table default.
   const threshold = resolveThreshold(settings?.autoApproveThreshold);
   const llm = chunkLlmPort(options.llm === undefined ? currentLlm() : options.llm, {
     workspaceId: chunk.workspaceId,
     batchId: chunk.batchId,
-    optIn: settings?.llmOptIn === true,
+    optIn: settings?.llmOptIn === true && workspace?.isSandbox !== true,
     ...(options.correlationId ? { correlationId: options.correlationId } : {}),
     ...(logger ? { logger } : {}),
   });

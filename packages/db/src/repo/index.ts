@@ -16,6 +16,14 @@ export {
   retentionPurge,
   retentionScan,
 } from "./retention.js";
+export {
+  type SandboxBatchState,
+  type SandboxDirectory,
+  type SandboxReset,
+  type SandboxRow,
+  sandboxDirectory,
+  sandboxReset,
+} from "./sandbox.js";
 export { type SystemRepository, systemRepository } from "./system.js";
 export type {
   ApiTokenRow,

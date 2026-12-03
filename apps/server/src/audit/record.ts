@@ -48,6 +48,9 @@ export const SYSTEM_AUDIT_ACTIONS = [
   "batch.purged",
   "payment_file.linked",
   "preflight.completed",
+  // M3-09: a judge sandbox was reset to its seed; the daily synthetic core-flow check ran.
+  "sandbox.reset",
+  "sandbox.check",
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number] | (typeof SYSTEM_AUDIT_ACTIONS)[number];
 
