@@ -1,0 +1,95 @@
+{
+  "pack": "nordea@1.2.0",
+  "cases": [
+    {
+      "id": "charset.pass.structured.goteborg-native",
+      "rule": "charset",
+      "party": "creditor",
+      "context": {
+        "debtorCountry": "SE",
+        "creditorCountry": "SE",
+        "currency": "SEK"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "StrtNm": "Hamngatan",
+          "BldgNb": "12",
+          "PstCd": "411 06",
+          "TwnNm": "Göteborg",
+          "Ctry": "SE"
+        },
+        "adrLine": []
+      },
+      "expect": []
+    },
+    {
+      "id": "charset.pass.hybrid.scandinavian-letters",
+      "rule": "charset",
+      "party": "debtor",
+      "context": {
+        "debtorCountry": "SE",
+        "creditorCountry": "SE",
+        "currency": "SEK"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "TwnNm": "Århus",
+          "Ctry": "DK"
+        },
+        "adrLine": [
+          "Søndergade 4 @ Ærø Hus"
+        ]
+      },
+      "expect": []
+    },
+    {
+      "id": "charset.fail.structured.eszett",
+      "rule": "charset",
+      "party": "creditor",
+      "context": {
+        "debtorCountry": "SE",
+        "creditorCountry": "SE",
+        "currency": "SEK"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "StrtNm": "Hauptstraße",
+          "BldgNb": "5",
+          "PstCd": "411 06",
+          "TwnNm": "Göteborg",
+          "Ctry": "SE"
+        },
+        "adrLine": []
+      },
+      "expect": [
+        "charset"
+      ]
+    },
+    {
+      "id": "charset.fail.hybrid.ampersand",
+      "rule": "charset",
+      "party": "debtor",
+      "context": {
+        "debtorCountry": "SE",
+        "creditorCountry": "SE",
+        "currency": "SEK"
+      },
+      "address": {
+        "name": "Fjord Timber AB",
+        "fields": {
+          "TwnNm": "Malmö",
+          "Ctry": "SE"
+        },
+        "adrLine": [
+          "Suite 4 & 5"
+        ]
+      },
+      "expect": [
+        "charset"
+      ]
+    }
+  ]
+}

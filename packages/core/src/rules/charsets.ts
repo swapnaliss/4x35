@@ -7,10 +7,12 @@
  * were checked (M2-07) against two public captures that state the lists: Bank of America's camt.052
  * reference guide (FIN X, and the extra characters for names, addresses and remittance) and the
  * Clearstream-hosted CBPR+ camt.052 usage guideline (the same 22 extra characters; its PDF renders
- * the backtick as a typographic apostrophe).
+ * the backtick as a typographic apostrophe). `nordea-latin` was checked (BL-01 7312310331) against
+ * Nordea's captured MIG pain.001.001.09 v1.4, section 5: Latin letters plus å ä ö æ ø (both cases),
+ * digits, the FIN X punctuation, `@` and space. Of the CBPR+ extra characters it has only `@`.
  */
 
-export const CHARSET_IDS = ["cbpr-plus", "sepa-latin", "swift-x"] as const;
+export const CHARSET_IDS = ["cbpr-plus", "sepa-latin", "swift-x", "nordea-latin"] as const;
 export type CharsetId = (typeof CHARSET_IDS)[number];
 
 export interface Charset {
@@ -59,6 +61,17 @@ export const CHARSETS: Readonly<Record<CharsetId, Charset>> = Object.freeze({
       reference:
         "Bank of America camt.052 reference guide, FIN X for ISO plus the extra characters; " +
         "same extra list in clearstream-cbpr-camt052-usage-guideline (usage rule 5)",
+    }),
+    verified: true,
+  }),
+  "nordea-latin": Object.freeze({
+    id: "nordea-latin",
+    title: "Nordea Latin character set with Scandinavian letters",
+    characters: `${LATIN}åäöæøÅÄÖÆØ/-?:().,'+@ `,
+    source: Object.freeze({
+      evidenceId: "nordea-mig-pain001-09",
+      reference:
+        "Nordea Corporate Access Payables MIG pain.001.001.09 v1.4, section 5 (character set)",
     }),
     verified: true,
   }),

@@ -293,7 +293,12 @@ describe("mcp-server contract (M3-02)", () => {
   it("the startup line goes to stderr and names the bundled packs", () => {
     // Every published pack version (test packs `_…` excluded), sorted by reference: M2-07, M2-08,
     // M2-09, and the 1.1.0 bump (BL-01 7301083196) next to the 1.0.0 versions it supersedes.
-    const bundled = BANKS.flatMap((b) => [`${b}@1.0.0`, `${b}@1.1.0`]);
+    // 1.2.0 of cbpr-plus-generic and nordea is bundled but not listed (BL-01 7312310331, 7312311468).
+    const bundled = BANKS.flatMap((b) => [
+      `${b}@1.0.0`,
+      `${b}@1.1.0`,
+      ...(b === "cbpr-plus-generic" || b === "nordea" ? [`${b}@1.2.0`] : []),
+    ]);
     expect(bundled).toContain(PACK_AT);
     expect(bundled).toContain(PACK_OLD);
     expect(srv.stderr()).toContain(

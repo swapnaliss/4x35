@@ -690,3 +690,16 @@ All four Nordic packs move to `1.1.0` and extend `cbpr-plus-generic@1.1.0`, whic
 "Version 1.1.0"). Because the generic three-line rule is gone, SEB's seven-line limit is no longer an
 override. In `seb@1.1.0` it is SEB's own rule, `seb-unstructured-max-seven-lines`, with the same check,
 params, severity and source. The `1.0.0` packs and their fixtures stay on disk unchanged.
+
+## Version 1.2.0 of `nordea` (BL-01 7312310331, 2026-12-03)
+
+`nordea@1.2.0` sets `charset: "nordea-latin"`, the section 5 set of the captured MIG v1.4
+(`nordea-mig-pain001-09`; see `.kiro/specs/rule-packs/design.md`, "Version 1.2.0"). It also adds its
+own `charset` rule citing `nordea-mig-pain001-09#5`, replacing the inherited one that cites the CBPR+
+guideline. It still extends `cbpr-plus-generic@1.1.0`, so this version changes only the charset. The
+new fixture `charset-1.2.0.json` checks that `Göteborg`, `Århus` and `Ærø` pass, and that `ß` and `&`
+fail. `Göteborg` still fails under `cbpr-plus` (`nordea@1.1.0`, `cbpr-plus-generic@1.1.0`). The
+pickers keep offering `nordea@1.1.0` (`OFFERED_VERSIONS`) until the owner repoints them.
+
+Danske, Handelsbanken and SEB already override `structured-town-country` with `ifAddressPresent: true`,
+so `cbpr-plus-generic@1.2.0` would change nothing for them on that rule. Nordea does not override it.

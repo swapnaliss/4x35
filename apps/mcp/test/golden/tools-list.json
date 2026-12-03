@@ -9,7 +9,7 @@
     "packId": {
      "type": "string",
      "pattern": "^_?[a-z0-9]+(-[a-z0-9]+)*(@(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-[0-9A-Za-z.-]+)?)?$",
-     "description": "A bundled rule pack: `<id>` (its highest version) or `<id>@<version>`. See list_packs."
+     "description": "A bundled rule pack: `<id>` (its offered version, as in list_packs) or `<id>@<version>`. See list_packs."
     },
     "ruleId": {
      "type": "string",
@@ -243,7 +243,7 @@
  {
   "name": "list_packs",
   "title": "List rule packs",
-  "description": "The latest version of each rule pack bundled with this server: id, version, sources (URL and retrieved date), effective_from and the pain.001 message versions and forms it allows. An older bundled version is not listed but still resolves when a tool names it as <id>@<version>.",
+  "description": "One version of each rule pack bundled with this server (the latest, unless an older one is pinned as the offered version): id, version, sources (URL and retrieved date), effective_from and the pain.001 message versions and forms it allows. Any other bundled version is not listed but still resolves when a tool names it as <id>@<version>.",
   "inputSchema": {
    "type": "object",
    "properties": {},
@@ -388,7 +388,7 @@
     "packId": {
      "type": "string",
      "pattern": "^_?[a-z0-9]+(-[a-z0-9]+)*(@(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-[0-9A-Za-z.-]+)?)?$",
-     "description": "A bundled rule pack: `<id>` (its highest version) or `<id>@<version>`. See list_packs."
+     "description": "A bundled rule pack: `<id>` (its offered version, as in list_packs) or `<id>@<version>`. See list_packs."
     }
    },
    "required": [
@@ -729,7 +729,7 @@
     "packId": {
      "type": "string",
      "pattern": "^_?[a-z0-9]+(-[a-z0-9]+)*(@(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-[0-9A-Za-z.-]+)?)?$",
-     "description": "A bundled rule pack: `<id>` (its highest version) or `<id>@<version>`. See list_packs."
+     "description": "A bundled rule pack: `<id>` (its offered version, as in list_packs) or `<id>@<version>`. See list_packs."
     },
     "form": {
      "type": "string",

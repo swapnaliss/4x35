@@ -270,6 +270,33 @@ export function latestOf(refs: readonly PackRef[]): PackRef[] {
   return [...best.values()].sort((a, b) => refString(a).localeCompare(refString(b)));
 }
 
+/**
+ * Pack ids whose offered version is held below the latest on disk (BL-01 7312310331, 7312311468).
+ * `cbpr-plus-generic@1.2.0` and `nordea@1.2.0` are published, but the measured claims, the sandbox
+ * seed and the storyboard reference 1.1.0, so the pickers keep offering 1.1.0 until the owner
+ * repoints them. Repointing is deleting an entry here; a newer version still loads by name.
+ */
+export const OFFERED_VERSIONS: Readonly<Record<string, string>> = Object.freeze({
+  "cbpr-plus-generic": "1.1.0",
+  nordea: "1.1.0",
+});
+
+/**
+ * What a picker offers for each pack id among `refs`: the pinned version in `pins` when it is among
+ * `refs`, otherwise the highest version (`latestOf`). Sorted by `<id>@<version>`.
+ */
+export function offeredOf(
+  refs: readonly PackRef[],
+  pins: Readonly<Record<string, string>> = OFFERED_VERSIONS,
+): PackRef[] {
+  return latestOf(refs).map((latest) => {
+    const pin = pins[latest.id];
+    return (
+      (pin !== undefined && refs.find((r) => r.id === latest.id && r.version === pin)) || latest
+    );
+  });
+}
+
 /** `listPacks`, keeping only the highest version of each pack id. */
 export function latestPacks(packsDir: string = PACKS_DIR): PackRef[] {
   return latestOf(listPacks(packsDir));

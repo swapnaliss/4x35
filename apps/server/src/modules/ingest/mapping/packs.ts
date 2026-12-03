@@ -2,10 +2,11 @@
 // every published rule pack of `packages/rulepacks` (test packs `_…` excluded), each with the forms
 // it allows per message version. A pack added under `packages/rulepacks/packs/` appears here with no
 // code change. Wording on screen is "checked against <pack>@<version>", never a bank's acceptance.
-// Only the latest version of each pack id is offered (BL-01 7301083196); an older version still on
+// Only one version of each pack id is offered (BL-01 7301083196): the latest, unless `OFFERED_VERSIONS`
+// pins an older one (BL-01 7312310331, 7312311468). Any other version still on
 // disk (a batch may reference it) resolves when it is asked for by version (`findPack`).
 import { CORE_MINIMAL, MESSAGE_VERSIONS, TARGET_FORMS, type TargetForm } from "@4x35/core";
-import { latestOf, listPacks, loadPack, refString } from "@4x35/rulepacks";
+import { listPacks, loadPack, offeredOf, refString } from "@4x35/rulepacks";
 
 export interface PackOption {
   readonly id: string;
@@ -67,10 +68,10 @@ function readPacks(): readonly PackOption[] {
 
 let provider: () => readonly PackOption[] = defaultPacks;
 
-/** The packs on offer now: the highest version of each pack id, in the provider's order. */
+/** The packs on offer now: one version per pack id (`offeredOf`: a pinned one, else the highest), in the provider's order. */
 export function offeredPacks(): readonly PackOption[] {
   const all = provider();
-  const latest = new Set(latestOf(all).map(refString));
+  const latest = new Set(offeredOf(all).map(refString));
   return all.filter((p) => latest.has(p.ref));
 }
 

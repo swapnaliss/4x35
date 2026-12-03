@@ -1,6 +1,6 @@
 /**
- * `list_packs`: the latest bundled version of each pack id, with its sources, effective date and
- * message versions. An older bundled version is not listed but still resolves when a tool names it as
+ * `list_packs`: the offered bundled version of each pack id (the latest unless pinned in `OFFERED_VERSIONS`), with its sources, effective date and
+ * message versions. Any other bundled version is not listed but still resolves when a tool names it as
  * `<id>@<version>` (BL-01 7301083196).
  */
 import { MESSAGE_VERSIONS } from "@4x35/core";
