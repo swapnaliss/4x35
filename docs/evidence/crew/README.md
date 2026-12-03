@@ -26,8 +26,7 @@ dashboard chat, agent `fourx35`, one upload of `data/demo/contractors.csv` to pr
 - `reply.png`: the reply in the channel. The review link shows batch `76ab955b-0174-4078-b5ea-d40e93f8b6c4`
 - `notes.md`: the channel, the file, the batch id, the token id and prefix, and the Crew version
 
-The token's `lastUsedAt` matches the upload. The `audit_events` row with `actor_kind = token` is not yet
-read: the API has no audit route, and this session could not query the database. `notes.md` gives the
-read-only query for the owner.
+The upload's `audit_events` row has `actor_kind = token` and the Crew token's id
+(`337d8f8e-…`, 2026-12-03T15:50:23Z). The owner read it on production with the read-only query in `notes.md`.
 
 The demo video (M4-03) re-records this scene from the same channel and file.

@@ -27,9 +27,13 @@ What was read through the API (read-only, 2026-12-03):
   token was created at 15:45:58Z and nothing else used it before.
 - `GET /api/v1/workspaces/{id}/batches/76ab955b-…/status` with the token: 200.
 
-**Still open:** the published API has no route that reads `audit_events`. The read-only database query was
-refused by this session's permission policy. So the row itself (id, `actor_kind`, `at`) has not been read
-yet. The owner can read it with this query:
+**Audit row** (read by the owner on production, read-only, 2026-12-03):
+
+| id | actor_kind | actor_id | action | at |
+|---|---|---|---|---|
+| `337d8f8e-4f85-42c3-aa36-5065c7ee2ab0` | `token` | `fb57e44d-d581-488c-a780-b5fb4e3d021e` | `batch.uploaded` | 2026-12-03T15:50:23.155Z |
+
+It matches the batch in `reply.png` and the Crew token, so AC 5 is met. The query used:
 
 ```sql
 BEGIN READ ONLY;
@@ -37,11 +41,3 @@ SELECT id, actor_kind, actor_id, action, at FROM audit_events
 WHERE subject = 'batch:76ab955b-0174-4078-b5ea-d40e93f8b6c4' AND action = 'batch.uploaded';
 COMMIT;
 ```
-
-The expected row is `actor_kind = token`, `actor_id = fb57e44d-d581-488c-a780-b5fb4e3d021e`, with `at` close to
-15:50:22Z. Record the row's `id` and `at` here once it has been read.
-
-## Other effects on production
-
-There were two sign-ins of the e2e user: one to issue the token, one to read the token list. Each writes a
-session audit event. No other writes.
