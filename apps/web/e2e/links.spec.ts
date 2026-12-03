@@ -302,8 +302,24 @@ test("AC 6 keyboard: pick the list, link, resolve every open party with 1–9 an
   await expect(waiting(page)).toHaveText("Waiting for a decision: 3");
   // The next several-match party: 1 picks its first candidate.
   await expect(focusedRow).toHaveAccessibleName(/Several matches \(2\)/);
+  // M2-GATE (#49): when the count changes, keyboard focus is already on the next open party, so a
+  // key pressed right then acts on the row it reads (it used to land a tick later, and a number
+  // pressed for the decided several-match row reached the no-match row and was refused).
+  await waiting(page).evaluate((el) => {
+    const w = window as unknown as { focusAtCount?: string };
+    const mo = new MutationObserver(() => {
+      if (w.focusAtCount !== undefined) return;
+      const f = document.activeElement;
+      w.focusAtCount = f?.getAttribute("aria-label") ?? f?.textContent ?? "";
+      mo.disconnect();
+    });
+    mo.observe(el, { subtree: true, childList: true, characterData: true });
+  });
   await page.keyboard.press("1");
   await expect(waiting(page)).toHaveText("Waiting for a decision: 2");
+  expect(
+    await page.evaluate(() => (window as unknown as { focusAtCount?: string }).focusAtCount),
+  ).toMatch(/No match/);
   // A no-match party: a number only hints; n keeps the original address.
   await expect(focusedRow).toHaveAccessibleName(/No match/);
   await page.keyboard.press("1");

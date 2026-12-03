@@ -35,6 +35,7 @@ import {
   GRID_COLUMNS,
   ReviewRow,
 } from "../../../components/review/ReviewRow";
+import { useRowFocus } from "../../../components/review/useRowFocus";
 import { useWindowedRows } from "../../../components/review/useWindowedRows";
 import { StatusBadge } from "../../../components/StatusBadge";
 import { Button } from "../../../components/ui/Button";
@@ -283,26 +284,18 @@ export function ReviewPage() {
   });
 
   // Focus follows `focused` after a keyboard move (not after a click or Tab).
-  const focusRequest = useRef(false);
+  const requestFocus = useRowFocus(scrollRef);
   const moveTo = useCallback(
     (i: number) => {
       const n = rowsRef.current.length;
       if (n === 0) return;
       const next = Math.max(0, Math.min(n - 1, i));
-      focusRequest.current = true;
       setFocused(next);
       win.scrollToIndex(next);
+      requestFocus(next);
     },
-    [win],
+    [win, requestFocus],
   );
-  useEffect(() => {
-    if (!focusRequest.current) return;
-    const el = scrollRef.current?.querySelector<HTMLElement>(`[data-row-index="${focused}"]`);
-    if (el) {
-      focusRequest.current = false;
-      el.focus({ preventScroll: true });
-    }
-  });
   const focusGrid = useCallback(() => moveTo(focused), [moveTo, focused]);
 
   // Restore the focused row and scroll position once the rows are there (Back from record detail).
