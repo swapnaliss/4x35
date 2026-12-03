@@ -235,3 +235,27 @@ Property tasks use the design's IDs `P-SBX-1` and `P-SBX-2` with `numRuns: 25` (
   ]
 }
 ```
+
+## As built (Claude Code, 2026-12-03)
+
+- **numRuns.** P-SBX-1 runs `numRuns: 3` (seed 3309), not 25: every run re-seeds a sandbox twice
+  through the real parse and structuring jobs (995 records, about 15 s per reset), so 25 runs would
+  take over 10 minutes in each integration run. The ticket names no number. P-SBX-2 is checked by
+  example (a refused reset of a non-sandbox workspace, the scheduled fan-out's selection) and, inside
+  every P-SBX-1 run, by the unchanged hashes of the other sandbox and of a normal workspace.
+- **Planted bugs (run 2026-12-03, then restored).** (1) P-SBX-1: the reset keeps the batch rows
+  (`deleteBatchRows` skipped) → `Property failed after 1 tests`, counterexample
+  `[[{"pick":0,"action":"approve"}]]`, seed 3309 (`SeedError: mapping not confirmed`: the kept rows
+  collide on the dedup key). (2) P-SBX-2: the `is_sandbox` guard checked after the purge, the batch
+  list read without the sandbox clause → the normal workspace's snapshot hash changed
+  (`expected 'afd2eda7…' to be 'a28a85f2…'`).
+- **Snapshot hash** lives in the test (`apps/server/test/sandbox.int.test.ts`, `snapshot`), not in
+  `seed.ts`: it reads tables directly, which product code does only through the repository layer.
+- **purge_after (R1.5).** No trigger override: seed batches keep the upload's 30-day `purge_after`;
+  the purge skips them because the workspace is a sandbox and `now < SANDBOX_PROTECTED_UNTIL`
+  (2027-01-30T00:00Z, core `isPurgeEligible`), which AC 2's test proves at both clocks.
+- **Payment file records.** The pain.001 yields 495 records (494 creditors and the debtor), not 494.
+- **Status outcome.** Audit events store a data hash only, so `sandbox:status` derives each
+  sandbox's outcome from its batches (status and record counts), and the last reset and check times
+  from the newest `sandbox.reset` / `sandbox.check` audit events.
+- **Production tasks (11.x)** wait for the session that holds DEPLOY.
