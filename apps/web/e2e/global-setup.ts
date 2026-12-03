@@ -2,6 +2,8 @@
 // local Postgres: a user with a password and an owner membership in a workspace named "e2e". Against
 // production (E2E_BASE_URL set) it seeds nothing: the owner created that account by invite (P-27),
 // and E2E_USER_EMAIL / E2E_USER_PASSWORD come from the environment. No value is ever printed.
+import { execFileSync } from "node:child_process";
+import { join } from "node:path";
 import {
   createDb,
   createPool,
@@ -55,6 +57,23 @@ export default async function globalSetup(): Promise<void> {
       // against the same local Postgres do not add up against the per-IP hourly login limit.
       await systemRepository(tx).rateLimits.prune(new Date(Date.now() + 24 * 60 * 60 * 1000));
     });
+    // Local only: a clean stack (`make reset`) has no reference datasets, so the dataset stage
+    // could cite nothing (record-detail AC 2). Load the committed extracts (`make seed-datasets
+    // SEED_ARGS=--from-fixtures`) when no dataset version is loaded at all; a database that holds
+    // a full load (or any version) is left as it is.
+    const loaded = await pool.query<{ n: number }>(
+      "select count(*)::int as n from dataset_versions",
+    );
+    if ((loaded.rows[0]?.n ?? 0) === 0) {
+      execFileSync(
+        process.execPath,
+        [
+          join(import.meta.dirname, "..", "..", "..", "packages/db/seed/datasets/cli.ts"),
+          "--from-fixtures",
+        ],
+        { env: { ...process.env, DATABASE_URL: url }, stdio: ["ignore", "ignore", "inherit"] },
+      );
+    }
   } finally {
     await pool.end();
   }

@@ -12,10 +12,14 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { e2eWorkspace, signIn } from "./helpers";
+import { e2eWorkspace, resetLimits, signIn } from "./helpers";
 
 test.skip(!!process.env.E2E_BASE_URL, "the link states run against the local stack only");
 test.describe.configure({ mode: "serial" });
+
+// The helper's reset before each test, and again before each pair: the shared setup makes eight
+// uploads (four pairs) in one test, so each pair's two count against the upload limit on their own.
+test.beforeEach(resetLimits);
 
 const REPO = join(import.meta.dirname, "..", "..", "..");
 const OUT = join(REPO, ".review", "M2-20");
@@ -146,6 +150,7 @@ async function pair(page: Page, many = false): Promise<Pair> {
   const ws = await e2eWorkspace(page);
   const tag = randomBytes(3).toString("hex");
   const masterName = `links-master-${tag}.csv`;
+  await resetLimits();
   const master = await upload(page, ws, masterName, "text/csv", masterCsv(tag, many));
   const payment = await upload(
     page,
