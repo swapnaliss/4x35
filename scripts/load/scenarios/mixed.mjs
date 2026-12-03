@@ -18,7 +18,7 @@ export async function runMixed(
       if (r.status === "needs_review" || r.status === "auto_approvable")
         open.push({ ...r, batchId: b });
   const parts = Array.from({ length: users }, () => []);
-  open.forEach((r, i) => parts[i % users].push(r));
+  for (const [i, r] of open.entries()) parts[i % users].push(r);
   const startedAt = Date.now();
   const rnd = mulberry(ctx.seedBase);
   const uploaded = [];
@@ -79,7 +79,10 @@ export async function runMixed(
   const rows = ctx.rec.since(startedAt, "S5");
   const errors = rows.filter(isError);
   const byRoute = {};
-  for (const r of rows) (byRoute[r.route] ??= []).push(r);
+  for (const r of rows) {
+    byRoute[r.route] ??= [];
+    byRoute[r.route].push(r);
+  }
   return {
     ...stats(rows.map((r) => r.ms)),
     unit: "ms",

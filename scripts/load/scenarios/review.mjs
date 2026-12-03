@@ -34,7 +34,7 @@ export async function runReview(ctx, batchIds, { total, bulks }) {
   }
   const sessions = ctx.sessions.slice(0, 5);
   const per = sessions.map(() => []);
-  plan.forEach((p, i) => per[i % sessions.length].push(p));
+  for (const [i, p] of plan.entries()) per[i % sessions.length].push(p);
   const lat = { approve: [], edit: [], unknown: [], bulk: [] };
   const failures = [];
   const t0 = Date.now();

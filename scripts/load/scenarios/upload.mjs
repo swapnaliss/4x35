@@ -16,7 +16,22 @@ export async function runUploads(ctx, scenario, files, { inFlight, timeoutMs }) 
   while (queue.length || active.length) {
     while (active.length < inFlight && queue.length) {
       const f = queue.shift();
-      const up = await uploadList(s, ctx.ws, f.name, f.bytes, scenario);
+      let up;
+      try {
+        up = await uploadList(s, ctx.ws, f.name, f.bytes, scenario);
+      } catch (e) {
+        // A refused upload (quota, 422) is a failed attempt in the result, not a lost scenario.
+        batches.push({
+          id: null,
+          name: f.name,
+          sha256: f.sha256,
+          rows: f.rows,
+          status: "refused",
+          ms: null,
+          error: String(e instanceof Error ? e.message : e).slice(0, 300),
+        });
+        continue;
+      }
       active.push({ ...up, name: f.name, sha256: f.sha256 });
       batches.push({ id: up.id, name: f.name, sha256: f.sha256, rows: f.rows });
     }
@@ -38,7 +53,7 @@ export async function runUploads(ctx, scenario, files, { inFlight, timeoutMs }) 
   const ok = batches
     .map((b) => results.get(b.id))
     .filter((r) => r?.status === "ready_for_review" || r?.status === "reviewed");
-  for (const b of batches) Object.assign(b, results.get(b.id));
+  for (const b of batches) if (b.id) Object.assign(b, results.get(b.id));
   return {
     ...stats(ok.map((r) => r.ms)),
     unit: "ms",
