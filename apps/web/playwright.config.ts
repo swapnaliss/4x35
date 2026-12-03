@@ -49,7 +49,17 @@ export default defineConfig({
     {
       name: "app",
       testMatch:
-        /(thin-slice.*|public-pages|accuracy|column-mapping|health-report|links|review-grid|preflight|record-detail|export)\.spec\.ts/,
+        /(thin-slice.*|public-pages|accuracy|column-mapping|health-report|links|preflight|record-detail|export)\.spec\.ts/,
+      use: { baseURL: appURL, acceptDownloads: true },
+    },
+    {
+      // The review grid clears 500 records by keyboard (AC 1) and so spends the e2e owner's whole
+      // per-user API budget (300 a minute, M1-08) and waits out its 429s, as a client should. Every
+      // spec signs in as that one owner, so it runs after the other app specs, never beside them:
+      // its 429s would otherwise reach their requests (a missing CSRF token, a 403).
+      name: "app-load",
+      testMatch: /review-grid\.spec\.ts/,
+      dependencies: ["app"],
       use: { baseURL: appURL, acceptDownloads: true },
     },
   ],

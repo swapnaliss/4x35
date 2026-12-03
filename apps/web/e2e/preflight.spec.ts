@@ -13,9 +13,10 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, type Route, test } from "@playwright/test";
-import { e2eWorkspace, signIn } from "./helpers";
+import { e2eWorkspace, resetLimits, signIn } from "./helpers";
 
 test.skip(!!process.env.E2E_BASE_URL, "the pre-flight states run against the local stack only");
+test.beforeEach(resetLimits);
 test.describe.configure({ mode: "serial" });
 
 const REPO = join(import.meta.dirname, "..", "..", "..");

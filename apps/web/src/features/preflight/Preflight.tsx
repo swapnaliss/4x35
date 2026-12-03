@@ -1257,7 +1257,7 @@ function Results({
         {/* M2-22: the export screen exists; it explains a read-only .12 file itself. */}
         <a
           href={exportHref}
-          className="focus-ring inline-flex min-h-target w-full items-center justify-center rounded-control bg-accent px-4 font-semibold text-accent-fg md:w-auto"
+          className="focus-ring inline-flex min-h-target w-full items-center justify-center rounded-control bg-accent px-4 font-semibold text-on-accent hover:bg-accent-hover md:w-auto"
           data-testid="preflight-export"
         >
           {t("preflight.actions.export")}

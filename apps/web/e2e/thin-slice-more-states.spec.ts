@@ -7,9 +7,10 @@ import { join } from "node:path";
 import { createPool } from "@4x35/db";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, type Route, test } from "@playwright/test";
-import { FIXTURE, signIn, unknownEmail } from "./helpers";
+import { FIXTURE, resetLimits, signIn, unknownEmail } from "./helpers";
 
 test.skip(!!process.env.E2E_BASE_URL, "states and design review run against the local stack only");
+test.beforeEach(resetLimits);
 test.describe.configure({ mode: "serial" });
 
 const OUT = join(import.meta.dirname, "..", "..", "..", ".review", "M1-07");

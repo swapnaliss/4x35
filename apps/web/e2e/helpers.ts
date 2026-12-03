@@ -3,6 +3,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { createDb, createPool, systemRepository, withTx } from "@4x35/db";
 import { type Cookie, expect, type Page } from "@playwright/test";
 
 export const FIXTURE = join(
@@ -58,4 +59,27 @@ export async function e2eWorkspace(page: Page): Promise<string> {
     me.memberships.find((m) => m.role === "owner");
   expect(ws, "the e2e user has a workspace").toBeDefined();
   return ws?.workspaceId ?? "";
+}
+
+/**
+ * Local only (a no-op against E2E_BASE_URL), as the global setup does per run: empty rate-limit
+ * buckets. Every spec signs in as the one synthetic e2e owner, so the per-user limits (M1-08: 10
+ * uploads and 300 API requests a minute) are shared by every parallel worker; a spec that resets
+ * before each test counts its own requests against the production limits, not its neighbours'.
+ */
+export async function resetLimits(): Promise<void> {
+  if (process.env.E2E_BASE_URL) return;
+  const offset = Number(process.env.PORT_OFFSET ?? 0);
+  const pool = createPool({
+    connectionString:
+      process.env.E2E_DATABASE_URL ??
+      `postgres://postgres:postgres@127.0.0.1:${5432 + offset}/postgres`,
+  });
+  try {
+    await withTx(createDb(pool), (tx) =>
+      systemRepository(tx).rateLimits.prune(new Date(Date.now() + 24 * 60 * 60 * 1000)),
+    );
+  } finally {
+    await pool.end();
+  }
 }

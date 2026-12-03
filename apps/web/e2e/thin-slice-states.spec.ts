@@ -7,9 +7,10 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { FIXTURE, signIn, unknownEmail } from "./helpers";
+import { FIXTURE, resetLimits, signIn, unknownEmail } from "./helpers";
 
 test.skip(!!process.env.E2E_BASE_URL, "states and design review run against the local stack only");
+test.beforeEach(resetLimits);
 
 const OUT = join(import.meta.dirname, "..", "..", "..", ".review", "M1-07");
 mkdirSync(OUT, { recursive: true });

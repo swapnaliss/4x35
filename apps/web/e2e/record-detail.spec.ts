@@ -264,10 +264,21 @@ let xml: Seeded;
 /** The records AC 2 picks (seeded record keys for the handoff). */
 const picked: Record<string, string> = {};
 
-test("seed: the demo list (cbpr-plus-generic, hybrid) and a pain.001.001.03 payment file", async ({
-  page,
-}) => {
+// Seeded once per worker before the first test, so every test (also one picked alone by line
+// number) runs on its own batches, never on state another test left.
+test.beforeAll(async ({ browser }) => {
   test.setTimeout(600_000);
+  await resetLimits();
+  const ctx = await browser.newContext({ baseURL: test.info().project.use.baseURL ?? "" });
+  const page = await ctx.newPage();
+  try {
+    await seed(page);
+  } finally {
+    await ctx.close();
+  }
+});
+
+async function seed(page: Page): Promise<void> {
   csv = await seedCsv(page);
   xml = await seedXml03(page);
   const all = await items(page, csv);
@@ -304,6 +315,9 @@ test("seed: the demo list (cbpr-plus-generic, hybrid) and a pain.001.001.03 paym
     }
   }
   console.log(`M2-19 seeded: csv=${csv.batch} xml=${xml.batch} picked=${JSON.stringify(picked)}`);
+}
+
+test("seed: the demo list (cbpr-plus-generic, hybrid) and a pain.001.001.03 payment file", () => {
   for (const k of ["JP", "IN", "DE", "empty"]) expect(picked[k], `a ${k} record`).toBeTruthy();
 });
 
