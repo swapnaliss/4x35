@@ -142,13 +142,18 @@ interface Mutable {
   paymentAccount: string;
 }
 
+/** The largest set (M3-08's 20,000-row load files). */
+export const MAX_ROWS = 20_000;
+
 export function generate(seed: number, rows: number): DemoSet {
-  if (!Number.isInteger(rows) || rows < 1 || rows > 9999)
-    throw new RangeError("rows must be 1..9999");
+  if (!Number.isInteger(rows) || rows < 1 || rows > MAX_ROWS)
+    throw new RangeError(`rows must be 1..${MAX_ROWS}`);
+  // Ids keep 4 digits up to 9,999 rows (the demo set stays byte-identical); larger sets use 5.
+  const width = rows > 9999 ? 5 : 4;
   const root = createRng(seed >>> 0);
   const sequence = countrySequence(rows);
   const draft: Mutable[] = sequence.map((country, i) => {
-    const id = `r${String(i + 1).padStart(4, "0")}`;
+    const id = `r${String(i + 1).padStart(width, "0")}`;
     const rng = root.fork(id);
     const tpl = templateOf(country);
     const script = tpl.scripts.find((s) => rng.chance(SCRIPT_CHANCE[s]));
