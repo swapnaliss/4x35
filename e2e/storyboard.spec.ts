@@ -105,6 +105,20 @@ async function getJson<T>(page: Page, path: string): Promise<T> {
   }
 }
 
+/**
+ * Navigate, waiting out a 429 'Too Many Requests' page (Retry-After) a few times, then fail at once
+ * instead of waiting for the test timeout on a page that never shows the expected control.
+ */
+async function gotoPatient(page: Page, url: string): Promise<void> {
+  for (let attempt = 0; ; attempt++) {
+    const res = await page.goto(url);
+    if (res?.status() !== 429) return;
+    expect(attempt, `${url}: still 429 Too Many Requests after ${attempt} waits`).toBeLessThan(5);
+    const wait = Math.min(60, Math.max(1, Number(res.headers()["retry-after"] ?? 2)));
+    await page.waitForTimeout(wait * 1000);
+  }
+}
+
 async function allItems(page: Page, base: string, batch: string): Promise<Item[]> {
   const out: Item[] = [];
   let cursor = "";
@@ -168,7 +182,7 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
   const email = process.env.E2E_USER_EMAIL ?? "";
   const password = process.env.E2E_USER_PASSWORD ?? "";
   expect(email, "E2E_USER_EMAIL is set").not.toBe("");
-  await page.goto("/sign-in");
+  await gotoPatient(page, "/sign-in");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -184,7 +198,7 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
   // ── Scene 1: upload the list, accept the detected mapping, CBPR+ pack, Structured ──────────
   const list = demoList();
   const masterName = `contractors-${RUN}.csv`;
-  await page.goto(`/w/${ws}`);
+  await gotoPatient(page, `/w/${ws}`);
   await expect(page.getByRole("heading", { level: 1, name: "Batches" })).toBeVisible();
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Choose a file" }).click();
@@ -231,7 +245,7 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
     .toBe(true);
   const h0 = health as Health;
   step("structure");
-  await page.goto(`/w/${ws}/batches/${master}/health`);
+  await gotoPatient(page, `/w/${ws}/batches/${master}/health`);
   await expect(page.getByTestId("health-total")).toHaveText(`${fmt(h0.totals.records)} records`, {
     timeout: 30_000,
   });
@@ -258,7 +272,7 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
     const name = nameOf(gold);
     const rec = items.find((i) => i.name === name);
     expect(rec, `${country} record ${gold} (${name})`).toBeDefined();
-    await page.goto(`/w/${ws}/batches/${master}/records/${rec?.id}`);
+    await gotoPatient(page, `/w/${ws}/batches/${master}/records/${rec?.id}`);
     await expect(page.getByTestId("record-detail")).toBeVisible({ timeout: 30_000 });
     const rows = page.locator('[data-testid^="field-row-"]');
     await expect(rows.first()).toBeVisible();
@@ -292,7 +306,7 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
   page.on("response", (r) => {
     if (r.status() === 429) limited429++;
   });
-  await page.goto(`/w/${ws}/batches/${master}/review?sort=risk`);
+  await gotoPatient(page, `/w/${ws}/batches/${master}/review?sort=risk`);
   await expect(page.getByTestId("review-grid")).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('[data-testid^="review-row-"][role="row"]').first()).toBeVisible();
   const clearStarted = Date.now();
@@ -398,7 +412,7 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
 
   // ── Scene 4: the payment file, linked and pre-flighted ─────────────────────────────────────
   const payName = `payroll-${RUN}.pain.001.001.09.xml`;
-  await page.goto(`/w/${ws}`);
+  await gotoPatient(page, `/w/${ws}`);
   const chooser2 = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Choose a file" }).click();
   await (await chooser2).setFiles({
@@ -417,7 +431,7 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
       { timeout: 300_000, intervals: [2000] },
     )
     .toMatch(/parsed|structuring|ready_for_review|reviewed/);
-  await page.goto(`/w/${ws}/batches/${payment}/links`);
+  await gotoPatient(page, `/w/${ws}/batches/${payment}/links`);
   await expect(page.getByRole("heading", { level: 1, name: "Link to master list" })).toBeVisible();
   const select = page.getByRole("combobox", { name: "Master list" });
   await select.click();
@@ -462,7 +476,7 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
   }>(page, `${base}/batches/${payment}/preflight-runs`);
   const bank = overview.packs.find((p) => p.id === BANK_PACK);
   expect(bank, `${BANK_PACK} is offered`).toBeDefined();
-  await page.goto(`/w/${ws}/batches/${payment}/preflight`);
+  await gotoPatient(page, `/w/${ws}/batches/${payment}/preflight`);
   await expect(page.getByRole("heading", { level: 1, name: "Pre-flight" })).toBeVisible();
   const packSelect = page.getByRole("combobox", { name: "Rule pack" });
   await packSelect.click();
@@ -509,7 +523,7 @@ test("storyboard 0:35 → 2:10 on production", async ({ page }) => {
     return { name: d.suggestedFilename(), bytes: readFileSync((await d.path()) as string) };
   };
   const exportOf = async (batch: string, kinds: string[]) => {
-    await page.goto(`/w/${ws}/batches/${batch}/export`);
+    await gotoPatient(page, `/w/${ws}/batches/${batch}/export`);
     await page.getByRole("button", { name: /^Create (a new )?export$/ }).click();
     await expect(page.getByTestId(`download-${kinds[0]}`).first()).toBeVisible({
       timeout: 300_000,
