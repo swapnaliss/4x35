@@ -89,7 +89,7 @@ export function Select({
           <SelectPrimitive.Content
             position="popper"
             sideOffset={4}
-            className="z-50 max-h-[var(--radix-select-content-available-height)] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-control border border-line-strong bg-panel-raised text-fg shadow-float"
+            className="z-50 max-h-[var(--radix-select-content-available-height)] max-w-[var(--radix-select-content-available-width)] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-control border border-line-strong bg-panel-raised text-fg shadow-float"
           >
             <SelectPrimitive.Viewport className="p-1">
               {options.length === 0 && (
@@ -113,11 +113,15 @@ export function Select({
                     <IconCheck />
                   </SelectPrimitive.ItemIndicator>
                   {/* With a secondary line, the option's name is label + line, so every
-                      visible word is in the name (WCAG 2.5.3); the trigger shows the label only. */}
-                  <span id={`${triggerId}-${o.value}-name`} className="flex flex-col">
+                      visible word is in the name (WCAG 2.5.3); the trigger shows the label only.
+                      The list never grows past the screen, so the line wraps instead of being
+                      clipped, and the space between label and line keeps them two words for
+                      checks that read the visible text node by node (axe joins nodes with ""). */}
+                  <span id={`${triggerId}-${o.value}-name`} className="flex min-w-0 flex-col">
                     <SelectPrimitive.ItemText>{o.label}</SelectPrimitive.ItemText>
+                    {o.description && " "}
                     {o.description && (
-                      <span className="text-cap text-fg-muted">{o.description}</span>
+                      <span className="text-cap break-words text-fg-muted">{o.description}</span>
                     )}
                   </span>
                 </SelectPrimitive.Item>
