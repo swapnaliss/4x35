@@ -634,7 +634,7 @@ function Region(p: ReviewRowProps & { findings: ProposalFinding[]; lang: string 
       </div>
       {p.confirming ? (
         <p data-testid={`review-confirm-${item.id}`} className="mt-3 font-medium text-fg">
-          {confirmText(t, proposal?.fields ?? [])}
+          <ConfirmLine text={confirmText(t, proposal?.fields ?? [])} />
         </p>
       ) : null}
       <div className="mt-3 flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center">
@@ -705,11 +705,38 @@ function ReasonFallback({ code }: { code: string }) {
   );
 }
 
+/** Stands in for the key in the confirm line, so the line can show it as `<kbd>a</kbd>`. */
+const KEY_MARK = "\u0001";
+/** The approve shortcut (a key, not copy). */
+const APPROVE_KEY = "a";
+
 function confirmText(t: ReturnType<typeof useT>, fields: readonly ProposalField[]): string {
   const f = fields.find((x) => INDIVIDUAL.has(x.provenance.kind));
-  if (!f) return t("reviewQueue.actions.confirmIndividualGeneric");
+  if (!f) return t("reviewQueue.actions.confirmIndividualGeneric", { key: KEY_MARK });
   return t("reviewQueue.actions.confirmIndividual", {
-    kind: t(`provenance.${f.provenance.kind}.label`),
+    key: KEY_MARK,
+    // Running text: the kind label in lower case ("dataset match", not "Dataset match").
+    kind: t(`provenance.${f.provenance.kind}.label`).toLocaleLowerCase(),
     element: f.element,
   });
+}
+
+/** The confirm line with the key it asks for as a keycap. */
+function ConfirmLine({ text }: { text: string }) {
+  const parts = text.split(KEY_MARK);
+  return (
+    <>
+      {parts.map((part, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: the parts are positional
+        <span key={i}>
+          {i > 0 ? (
+            <kbd className="rounded-chip border border-line-strong bg-panel-raised px-1.5 font-code text-cap">
+              {APPROVE_KEY}
+            </kbd>
+          ) : null}
+          {part}
+        </span>
+      ))}
+    </>
+  );
 }

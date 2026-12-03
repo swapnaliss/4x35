@@ -1119,12 +1119,12 @@
       "leaveEmpty": "Leave empty",
       "markUnknown": "Mark unknown",
       "openRecord": "Open full record",
-      "confirmIndividual": "Press a again to approve, including the {{kind}} value for {{element}}.",
+      "confirmIndividual": "Press {{key}} again to approve, including the {{kind}} value for {{element}}.",
       "fourEyes": "This workspace needs a second person: you uploaded this batch, so someone else approves it.",
       "unknownReason": "Marked unknown by {{name}}",
       "markingUnknown": "Marking unknown",
       "confirmApprove": "Confirm approve",
-      "confirmIndividualGeneric": "Press a again to approve, including the value that needs individual approval."
+      "confirmIndividualGeneric": "Press {{key}} again to approve, including the value that needs individual approval."
     },
     "bulk": {
       "title": "Approve {{count}} records?",

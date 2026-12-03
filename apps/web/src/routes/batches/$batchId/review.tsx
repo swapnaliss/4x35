@@ -12,7 +12,7 @@ import { useEndOnUnauthorized } from "../../../app/session";
 import { Announce, formatNumber, PageHeading, shortHash, WithCode } from "../../../app/ui";
 import { EmptyState } from "../../../components/EmptyState";
 import { ErrorState } from "../../../components/ErrorState";
-import { IconRunning } from "../../../components/icons";
+import { IconPass, IconRunning } from "../../../components/icons";
 import {
   BulkDialog,
   type BulkItemResult,
@@ -452,10 +452,11 @@ export function ReviewPage() {
       return say(
         f
           ? t("reviewQueue.actions.confirmIndividual", {
-              kind: t(`provenance.${f.provenance.kind}.label`),
+              key: "a",
+              kind: t(`provenance.${f.provenance.kind}.label`).toLocaleLowerCase(),
               element: f.element,
             })
-          : t("reviewQueue.actions.confirmIndividualGeneric"),
+          : t("reviewQueue.actions.confirmIndividualGeneric", { key: "a" }),
       );
     }
     setConfirming(null);
@@ -1059,6 +1060,11 @@ export function ReviewPage() {
               <EmptyState
                 align="start"
                 headingLevel={2}
+                // Nothing needs review: every record passed (the pass icon); no records at all keeps
+                // the default empty icon.
+                {...(data && data.totals.records > 0
+                  ? { icon: <IconPass aria-hidden="true" className="text-st-pass" /> }
+                  : {})}
                 title={t("reviewQueue.empty.nothingTitle")}
                 body={
                   data && data.totals.records === 0

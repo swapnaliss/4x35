@@ -313,7 +313,7 @@ export function BulkDialog({
                   done: formatNumber(sent),
                   count: formatNumber(eligible.length),
                 })}
-                className="w-full accent-[var(--color-primary)]"
+                className="h-2 w-full appearance-none overflow-hidden rounded-chip bg-line [&::-moz-progress-bar]:rounded-chip [&::-moz-progress-bar]:bg-accent [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:rounded-chip [&::-webkit-progress-value]:bg-accent"
               />
               <span className="text-dense text-fg-muted">
                 {t("reviewQueue.bulk.progress", {
