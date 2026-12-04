@@ -39,3 +39,6 @@ docs/evidence/*.txt
 # hand-labelled set: the owner's labelling sheet is working data, never committed (M3-06)
 evals/hand-labelled/labelling-sheet*.xlsx
 evals/out/
+
+# demo video pipeline and media (local only)
+demo-video/
