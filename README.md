@@ -107,36 +107,169 @@ shown as findings, not hidden. Since this run, main carries `nordea@1.2.0` and
 
 ## Architecture
 
-```
-                Browser (React SPA)                    Crew app (own repo, chat channels)
-                      │ HTTPS, session cookie + CSRF          │ HTTPS, scoped API token
-══════════════════════╪═══════════ trust boundary ════════════╪═════════════════════════
-┌──────────────────── Render, Frankfurt: one container (MODE=all) ───────────────────┐
-│  Hono API ── authN/authZ ── rate limits ── zod validation                           │
-│     │                                                                               │
-│     ├── Ingest (worker threads with resourceLimits + timeout)                       │
-│     ├── Review · Linking · Pre-flight & Export · Identity · Audit                   │
-│     │            │                                                                  │
-│     │      packages/core (pure): structuring · rules · provenance checker           │
-│     │            ▲                                                                  │
-│     └── pg-boss worker (chunks ≤ 200) ──┘── LLM adapter ── cache ─────────────┐     │
-└────────────────────────────┬────────────────────────────────────────────────┼─────┘
-                             ▼                                                ▼ opt-in per workspace
-             Render Postgres 17 (data, jobs, audit, GeoNames/JP datasets)   Anthropic API
-                                                                            (trust boundary)
-Local only, no network: MCP server (stdio) and Kiro power, with bundled rule packs
+A modular monolith in npm workspaces, hosted on Render in Frankfurt. Four diagrams, from the outside in.
+
+**System context:** who talks to what; dotted lines are optional or read-only.
+
+```mermaid
+flowchart LR
+  user(["Finance user or judge"])
+  crew(["Kiro Crew app (own repo)"])
+  kiro(["Kiro IDE on your machine"])
+  llm(["Anthropic API, opt-in per workspace"])
+
+  subgraph render ["Render, Frankfurt: one container"]
+    web["Web app (React SPA)"]
+    api["API server (Hono)"]
+    jobs["Workers (pg-boss jobs)"]
+  end
+
+  subgraph pg ["Render Postgres"]
+    db[("Workspace data, jobs, audit")]
+    ref[("Read-only reference data: GeoNames, Japan Post, chromium-i18n")]
+  end
+
+  subgraph local ["Local only, no network"]
+    power["Kiro power (bundled rule packs)"]
+    mcp["MCP server (stdio)"]
+  end
+
+  user -- "HTTPS, session + CSRF" --> web
+  web --> api
+  crew -- "HTTPS, scoped API token" --> api
+  api -- "enqueue in same transaction" --> jobs
+  api --> db
+  jobs --> db
+  jobs -.-> ref
+  jobs -. "labels and substrings only" .-> llm
+  kiro --> power
+  kiro --> mcp
+
+  classDef ext fill:#fde68a,stroke:#b45309,color:#1f2937
+  classDef app fill:#bfdbfe,stroke:#1d4ed8,color:#1f2937
+  classDef store fill:#bbf7d0,stroke:#15803d,color:#1f2937
+  class user,crew,kiro,llm ext
+  class web,api,jobs,power,mcp app
+  class db,ref store
 ```
 
-A modular monolith in npm workspaces: `packages/{core,formats,rulepacks,db,llm,synth}`,
-`apps/{server,web,mcp}` and `integrations/kiro-power`. Hono with zod-openapi, Drizzle on Postgres,
-pg-boss jobs, a React SPA built with Vite, hosted on Render in Frankfurt. `packages/core` is pure: it
-does no I/O. Bank rule packs are versioned data with a source URL, a retrieval date and
-`effective_from`; the guides' text is never copied. Packs: `cbpr-plus-generic`, `nordea`, `danske`,
-`handelsbanken`, `seb`, `deutsche-bank`, `bnp-paribas`, `ing` and `zkb`.
+**The address pipeline:** every value carries its provenance, and a person approves every change.
+
+```mermaid
+flowchart TD
+  up["Upload: original bytes kept unchanged"] --> parse["Parse: CSV, XLSX, pain.001, MT101"]
+  parse --> struct["Structure: deterministic core parsers and dataset lookups"]
+  llm["Optional LLM step: opt-in, labels and substrings only"] -.-> struct
+  struct --> prov{"Provenance per field: span, transform, dataset, inferred, human, external"}
+  prov -- "no provenance" --> empty["Field left empty, sent to review"]
+  prov --> health["Health check against pack@version"]
+  empty --> health
+  health --> auto["Auto-approvable: a person approves in bulk"]
+  health --> review["Needs review: edit, approve or mark unknown"]
+  auto --> link["Link to payment file"]
+  review --> link
+  link --> pre["Pre-flight the payment file against pack@version"]
+  pre --> exp["Export"]
+  exp --> x1["pain.001, byte-spliced PstlAdr only"]
+  exp --> x2["Corrected CSV or XLSX, original layout"]
+  exp --> x3["Audit report with both file hashes"]
+
+  classDef step fill:#bfdbfe,stroke:#1d4ed8,color:#1f2937
+  classDef opt fill:#fde68a,stroke:#b45309,color:#1f2937
+  classDef person fill:#fecaca,stroke:#b91c1c,color:#1f2937
+  classDef out fill:#bbf7d0,stroke:#15803d,color:#1f2937
+  class up,parse,struct,prov,health,link,pre,exp step
+  class llm opt
+  class empty,auto,review person
+  class x1,x2,x3 out
+```
+
+**Package dependencies:** every arrow points toward `packages/core`, which is pure and does no I/O.
+
+```mermaid
+flowchart BT
+  core["packages/core: pure, no I/O"]
+  formats["packages/formats"]
+  rulepacks["packages/rulepacks"]
+  db["packages/db"]
+  llm["packages/llm"]
+  synth["packages/synth"]
+  server["apps/server: API and workers"]
+  mcp["apps/mcp"]
+  web["apps/web"]
+  power["integrations/kiro-power"]
+
+  formats --> core
+  rulepacks --> core
+  db --> core
+  llm --> core
+  synth --> formats
+  server --> core
+  server --> formats
+  server --> rulepacks
+  server --> db
+  server --> llm
+  mcp --> core
+  mcp --> formats
+  mcp --> rulepacks
+  power -. "bundles at build time" .-> mcp
+  web -. "HTTP only" .-> server
+
+  classDef pure fill:#e9d5ff,stroke:#7e22ce,color:#1f2937
+  classDef pkg fill:#bfdbfe,stroke:#1d4ed8,color:#1f2937
+  classDef app fill:#bbf7d0,stroke:#15803d,color:#1f2937
+  class core pure
+  class formats,rulepacks,db,llm,synth pkg
+  class server,mcp,web,power app
+```
+
+**Batch lifecycle:** the states and moves in `packages/core/src/state/batch.ts`.
+
+```mermaid
+stateDiagram-v2
+  [*] --> uploaded
+  uploaded --> parsing
+  parsing --> parsed
+  parsed --> structuring
+  structuring --> ready_for_review
+  ready_for_review --> reviewed
+  reviewed --> ready_for_review: reopen
+  reviewed --> exported
+  exported --> exported: new export
+  uploaded --> failed
+  parsing --> failed
+  parsed --> failed
+  structuring --> failed
+  ready_for_review --> failed
+  reviewed --> failed
+  exported --> purged: purge eligible
+  failed --> purged: purge eligible
+  purged --> [*]
+  note right of purged
+    Any state may move here when eligible.
+    A tombstone keeps only the hash.
+  end note
+```
+
+**Key guarantees**
+- **Never invent.** A value without provenance stays empty and goes to review. `dataset`, `inferred`
+  and `external` values are never auto-approvable. The LLM returns labels and substrings, never values.
+- **Never truncate.** An over-length value is a finding, not a cut.
+- **Workspace isolation.** Every query on workspace data goes through a workspace-scoped repository;
+  the reference datasets use a separate read-only repository.
+- **Append-only audit.** Decisions and audit events are never updated or deleted.
+- **Restricted DB role.** The app connects as `fourx35_app`, which has no UPDATE or DELETE grant on
+  `decisions` or `audit_events`.
+- **Retention.** Uploads are deleted after 30 days unless locked; a tombstone keeps the hash.
+- **Checked, not promised.** Results say "checked against `<pack>@<version>`". Packs are versioned data
+  with a source URL, a retrieval date and `effective_from`; the guides' text is never copied. Packs:
+  `cbpr-plus-generic`, `nordea`, `danske`, `handelsbanken`, `seb`, `deutsche-bank`, `bnp-paribas`,
+  `ing` and `zkb`.
 
 Full design: [docs/architecture.md](docs/architecture.md). Decisions: the [ADRs](docs/adr/), for example
 [provenance](docs/adr/0008-provenance.md), [rule packs](docs/adr/0009-rule-packs.md),
-[XML byte splice](docs/adr/0010-xml-byte-splice.md) and [the LLM span labeller](docs/adr/0014-llm-span-labeller.md).
+[XML byte splice](docs/adr/0010-xml-byte-splice.md), [the LLM span labeller](docs/adr/0014-llm-span-labeller.md)
+and [retention](docs/adr/0023-retention.md).
 
 ## Accuracy
 
