@@ -1,6 +1,6 @@
 # Social posts (drafts for the owner)
 
-Each post is under its own `##` heading. Replace `VIDEO-LINK` when the video is live; until then keep the app link.
+Each post is under its own `##` heading. The video link is live.
 Before publishing, re-check the Devpost bonus rules for the hashtag and any required tag of the Kiro account.
 Image for every post: `docs/screenshots/05-review.png` (review queue with provenance per field).
 
@@ -27,6 +27,6 @@ Kiro did real work: specs for every capability, steering for the never-invent ru
 rule pack agent, MCP, a power and the Crew app.
 
 App: https://fourx35-7k5q.onrender.com
-Video: VIDEO-LINK
+Video: https://youtu.be/Z2qwm9yttLw
 
 #KiroweenHackathon26

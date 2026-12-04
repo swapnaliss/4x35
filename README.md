@@ -268,7 +268,7 @@ the same report at [/accuracy](https://fourx35-7k5q.onrender.com/accuracy).
 
 - App: <https://fourx35-7k5q.onrender.com> (serves `main`; `GET /healthz` reports the deployed commit).
   Judge credentials are in the Devpost private field.
-- Video: _Placeholder, filled by M4-03 (video link)._
+- Video: [Demo video on YouTube](https://youtu.be/Z2qwm9yttLw)
 
 ## How Kiro built it
 
