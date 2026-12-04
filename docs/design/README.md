@@ -14,7 +14,7 @@ It was not installed for the M1-07 thin-slice additions either (the `## Thin sli
 sections, [`screens/workspace-admin.md`](screens/workspace-admin.md) and
 [`screens/batch-status.md`](screens/batch-status.md)); they apply the same rules on their own.
 
-**Sources.** [`PROJECT.md`](../../PROJECT.md) (pain, users, journey, storyboard, claims),
+**Sources.** [`architecture.md`](../architecture.md) (pain, users, journey, storyboard, claims),
 [ADR 0008](../adr/0008-provenance.md) (provenance), [ADR 0009](../adr/0009-rule-packs.md) (packs),
 [ADR 0012](../adr/0012-react-spa.md) (SPA, states, WCAG), [ADR 0013](../adr/0013-auth.md) (invite
 only, four-eyes), [ADR 0018](../adr/0018-globalisation.md) (scripts, i18n),

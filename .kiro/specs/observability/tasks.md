@@ -90,7 +90,7 @@ Builds the observability baseline in dependency order: logger and serializers, r
   - _Requirements: R9.1, R9.2_
 
 - [ ] 14. Final checkpoint: run the M1-05 Validation Gate (M1-05)
-  - Run the gate from `.github/plan/M1-05-observability.md`: `npm ci`, `make down && make up && npm run db:migrate`, `npm run test:integration -w apps/server -- --reporter=verbose logging health job-timings`, confirm `P-logs-carry-no-content` appears in the log, run `npm run jobs:dead-letters -w apps/server`, check `healthCheckPath: /readyz` in `render.yaml` (waits for M0-07, task 12), check `.kiro/specs/observability/requirements.md` and the `M1-05` entry in `docs/kiro-usage.md`, then `./scripts/landing-checks.sh`
+  - Run the gate from ticket M1-05 (issue #18): `npm ci`, `make down && make up && npm run db:migrate`, `npm run test:integration -w apps/server -- --reporter=verbose logging health job-timings`, confirm `P-logs-carry-no-content` appears in the log, run `npm run jobs:dead-letters -w apps/server`, check `healthCheckPath: /readyz` in `render.yaml` (waits for M0-07, task 12), check `.kiro/specs/observability/requirements.md` and the `M1-05` entry in `docs/kiro-usage.md`, then `./scripts/landing-checks.sh`
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: R3.1, R4.6, R5.5, R6.5, R7.4, R8.1, R9.2_
 

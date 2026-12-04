@@ -356,7 +356,7 @@ function summarise() {
   md.push(
     "Bedrock eu-central-1: not run. Reason: owner decision P-08 = skip, " +
       "https://github.com/swapnaliss/4x35/issues/2#issuecomment-7122839563 (recorded in " +
-      "`.github/plan/prereqs.json` P-08). Evidence: no AWS credentials were provisioned for this " +
+      "the owner's prerequisite list, P-08). Evidence: no AWS credentials were provisioned for this " +
       "ticket (P-16 and P-17 dropped from its `needs:`), so no model list was requested and " +
       "`fixtures/llm/bedrock/` is empty.",
   );

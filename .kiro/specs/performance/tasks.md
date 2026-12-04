@@ -14,7 +14,7 @@ Design points that the tasks rely on:
 ## Tasks
 
 - [ ] 1. Review this spec (M3-08)
-  - Read `requirements.md` and `design.md` against the ticket `.github/plan/M3-08-load-test.md`.
+  - Read `requirements.md` and `design.md` against the ticket ticket M3-08 (issue #57).
   - Apply the two corrections that the design's "Reconciliation with requirements" section lists for R5.7 and R5.8 to `requirements.md`, and make no other change to requirements.
   - Confirm every scope item and acceptance criterion of the ticket maps to a requirement.
   - Depends on: none.
@@ -173,7 +173,7 @@ Design points that the tasks rely on:
   - [ ] 14.1 BLOCKED (owner action): production credentials and run handshake
     - The owner must set `APP_BASE_URL`, `E2E_USER_EMAIL` and `E2E_USER_PASSWORD` in `.env`. They must confirm the E2E_User is an owner of the `e2e` workspace with the LLM step off.
     - The owner must confirm no deploy and no sandbox reset will run during the run window, and then give the go-ahead.
-    - The coding agent verifies only that the variables exist, by `python3 scripts/check-prereqs.py --ticket M3-08`, and never reads a value.
+    - The coding agent verifies only that the variables exist, by the owner's local prerequisite check for M3-08, and never reads a value.
     - Depends on: 13.
     - _Requirements: R1.5, R2.3, R2.4, R2.8_
 

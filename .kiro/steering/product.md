@@ -49,4 +49,4 @@ inclusion: always
 - Report accuracy per country, with n.
 - Accuracy for scripts and countries with little open data is measured and published, not claimed.
 
-Source: [PROJECT.md](../../PROJECT.md)
+Source: [architecture](../../docs/architecture.md), [README](../../README.md)

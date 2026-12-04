@@ -178,7 +178,7 @@ rotated value.
   describe none (BL-01 7038919253). Plans are pinned in `render.yaml`, so the cost is fixed.
 - **Weekly check (owner, every Monday):** dashboard → Billing (`dashboard.render.com/billing`).
   Check that the credit balance falls by about $7.35 a week and that only `4x35` and `4x35-db`
-  bill for this project. Note the balance in `docs/budget.md` → Actuals.
+  bill for this project. Note the balance in the owner's budget sheet (Actuals).
 - **Reminder, 5 Jan 2027:** add a card or upgrade (dashboard → Billing → payment method) before
   the credit runs out around 13 Jan 2027. The app must stay up until 29 Jan 2027 (P-07). Never
   downgrade a plan to stretch the credit.

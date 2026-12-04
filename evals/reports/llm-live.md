@@ -7,7 +7,7 @@ Measured on 2026-12-03 against the real model. Quote cost and latency only from 
 - Prompt version: `labeller-v1`
 - Cap: $1 per run (each attempt reserved at its upper bound first), batch token cap `LLM_BATCH_TOKEN_CAP` (from `.env`; the value is not reported)
 - Cases: 50 v1 recordings + 173 hand-labelled records (the deterministic pipeline calls the LLM port for these of 211 in evals/hand-labelled/v1/gold.jsonl); 219 run
-- Bedrock: not run: the owner skipped the Bedrock eu-central-1 probe (P-08, docs/budget.md), so no Bedrock adapter exists
+- Bedrock: not run: the owner skipped the Bedrock eu-central-1 probe (P-08, owner decision on issue #2), so no Bedrock adapter exists
 
 | Measure | Value |
 |---|---|

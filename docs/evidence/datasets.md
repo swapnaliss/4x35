@@ -106,8 +106,8 @@ Table and index sizes (bytes, `pg_relation_size` / `pg_indexes_size`):
 | Steady state, nothing excluded | 203,554,816 (194 MiB) | 20% | 7% |
 | Seed peak (worst case): nothing excluded + Japan Post staging tables | 235,986,944 (225 MiB) | 24% | 8% |
 
-Render Postgres is **Basic-256mb** (`docs/budget.md`). render.com/pricing (2026-11-24) lists
-Postgres storage as "Expandable storage", $0.30 per GB per month. `docs/budget.md` budgets about
+Render Postgres is **Basic-256mb** (the owner's budget). render.com/pricing (2026-11-24) lists
+Postgres storage as "Expandable storage", $0.30 per GB per month. The owner's budget allows about
 3 GB for datasets and uploads. The datasets fit with wide margin: 0.19 GB steady state and 0.24 GB
 at the seed peak. WAL during the seed is transient and is not counted. **No BL-01 entry is needed
 for storage.**

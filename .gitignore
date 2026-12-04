@@ -39,6 +39,19 @@ docs/evidence/*.txt
 # hand-labelled set: the owner's labelling sheet is working data, never committed (M3-06)
 evals/hand-labelled/labelling-sheet*.xlsx
 evals/out/
+# build workflow: untracked before the public tree (M4-CLEANUP, #68); local copies stay
+.github/plan/
+/PROJECT.md
+/WORKFLOW.md
+/CLAUDE.md
+.claude/commands/
+.claude/agents/
+/scripts/waves.*
+/scripts/bootstrap_github.*
+/scripts/check-prereqs.*
+/scripts/check-plan.*
+/docs/PREREQS.*
+/docs/budget.*
 
 # demo video pipeline and media (local only)
 demo-video/

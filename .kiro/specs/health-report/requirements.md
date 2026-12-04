@@ -283,7 +283,7 @@ Out of scope for M2-16: review actions (M2-17, M2-18), pre-flight of payment fil
 
 ## Traceability: ticket M2-16 acceptance criteria
 
-The criteria are copied from `.github/plan/M2-16-health-report-screen.md`.
+The criteria are copied from ticket M2-16 (issue #38).
 
 | # | Ticket acceptance criterion | Requirements |
 |---|---|---|

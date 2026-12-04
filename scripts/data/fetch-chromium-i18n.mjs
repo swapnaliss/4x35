@@ -5,7 +5,7 @@
 // again; an altered file or download exits 3. PIN=1 re-downloads every country and re-pins.
 //
 // Countries: PROJECT.md §2 parser list (JP IN CN SG HK AE BR DE GB US FR NL ES IT) plus the
-// M2-24 demo set (.github/plan/M2-24-synthetic-demo-set.md), 30 countries in all.
+// M2-24 demo set (ticket M2-24 (issue #46)), 30 countries in all.
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";

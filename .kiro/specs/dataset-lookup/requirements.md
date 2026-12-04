@@ -8,7 +8,7 @@ Out of scope (ticket): fuzzy matching or spelling correction; datasets other tha
 
 ## Ticket acceptance criteria (verbatim)
 
-Copied from `.github/plan/M2-11-dataset-lookup.md`. Each is followed by the requirements that cover it.
+Copied from ticket M2-11 (issue #33). Each is followed by the requirements that cover it.
 
 1. The Kiro spec exists at `.kiro/specs/dataset-lookup/` with P-DS-1..4 named, and `docs/kiro-usage.md` has an entry. _Covered by R1._
 2. P-DS-1..4 pass as fast-check property tests (at least 500 runs each) over generated lookup results and inputs. _Covered by R13._

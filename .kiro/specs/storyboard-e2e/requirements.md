@@ -167,7 +167,7 @@ BL-01 7312356401 records that gold rows still reject under every pack (141 lack 
 
 ## Acceptance Criteria Traceability
 
-The six ticket acceptance criteria are copied verbatim from `.github/plan/M2-26-storyboard-e2e.md`.
+The six ticket acceptance criteria are copied verbatim from ticket M2-26 (issue #48).
 
 | Ticket AC | Text (verbatim) | Requirements |
 |---|---|---|

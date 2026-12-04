@@ -70,7 +70,7 @@ export const FRAMING_TOKENS = 64;
 export const REPORT_DIR = "evals/reports";
 export const REPLAY_OUT = "evals/out/live";
 export const BEDROCK_STATUS =
-  "not run: the owner skipped the Bedrock eu-central-1 probe (P-08, docs/budget.md), so no Bedrock adapter exists";
+  "not run: the owner skipped the Bedrock eu-central-1 probe (P-08, owner decision on issue #2), so no Bedrock adapter exists";
 
 // ---------------------------------------------------------------- cases
 

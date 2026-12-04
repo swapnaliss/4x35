@@ -161,7 +161,7 @@ Every property task states these shared rules:
   - _Requirements: R1.1, R1.2_
 
 - [x] 22. Final validation: run the ticket's Validation Gate (M2-10)
-  - From the repo root, run the commands from the Validation Gate of `.github/plan/M2-10-country-detection-transforms.md`:
+  - From the repo root, run the commands from the Validation Gate of ticket M2-10 (issue #32):
     - `cd "$(git rev-parse --show-toplevel)"`
     - `make up && make migrate`
     - `node scripts/fetch-chromium-i18n.ts --check`

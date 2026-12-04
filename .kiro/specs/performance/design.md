@@ -243,7 +243,7 @@ list before the run reads it.
 This requires the E2E_User to be an **owner** (not merely a reviewer) of the `e2e` workspace, per
 `apps/server/src/authz/matrix.ts:201-203`. The design records this as a precondition the `e2e`
 workspace must satisfy (open point 2 of `requirements.md` is resolved this way); `Prerequisite_Check`
-does not verify the role, so `scripts/check-prereqs.py` is unchanged and the runner itself fails
+does not verify the role, so the local prerequisite check is unchanged and the runner itself fails
 the run with a clear message if the dead-letters route returns 403.
 
 ### Memory evidence
