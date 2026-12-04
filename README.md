@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.svg">
+    <img src="docs/brand/logo.svg" alt="4x35 logo: four address lines shown as structured fields, one left empty" width="360">
+  </picture>
+</p>
+
 # 4x35
 
 **SWIFT's MT messages died. Their addresses didn't.**
