@@ -180,7 +180,7 @@ chromium-i18n address metadata, GeoNames, Japan Post (attributions in `NOTICE`).
 | Video | https://youtu.be/Z2qwm9yttLw |
 | Crew app repo | <https://github.com/swapnaliss/4x35-crew> |
 | Kiro usage write-up | `docs/kiro-writeup.md` in the repo |
-| Blog post | **[OWNER PLACEHOLDER: blog URL, M4-04; it must mention "Kiroween 2026 hackathon"]** |
+| Blog post | <https://dev.to/swapnaliss/the-address-format-that-outlived-its-network-building-4x35-with-kiro-1hnl> |
 | Judge credentials | **[OWNER PLACEHOLDER: Devpost private field, filled from `.sandbox-credentials.md`; never pasted into this repo]** |
 
 ## Testing instructions for judges
