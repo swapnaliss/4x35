@@ -177,7 +177,7 @@ chromium-i18n address metadata, GeoNames, Japan Post (attributions in `NOTICE`).
 |---|---|
 | App | <https://fourx35-7k5q.onrender.com> |
 | Repo | <https://github.com/swapnaliss/4x35> (Apache-2.0). **[OWNER PLACEHOLDER: the repo is made public at M4-SUBMIT]** |
-| Video | **[OWNER PLACEHOLDER: public YouTube URL, M4-03]** |
+| Video | https://youtu.be/Z2qwm9yttLw |
 | Crew app repo | <https://github.com/swapnaliss/4x35-crew> |
 | Kiro usage write-up | `docs/kiro-writeup.md` in the repo |
 | Blog post | **[OWNER PLACEHOLDER: blog URL, M4-04; it must mention "Kiroween 2026 hackathon"]** |
