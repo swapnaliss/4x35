@@ -53,4 +53,4 @@ The steering in this folder applies to every spec: never-invent, ISO 20022 addre
 - Log every spec action (create, refine, run tasks) as a row in `docs/kiro-usage.md`.
 - Each row has the date, ticket, surface, what ran, Kiro version, and credits used (from `/usage` before and after).
 
-Sources: [PROJECT.md](../../PROJECT.md), [WORKFLOW.md](../../WORKFLOW.md), [ADR 0019](../../docs/adr/0019-kiro-surfaces.md)
+Sources: [architecture](../../docs/architecture.md), [ADR 0019](../../docs/adr/0019-kiro-surfaces.md)

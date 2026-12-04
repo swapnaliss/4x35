@@ -369,13 +369,13 @@ Reviewed and revised by Kiro (spec mode), 2026-12-02.
 
 - **Requirement coverage.** The design covers R15 to R22. New since the first draft: R16.2 and R16.3 (one `onKeyDown` ignores Text_Field and dialog targets), R17.7 to R17.11, R18.8 and R18.9 (chunk failure, disabled Esc and Cancel), R21.4 and R21.5 (row read failure, 429 retry in `apps/web/src/lib/api.ts` with at most 5 tries and 1 to 60 s).
 - **No properties.** M2-18 is UI. Its acceptance criteria are Playwright examples (`review-grid.spec.ts`), so no fast-check property is added. Bulk chunking (R18.5) and the filter split (R15.4) are pure helpers in `model.ts` and keep example unit tests.
-- **Deviation record.** The dependency-free Windowing_Hook replaces `@tanstack/react-virtual`. The BL-01 entry for the manager is not yet in `.github/plan/BL-01-backlog.md` (task 15.2).
+- **Deviation record.** The dependency-free Windowing_Hook replaces `@tanstack/react-virtual`. The BL-01 entry for the manager is not yet in the BL-01 backlog (issue #1) (task 15.2).
 - **Four-eyes.** The grid learns it only from the first 403 `four_eyes` answer (R17.8).
 
 
 ## M2-19 design: record detail
 
-Covers R23 to R31. Screen spec: `docs/design/screens/record-detail.md`. Ticket: `.github/plan/M2-19-record-detail.md`.
+Covers R23 to R31. Screen spec: `docs/design/screens/record-detail.md`. Ticket: ticket M2-19 (issue #41).
 
 ### State-machine edge (R23)
 

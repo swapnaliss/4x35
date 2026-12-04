@@ -301,7 +301,7 @@ Ticket M2-14 adds the optional LLM span labeller. The plan runs in implementatio
     - _Requirements: R19.7, R19.17, R19.18, R19.19, R19.20, R19.21, R19.22, R19.24, R20.12_
 
   - [x] 11.7 Run the validation gate and record the result
-    - `python3 scripts/check-prereqs.py --ticket M3-11` (key presence only)
+    - the owner's local prerequisite check for M3-11 (key presence only)
     - `npx vitest run evals/test/live-cap.test.ts`
     - `npm run eval:live -- --max-usd 1`
     - `node -e 'const r=require("./evals/reports/llm-live.json");if(r.invented!==0||r.costUsd>1)process.exit(1);console.log(r.costUsd,"USD")'`

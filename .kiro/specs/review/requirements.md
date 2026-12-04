@@ -225,7 +225,7 @@ Decisions taken before this spec (stated, not reopened):
 
 ## Acceptance criteria (verbatim)
 
-Copied from `.github/plan/M2-17-review-api.md`:
+Copied from ticket M2-17 (issue #39):
 
 1. Properties V1–V4 pass at ≥ 1,000 runs each.
 2. Two concurrent approves of the same record at the same `proposalVersion` (integration test,
@@ -250,7 +250,7 @@ Copied from `.github/plan/M2-17-review-api.md`:
 
 Reviewed and revised by Kiro (spec mode), 2026-12-02.
 
-First drafted by Claude Code from the ticket (the headless Kiro turn for M2-18 was refused by the permission check, logged in `docs/kiro-usage.md`). The screen spec is `docs/design/screens/review-queue.md`. The ticket is `.github/plan/M2-18-review-grid.md`.
+First drafted by Claude Code from the ticket (the headless Kiro turn for M2-18 was refused by the permission check, logged in `docs/kiro-usage.md`). The screen spec is `docs/design/screens/review-queue.md`. The ticket is ticket M2-18 (issue #40).
 
 Out of scope (ticket): record detail, edit form and provenance view (M2-19, including the `auto_approvable` to `needs_review` edge for token edits); linking review (M2-20); API changes beyond M2-17.
 
@@ -418,12 +418,12 @@ Requirements with no AC of their own (15.1, 15.2, 15.7, 15.8, 16.4 to 16.8, 17.2
 - Added the recorded decisions as requirements: Row_Reads (R21.1 to R21.4), the 429 retry (R21.5), four-eyes from the 403 (R17.8), the dependency-free Windowing_Hook (R15.3 and the decisions list).
 - Added R22 (accessibility) for AC 8, and split the old R20 proof into testable parts.
 - Added the traceability of every requirement; criteria without an AC are named.
-- Open item: the BL-01 entry for the windowing deviation is not present in `.github/plan/BL-01-backlog.md` as of this review. This spec edit could not add it.
+- Open item: the BL-01 entry for the windowing deviation is not present in the BL-01 backlog (issue #1) as of this review. This spec edit could not add it.
 
 
 ## M2-19: record detail (UI) and the auto_approvable -> needs_review edge
 
-Written in Kiro (spec mode) from `.github/plan/M2-19-record-detail.md` and `docs/design/screens/record-detail.md`, 2026-12-02.
+Written in Kiro (spec mode) from ticket M2-19 (issue #41) and `docs/design/screens/record-detail.md`, 2026-12-02.
 
 Out of scope (ticket): changing how Proposals are built; editing the original lines; linking (M2-20). The screen spec's ambiguous-link panel, XML preview, "Approve this value" and the single-key shortcuts other than those in R28 are not required by the ticket and are not specified here.
 
@@ -595,7 +595,7 @@ Glossary additions:
 
 ### M2-19 acceptance criteria (verbatim)
 
-Copied from `.github/plan/M2-19-record-detail.md`:
+Copied from ticket M2-19 (issue #41):
 
 1. D1 passes at ≥ 1,000 runs.
 2. On seeded synthetic records (one Japanese, one Indian, one German, one with an empty mandatory

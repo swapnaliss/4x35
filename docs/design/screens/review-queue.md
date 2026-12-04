@@ -7,7 +7,7 @@ field left empty rather than guessed, bulk-approve the auto-approvable rest). Ro
 `/w/:workspaceId/batches/:batchId/review` (file `apps/web/src/routes/batches/$batchId/review.tsx`).
 
 > **Read [M2-18 scope](#m2-18-scope) first.** It says what the M2-18 build contains and how it
-> differs from the original design. Where the ticket (`.github/plan/M2-18-review-grid.md`) and an
+> differs from the original design. Where the ticket (ticket M2-18 (issue #40)) and an
 > older line of this spec differ, the ticket wins, and the sections below have been changed to
 > match it. Features with no API yet are kept under [Later (not in M2-18)](#later-not-in-m2-18),
 > not deleted.

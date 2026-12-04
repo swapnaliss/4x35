@@ -47,4 +47,4 @@ The SAX parser with byte positions is chosen and verified in M2-03.
 - Use the SheetJS tarball, not npm `xlsx` 0.18.5, which has advisories.
 - No Vercel. No Neon. No blockchain.
 
-Source: [PROJECT.md](../../PROJECT.md)
+Source: [architecture](../../docs/architecture.md)

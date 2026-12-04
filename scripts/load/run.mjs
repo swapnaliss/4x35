@@ -76,7 +76,7 @@ function config(target, env) {
     for (const k of ["APP_BASE_URL", "E2E_USER_EMAIL", "E2E_USER_PASSWORD"])
       if (!env[k])
         throw new Error(
-          `${k} is not set in .env (presence: python3 scripts/check-prereqs.py --ticket M3-08)`,
+          `${k} is not set in .env (key names: .env.example)`,
         );
     return {
       base: env.APP_BASE_URL.replace(/\/$/, ""),

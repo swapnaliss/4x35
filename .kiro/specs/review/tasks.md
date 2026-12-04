@@ -164,7 +164,7 @@ Every test uses synthetic data only. Property tests use domain arbitraries from 
     - Add a row with the date, ticket M2-17, surface, what ran (spec create, refine, run tasks), Kiro version and credits used (from `/usage` before and after), in the table's existing format.
     - _Requirements: R1.1, R1.2_
 
-  - [x] 7.2 Add the BL-01 entry to `.github/plan/BL-01-backlog.md` (M2-17)
+  - [x] 7.2 Add the BL-01 entry to the BL-01 backlog (issue #1) (M2-17)
     - Log the gap: a token `edit` from `auto_approvable` has no drawn edge to `needs_review` in architecture §2. State the open owner call: add the edge `auto_approvable → needs_review`, or tell clients to `reopen` and then `edit`. State that until decided, the code refuses with `illegal_transition` (409) and no data is lost. (Superseded by the M2-19 owner decision: the edge is added, R23.) Use the file's existing entry format and the next free ID.
     - _Requirements: R5.5_
 
@@ -229,7 +229,7 @@ Every test uses synthetic data only. Property tests use domain arbitraries from 
   - [x] 15.2 Add the BL-01 entry for the dependency-free Windowing_Hook (deviation from `@tanstack/react-virtual`) for the manager (M2-18)
     - _Requirements: R15.3_
 
-Kiro review of M2-18 (2026-12-02): tasks 9 to 14 stay `[x]`. Task 15 covers requirements added in that review; done by Claude Code: 15.1 adds the e2e test "Kiro review (R16.6, R17.7, R17.10, R18.8, R21.4)" in `review-grid.spec.ts` (none of the five was covered); 15.2 is BL-01 comment 7340826798 (filed on GitHub BL-01 #1, not in `.github/plan/BL-01-backlog.md`).
+Kiro review of M2-18 (2026-12-02): tasks 9 to 14 stay `[x]`. Task 15 covers requirements added in that review; done by Claude Code: 15.1 adds the e2e test "Kiro review (R16.6, R17.7, R17.10, R18.8, R21.4)" in `review-grid.spec.ts` (none of the five was covered); 15.2 is BL-01 comment 7340826798 (filed on GitHub BL-01 #1, not in the BL-01 backlog (issue #1)).
 
 ## Tasks (M2-19: record detail)
 

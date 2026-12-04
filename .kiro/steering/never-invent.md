@@ -48,4 +48,4 @@ The Proposal constructor rejects any value without valid provenance.
 - No mocks or demo mode in the product path.
 - Tests replay recorded real responses.
 
-Sources: [ADR 0008](../../docs/adr/0008-provenance.md), [ADR 0007](../../docs/adr/0007-deterministic-structuring.md), [ADR 0014](../../docs/adr/0014-llm-span-labeller.md), [PROJECT.md](../../PROJECT.md)
+Sources: [ADR 0008](../../docs/adr/0008-provenance.md), [ADR 0007](../../docs/adr/0007-deterministic-structuring.md), [ADR 0014](../../docs/adr/0014-llm-span-labeller.md), [architecture](../../docs/architecture.md)

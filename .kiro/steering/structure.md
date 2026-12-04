@@ -42,7 +42,7 @@ Coordinate. One ticket at a time.
 ## Where things live
 - Specs: `.kiro/specs/<capability>/`.
 - Steering: `.kiro/steering/`.
-- Plan tickets: `.github/plan/` (IDs are permanent).
+- Plan tickets: the GitHub issues (IDs are permanent; the `.github/plan/` sources stay local since M4-CLEANUP).
 - ADRs: `docs/adr/`.
 - Design: `docs/architecture.md`, `docs/design/`.
 - Kiro usage log: `docs/kiro-usage.md`.
@@ -51,4 +51,4 @@ Coordinate. One ticket at a time.
 - `/.kiro` stays at the repo root and tracked.
 - Never gitignore it. That disqualifies the entry.
 
-Sources: [ADR 0001](../../docs/adr/0001-modular-monolith.md), [CLAUDE.md](../../CLAUDE.md), [WORKFLOW.md](../../WORKFLOW.md)
+Sources: [ADR 0001](../../docs/adr/0001-modular-monolith.md), [engineering standards](../../docs/engineering-standards.md)

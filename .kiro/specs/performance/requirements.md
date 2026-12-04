@@ -38,7 +38,7 @@ Open points are listed at the end of this document. They are not requirements.
 - **Backlog_Entry**: A `BL-01` backlog item.
 - **Purge_Path**: The retention path that removes a batch: the `retention.purge-batch` job, which leaves a tombstone (ADR 0023, M2-23).
 - **Cleanup_Check**: The Load_Runner mode `--cleanup-check`, which asks the API about every recorded Run_Batch id.
-- **Prerequisite_Check**: `python3 scripts/check-prereqs.py --ticket M3-08`, which reports only whether `E2E_USER_EMAIL` and `E2E_USER_PASSWORD` are present.
+- **Prerequisite_Check**: the owner's local prerequisite check for M3-08, which reports only whether `E2E_USER_EMAIL` and `E2E_USER_PASSWORD` are present.
 
 ## Requirements
 

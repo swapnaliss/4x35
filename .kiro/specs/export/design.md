@@ -105,7 +105,7 @@ Extends the M1-07 design above. M1-07 content is unchanged and kept for history;
 documents the code on the branch for M2-22 (`packages/core/src/export/{payment-file,master-list,
 audit-report}.ts`, `packages/core/test/export/*.property.test.ts`, `apps/server/src/modules/export/
 {routes,service,repository,job}.ts`, `drizzle/0013_exports_kinds.sql`) and notes where it supersedes
-M1-07 (R20.9–R20.11). Sources: `.github/plan/M2-22-export-artefacts.md`, `docs/design/screens/
+M1-07 (R20.9–R20.11). Sources: ticket M2-22 (issue #44), `docs/design/screens/
 export.md`, `.kiro/specs/preflight/design.md` (the pre-flight run this export reads), ADR 0004,
 0010, 0011.
 

@@ -52,4 +52,4 @@ fileMatchPattern: ["packages/core/**", "packages/rulepacks/**"]
 - Edit XML by byte splice of `PstlAdr` ranges only.
 - Reject input that contains `<!DOCTYPE`.
 
-Sources: [PROJECT.md](../../PROJECT.md), [ADR 0009](../../docs/adr/0009-rule-packs.md)
+Sources: [architecture](../../docs/architecture.md), [`elements.ts`](../../packages/core/src/elements.ts), [ADR 0009](../../docs/adr/0009-rule-packs.md)

@@ -46,7 +46,7 @@
     "not_sent": 4
   },
   "stopped": "cap.batch_tokens",
-  "bedrock": "not run: the owner skipped the Bedrock eu-central-1 probe (P-08, docs/budget.md), so no Bedrock adapter exists",
+  "bedrock": "not run: the owner skipped the Bedrock eu-central-1 probe (P-08, owner decision on issue #2), so no Bedrock adapter exists",
   "notSent": [
     "c-0215",
     "c-0216",

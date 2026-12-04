@@ -10,7 +10,7 @@ The Vocabulary cannot express three of the ticket's rules, so the spec adds one 
 
 ## Ticket scope and acceptance criteria (verbatim)
 
-The text below is copied unchanged from `.github/plan/M2-09-packs-continental.md`. It is binding. Requirements R1 to R12 trace to it: Scope 1 to R1, R9 and R12.4; Scope 2 to R4 to R8 (and R2, R3 for the Vocabulary support they need); Scope 3 to R9; Scope 4 to R10; Acceptance Criteria 1 to 7 to R11; Out of scope to the Introduction; Handoff to R3.8 and R12.4.
+The text below is copied unchanged from ticket M2-09 (issue #31). It is binding. Requirements R1 to R12 trace to it: Scope 1 to R1, R9 and R12.4; Scope 2 to R4 to R8 (and R2, R3 for the Vocabulary support they need); Scope 3 to R9; Scope 4 to R10; Acceptance Criteria 1 to 7 to R11; Out of scope to the Introduction; Handoff to R3.8 and R12.4.
 
 ### Scope
 
