@@ -27,13 +27,13 @@ Every number in the prose of `docs/kiro-writeup.md`, with the phrase of
 | K-016 | across 91 test files | 91 | docs/evidence/kiro-stats.json | "property_test_files": 91 |
 | K-017 | 1 is marked superseded | 1 | docs/evidence/kiro-stats.json | "properties_superseded": 1 |
 | K-018 | keep 11 more properties | 11 | docs/evidence/kiro-stats.json | "properties_not_implemented": 11 |
-| K-019 | has 5 Power rows | 5 | docs/evidence/kiro-stats.json | "Power": 5 |
+| K-019 | has 6 Power rows | 6 | docs/evidence/kiro-stats.json | "Power": 6 |
 | K-020 | has 2 Crew rows | 2 | docs/evidence/kiro-stats.json | "crew_rows": 2 |
-| K-021 | has 1 Kiro IDE row | 1 | docs/evidence/kiro-stats.json | "ide_rows": 1 |
-| K-022 | The usage log has 76 rows: 74 Kiro actions across 48 tickets, plus 1 spec task row | 76 | docs/evidence/kiro-stats.json | "rows": 76 |
-| K-023 | The usage log has 76 rows: 74 Kiro actions across 48 tickets, plus 1 spec task row | 74 | docs/evidence/kiro-stats.json | "action_rows": 74 |
-| K-024 | The usage log has 76 rows: 74 Kiro actions across 48 tickets, plus 1 spec task row | 48 | docs/evidence/kiro-stats.json | "tickets": 48 |
-| K-025 | The usage log has 76 rows: 74 Kiro actions across 48 tickets, plus 1 spec task row | 1 | docs/evidence/kiro-stats.json | "spec_task_rows": 1 |
+| K-021 | has 2 Kiro IDE rows | 2 | docs/evidence/kiro-stats.json | "ide_rows": 2 |
+| K-022 | The usage log has 77 rows: 75 Kiro actions across 48 tickets, plus 1 spec task row | 77 | docs/evidence/kiro-stats.json | "rows": 77 |
+| K-023 | The usage log has 77 rows: 75 Kiro actions across 48 tickets, plus 1 spec task row | 75 | docs/evidence/kiro-stats.json | "action_rows": 75 |
+| K-024 | The usage log has 77 rows: 75 Kiro actions across 48 tickets, plus 1 spec task row | 48 | docs/evidence/kiro-stats.json | "tickets": 48 |
+| K-025 | The usage log has 77 rows: 75 Kiro actions across 48 tickets, plus 1 spec task row | 1 | docs/evidence/kiro-stats.json | "spec_task_rows": 1 |
 | K-026 | is 574.82 credits used | 574.82 | docs/evidence/kiro-stats.json | "pool_used_last_reading": 574.82 |
 | K-027 | pool of 4000 (14.37 %) | 4000 | docs/evidence/kiro-stats.json | "pool_credits": 4000 |
 | K-028 | pool of 4000 (14.37 %) | 14.37 | docs/evidence/kiro-stats.json | "pool_used_share_pct": 14.37 |

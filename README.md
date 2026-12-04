@@ -518,7 +518,8 @@ volume, and `PORT_OFFSET=10 make up` moves Postgres to port `5442`.
 ## Links
 
 - Crew app: [swapnaliss/4x35-crew](https://github.com/swapnaliss/4x35-crew) (Apache-2.0)
-- Kiro power: [integrations/kiro-power](integrations/kiro-power/README.md)
+- Kiro power: [integrations/kiro-power](integrations/kiro-power/README.md); in the Kiro IDE:
+  [kiro-ide-power.png](docs/evidence/kiro-power/kiro-ide-power.png)
 - MCP server: [apps/mcp/README.md](apps/mcp/README.md)
 - In the app: [/accuracy](https://fourx35-7k5q.onrender.com/accuracy),
   [/privacy](https://fourx35-7k5q.onrender.com/privacy),
