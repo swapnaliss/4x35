@@ -74,8 +74,14 @@ function batchHref(workspaceId: string, b: Batch): string {
 
 export function HomeRedirect() {
   const me = useMe();
-  if (me.isPending) return <LoadingSession />;
-  if (me.isError || !me.data) return <Shell>{null}</Shell>; // the shell handles 401 and errors
+  // A 401 goes to sign-in once, coming back here (`next=/`). Another error hands over to the shell,
+  // and stays handed over: the shell's own `me` observer refetches the failed query on mount, which
+  // resets it to pending, so switching back to <LoadingSession /> here would unmount the shell and
+  // loop on /me (the signed-out `/` bug: ~90 calls in 12 s, never reaching sign-in).
+  if (me.error instanceof ApiError && me.error.status === 401)
+    return <Navigate to="/sign-in" search={{ next: "/" }} replace />;
+  if (me.isPending && me.errorUpdateCount === 0) return <LoadingSession />;
+  if (me.isError || !me.data) return <Shell>{null}</Shell>; // the shell shows errors and Retry
   const ms = me.data.memberships;
   if (ms.length === 0) return <CreateWorkspacePage firstTime />;
   const remembered = lastWorkspace();
