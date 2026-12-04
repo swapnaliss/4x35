@@ -72,7 +72,9 @@ FOR ALL CSV files and forms, THE Upload_Service SHALL satisfy: uploading the sam
 - **Domain arbitrary**: `supplierCsv` builds CSV text with header names in random case and padding, rows from the shared `addressLine` arbitrary (CJK, Devanagari, Arabic, Cyrillic, Latin with diacritics, NFC and NFD, whitespace runs of 3 or more, tabs, non-breaking spaces), lines of length 15/16/17, 34/35/36 and 69/70/71, and country cells as codes, names or empty.
 - **Planted bug**: a plain `INSERT` without `ON CONFLICT` that creates a second batch, or a dedup key that omits `form`. The counterexample and seed are recorded in `docs/kiro-usage.md` before the real insert is restored.
 
-### Property 2: Country comes only from a span (P-country-span-only)
+### Property 2: Country comes only from a span (P-country-span-only), superseded by P-STR-1 (M2-10)
+
+**Superseded (as built).** M2-10 replaced the thin-slice country structurer with the structuring pipeline and deleted `packages/core/test/country.property.test.ts`. Country values are now covered by `P-STR-1` (never invents) in `packages/core/src/structuring/pipeline.property.test.ts`. The text below is the original M1-07 design.
 
 FOR ALL records, THE Country_Structurer SHALL satisfy: every proposed `Ctry` traces to a span of the NFC input through `span` or `case.upper`, and a record with no country span has no `Ctry` proposal.
 

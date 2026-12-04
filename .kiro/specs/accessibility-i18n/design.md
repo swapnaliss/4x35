@@ -112,15 +112,19 @@ FOR ALL messages built from domain letters, `{{placeholder}}` tokens and `<tag>`
 
 Test: `pseudo-locale.p2.test.ts`, name contains `P2`. Example tests: `pseudoCatalogue(en)` has every key of `en.json` and equals the committed `en-XA.json` (R2.1, R2.7).
 
-### Property 3: P3 address values keep script, direction and text
+Axe, screenshot and storyboard assertions are example-based Playwright tests against the local stack, not fast-check properties: their behaviour does not vary with generated input and each iteration is costly.
+
+## Not implemented (as built)
+
+Property 3 was not built (M3-10). As built, address values reuse the existing `dir="auto"` spans and an extended `langOf` (`apps/web/src/components/review/model.ts`) instead of a new `AddressText` component, and `langOf` has example tests only (`apps/web/test/lang-of.test.ts`). Recorded in `docs/kiro-writeup.md`.
+
+### Not implemented: Property 3: P3 address values keep script, direction and text
 
 **Validates: Requirements 3.1, 3.2, 3.3, 3.5**
 
 FOR ALL country codes and address values from the domain arbitraries, THE Web_App SHALL render an `AddressText` element whose text content equals the value exactly, whose `dir` is `auto`, whose `lang` equals `langForCountry(country, script)` when that is defined and is absent otherwise, and whose class list holds no truncation class.
 
 Test: `address-text.p3.test.tsx`, name contains `P3`, rendering with Testing Library under jsdom.
-
-Axe, screenshot and storyboard assertions are example-based Playwright tests against the local stack, not fast-check properties: their behaviour does not vary with generated input and each iteration is costly.
 
 ## Planted bugs
 

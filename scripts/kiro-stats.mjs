@@ -13,7 +13,10 @@
 //   1. a test file that contains the property's long id (for example `P-XML-1`), else
 //   2. a test file named in the property's own section that exists, else
 //   3. a test file named anywhere in the spec that contains the property's short id (`P1`, `E2`).
-// `--check-properties` exits 1 and lists every property with no test file.
+// `--check-properties` exits 1 and lists every property with no test file. A property that a spec
+// moved to its "Not implemented (as built)" section (`### Not implemented: ...`) is no longer
+// claimed: it is counted and listed in `not_implemented`, not mapped.
+// `--out` also writes the write-up's claims ledger, `kiro-claims.md`, next to the stats file.
 // `--check-doc <md>` exits 1 when the document quotes a number that is not a value in the stats
 // file, or links a relative path that is not a tracked file.
 import { execFileSync } from "node:child_process";
@@ -186,6 +189,14 @@ function stats() {
   const props = mapProperties(files, testFiles);
   const inDir = (dir, ext) =>
     all.filter((f) => dirname(f) === dir && f.endsWith(ext)).map((f) => basename(f));
+  const notImplemented = specNames().flatMap((spec) => {
+    const p = `.kiro/specs/${spec}/design.md`;
+    if (!files.has(p)) return [];
+    return [...read(p).matchAll(/^#{3,4} Not implemented: (.*)$/gm)].map((m) => ({
+      spec,
+      property: m[1].trim(),
+    }));
+  });
   const steering = inDir(".kiro/steering", ".md");
   const hooks = inDir(".kiro/hooks", ".json");
   const agents = inDir(".kiro/agents", ".md");
@@ -204,6 +215,9 @@ function stats() {
     custom_agents: agents.length,
     agent_files: agents,
     properties: props.length,
+    properties_superseded: props.filter((p) => /superseded/i.test(p.property)).length,
+    properties_not_implemented: notImplemented.length,
+    not_implemented: notImplemented,
     properties_with_test: props.filter((p) => p.tests.length).length,
     property_test_files: new Set(props.flatMap((p) => p.tests)).size,
     usage_log: usageLog(),
@@ -271,6 +285,145 @@ function toJson(value) {
   return `${text}\n`;
 }
 
+const STATS = "docs/evidence/kiro-stats.json";
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/**
+ * The write-up's claims: a phrase of docs/kiro-writeup.md, the number in it, and the phrase of the
+ * stats file that states it. Generated from the stats, so the ledger cannot drift: a changed count
+ * changes the phrase, and check-claims fails until the write-up says the same.
+ */
+function claims(s) {
+  const u = s.usage_log;
+  const k = (key, v) => `"${key}": ${v}`;
+  const log = `The usage log has ${u.rows} rows: ${u.action_rows} Kiro actions across ${u.tickets} tickets, plus ${u.spec_task_rows} spec task row`;
+  const specs = `${s.specs} specs with ${s.requirements} requirements and ${s.tasks} tasks`;
+  const pool = `pool of ${u.pool_credits} (${u.pool_used_share_pct} %)`;
+  const surf = (name, word) => [
+    `${name}: ${plural(u.rows_by_surface[name], word)}`,
+    u.rows_by_surface[name],
+    k(name, u.rows_by_surface[name]),
+  ];
+  const rows = [
+    [specs, s.specs, k("specs", s.specs)],
+    [specs, s.requirements, k("requirements", s.requirements)],
+    [specs, s.tasks, k("tasks", s.tasks)],
+    [
+      `Of those tasks, ${s.tasks_ticked} are ticked`,
+      s.tasks_ticked,
+      k("tasks_ticked", s.tasks_ticked),
+    ],
+    [
+      `${s.specs_all_tasks_ticked} specs have every task ticked`,
+      s.specs_all_tasks_ticked,
+      k("specs_all_tasks_ticked", s.specs_all_tasks_ticked),
+    ],
+    [
+      `and ${s.specs_no_task_ticked} have none ticked`,
+      s.specs_no_task_ticked,
+      k("specs_no_task_ticked", s.specs_no_task_ticked),
+    ],
+    surf("Spec", "row"),
+    [
+      `holds ${plural(s.steering_files, "file")}`,
+      s.steering_files,
+      k("steering_files", s.steering_files),
+    ],
+    [`There are ${plural(s.hooks, "hook")}`, s.hooks, k("hooks", s.hooks)],
+    [
+      `spec task log has ${plural(u.spec_task_rows, "row")}`,
+      u.spec_task_rows,
+      k("spec_task_rows", u.spec_task_rows),
+    ],
+    [
+      `There is ${s.custom_agents} custom agent`,
+      s.custom_agents,
+      k("custom_agents", s.custom_agents),
+    ],
+    surf("MCP settings", "row"),
+    surf("PBT", "row"),
+    [`still claim ${s.properties} properties`, s.properties, k("properties", s.properties)],
+    [
+      `${s.properties_with_test} of them map to a test file`,
+      s.properties_with_test,
+      k("properties_with_test", s.properties_with_test),
+    ],
+    [
+      `across ${s.property_test_files} test files`,
+      s.property_test_files,
+      k("property_test_files", s.property_test_files),
+    ],
+    [
+      `${s.properties_superseded} is marked superseded`,
+      s.properties_superseded,
+      k("properties_superseded", s.properties_superseded),
+    ],
+    [
+      `keep ${s.properties_not_implemented} more properties`,
+      s.properties_not_implemented,
+      k("properties_not_implemented", s.properties_not_implemented),
+    ],
+    [
+      `has ${plural(u.rows_by_surface.Power, "Power row")}`,
+      u.rows_by_surface.Power,
+      k("Power", u.rows_by_surface.Power),
+    ],
+    [`has ${plural(u.crew_rows, "Crew row")}`, u.crew_rows, k("crew_rows", u.crew_rows)],
+    [`has ${plural(u.ide_rows, "Kiro IDE row")}`, u.ide_rows, k("ide_rows", u.ide_rows)],
+    [log, u.rows, k("rows", u.rows)],
+    [log, u.action_rows, k("action_rows", u.action_rows)],
+    [log, u.tickets, k("tickets", u.tickets)],
+    [log, u.spec_task_rows, k("spec_task_rows", u.spec_task_rows)],
+    [
+      `is ${u.pool_used_last_reading} credits used`,
+      u.pool_used_last_reading,
+      k("pool_used_last_reading", u.pool_used_last_reading),
+    ],
+    [pool, u.pool_credits, k("pool_credits", u.pool_credits)],
+    [pool, u.pool_used_share_pct, k("pool_used_share_pct", u.pool_used_share_pct)],
+    [`has ${plural(u.web_rows, "Kiro Web row")}`, u.web_rows, k("web_rows", u.web_rows)],
+    [
+      `USD ${s.live_llm_spend_usd}`,
+      s.live_llm_spend_usd,
+      k("live_llm_spend_usd", s.live_llm_spend_usd),
+    ],
+  ];
+  for (const p of s.per_spec) {
+    const text = `${p.name}/requirements.md) | ${p.requirements} | ${p.tasks} | ${p.tasks_ticked} |`;
+    const src = `"name": "${p.name}", "requirements": ${p.requirements}, "tasks": ${p.tasks}, "tasks_ticked": ${p.tasks_ticked}`;
+    for (const v of [p.requirements, p.tasks, p.tasks_ticked]) rows.push([text, v, src]);
+  }
+  return rows;
+}
+
+function ledger(s) {
+  const cell = (x) => String(x).replace(/\|/g, "\\|");
+  const id = (i) => `K-${String(i + 1).padStart(3, "0")}`;
+  return [
+    "# Claims ledger: Kiro write-up",
+    "",
+    "Generated by `node scripts/kiro-stats.mjs --out docs/evidence/kiro-stats.json`. Do not edit by hand.",
+    "Every number in the prose of `docs/kiro-writeup.md`, with the phrase of",
+    "`docs/evidence/kiro-stats.json` that states it. Checked with",
+    "`node scripts/check-claims.mjs docs/kiro-writeup.md docs/evidence/kiro-claims.md`.",
+    "",
+    "## Claims",
+    "",
+    "| ID | README text | Value | Source | Source text |",
+    "|---|---|---|---|---|",
+    ...claims(s).map(
+      ([t, v, src], i) => `| ${id(i)} | ${cell(t)} | ${v} | ${STATS} | ${cell(src)} |`,
+    ),
+    "",
+    "## Identifiers",
+    "",
+    "| Identifier | Why |",
+    "|---|---|",
+    "| #99 | Pull request number |",
+    "",
+  ].join("\n");
+}
+
 function main(argv) {
   const arg = (name) => {
     const i = argv.indexOf(name);
@@ -285,7 +438,10 @@ function main(argv) {
   }
   const s = stats();
   const out = arg("--out");
-  if (out) writeFileSync(resolve(ROOT, out), toJson(s));
+  if (out) {
+    writeFileSync(resolve(ROOT, out), toJson(s));
+    writeFileSync(resolve(ROOT, dirname(out), "kiro-claims.md"), ledger(s));
+  }
   console.log(
     `specs ${s.specs}, requirements ${s.requirements}, tasks ${s.tasks_ticked}/${s.tasks} ticked, ` +
       `steering ${s.steering_files}, hooks ${s.hooks}, agents ${s.custom_agents}, ` +

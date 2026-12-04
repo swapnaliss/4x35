@@ -21,8 +21,56 @@
   "hook_files": ["core-saved.json", "rulepack-saved.json", "spec-task-done.json"],
   "custom_agents": 1,
   "agent_files": ["rulepack-author.md"],
-  "properties": 152,
-  "properties_with_test": 140,
+  "properties": 141,
+  "properties_superseded": 1,
+  "properties_not_implemented": 11,
+  "not_implemented": [
+    {
+      "spec": "accessibility-i18n",
+      "property": "Property 3: P3 address values keep script, direction and text"
+    },
+    {
+      "spec": "performance",
+      "property": "Property 4: Throttle accounting conserves counts and adds wait time"
+    },
+    {
+      "spec": "performance",
+      "property": "Property 7: Summary line reports every target's measured number and verdict word"
+    },
+    {
+      "spec": "storyboard-e2e",
+      "property": "Property 1: Env validation finds the first missing variable"
+    },
+    {
+      "spec": "storyboard-e2e",
+      "property": "Property 2: Healthz parsing is total and sha is present only when healthy"
+    },
+    {
+      "spec": "storyboard-e2e",
+      "property": "Property 3: Run IDs are distinct and safely shaped"
+    },
+    {
+      "spec": "storyboard-e2e",
+      "property": "Property 4: Appending the run column preserves everything else"
+    },
+    {
+      "spec": "storyboard-e2e",
+      "property": "Property 5: Suffixing MsgId changes only MsgId"
+    },
+    {
+      "spec": "storyboard-e2e",
+      "property": "Property 6: Every-tenth selection is periodic"
+    },
+    {
+      "spec": "storyboard-e2e",
+      "property": "Property 7: Evidence entries always have a valid, traceable shape"
+    },
+    {
+      "spec": "storyboard-e2e",
+      "property": "Property 8: sha256 comparison agrees with recomputation and is byte-sensitive"
+    }
+  ],
+  "properties_with_test": 141,
   "property_test_files": 91,
   "usage_log": {
     "rows": 76,
@@ -300,12 +348,6 @@
       "via": "test names the spec and contains P2"
     },
     {
-      "spec": "accessibility-i18n",
-      "property": "Property 3: P3 address values keep script, direction and text",
-      "tests": [],
-      "via": null
-    },
-    {
       "spec": "accuracy-eval",
       "property": "Property 1: P1 P-GOLD-1 never invents a value",
       "tests": ["evals/hand-labelled/test/p-gold-1.test.ts"],
@@ -573,9 +615,9 @@
     },
     {
       "spec": "ingest",
-      "property": "Property 2: Country comes only from a span (P-country-span-only)",
-      "tests": [],
-      "via": null
+      "property": "Property 2: Country comes only from a span (P-country-span-only), superseded by P-STR-1 (M2-10)",
+      "tests": ["packages/core/src/structuring/pipeline.property.test.ts"],
+      "via": "id P-STR-1"
     },
     {
       "spec": "ingest-csv",
@@ -1077,13 +1119,13 @@
       "spec": "performance",
       "property": "Property 1: Percentile is a nearest-rank order statistic",
       "tests": ["scripts/load/lib.test.mjs"],
-      "via": "test names the spec and contains P1"
+      "via": "named in the spec, contains P1"
     },
     {
       "spec": "performance",
       "property": "Property 2: Summarize is permutation-invariant and internally consistent",
       "tests": ["scripts/load/lib.test.mjs"],
-      "via": "test names the spec and contains P2"
+      "via": "named in the spec, contains P2"
     },
     {
       "spec": "performance",
@@ -1093,27 +1135,15 @@
     },
     {
       "spec": "performance",
-      "property": "Property 4: Throttle accounting conserves counts and adds wait time",
-      "tests": [],
-      "via": null
-    },
-    {
-      "spec": "performance",
       "property": "Property 5: S5 error classification is exactly the contract-violation union",
       "tests": ["scripts/load/lib.test.mjs"],
-      "via": "test names the spec and contains S5"
+      "via": "named in the spec, contains S5"
     },
     {
       "spec": "performance",
       "property": "Property 6: Target verdict matches the fixed comparator",
       "tests": ["scripts/load/lib.test.mjs"],
-      "via": "test names the spec and contains P6"
-    },
-    {
-      "spec": "performance",
-      "property": "Property 7: Summary line reports every target's measured number and verdict word",
-      "tests": [],
-      "via": null
+      "via": "named in the spec, contains P6"
     },
     {
       "spec": "persistence",
@@ -1288,54 +1318,6 @@
       "property": "Property 3: No window admits more than its limit (P-rate-limit-bound)",
       "tests": ["apps/server/test/rate-limit.int.test.ts"],
       "via": "id P-rate-limit-bound"
-    },
-    {
-      "spec": "storyboard-e2e",
-      "property": "Property 1: Env validation finds the first missing variable",
-      "tests": [],
-      "via": null
-    },
-    {
-      "spec": "storyboard-e2e",
-      "property": "Property 2: Healthz parsing is total and sha is present only when healthy",
-      "tests": [],
-      "via": null
-    },
-    {
-      "spec": "storyboard-e2e",
-      "property": "Property 3: Run IDs are distinct and safely shaped",
-      "tests": [],
-      "via": null
-    },
-    {
-      "spec": "storyboard-e2e",
-      "property": "Property 4: Appending the run column preserves everything else",
-      "tests": [],
-      "via": null
-    },
-    {
-      "spec": "storyboard-e2e",
-      "property": "Property 5: Suffixing MsgId changes only MsgId",
-      "tests": [],
-      "via": null
-    },
-    {
-      "spec": "storyboard-e2e",
-      "property": "Property 6: Every-tenth selection is periodic",
-      "tests": [],
-      "via": null
-    },
-    {
-      "spec": "storyboard-e2e",
-      "property": "Property 7: Evidence entries always have a valid, traceable shape",
-      "tests": [],
-      "via": null
-    },
-    {
-      "spec": "storyboard-e2e",
-      "property": "Property 8: sha256 comparison agrees with recomputation and is byte-sensitive",
-      "tests": [],
-      "via": null
     },
     {
       "spec": "structuring-core",

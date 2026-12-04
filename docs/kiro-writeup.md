@@ -66,7 +66,7 @@ differs from the spec.
 | [security-baseline](../.kiro/specs/security-baseline/requirements.md) | 14 | 17 | 0 |
 | [storyboard-e2e](../.kiro/specs/storyboard-e2e/requirements.md) | 10 | 30 | 0 |
 | [structuring-core](../.kiro/specs/structuring-core/requirements.md) | 13 | 22 | 22 |
-| [synthetic-data](../.kiro/specs/synthetic-data/requirements.md) | 21 | 39 | 26 |
+| [synthetic-data](../.kiro/specs/synthetic-data/requirements.md) | 21 | 26 | 26 |
 
 ### Worked example: `ingest-pain001`
 
@@ -119,8 +119,8 @@ There are 3 hooks in `.kiro/hooks/`:
 **Evidence that they fired in real Kiro CLI:** [docs/evidence/kiro-hooks/README.md](evidence/kiro-hooks/README.md),
 with the hook logs and session transcripts. Two limits are recorded as found. `PostFileSave` fires only for the
 agent's own write tool. One run, where two hooks overlapped, failed on a vitest timeout, and that failure is kept in
-[core-saved-overlap-failure.log](evidence/kiro-hooks/core-saved-overlap-failure.log). The spec-task log in
-[docs/kiro-usage.md](kiro-usage.md) has 1 row, which the hook wrote.
+[core-saved-overlap-failure.log](evidence/kiro-hooks/core-saved-overlap-failure.log). The usage log's
+spec task log has 1 row, which the hook wrote ([docs/kiro-usage.md](kiro-usage.md)).
 
 ## Custom agent
 
@@ -154,27 +154,23 @@ planted bug that its test must catch. The design's planted-bug table records the
 itself wrote and ran property tests in the M0-02 spike, and when a deliberate bug was planted it reported the
 counterexample, seed and shrink (usage log, PBT: 2 rows).
 
-The stats script maps every property named in a spec to its test files: first by the property's id in a test
-file, then by a test file named in the property's section, then by a test file the spec names that carries the
-short id. It found 152 named properties. 140 map to a test file, across 91 test files. The full mapping, with how
-each one was matched, is `property_map` in [kiro-stats.json](evidence/kiro-stats.json).
+The stats script maps every property a spec claims to its test files. It looks for the property's id in a test
+file first. Failing that, it looks for a test file named in the property's section, and then for a test file the
+spec names that carries the short id. The specs still claim 141 properties, and 141 of them map to a test file,
+across 91 test files; 1 is marked superseded and maps to the test of the property that replaced it. The full
+mapping, with how each property was matched, is `property_map` in [kiro-stats.json](evidence/kiro-stats.json).
 
-These properties have no test file. They are reported, not built here:
+Four specs keep 11 more properties in a section headed "Not implemented (as built)". They were designed but never
+built, and each spec gives the reason. Together with the superseded property, these are the gaps (also in
+`not_implemented` in the stats file):
 
-| Spec | Property | Why |
+| Spec | Property | Status and reason |
 |---|---|---|
-| accessibility-i18n | Property 3: P3 address values keep script, direction and text | As built, address values reuse the existing `dir="auto"` spans and an extended `langOf`, which has example tests only ([as-built note](kiro-usage.md)) |
-| ingest | Property 2: Country comes only from a span (P-country-span-only) | Superseded: M2-10 replaced the thin-slice country structurer and deleted its test. The never-invent property of `structuring-core` covers country values now, but the `ingest` spec still names the old property |
-| performance | Property 4: Throttle accounting conserves counts and adds wait time | Not built: the runner reports throttling in its own report fields and has no separate function to test (M3-08 note in the usage log) |
-| performance | Property 7: Summary line reports every target's measured number and verdict word | Not built, for the same reason |
-| storyboard-e2e | Property 1: Env validation finds the first missing variable | Not built: the helpers stayed inline in the storyboard spec ([as-built note](../.kiro/specs/storyboard-e2e/tasks.md)) |
-| storyboard-e2e | Property 2: Healthz parsing is total and sha is present only when healthy | Not built (same note) |
-| storyboard-e2e | Property 3: Run IDs are distinct and safely shaped | Not built (same note) |
-| storyboard-e2e | Property 4: Appending the run column preserves everything else | Not built (same note) |
-| storyboard-e2e | Property 5: Suffixing MsgId changes only MsgId | Not built (same note) |
-| storyboard-e2e | Property 6: Every-tenth selection is periodic | Not built (same note) |
-| storyboard-e2e | Property 7: Evidence entries always have a valid, traceable shape | Not built (same note) |
-| storyboard-e2e | Property 8: sha256 comparison agrees with recomputation and is byte-sensitive | Not built (same note) |
+| [ingest](../.kiro/specs/ingest/design.md) | `P-country-span-only` | Superseded by `P-STR-1`. M2-10 replaced the thin-slice country structurer and deleted its test, so the never-invent property in [pipeline.property.test.ts](../packages/core/src/structuring/pipeline.property.test.ts) now covers country values |
+| [accessibility-i18n](../.kiro/specs/accessibility-i18n/design.md) | `P3` address values keep script, direction and text | Not implemented. Address values reuse the existing `dir="auto"` spans and an extended `langOf`, which has example tests only |
+| [performance](../.kiro/specs/performance/design.md) | `P4` throttle accounting | Not implemented. The runner writes throttling into its report fields, so there is no separate function to test |
+| [performance](../.kiro/specs/performance/design.md) | `P7` summary line | Not implemented, for the same reason |
+| [storyboard-e2e](../.kiro/specs/storyboard-e2e/design.md) | `P1` to `P8`: env validation, healthz parsing, run IDs, run column, MsgId suffix, every-tenth selection, evidence entries, sha256 comparison | Not implemented. The helpers stayed inline in the storyboard spec, which is checked by its example-based Playwright steps against production |
 
 ## Powers
 
@@ -216,8 +212,8 @@ before and after each turn.
 
 Most logged work used `kiro-cli`, headless: `--mode spec` for spec authoring, and
 `--no-interactive --trust-all-tools --trust-workspace` for steering, hook, agent and power runs. The power runs used
-a narrower `--trust-tools` list with no shell. Versions seen in the log: CLI 3.5.0, 3.6.2, 3.7.1, 3.8.0 and 3.8.1,
-and Crew 0.15.0 and 0.14.1.
+a narrower `--trust-tools` list with no shell. Versions seen in the log: CLI `3.5.0`, `3.6.2`, `3.7.1`, `3.8.0` and `3.8.1`,
+and Crew `0.15.0` and `0.14.1`.
 
 **Spend.** The usage log has 76 rows: 74 Kiro actions across 48 tickets, plus 1 spec task row from the hook. Credits
 were read with `/usage` before and after each action. The last pool reading in the log is 574.82 credits used of the
@@ -239,6 +235,6 @@ opt-in, and its only real spend in the build was the live eval, at USD 0.029626.
 
 ## Gaps reported, not built
 
-- The properties listed under [Property-based testing](#property-based-testing) that have no test file.
+- The superseded and not-implemented properties listed under [Property-based testing](#property-based-testing).
 - The Kiro IDE screenshot of the power (owner).
 - Kiro Web: not used.

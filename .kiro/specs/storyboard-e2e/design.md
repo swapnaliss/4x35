@@ -154,55 +154,59 @@ interface EvidenceFile {
 
 Most of this spec's acceptance criteria describe one-shot interactions with a live, deployed production service and seeded production records (sign-in, uploads, reading a review queue, pre-flight against a named pack, downloading files). Those don't vary meaningfully with generated input inside this ticket's own code — they are integration behavior of the product, already out of scope for this ticket to change or re-test as a general law — so they are covered by example-based Playwright assertions, run once (or twice, for repeatability) against the real target, not by property-based tests. Property-based testing applies only to the handful of small, pure helpers the spec itself owns: env validation, the `/healthz` body parser, run-identity generation and injection, the keyboard-clear selector, the evidence-entry builder, and the sha256 comparison. Each has a genuine "for all inputs" invariant and is cheap to run 100+ times in memory.
 
-### Property 1: Env validation finds the first missing variable
+No properties are written for Requirements 1.1-1.4, 2.3-2.6, 3.5-3.6, 4.1-4.7, 5.1-5.5, 5.7-5.10, 6.1-6.9, 7.1-7.2, 7.5-7.7, 8.1-8.3, 9.5-9.6 and 10.1-10.3: each is either static/structural (config declarations, the no-`page.route` grep, the fixed scene-to-step names, the wording rule, the CI conditional), or a one-shot behavioral assertion against a live deployed service and specific seeded production records (r0061, r0002, r0003, the named pack, the review queue, pre-flight, downloads, XSD validation, CSV re-import). None of these express a "for all inputs" law over this ticket's own code; they are covered by example-based Playwright steps run once (and, for Requirement 3.6, twice) against production, as detailed in the Testing Strategy.
+
+## Not implemented (as built)
+
+Properties 1 to 8 were designed above but not built (M2-26 as-built note in `tasks.md`): the helpers stayed inline in `e2e/storyboard.spec.ts`, and the owner asked for the minimum the ticket and gates require (the ticket has no property-test AC). The storyboard is checked by its example-based Playwright steps against production. Kept here so the design is not lost; recorded in `docs/kiro-writeup.md`.
+
+### Not implemented: Property 1: Env validation finds the first missing variable
 
 For all subsets of `{APP_BASE_URL, E2E_USER_EMAIL, E2E_USER_PASSWORD}` represented as a partial env map, `validateEnv` reports `ok: true` if and only if all three keys are present with non-empty string values, and otherwise reports `ok: false` with `missing` equal to one of the keys that is absent or empty.
 
 **Validates: Requirements 1.5**
 
-### Property 2: Healthz parsing is total and sha is present only when healthy
+### Not implemented: Property 2: Healthz parsing is total and sha is present only when healthy
 
 For all JSON-shaped bodies (including malformed, partial, and well-formed `{status, commitSha}`-style objects), `parseHealthz` returns exactly one of `{healthy: false}` or `{healthy: true, sha}`, never throws, and `sha` is a non-empty string whenever `healthy` is `true`.
 
 **Validates: Requirements 2.1, 2.2**
 
-### Property 3: Run IDs are distinct and safely shaped
+### Not implemented: Property 3: Run IDs are distinct and safely shaped
 
 For all samples of N generated run IDs (N ≥ 100), every ID matches the safe-charset/length shape, and no two IDs in the sample are equal.
 
 **Validates: Requirements 3.1**
 
-### Property 4: Appending the run column preserves everything else
+### Not implemented: Property 4: Appending the run column preserves everything else
 
 For all non-empty lists of CSV rows (with arbitrary column names and Unicode values, including whitespace runs per the project's address-line generator conventions) and all run IDs, `appendRunColumn(rows, runId)` returns a list of the same length and row order, where every original column and value is unchanged, exactly one new column named `run` is added, and every row's `run` value equals `runId`; the original `rows` argument and its row objects are unchanged after the call.
 
 **Validates: Requirements 3.2, 3.4**
 
-### Property 5: Suffixing MsgId changes only MsgId
+### Not implemented: Property 5: Suffixing MsgId changes only MsgId
 
 For all well-formed XML fragments containing exactly one `MsgId` element with arbitrary text content and all run IDs, `suffixMsgId(xml, runId)` returns XML identical to the input byte-for-byte except that the `MsgId` element's text equals `original + runId`; the original `xml` argument is unchanged after the call.
 
 **Validates: Requirements 3.3, 3.4**
 
-### Property 6: Every-tenth selection is periodic
+### Not implemented: Property 6: Every-tenth selection is periodic
 
 For all non-negative integers `i`, `isEveryTenth(i)` is `true` if and only if `(i + 1) % 10 === 0`, and across any contiguous run of 10 consecutive indices starting at a multiple of 10, exactly one is `true`.
 
 **Validates: Requirements 5.6**
 
-### Property 7: Evidence entries always have a valid, traceable shape
+### Not implemented: Property 7: Evidence entries always have a valid, traceable shape
 
 For all `PartialMeasurements` values (including the empty object) and all run IDs, with or without a `failingStep`, `buildEvidenceEntry` returns an `EvidenceEntry` whose `runId` equals the given run ID, whose `stepTimings` is always an array (possibly empty), whose `failingStep` is present if and only if a `failingStep` argument was given, and whose other fields are present if and only if the corresponding `PartialMeasurements` field was present — and `appendEntry(file, entry)` returns a file whose `runs` array equals the original `runs` followed by `entry`, with the original `file.runs` array unchanged after the call.
 
 **Validates: Requirements 9.1, 9.2, 9.3, 9.4**
 
-### Property 8: sha256 comparison agrees with recomputation and is byte-sensitive
+### Not implemented: Property 8: sha256 comparison agrees with recomputation and is byte-sensitive
 
 For all byte buffers, `hashMatches(buffer, sha256Hex(buffer))` is `true`, and for all buffers and any single-byte mutation of that buffer, `hashMatches(mutatedBuffer, sha256Hex(buffer))` is `false`.
 
 **Validates: Requirements 7.3, 7.4**
-
-No properties are written for Requirements 1.1-1.4, 2.3-2.6, 3.5-3.6, 4.1-4.7, 5.1-5.5, 5.7-5.10, 6.1-6.9, 7.1-7.2, 7.5-7.7, 8.1-8.3, 9.5-9.6 and 10.1-10.3: each is either static/structural (config declarations, the no-`page.route` grep, the fixed scene-to-step names, the wording rule, the CI conditional), or a one-shot behavioral assertion against a live deployed service and specific seeded production records (r0061, r0002, r0003, the named pack, the review queue, pre-flight, downloads, XSD validation, CSV re-import). None of these express a "for all inputs" law over this ticket's own code; they are covered by example-based Playwright steps run once (and, for Requirement 3.6, twice) against production, as detailed in the Testing Strategy.
 
 ## Error Handling
 
