@@ -1,0 +1,1413 @@
+{
+  "generated_by": "scripts/kiro-stats.mjs",
+  "specs": 39,
+  "requirements": 554,
+  "tasks": 1270,
+  "tasks_ticked": 944,
+  "specs_all_tasks_ticked": 23,
+  "specs_no_task_ticked": 8,
+  "steering_files": 8,
+  "steering": [
+    "design.md",
+    "engineering-standards.md",
+    "iso20022-addresses.md",
+    "never-invent.md",
+    "product.md",
+    "specs.md",
+    "structure.md",
+    "tech.md"
+  ],
+  "hooks": 3,
+  "hook_files": ["core-saved.json", "rulepack-saved.json", "spec-task-done.json"],
+  "custom_agents": 1,
+  "agent_files": ["rulepack-author.md"],
+  "properties": 152,
+  "properties_with_test": 140,
+  "property_test_files": 91,
+  "usage_log": {
+    "rows": 76,
+    "spec_task_rows": 1,
+    "action_rows": 74,
+    "tickets": 48,
+    "rows_by_surface": {
+      "Crew": 2,
+      "Custom agent": 2,
+      "Hooks": 5,
+      "MCP settings": 1,
+      "PBT": 2,
+      "Power": 5,
+      "Spec tasks": 1,
+      "Spec": 59,
+      "Steering": 7
+    },
+    "ide_rows": 1,
+    "ide_tickets": ["M2-03"],
+    "kiro_versions": ["0.14.1", "0.15.0", "3.5.0", "3.6.2", "3.7.1", "3.8.0", "3.8.1"],
+    "web_rows": 0,
+    "crew_rows": 2,
+    "pool_credits": 4000,
+    "pool_used_last_reading": 574.82,
+    "pool_used_share_pct": 14.37
+  },
+  "live_llm_spend_usd": 0.029626,
+  "per_spec": [
+    {
+      "name": "accessibility-i18n",
+      "requirements": 8,
+      "tasks": 24,
+      "tasks_ticked": 0
+    },
+    {
+      "name": "accuracy-eval",
+      "requirements": 24,
+      "tasks": 72,
+      "tasks_ticked": 72
+    },
+    {
+      "name": "api-tokens",
+      "requirements": 14,
+      "tasks": 37,
+      "tasks_ticked": 37
+    },
+    {
+      "name": "column-mapping",
+      "requirements": 22,
+      "tasks": 48,
+      "tasks_ticked": 45
+    },
+    {
+      "name": "confidence",
+      "requirements": 16,
+      "tasks": 31,
+      "tasks_ticked": 4
+    },
+    {
+      "name": "dataset-lookup",
+      "requirements": 13,
+      "tasks": 35,
+      "tasks_ticked": 35
+    },
+    {
+      "name": "domain-core",
+      "requirements": 9,
+      "tasks": 19,
+      "tasks_ticked": 19
+    },
+    {
+      "name": "evals",
+      "requirements": 15,
+      "tasks": 27,
+      "tasks_ticked": 27
+    },
+    {
+      "name": "export",
+      "requirements": 23,
+      "tasks": 40,
+      "tasks_ticked": 0
+    },
+    {
+      "name": "health-report",
+      "requirements": 16,
+      "tasks": 21,
+      "tasks_ticked": 0
+    },
+    {
+      "name": "identity",
+      "requirements": 11,
+      "tasks": 43,
+      "tasks_ticked": 30
+    },
+    {
+      "name": "ingest",
+      "requirements": 6,
+      "tasks": 10,
+      "tasks_ticked": 0
+    },
+    {
+      "name": "ingest-csv",
+      "requirements": 15,
+      "tasks": 36,
+      "tasks_ticked": 36
+    },
+    {
+      "name": "ingest-mt101",
+      "requirements": 10,
+      "tasks": 29,
+      "tasks_ticked": 29
+    },
+    {
+      "name": "ingest-pain001",
+      "requirements": 15,
+      "tasks": 36,
+      "tasks_ticked": 34
+    },
+    {
+      "name": "ingest-xlsx",
+      "requirements": 14,
+      "tasks": 44,
+      "tasks_ticked": 44
+    },
+    {
+      "name": "jobs",
+      "requirements": 8,
+      "tasks": 12,
+      "tasks_ticked": 12
+    },
+    {
+      "name": "judge-sandboxes",
+      "requirements": 11,
+      "tasks": 48,
+      "tasks_ticked": 0
+    },
+    {
+      "name": "kiro-automation",
+      "requirements": 9,
+      "tasks": 28,
+      "tasks_ticked": 28
+    },
+    {
+      "name": "kiro-power",
+      "requirements": 12,
+      "tasks": 26,
+      "tasks_ticked": 24
+    },
+    {
+      "name": "llm-labeller",
+      "requirements": 20,
+      "tasks": 57,
+      "tasks_ticked": 57
+    },
+    {
+      "name": "mcp-server",
+      "requirements": 14,
+      "tasks": 30,
+      "tasks_ticked": 30
+    },
+    {
+      "name": "observability",
+      "requirements": 9,
+      "tasks": 14,
+      "tasks_ticked": 13
+    },
+    {
+      "name": "packs-continental",
+      "requirements": 12,
+      "tasks": 37,
+      "tasks_ticked": 37
+    },
+    {
+      "name": "packs-nordic",
+      "requirements": 19,
+      "tasks": 38,
+      "tasks_ticked": 38
+    },
+    {
+      "name": "parsers-asia-mideast-brazil",
+      "requirements": 16,
+      "tasks": 24,
+      "tasks_ticked": 24
+    },
+    {
+      "name": "parsers-europe-us",
+      "requirements": 16,
+      "tasks": 21,
+      "tasks_ticked": 21
+    },
+    {
+      "name": "payment-file-link",
+      "requirements": 15,
+      "tasks": 42,
+      "tasks_ticked": 37
+    },
+    {
+      "name": "performance",
+      "requirements": 13,
+      "tasks": 38,
+      "tasks_ticked": 0
+    },
+    {
+      "name": "persistence",
+      "requirements": 11,
+      "tasks": 12,
+      "tasks_ticked": 12
+    },
+    {
+      "name": "preflight",
+      "requirements": 17,
+      "tasks": 54,
+      "tasks_ticked": 9
+    },
+    {
+      "name": "privacy-attribution",
+      "requirements": 12,
+      "tasks": 32,
+      "tasks_ticked": 32
+    },
+    {
+      "name": "retention",
+      "requirements": 10,
+      "tasks": 13,
+      "tasks_ticked": 13
+    },
+    {
+      "name": "review",
+      "requirements": 31,
+      "tasks": 56,
+      "tasks_ticked": 56
+    },
+    {
+      "name": "rule-packs",
+      "requirements": 10,
+      "tasks": 41,
+      "tasks_ticked": 41
+    },
+    {
+      "name": "security-baseline",
+      "requirements": 14,
+      "tasks": 17,
+      "tasks_ticked": 0
+    },
+    {
+      "name": "storyboard-e2e",
+      "requirements": 10,
+      "tasks": 30,
+      "tasks_ticked": 0
+    },
+    {
+      "name": "structuring-core",
+      "requirements": 13,
+      "tasks": 22,
+      "tasks_ticked": 22
+    },
+    {
+      "name": "synthetic-data",
+      "requirements": 21,
+      "tasks": 26,
+      "tasks_ticked": 26
+    }
+  ],
+  "property_map": [
+    {
+      "spec": "accessibility-i18n",
+      "property": "Property 1: P1 P-I18N-1 no literal text, every key exists",
+      "tests": ["apps/web/test/i18n-pseudo.test.ts"],
+      "via": "id P-I18N-1"
+    },
+    {
+      "spec": "accessibility-i18n",
+      "property": "Property 2: P2 pseudo-locale keeps structure and grows length",
+      "tests": ["apps/web/test/i18n-pseudo.test.ts"],
+      "via": "test names the spec and contains P2"
+    },
+    {
+      "spec": "accessibility-i18n",
+      "property": "Property 3: P3 address values keep script, direction and text",
+      "tests": [],
+      "via": null
+    },
+    {
+      "spec": "accuracy-eval",
+      "property": "Property 1: P1 P-GOLD-1 never invents a value",
+      "tests": ["evals/hand-labelled/test/p-gold-1.test.ts"],
+      "via": "id P-GOLD-1"
+    },
+    {
+      "spec": "accuracy-eval",
+      "property": "Property 2: P2 drafting is deterministic and bounded",
+      "tests": ["evals/hand-labelled/test/draft.test.ts"],
+      "via": "named in the spec, contains P2"
+    },
+    {
+      "spec": "accuracy-eval",
+      "property": "Property 3: P3 import round-trip",
+      "tests": ["evals/hand-labelled/test/import.test.ts"],
+      "via": "named in the spec, contains P3"
+    },
+    {
+      "spec": "accuracy-eval",
+      "property": "Property 4: P4 P-ACC-1 scoring is deterministic",
+      "tests": ["evals/accuracy/test/p-acc-1.test.ts"],
+      "via": "id P-ACC-1"
+    },
+    {
+      "spec": "accuracy-eval",
+      "property": "Property 5: P5 P-ACC-2 the invented count is the number of values without valid provenance",
+      "tests": ["evals/accuracy/test/p-acc-2.test.ts"],
+      "via": "id P-ACC-2"
+    },
+    {
+      "spec": "api-tokens",
+      "property": "Property 1: Plaintext never stored or logged (P-TOK-1)",
+      "tests": [
+        "apps/server/test/tokens.int.test.ts",
+        "apps/server/test/tokens.property.test.ts",
+        "packages/core/test/scopes.property.test.ts"
+      ],
+      "via": "id P-TOK-1"
+    },
+    {
+      "spec": "api-tokens",
+      "property": "Property 2: Scope gates every bearer request (P-TOK-2)",
+      "tests": [
+        "apps/server/test/authz-matrix.int.test.ts",
+        "apps/server/test/tokens.int.test.ts",
+        "apps/server/test/tokens.property.test.ts",
+        "packages/core/test/scopes.property.test.ts"
+      ],
+      "via": "id P-TOK-2"
+    },
+    {
+      "spec": "api-tokens",
+      "property": "Property 3: Token writes are external, never auto-approvable, and leave the record in review (P-TOK-3)",
+      "tests": [
+        "apps/server/test/integration/review-api.test.ts",
+        "packages/core/test/scopes.property.test.ts"
+      ],
+      "via": "id P-TOK-3"
+    },
+    {
+      "spec": "column-mapping",
+      "property": "Property 1: Detection is deterministic and reads only the sample (P-MAP-1)",
+      "tests": ["apps/server/src/modules/ingest/mapping/mapping.property.test.ts"],
+      "via": "id P-MAP-1"
+    },
+    {
+      "spec": "column-mapping",
+      "property": "Property 2: A valid map is exactly one with no duplicate column, no duplicate role, and address lines in order (P-MAP-2)",
+      "tests": ["apps/server/src/modules/ingest/mapping/mapping.property.test.ts"],
+      "via": "id P-MAP-2"
+    },
+    {
+      "spec": "confidence",
+      "property": "Property 1: P1 never auto-approves non-span provenance (C1)",
+      "tests": [
+        "packages/core/test/classify.property.test.ts",
+        "packages/core/test/classify.test.ts"
+      ],
+      "via": "named in the spec, contains P1/C1"
+    },
+    {
+      "spec": "confidence",
+      "property": "Property 2: P2 reject finding blocks auto-approval (C2)",
+      "tests": ["packages/core/test/classify.property.test.ts"],
+      "via": "named in the spec, contains P2/C2"
+    },
+    {
+      "spec": "confidence",
+      "property": "Property 3: P3 unverified LLM field blocks auto-approval (C3)",
+      "tests": [
+        "packages/core/test/classify.property.test.ts",
+        "packages/core/test/classify.test.ts"
+      ],
+      "via": "named in the spec, contains P3/C3"
+    },
+    {
+      "spec": "confidence",
+      "property": "Property 4: P4 monotonicity (C4)",
+      "tests": ["packages/core/test/classify.property.test.ts"],
+      "via": "named in the spec, contains P4/C4"
+    },
+    {
+      "spec": "confidence",
+      "property": "Property 5: P5 purity (C5)",
+      "tests": ["packages/core/test/classify.property.test.ts"],
+      "via": "named in the spec, contains P5/C5"
+    },
+    {
+      "spec": "dataset-lookup",
+      "property": "Property 1: Dataset values require a unique, corroborated match (P-DS-1)",
+      "tests": ["packages/core/src/structuring/datasets.property.test.ts"],
+      "via": "id P-DS-1"
+    },
+    {
+      "spec": "dataset-lookup",
+      "property": "Property 2: Every dataset value is fully cited and Proposal-valid (P-DS-2)",
+      "tests": ["packages/core/src/structuring/datasets.property.test.ts"],
+      "via": "id P-DS-2"
+    },
+    {
+      "spec": "dataset-lookup",
+      "property": "Property 3: Zero or several matches never produce a value (P-DS-3)",
+      "tests": ["packages/core/src/structuring/datasets.property.test.ts"],
+      "via": "id P-DS-3"
+    },
+    {
+      "spec": "dataset-lookup",
+      "property": "Property 4: Resolution is order-independent and repeatable (P-DS-4)",
+      "tests": ["packages/core/src/structuring/datasets.property.test.ts"],
+      "via": "id P-DS-4"
+    },
+    {
+      "spec": "domain-core",
+      "property": "Property 1: Never invents (P-never-invent) (M1-01)",
+      "tests": ["packages/core/test/provenance.property.test.ts"],
+      "via": "id P-never-invent"
+    },
+    {
+      "spec": "domain-core",
+      "property": "Property 2: Span exact (P-span-exact) (M1-01)",
+      "tests": ["packages/core/test/provenance.property.test.ts"],
+      "via": "id P-span-exact"
+    },
+    {
+      "spec": "domain-core",
+      "property": "Property 3: Transform replays (P-transform-replays) (M1-01)",
+      "tests": ["packages/core/test/provenance.property.test.ts"],
+      "via": "id P-transform-replays"
+    },
+    {
+      "spec": "domain-core",
+      "property": "Property 4: No truncation (P-no-truncation) (M1-01)",
+      "tests": ["packages/core/test/proposal.property.test.ts"],
+      "via": "id P-no-truncation"
+    },
+    {
+      "spec": "domain-core",
+      "property": "Property 5: Not auto-approvable (P-not-auto-approvable) (M1-01)",
+      "tests": ["packages/core/test/provenance.property.test.ts"],
+      "via": "id P-not-auto-approvable"
+    },
+    {
+      "spec": "domain-core",
+      "property": "Property 6: Proposal deterministic (P-proposal-deterministic) (M1-01)",
+      "tests": ["packages/core/test/proposal.property.test.ts"],
+      "via": "id P-proposal-deterministic"
+    },
+    {
+      "spec": "domain-core",
+      "property": "Property 7: Batch transitions (P-batch-transitions) (M1-01)",
+      "tests": ["packages/core/test/state.test.ts"],
+      "via": "id P-batch-transitions"
+    },
+    {
+      "spec": "domain-core",
+      "property": "Property 8: Record transitions (P-record-transitions) (M1-01)",
+      "tests": ["packages/core/test/state.test.ts"],
+      "via": "id P-record-transitions"
+    },
+    {
+      "spec": "evals",
+      "property": "Property 1: E1 the invented check flags a non-unique LLM span and a span whose slice is not the value",
+      "tests": ["evals/test/invented.property.test.ts"],
+      "via": "named in the property section"
+    },
+    {
+      "spec": "evals",
+      "property": "Property 2: E2 the gates exit non-zero naming the metric for each gate condition",
+      "tests": ["evals/test/gates.property.test.ts"],
+      "via": "named in the property section"
+    },
+    {
+      "spec": "evals",
+      "property": "Property 3: E3 the report is identical for identical inputs",
+      "tests": ["evals/test/report.property.test.ts"],
+      "via": "named in the property section"
+    },
+    {
+      "spec": "export",
+      "property": "Property 1: Original bytes unchanged (P-original-bytes-unchanged)",
+      "tests": ["apps/server/test/slice.int.test.ts", "apps/web/e2e/thin-slice.spec.ts"],
+      "via": "id P-original-bytes-unchanged"
+    },
+    {
+      "spec": "export",
+      "property": "Property 2: Escaped cells are formula-safe (P-escape-cell-safe)",
+      "tests": ["packages/core/test/escape-cell.property.test.ts"],
+      "via": "id P-escape-cell-safe"
+    },
+    {
+      "spec": "export",
+      "property": "Property 1: Payment file changes only its spliced ranges (E1)",
+      "tests": ["packages/core/test/export/payment-file.property.test.ts"],
+      "via": "named in the property section"
+    },
+    {
+      "spec": "export",
+      "property": "Property 2: Corrected list keeps original columns and values, only new columns added (E2)",
+      "tests": ["packages/core/test/export/master-list.property.test.ts"],
+      "via": "named in the property section"
+    },
+    {
+      "spec": "export",
+      "property": "Property 3: New cells are escaped, original cells are not (E3)",
+      "tests": ["packages/core/test/export/master-list.property.test.ts"],
+      "via": "named in the property section"
+    },
+    {
+      "spec": "export",
+      "property": "Property 4: Audit report has one row per decided record, with artefact hashes matching (E4)",
+      "tests": ["packages/core/test/export/audit-report.property.test.ts"],
+      "via": "named in the property section"
+    },
+    {
+      "spec": "health-report",
+      "property": "P1 H1: totals are consistent with the per-country breakdown",
+      "tests": ["apps/server/test/health-summary.property.test.ts"],
+      "via": "named in the property section"
+    },
+    {
+      "spec": "identity",
+      "property": "Property 1: Cross-workspace reads are denied (P1, P-cross-workspace-denied)",
+      "tests": [
+        "apps/server/test/authz-matrix.int.test.ts",
+        "apps/server/test/slice.int.test.ts",
+        "packages/db/test/repo-scope.int.test.ts"
+      ],
+      "via": "id P-cross-workspace-denied"
+    },
+    {
+      "spec": "identity",
+      "property": "Property 2: CSRF token is required on every non-GET session route (P2, P-csrf-required)",
+      "tests": ["apps/server/test/identity.int.test.ts"],
+      "via": "id P-csrf-required"
+    },
+    {
+      "spec": "ingest",
+      "property": "Property 1: Upload is deduplicated (P-upload-dedup)",
+      "tests": [
+        "apps/server/test/integration/ingest-csv.test.ts",
+        "apps/server/test/slice.int.test.ts",
+        "apps/web/e2e/thin-slice.spec.ts"
+      ],
+      "via": "id P-upload-dedup"
+    },
+    {
+      "spec": "ingest",
+      "property": "Property 2: Country comes only from a span (P-country-span-only)",
+      "tests": [],
+      "via": null
+    },
+    {
+      "spec": "ingest-csv",
+      "property": "Property 1: Round-trip of an unchanged table (P-CSV-1)",
+      "tests": ["packages/formats/src/csv/csv.property.test.ts"],
+      "via": "id P-CSV-1"
+    },
+    {
+      "spec": "ingest-csv",
+      "property": "Property 2: Written rows keep the original as an unchanged prefix (P-CSV-2)",
+      "tests": [
+        "packages/formats/src/csv/csv.property.test.ts",
+        "packages/formats/src/csv/write.test.ts"
+      ],
+      "via": "id P-CSV-2"
+    },
+    {
+      "spec": "ingest-csv",
+      "property": "Property 3: Detection is deterministic (P-CSV-3)",
+      "tests": ["packages/formats/src/csv/csv.property.test.ts"],
+      "via": "id P-CSV-3"
+    },
+    {
+      "spec": "ingest-mt101",
+      "property": "Property 1: P1 bytes outside a replaced field are unchanged (P-MT-1)",
+      "tests": ["packages/formats/src/mt101/mt101.property.test.ts"],
+      "via": "id P-MT-1"
+    },
+    {
+      "spec": "ingest-mt101",
+      "property": "Property 2: P2 re-emitting every field unchanged returns the original bytes (P-MT-2)",
+      "tests": ["packages/formats/src/mt101/mt101.property.test.ts"],
+      "via": "id P-MT-2"
+    },
+    {
+      "spec": "ingest-mt101",
+      "property": "Property 3: P3 every emitted line is at most 35 characters and in the SWIFT X set, or the write is refused (P-MT-3)",
+      "tests": ["packages/formats/src/mt101/mt101.property.test.ts"],
+      "via": "id P-MT-3"
+    },
+    {
+      "spec": "ingest-pain001",
+      "property": "Property 1: bytes outside the spliced ranges are unchanged (P-XML-1)",
+      "tests": [
+        "packages/formats/src/pain001/pain001.property.test.ts",
+        "packages/formats/src/pain001/signature.test.ts",
+        "packages/formats/src/pain001/splice.test.ts"
+      ],
+      "via": "id P-XML-1"
+    },
+    {
+      "spec": "ingest-pain001",
+      "property": "Property 2: splicing a range with its own bytes is the identity (P-XML-2)",
+      "tests": ["packages/formats/src/pain001/pain001.property.test.ts"],
+      "via": "id P-XML-2"
+    },
+    {
+      "spec": "ingest-pain001",
+      "property": "Property 3: the reader finds what the splice reported (P-XML-3)",
+      "tests": ["packages/formats/src/pain001/pain001.property.test.ts"],
+      "via": "id P-XML-3"
+    },
+    {
+      "spec": "ingest-pain001",
+      "property": "Property 4: any DOCTYPE is rejected first (P-XML-4)",
+      "tests": [
+        "packages/formats/src/pain001/pain001.property.test.ts",
+        "packages/formats/src/pain001/security.test.ts"
+      ],
+      "via": "id P-XML-4"
+    },
+    {
+      "spec": "ingest-xlsx",
+      "property": "Property 1: Unchanged round-trip (P-XLSX-1)",
+      "tests": ["packages/formats/src/xlsx/xlsx.property.test.ts"],
+      "via": "id P-XLSX-1"
+    },
+    {
+      "spec": "ingest-xlsx",
+      "property": "Property 2: New columns preserve every original cell (P-XLSX-2)",
+      "tests": ["packages/formats/src/xlsx/xlsx.property.test.ts"],
+      "via": "id P-XLSX-2"
+    },
+    {
+      "spec": "ingest-xlsx",
+      "property": "Property 3: Formula-prefixed new values are never written as formulas (P-XLSX-3)",
+      "tests": ["packages/formats/src/xlsx/xlsx.property.test.ts"],
+      "via": "id P-XLSX-3"
+    },
+    {
+      "spec": "jobs",
+      "property": "Property 1: Chunking covers every ID once, in order (P-chunking-covers-once)",
+      "tests": ["apps/server/test/jobs.int.test.ts", "packages/core/test/chunk.property.test.ts"],
+      "via": "id P-chunking-covers-once"
+    },
+    {
+      "spec": "jobs",
+      "property": "Property 2: Handler replay is idempotent (P-handler-idempotent)",
+      "tests": ["apps/server/test/jobs.int.test.ts"],
+      "via": "id P-handler-idempotent"
+    },
+    {
+      "spec": "jobs",
+      "property": "Property 3: Idempotency key replay is response-stable (P-idempotency-key-replay)",
+      "tests": ["apps/server/test/idempotency.int.test.ts"],
+      "via": "id P-idempotency-key-replay"
+    },
+    {
+      "spec": "judge-sandboxes",
+      "property": "Property 1: P-SBX-1 reset is idempotent and complete",
+      "tests": ["apps/server/test/sandbox.int.test.ts"],
+      "via": "id P-SBX-1"
+    },
+    {
+      "spec": "judge-sandboxes",
+      "property": "Property 2: P-SBX-2 reset touches only sandbox workspaces",
+      "tests": ["apps/server/test/sandbox.int.test.ts"],
+      "via": "id P-SBX-2"
+    },
+    {
+      "spec": "kiro-automation",
+      "property": "Property 1: Hook validator accepts exactly the conforming files (P1)",
+      "tests": ["scripts/kiro/test/validate-hooks.test.mjs"],
+      "via": "named in the spec, contains P1"
+    },
+    {
+      "spec": "kiro-automation",
+      "property": "Property 2: Word tokenization matches the reference contract (P2)",
+      "tests": ["packages/rulepacks/test/no-copied-text.test.ts"],
+      "via": "named in the property section"
+    },
+    {
+      "spec": "kiro-automation",
+      "property": "Property 3: Copied-run detection is exact (P-AUTH-1)",
+      "tests": ["scripts/kiro/test/check-copied-text.test.mjs"],
+      "via": "id P-AUTH-1"
+    },
+    {
+      "spec": "kiro-automation",
+      "property": "Property 4: Usage log insertion is correct and idempotent (P4)",
+      "tests": ["scripts/kiro/test/log-usage.test.mjs"],
+      "via": "named in the spec, contains P4"
+    },
+    {
+      "spec": "kiro-power",
+      "property": "Property 1: P1 P-PWR-1 the power starts the bundled server with no network access and no env values (references only)",
+      "tests": ["integrations/kiro-power/test/power.test.ts"],
+      "via": "id P-PWR-1"
+    },
+    {
+      "spec": "llm-labeller",
+      "property": "Property 1: P1 every accepted label maps to a substring that occurs exactly once in the NFC input",
+      "tests": ["packages/core/test/locate.property.test.ts"],
+      "via": "named in the property section"
+    },
+    {
+      "spec": "llm-labeller",
+      "property": "Property 2: P2 no accepted value is anything other than that substring",
+      "tests": ["packages/core/test/locate.property.test.ts"],
+      "via": "named in the property section"
+    },
+    {
+      "spec": "llm-labeller",
+      "property": "Property 3: P3 an LLM failure leaves the deterministic partial and needs_review",
+      "tests": ["packages/llm/test/stage.property.test.ts"],
+      "via": "named in the spec, contains P3"
+    },
+    {
+      "spec": "llm-labeller",
+      "property": "Property 4: P4 the same cache key returns the cached response with no provider call",
+      "tests": ["packages/llm/test/stage.property.test.ts"],
+      "via": "named in the property section"
+    },
+    {
+      "spec": "llm-labeller",
+      "property": "Property 5: P-LLM-1 no value outside the input: every labelled value is a located substring",
+      "tests": ["evals/test/live-cap.test.ts"],
+      "via": "id P-LLM-1"
+    },
+    {
+      "spec": "llm-labeller",
+      "property": "Property 6: P-LLM-2 the live run stops before its spend exceeds the configured cap",
+      "tests": ["evals/test/live-cap.test.ts"],
+      "via": "id P-LLM-2"
+    },
+    {
+      "spec": "mcp-server",
+      "property": "Property 1: P1 P-MCP-1 never invents or truncates",
+      "tests": ["apps/mcp/test/properties.test.ts"],
+      "via": "id P-MCP-1"
+    },
+    {
+      "spec": "mcp-server",
+      "property": "Property 2: P2 P-MCP-2 deterministic output",
+      "tests": ["apps/mcp/test/properties.test.ts"],
+      "via": "id P-MCP-2"
+    },
+    {
+      "spec": "mcp-server",
+      "property": "Property 3: P3 P-MCP-3 no network socket",
+      "tests": ["apps/mcp/test/contract.test.ts"],
+      "via": "id P-MCP-3"
+    },
+    {
+      "spec": "observability",
+      "property": "Property 1: Logs carry no content (P1, P-logs-carry-no-content)",
+      "tests": ["apps/server/test/logging.int.test.ts"],
+      "via": "id P-logs-carry-no-content"
+    },
+    {
+      "spec": "observability",
+      "property": "Property 2: Request ID is accepted, generated, echoed and consistent (P2)",
+      "tests": ["apps/server/test/logging.int.test.ts"],
+      "via": "named in the property section"
+    },
+    {
+      "spec": "observability",
+      "property": "Property 3: One `job_timings` row per attempt, outcome matches attempt position (P3)",
+      "tests": ["apps/server/test/job-timings.int.test.ts"],
+      "via": "named in the property section"
+    },
+    {
+      "spec": "observability",
+      "property": "Property 4: Serializers emit only allow-listed fields (P4)",
+      "tests": ["apps/server/test/logger.test.ts"],
+      "via": "named in the property section"
+    },
+    {
+      "spec": "packs-nordic",
+      "property": "Property 1: P1 (P-PACK-1) Nordea fixture exactness and coverage",
+      "tests": [
+        "packages/rulepacks/test/bnp-paribas.test.ts",
+        "packages/rulepacks/test/cbpr-plus-generic.test.ts",
+        "packages/rulepacks/test/danske.test.ts",
+        "packages/rulepacks/test/deutsche-bank.test.ts",
+        "packages/rulepacks/test/handelsbanken.test.ts",
+        "packages/rulepacks/test/ing.test.ts",
+        "packages/rulepacks/test/nordea.test.ts",
+        "packages/rulepacks/test/seb.test.ts",
+        "packages/rulepacks/test/v1-2-0.test.ts",
+        "packages/rulepacks/test/zkb.test.ts"
+      ],
+      "via": "id P-PACK-1"
+    },
+    {
+      "spec": "packs-nordic",
+      "property": "Property 2: P2 (P-PACK-2) Nordea exact inheritance",
+      "tests": [
+        "packages/rulepacks/test/bnp-paribas.test.ts",
+        "packages/rulepacks/test/danske.test.ts",
+        "packages/rulepacks/test/deutsche-bank.test.ts",
+        "packages/rulepacks/test/handelsbanken.test.ts",
+        "packages/rulepacks/test/ing.test.ts",
+        "packages/rulepacks/test/inheritance.test.ts",
+        "packages/rulepacks/test/nordea.test.ts",
+        "packages/rulepacks/test/seb.test.ts",
+        "packages/rulepacks/test/zkb.test.ts"
+      ],
+      "via": "id P-PACK-2"
+    },
+    {
+      "spec": "packs-nordic",
+      "property": "Property 3: P1 (P-PACK-1) Danske fixture exactness and coverage",
+      "tests": [
+        "packages/rulepacks/test/bnp-paribas.test.ts",
+        "packages/rulepacks/test/cbpr-plus-generic.test.ts",
+        "packages/rulepacks/test/danske.test.ts",
+        "packages/rulepacks/test/deutsche-bank.test.ts",
+        "packages/rulepacks/test/handelsbanken.test.ts",
+        "packages/rulepacks/test/ing.test.ts",
+        "packages/rulepacks/test/nordea.test.ts",
+        "packages/rulepacks/test/seb.test.ts",
+        "packages/rulepacks/test/v1-2-0.test.ts",
+        "packages/rulepacks/test/zkb.test.ts"
+      ],
+      "via": "id P-PACK-1"
+    },
+    {
+      "spec": "packs-nordic",
+      "property": "Property 4: P2 (P-PACK-2) Danske exact inheritance",
+      "tests": [
+        "packages/rulepacks/test/bnp-paribas.test.ts",
+        "packages/rulepacks/test/danske.test.ts",
+        "packages/rulepacks/test/deutsche-bank.test.ts",
+        "packages/rulepacks/test/handelsbanken.test.ts",
+        "packages/rulepacks/test/ing.test.ts",
+        "packages/rulepacks/test/inheritance.test.ts",
+        "packages/rulepacks/test/nordea.test.ts",
+        "packages/rulepacks/test/seb.test.ts",
+        "packages/rulepacks/test/zkb.test.ts"
+      ],
+      "via": "id P-PACK-2"
+    },
+    {
+      "spec": "packs-nordic",
+      "property": "Property 5: P1 (P-PACK-1) Handelsbanken fixture exactness and coverage",
+      "tests": [
+        "packages/rulepacks/test/bnp-paribas.test.ts",
+        "packages/rulepacks/test/cbpr-plus-generic.test.ts",
+        "packages/rulepacks/test/danske.test.ts",
+        "packages/rulepacks/test/deutsche-bank.test.ts",
+        "packages/rulepacks/test/handelsbanken.test.ts",
+        "packages/rulepacks/test/ing.test.ts",
+        "packages/rulepacks/test/nordea.test.ts",
+        "packages/rulepacks/test/seb.test.ts",
+        "packages/rulepacks/test/v1-2-0.test.ts",
+        "packages/rulepacks/test/zkb.test.ts"
+      ],
+      "via": "id P-PACK-1"
+    },
+    {
+      "spec": "packs-nordic",
+      "property": "Property 6: P2 (P-PACK-2) Handelsbanken exact inheritance",
+      "tests": [
+        "packages/rulepacks/test/bnp-paribas.test.ts",
+        "packages/rulepacks/test/danske.test.ts",
+        "packages/rulepacks/test/deutsche-bank.test.ts",
+        "packages/rulepacks/test/handelsbanken.test.ts",
+        "packages/rulepacks/test/ing.test.ts",
+        "packages/rulepacks/test/inheritance.test.ts",
+        "packages/rulepacks/test/nordea.test.ts",
+        "packages/rulepacks/test/seb.test.ts",
+        "packages/rulepacks/test/zkb.test.ts"
+      ],
+      "via": "id P-PACK-2"
+    },
+    {
+      "spec": "packs-nordic",
+      "property": "Property 7: P1 (P-PACK-1) SEB fixture exactness and coverage",
+      "tests": [
+        "packages/rulepacks/test/bnp-paribas.test.ts",
+        "packages/rulepacks/test/cbpr-plus-generic.test.ts",
+        "packages/rulepacks/test/danske.test.ts",
+        "packages/rulepacks/test/deutsche-bank.test.ts",
+        "packages/rulepacks/test/handelsbanken.test.ts",
+        "packages/rulepacks/test/ing.test.ts",
+        "packages/rulepacks/test/nordea.test.ts",
+        "packages/rulepacks/test/seb.test.ts",
+        "packages/rulepacks/test/v1-2-0.test.ts",
+        "packages/rulepacks/test/zkb.test.ts"
+      ],
+      "via": "id P-PACK-1"
+    },
+    {
+      "spec": "packs-nordic",
+      "property": "Property 8: P2 (P-PACK-2) SEB exact inheritance",
+      "tests": [
+        "packages/rulepacks/test/bnp-paribas.test.ts",
+        "packages/rulepacks/test/danske.test.ts",
+        "packages/rulepacks/test/deutsche-bank.test.ts",
+        "packages/rulepacks/test/handelsbanken.test.ts",
+        "packages/rulepacks/test/ing.test.ts",
+        "packages/rulepacks/test/inheritance.test.ts",
+        "packages/rulepacks/test/nordea.test.ts",
+        "packages/rulepacks/test/seb.test.ts",
+        "packages/rulepacks/test/zkb.test.ts"
+      ],
+      "via": "id P-PACK-2"
+    },
+    {
+      "spec": "parsers-asia-mideast-brazil",
+      "property": "Property 1: Never invent (P-PAR-1)",
+      "tests": [
+        "packages/core/src/structuring/parsers/asia-mideast-brazil/parsers.property.test.ts",
+        "packages/core/src/structuring/parsers/europe-us/parsers.property.test.ts"
+      ],
+      "via": "id P-PAR-1"
+    },
+    {
+      "spec": "parsers-asia-mideast-brazil",
+      "property": "Property 2: Never truncate (P-PAR-2)",
+      "tests": [
+        "packages/core/src/structuring/parsers/asia-mideast-brazil/parsers.property.test.ts",
+        "packages/core/src/structuring/parsers/europe-us/parsers.property.test.ts"
+      ],
+      "via": "id P-PAR-2"
+    },
+    {
+      "spec": "parsers-asia-mideast-brazil",
+      "property": "Property 3: Determinism (P-PAR-3)",
+      "tests": [
+        "packages/core/src/structuring/parsers/asia-mideast-brazil/parsers.property.test.ts",
+        "packages/core/src/structuring/parsers/europe-us/parsers.property.test.ts"
+      ],
+      "via": "id P-PAR-3"
+    },
+    {
+      "spec": "parsers-asia-mideast-brazil",
+      "property": "Property 4: Robustness (P-PAR-4)",
+      "tests": [
+        "packages/core/src/structuring/parsers/asia-mideast-brazil/parsers.property.test.ts",
+        "packages/core/src/structuring/parsers/europe-us/parsers.property.test.ts"
+      ],
+      "via": "id P-PAR-4"
+    },
+    {
+      "spec": "parsers-asia-mideast-brazil",
+      "property": "Property 5: Disjoint source ranges (P-PAR-5)",
+      "tests": [
+        "packages/core/src/structuring/parsers/asia-mideast-brazil/parsers.property.test.ts",
+        "packages/core/src/structuring/parsers/europe-us/parsers.property.test.ts"
+      ],
+      "via": "id P-PAR-5"
+    },
+    {
+      "spec": "parsers-asia-mideast-brazil",
+      "property": "Property 6: Emit nothing unsettled (P-PAR-6)",
+      "tests": [
+        "packages/core/src/structuring/parsers/asia-mideast-brazil/parsers.property.test.ts",
+        "packages/core/src/structuring/parsers/europe-us/parsers.property.test.ts"
+      ],
+      "via": "id P-PAR-6"
+    },
+    {
+      "spec": "parsers-europe-us",
+      "property": "Property 1: Never invents (P-PAR-1)",
+      "tests": [
+        "packages/core/src/structuring/parsers/asia-mideast-brazil/parsers.property.test.ts",
+        "packages/core/src/structuring/parsers/europe-us/parsers.property.test.ts"
+      ],
+      "via": "id P-PAR-1"
+    },
+    {
+      "spec": "parsers-europe-us",
+      "property": "Property 2: Never truncates (P-PAR-2)",
+      "tests": [
+        "packages/core/src/structuring/parsers/asia-mideast-brazil/parsers.property.test.ts",
+        "packages/core/src/structuring/parsers/europe-us/parsers.property.test.ts"
+      ],
+      "via": "id P-PAR-2"
+    },
+    {
+      "spec": "parsers-europe-us",
+      "property": "Property 3: Determinism (P-PAR-3)",
+      "tests": [
+        "packages/core/src/structuring/parsers/asia-mideast-brazil/parsers.property.test.ts",
+        "packages/core/src/structuring/parsers/europe-us/parsers.property.test.ts"
+      ],
+      "via": "id P-PAR-3"
+    },
+    {
+      "spec": "parsers-europe-us",
+      "property": "Property 4: Robustness (P-PAR-4)",
+      "tests": [
+        "packages/core/src/structuring/parsers/asia-mideast-brazil/parsers.property.test.ts",
+        "packages/core/src/structuring/parsers/europe-us/parsers.property.test.ts"
+      ],
+      "via": "id P-PAR-4"
+    },
+    {
+      "spec": "parsers-europe-us",
+      "property": "Property 5: No input character assigned to two elements (P-PAR-5)",
+      "tests": [
+        "packages/core/src/structuring/parsers/asia-mideast-brazil/parsers.property.test.ts",
+        "packages/core/src/structuring/parsers/europe-us/parsers.property.test.ts"
+      ],
+      "via": "id P-PAR-5"
+    },
+    {
+      "spec": "parsers-europe-us",
+      "property": "Property 6: Unsettled elements are not emitted (P-PAR-6)",
+      "tests": [
+        "packages/core/src/structuring/parsers/asia-mideast-brazil/parsers.property.test.ts",
+        "packages/core/src/structuring/parsers/europe-us/parsers.property.test.ts"
+      ],
+      "via": "id P-PAR-6"
+    },
+    {
+      "spec": "payment-file-link",
+      "property": "Property 1: L1 a party is matched only when exactly one master shares its key",
+      "tests": ["packages/core/test/linking/match.property.test.ts"],
+      "via": "named in the spec, contains L1"
+    },
+    {
+      "spec": "payment-file-link",
+      "property": "Property 2: L2 only an approved or edited master record is ever applicable",
+      "tests": [
+        "apps/server/test/integration/linking.test.ts",
+        "packages/core/test/linking/match.property.test.ts"
+      ],
+      "via": "named in the spec, contains L2"
+    },
+    {
+      "spec": "payment-file-link",
+      "property": "Property 3: L3 name normalisation is idempotent and insensitive to case, NFC form, and whitespace",
+      "tests": ["packages/core/test/linking/normalise-name.property.test.ts"],
+      "via": "named in the spec, contains L3"
+    },
+    {
+      "spec": "payment-file-link",
+      "property": "Property 4: L4 linking is deterministic and independent of input order",
+      "tests": [
+        "apps/server/test/integration/linking.test.ts",
+        "packages/core/test/linking/match.property.test.ts"
+      ],
+      "via": "named in the spec, contains L4"
+    },
+    {
+      "spec": "performance",
+      "property": "Property 1: Percentile is a nearest-rank order statistic",
+      "tests": ["scripts/load/lib.test.mjs"],
+      "via": "test names the spec and contains P1"
+    },
+    {
+      "spec": "performance",
+      "property": "Property 2: Summarize is permutation-invariant and internally consistent",
+      "tests": ["scripts/load/lib.test.mjs"],
+      "via": "test names the spec and contains P2"
+    },
+    {
+      "spec": "performance",
+      "property": "Property 3: Distinct sha256 assertion (P-LOAD-1)",
+      "tests": ["scripts/load/lib.test.mjs"],
+      "via": "id P-LOAD-1"
+    },
+    {
+      "spec": "performance",
+      "property": "Property 4: Throttle accounting conserves counts and adds wait time",
+      "tests": [],
+      "via": null
+    },
+    {
+      "spec": "performance",
+      "property": "Property 5: S5 error classification is exactly the contract-violation union",
+      "tests": ["scripts/load/lib.test.mjs"],
+      "via": "test names the spec and contains S5"
+    },
+    {
+      "spec": "performance",
+      "property": "Property 6: Target verdict matches the fixed comparator",
+      "tests": ["scripts/load/lib.test.mjs"],
+      "via": "test names the spec and contains P6"
+    },
+    {
+      "spec": "performance",
+      "property": "Property 7: Summary line reports every target's measured number and verdict word",
+      "tests": [],
+      "via": null
+    },
+    {
+      "spec": "persistence",
+      "property": "Property 1: Entity round trip (P1, P-entity-roundtrip)",
+      "tests": ["packages/db/test/roundtrip.int.test.ts"],
+      "via": "id P-entity-roundtrip"
+    },
+    {
+      "spec": "preflight",
+      "property": "Property 1: F1 after differs from before only for linked, applied parties",
+      "tests": ["packages/core/test/preflight/preflight.property.test.ts"],
+      "via": "named in the spec, contains F1"
+    },
+    {
+      "spec": "preflight",
+      "property": "Property 2: F2 every applied address fits the element map and the XSD lengths",
+      "tests": ["packages/core/test/preflight/preflight.property.test.ts"],
+      "via": "named in the spec, contains F2"
+    },
+    {
+      "spec": "preflight",
+      "property": "Property 3: F3 the same file, links and pack version give the same results",
+      "tests": ["packages/core/test/preflight/preflight.property.test.ts"],
+      "via": "named in the spec, contains F3"
+    },
+    {
+      "spec": "privacy-attribution",
+      "property": "Property 1: P-ATTR-1 every dataset is registered, noticed and shown",
+      "tests": [
+        "apps/server/test/legal.test.ts",
+        "apps/web/e2e/public-pages.spec.ts",
+        "apps/web/test/attributions.test.tsx",
+        "packages/core/test/attribution.test.ts"
+      ],
+      "via": "id P-ATTR-1"
+    },
+    {
+      "spec": "privacy-attribution",
+      "property": "Property 2: P-RET-COPY the privacy page's retention facts equal the purge job's constants",
+      "tests": [
+        "apps/server/test/legal.test.ts",
+        "apps/web/test/privacy.test.tsx",
+        "packages/core/test/retention-constants.test.ts"
+      ],
+      "via": "id P-RET-COPY"
+    },
+    {
+      "spec": "retention",
+      "property": "Property 1: Eligibility matches the rule (P1, T1)",
+      "tests": ["packages/core/test/retention.property.test.ts"],
+      "via": "named in the spec, contains P1/T1"
+    },
+    {
+      "spec": "retention",
+      "property": "Property 2: A purge removes every reference and empties the batch (P2, T2)",
+      "tests": [
+        "apps/server/test/integration/purge.test.ts",
+        "packages/core/test/retention.property.test.ts"
+      ],
+      "via": "named in the spec, contains P2/T2"
+    },
+    {
+      "spec": "retention",
+      "property": "Property 3: Purging twice is purging once (P3, T3)",
+      "tests": [
+        "apps/server/test/integration/purge.test.ts",
+        "packages/core/test/retention.property.test.ts"
+      ],
+      "via": "named in the spec, contains P3/T3"
+    },
+    {
+      "spec": "review",
+      "property": "Property 1: V1 Record state reached only through a drawn edge",
+      "tests": ["packages/core/test/decide.property.test.ts"],
+      "via": "named in the spec, contains V1"
+    },
+    {
+      "spec": "review",
+      "property": "Property 2: V2 Stale version changes nothing",
+      "tests": ["packages/core/test/decide.property.test.ts"],
+      "via": "named in the spec, contains V2"
+    },
+    {
+      "spec": "review",
+      "property": "Property 3: V3 Four-eyes blocks exactly the uploader's approve",
+      "tests": ["packages/core/test/decide.property.test.ts"],
+      "via": "named in the spec, contains V3"
+    },
+    {
+      "spec": "review",
+      "property": "Property 4: V4 Edit provenance is exact and values are never shortened",
+      "tests": ["packages/core/test/decide.property.test.ts"],
+      "via": "named in the spec, contains V4"
+    },
+    {
+      "spec": "rule-packs",
+      "property": "Property 1: Evaluation is deterministic (P-RULE-1)",
+      "tests": ["packages/rulepacks/test/rules.property.test.ts"],
+      "via": "id P-RULE-1"
+    },
+    {
+      "spec": "rule-packs",
+      "property": "Property 2: Every finding names a known rule and check (P-RULE-2)",
+      "tests": ["packages/rulepacks/test/rules.property.test.ts"],
+      "via": "id P-RULE-2"
+    },
+    {
+      "spec": "rule-packs",
+      "property": "Property 3: Placed values are never lengthened, shortened or truncated (P-RULE-3)",
+      "tests": ["packages/rulepacks/test/rules.property.test.ts"],
+      "via": "id P-RULE-3"
+    },
+    {
+      "spec": "rule-packs",
+      "property": "Property 4: `.03` never outputs the six absent elements (P-RULE-4)",
+      "tests": ["packages/rulepacks/test/rules.property.test.ts"],
+      "via": "id P-RULE-4"
+    },
+    {
+      "spec": "rule-packs",
+      "property": "Property 5: Hybrid output respects the `AdrLine` limit and never duplicates structured content (P-RULE-5)",
+      "tests": ["packages/rulepacks/test/rules.property.test.ts"],
+      "via": "id P-RULE-5"
+    },
+    {
+      "spec": "rule-packs",
+      "property": "P6 fixture exactness and coverage (P-PACK-1)",
+      "tests": [
+        "packages/rulepacks/test/bnp-paribas.test.ts",
+        "packages/rulepacks/test/cbpr-plus-generic.test.ts",
+        "packages/rulepacks/test/danske.test.ts",
+        "packages/rulepacks/test/deutsche-bank.test.ts",
+        "packages/rulepacks/test/handelsbanken.test.ts",
+        "packages/rulepacks/test/ing.test.ts",
+        "packages/rulepacks/test/nordea.test.ts",
+        "packages/rulepacks/test/seb.test.ts",
+        "packages/rulepacks/test/v1-2-0.test.ts",
+        "packages/rulepacks/test/zkb.test.ts"
+      ],
+      "via": "id P-PACK-1"
+    },
+    {
+      "spec": "rule-packs",
+      "property": "P7 exact inheritance (P-PACK-2)",
+      "tests": [
+        "packages/rulepacks/test/bnp-paribas.test.ts",
+        "packages/rulepacks/test/danske.test.ts",
+        "packages/rulepacks/test/deutsche-bank.test.ts",
+        "packages/rulepacks/test/handelsbanken.test.ts",
+        "packages/rulepacks/test/ing.test.ts",
+        "packages/rulepacks/test/inheritance.test.ts",
+        "packages/rulepacks/test/nordea.test.ts",
+        "packages/rulepacks/test/seb.test.ts",
+        "packages/rulepacks/test/zkb.test.ts"
+      ],
+      "via": "id P-PACK-2"
+    },
+    {
+      "spec": "security-baseline",
+      "property": "Property 1: Escaped cells are formula-safe and reversible (P-escape-cell-safe)",
+      "tests": ["packages/core/test/escape-cell.property.test.ts"],
+      "via": "id P-escape-cell-safe"
+    },
+    {
+      "spec": "security-baseline",
+      "property": "Property 2: The audit hash is stable (P-audit-hash-stable)",
+      "tests": ["apps/server/test/audit.int.test.ts"],
+      "via": "id P-audit-hash-stable"
+    },
+    {
+      "spec": "security-baseline",
+      "property": "Property 3: No window admits more than its limit (P-rate-limit-bound)",
+      "tests": ["apps/server/test/rate-limit.int.test.ts"],
+      "via": "id P-rate-limit-bound"
+    },
+    {
+      "spec": "storyboard-e2e",
+      "property": "Property 1: Env validation finds the first missing variable",
+      "tests": [],
+      "via": null
+    },
+    {
+      "spec": "storyboard-e2e",
+      "property": "Property 2: Healthz parsing is total and sha is present only when healthy",
+      "tests": [],
+      "via": null
+    },
+    {
+      "spec": "storyboard-e2e",
+      "property": "Property 3: Run IDs are distinct and safely shaped",
+      "tests": [],
+      "via": null
+    },
+    {
+      "spec": "storyboard-e2e",
+      "property": "Property 4: Appending the run column preserves everything else",
+      "tests": [],
+      "via": null
+    },
+    {
+      "spec": "storyboard-e2e",
+      "property": "Property 5: Suffixing MsgId changes only MsgId",
+      "tests": [],
+      "via": null
+    },
+    {
+      "spec": "storyboard-e2e",
+      "property": "Property 6: Every-tenth selection is periodic",
+      "tests": [],
+      "via": null
+    },
+    {
+      "spec": "storyboard-e2e",
+      "property": "Property 7: Evidence entries always have a valid, traceable shape",
+      "tests": [],
+      "via": null
+    },
+    {
+      "spec": "storyboard-e2e",
+      "property": "Property 8: sha256 comparison agrees with recomputation and is byte-sensitive",
+      "tests": [],
+      "via": null
+    },
+    {
+      "spec": "structuring-core",
+      "property": "Property 1: Never invents (P-STR-1)",
+      "tests": ["packages/core/src/structuring/pipeline.property.test.ts"],
+      "via": "id P-STR-1"
+    },
+    {
+      "spec": "structuring-core",
+      "property": "Property 2: Never truncates (P-STR-2)",
+      "tests": ["packages/core/src/structuring/pipeline.property.test.ts"],
+      "via": "id P-STR-2"
+    },
+    {
+      "spec": "structuring-core",
+      "property": "Property 3: Determinism (P-STR-3)",
+      "tests": ["packages/core/src/structuring/pipeline.property.test.ts"],
+      "via": "id P-STR-3"
+    },
+    {
+      "spec": "structuring-core",
+      "property": "Property 4: ISO 9 is reversible (P-STR-4)",
+      "tests": ["packages/core/src/transforms/transliteration.property.test.ts"],
+      "via": "id P-STR-4"
+    },
+    {
+      "spec": "structuring-core",
+      "property": "Property 5: Charset or empty (P-STR-5)",
+      "tests": ["packages/core/src/structuring/pipeline.property.test.ts"],
+      "via": "id P-STR-5"
+    },
+    {
+      "spec": "structuring-core",
+      "property": "Property 6: Latin-ASCII identity on ASCII (P-STR-6)",
+      "tests": ["packages/core/src/transforms/transliteration.property.test.ts"],
+      "via": "id P-STR-6"
+    },
+    {
+      "spec": "synthetic-data",
+      "property": "Property 1: Same seed, same bytes (P1, S1)",
+      "tests": [
+        "packages/synth/test/examples.test.ts",
+        "packages/synth/test/synth.property.test.ts"
+      ],
+      "via": "named in the spec, contains P1/S1"
+    },
+    {
+      "spec": "synthetic-data",
+      "property": "Property 2: Gold never asks for an invented value (P2, S2)",
+      "tests": [
+        "packages/synth/test/examples.test.ts",
+        "packages/synth/test/synth.property.test.ts"
+      ],
+      "via": "named in the spec, contains P2/S2"
+    },
+    {
+      "spec": "synthetic-data",
+      "property": "Property 3: Lines fit the MT block (P3, S3)",
+      "tests": [
+        "packages/synth/test/examples.test.ts",
+        "packages/synth/test/synth.property.test.ts"
+      ],
+      "via": "named in the spec, contains P3/S3"
+    },
+    {
+      "spec": "synthetic-data",
+      "property": "Property 4: Valid IBANs, listed names (P4, S4)",
+      "tests": [
+        "packages/synth/test/examples.test.ts",
+        "packages/synth/test/synth.property.test.ts"
+      ],
+      "via": "named in the spec, contains P4/S4"
+    }
+  ]
+}
