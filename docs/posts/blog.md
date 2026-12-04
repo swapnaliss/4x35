@@ -1,6 +1,6 @@
 # The address format that outlived its network: building 4x35 with Kiro
 
-_Draft for the owner to publish. Published URL: `https://BLOG-URL-PLACEHOLDER` (replace when live)._
+_Published: <https://dev.to/swapnaliss/the-address-format-that-outlived-its-network-building-4x35-with-kiro-1hnl>_
 
 This post is my entry for the Kiroween 2026 hackathon (Resurrection). It is about a dead technology
 that refuses to stay dead, and about a tool that brings its addresses back in a modern form.
