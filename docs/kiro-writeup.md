@@ -180,10 +180,13 @@ into Kiro CLI, and its `check-payment-file` skill ran on a synthetic pain.001 fi
 the tools and answered "checked against `cbpr-plus-generic@1.1.0`". That run was re-recorded on the current packs
 before submission. Evidence: [docs/evidence/kiro-power/README.md](evidence/kiro-power/README.md),
 [transcript.txt](evidence/kiro-power/transcript.txt) and [kiro-cli-run.png](evidence/kiro-power/kiro-cli-run.png).
-The usage log has 5 Power rows.
+The usage log has 6 Power rows.
 
-**Placeholder (owner):** a Kiro IDE screenshot of the installed power, to be saved as
-`docs/evidence/kiro-power/kiro-ide-power.png`. It is not in the repo yet.
+In the Kiro IDE, the chat was asked to structure a synthetic German address from `data/demo/contractors.csv`
+with the power. Kiro activated it through Kiro Powers, called `structure_address`, and answered
+"checked against `cbpr-plus-generic@1.1.0`" with each field's provenance:
+
+![Kiro IDE chat answering with the 4x35 power: checked against cbpr-plus-generic@1.1.0, with each field's provenance](evidence/kiro-power/kiro-ide-power.png)
 
 ## Crew
 
@@ -201,12 +204,11 @@ M0-02 gateway spike and this run).
 
 ## IDE
 
-The usage log has 1 Kiro IDE row: the `ingest-pain001` spec session (M2-03), where the IDE's spec orchestrator
-wrote `design.md` and `tasks.md`. Every other logged Kiro action ran in Kiro CLI or Kiro Crew. The IDE was used
+The usage log has 2 Kiro IDE rows: the `ingest-pain001` spec session (M2-03), where the IDE's spec orchestrator
+wrote `design.md` and `tasks.md`, and the power run in the IDE chat (see [Powers](#powers)). Every other logged
+Kiro action ran in Kiro CLI or Kiro Crew. The IDE was used
 much less than the CLI, because headless CLI turns could be scripted from a ticket, and their credits could be read
 before and after each turn.
-
-**Placeholder (owner):** IDE screenshots (the power screenshot under [Powers](#powers), and any IDE spec session).
 
 ## CLI
 
@@ -215,7 +217,7 @@ Most logged work used `kiro-cli`, headless: `--mode spec` for spec authoring, an
 a narrower `--trust-tools` list with no shell. Versions seen in the log: CLI `3.5.0`, `3.6.2`, `3.7.1`, `3.8.0` and `3.8.1`,
 and Crew `0.15.0` and `0.14.1`.
 
-**Spend.** The usage log has 76 rows: 74 Kiro actions across 48 tickets, plus 1 spec task row from the hook. Credits
+**Spend.** The usage log has 77 rows: 75 Kiro actions across 48 tickets, plus 1 spec task row from the hook. Credits
 were read with `/usage` before and after each action. The last pool reading in the log is 574.82 credits used of the
 `kiroween26` pool of 4000 (14.37 %). Per-ticket figures in the log are pool deltas and can include a concurrent
 worker, so they are not summed here.
@@ -236,5 +238,4 @@ opt-in, and its only real spend in the build was the live eval, at USD 0.029626.
 ## Gaps reported, not built
 
 - The superseded and not-implemented properties listed under [Property-based testing](#property-based-testing).
-- The Kiro IDE screenshot of the power (owner).
 - Kiro Web: not used.

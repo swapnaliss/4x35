@@ -8,6 +8,7 @@ from that second run.
 | File | What it is |
 |---|---|
 | [`transcript.txt`](transcript.txt) | The install command, `installed.json`, the CLI output of the chat turn, and every tool call and result from Kiro's session log (results cut to 400 characters) |
+| [`kiro-ide-power.png`](kiro-ide-power.png) | Kiro IDE chat using the power's `structure_address` tool (see below) |
 | [`kiro-cli-run.png`](kiro-cli-run.png) | The CLI part of `transcript.txt`, rendered as an image with Playwright. It is a render of the captured terminal output. This machine has no terminal emulator to screen-capture |
 
 ## What ran
@@ -45,13 +46,11 @@ say that any bank will accept or reject the file. It says `reject` is the pack's
 - Headless power use needs the v3 engine. With `--trust-tools` and no `--agent-engine v3`, kiro-cli picks v2, and the
   power is never offered.
 
-## Owner step (not done here)
+## Kiro IDE (2026-12-04)
 
-Kiro IDE screenshot of the power in the Powers panel. This is an IDE-only step (P-10). The steps:
-
-1. Open Kiro IDE.
-2. Go to Powers → **Add Custom Power** → **Import power from a repository URL**, and use
-   `https://github.com/swapnaliss/4x35/tree/main/integrations/kiro-power`. Before the repository is public, use
-   **From local path** with `integrations/kiro-power` instead.
-3. Run `check-payment-file` on `data/demo/payroll.pain.001.001.09.xml`.
-4. Save the screenshot as `docs/evidence/kiro-power/kiro-ide-power.png`.
+[`kiro-ide-power.png`](kiro-ide-power.png) is a screenshot of the Kiro IDE (1.5.11) with the power installed. The chat
+was asked to structure the synthetic address `Birkenstr. 78 / D-51105 / Köln / Deutschland` (`data/demo/contractors.csv`,
+row r0003) with the 4x35 power. Kiro activated the power through Kiro Powers and called `structure_address` with
+`cbpr-plus-generic`, form `structured` and `pain.001.001.09`. It answered "checked against cbpr-plus-generic@1.1.0",
+with each field's provenance: `StrtNm` and `BldgNb` from input spans, `PstCd`, `TwnNm` and `Ctry` from named transforms.
+The IDE estimated 0.42 credits. The editor shows the power's `mcp.json`.

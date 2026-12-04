@@ -116,7 +116,8 @@ credit use is in `docs/kiro-usage.md`.
   for copied guide text. Its draft is evidence only: the shipped packs were encoded from the spec tasks.
 - **MCP and power.** The project's own MCP server (`list_packs`, `structure_address`, `preflight_pain001`,
   `explain_rule`) is wired in through `.kiro/settings/mcp.json`. The `4x35` Kiro power bundles it, and Kiro
-  called the tools through the power on a synthetic payment file.
+  called the tools through the power on a synthetic payment file (Kiro CLI) and on a synthetic address (Kiro IDE,
+  [screenshot](https://github.com/swapnaliss/4x35/blob/main/docs/evidence/kiro-power/kiro-ide-power.png)).
 - **Crew.** The Kiro Crew app is in its own public repo, `swapnaliss/4x35-crew`, with its own `.kiro/`. Its token
   holds two scopes and its replies carry counts only. It ran live against production with one synthetic upload.
 
