@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-labelledby="t">
+  <title id="t">4x35 mark: four address lines as structured fields, one left empty</title>
+  <rect width="120" height="120" rx="26" fill="#1f4b84"/>
+  <g>
+    <rect x="20" y="24" width="46" height="12" rx="4" fill="#ffffff"/>
+    <rect x="70" y="24" width="30" height="12" rx="4" fill="#7fd1c3"/>
+    <rect x="20" y="44" width="24" height="12" rx="4" fill="#f2c75c"/>
+    <rect x="48" y="44" width="52" height="12" rx="4" fill="#a9c2f2"/>
+    <rect x="20" y="64" width="34" height="12" rx="4" fill="#c9abee"/>
+    <rect x="58" y="64" width="18" height="12" rx="4" fill="#7fd1c3"/>
+    <rect x="80" y="64" width="20" height="12" rx="4" fill="#ffffff"/>
+    <rect x="20" y="84" width="22" height="12" rx="4" fill="#ffffff"/>
+    <rect x="47" y="85" width="52" height="10" rx="3.5" fill="none" stroke="#ffffff" stroke-opacity="0.75" stroke-width="2" stroke-dasharray="4 3"/>
+  </g>
+</svg>
