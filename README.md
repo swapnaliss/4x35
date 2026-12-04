@@ -64,8 +64,8 @@ The core journey, in eight steps:
 ![Health report showing pass and fail counts by country](docs/screenshots/04-health.png)
 ![Review queue with provenance shown for each field](docs/screenshots/05-review.png)
 ![Link review matching approved addresses to payment transactions](docs/screenshots/06-link.png)
-![Pre-flight result per transaction, red, amber and green](docs/screenshots/07-preflight.png)
-![Export page with the corrected payment file, list and audit report](docs/screenshots/08-export.png)
+![Pre-flight of the payment file: pass, warning and fail counts before and after, checked against the pack](docs/screenshots/07-preflight.png)
+![Export page: the corrected list ready to download, with its SHA-256](docs/screenshots/08-export.png)
 
 Three principles hold throughout:
 
