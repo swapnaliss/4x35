@@ -367,14 +367,6 @@ seeds of the first colliding pair when at least one sha256 value repeats.
 
 **Validates: Requirements 3.2, 3.3, 3.4**
 
-### Property 4: Throttle accounting conserves counts and adds wait time
-
-*For any* sequence of request outcomes, `accountThrottling` SHALL report `throttled429` equal to the
-number of outcomes with `status === 429`, and `waitedMs` equal to the sum of
-`retryAfterSeconds * 1000` over exactly those outcomes (zero contribution from non-429 outcomes).
-
-**Validates: Requirements 4.2, 4.4, 4.5**
-
 ### Property 5: S5 error classification is exactly the contract-violation union
 
 *For any* outcome `{status, transportFailed, contractOk}`, `isS5Error` SHALL return `true` if and
@@ -392,14 +384,6 @@ never widening `target` or rounding `measured` in the target's favour.
 
 **Validates: Requirements 10.1, 10.2, 10.4**
 
-### Property 7: Summary line reports every target's measured number and verdict word
-
-*For any* non-empty list of named target verdicts, `summaryLine` SHALL produce a string that, for
-every entry, contains that entry's name, its exact `measured` number (unrounded), and the literal word
-`"met"` when `verdict.met` is `true` or `"missed"` when it is `false`.
-
-**Validates: Requirements 10.2, 10.3, 8.7**
-
 ### Redundancy reflection
 
 P1 ("Percentile is a nearest-rank order statistic") and P2 ("Summarize is permutation-invariant and
@@ -413,6 +397,26 @@ classification," but they classify different things (429-and-wait bookkeeping fo
 retry, versus a boolean error verdict for S5 which does not retry) with different callers in the
 design (`s1`-`s4` use accounting with waits; `s5` uses the boolean), so they stay separate. No other
 pair of properties was found redundant.
+
+## Not implemented (as built)
+
+Properties 4 and 7 were not built (M3-08). The runner has no separate `accountThrottling` or `summaryLine` function: throttle counts and wait time, and the summary line, are written straight into the runner's report fields, so there is no pure function to test. Properties 1, 2, 3, 5 and 6 are in `scripts/load/lib.test.mjs`. Recorded in `docs/kiro-writeup.md`.
+
+### Not implemented: Property 4: Throttle accounting conserves counts and adds wait time
+
+*For any* sequence of request outcomes, `accountThrottling` SHALL report `throttled429` equal to the
+number of outcomes with `status === 429`, and `waitedMs` equal to the sum of
+`retryAfterSeconds * 1000` over exactly those outcomes (zero contribution from non-429 outcomes).
+
+**Validates: Requirements 4.2, 4.4, 4.5**
+
+### Not implemented: Property 7: Summary line reports every target's measured number and verdict word
+
+*For any* non-empty list of named target verdicts, `summaryLine` SHALL produce a string that, for
+every entry, contains that entry's name, its exact `measured` number (unrounded), and the literal word
+`"met"` when `verdict.met` is `true` or `"missed"` when it is `false`.
+
+**Validates: Requirements 10.2, 10.3, 8.7**
 
 ## Error Handling
 

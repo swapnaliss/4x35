@@ -272,7 +272,7 @@ the same report at [/accuracy](https://fourx35-7k5q.onrender.com/accuracy).
 
 ## How Kiro built it
 
-The full account is `docs/kiro-writeup.md` (M4-02). In short:
+The full account, with evidence and counts, is [docs/kiro-writeup.md](docs/kiro-writeup.md). In short:
 
 - **Specs.** One spec per capability in [.kiro/specs/](.kiro/specs/): EARS requirements, a design with
   named properties, and tasks. Work on a capability started from its tasks.
