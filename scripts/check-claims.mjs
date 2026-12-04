@@ -106,7 +106,12 @@ for (const c of claims) {
   if (!c.sourceText.includes(c.value))
     errors.push(`${where}: source text does not contain value "${c.value}"`);
   const hits = [...doc.matchAll(phraseRegex(c.readmeText))];
-  if (hits.length === 0)
+  // The ledger is the README's. Another document (a blog or social post, M4-04) quotes a subset of it, so
+  // a row it does not use is not an error there; only the README must contain every row.
+  // Any other ledger (e.g. docs/evidence/kiro-claims.md, generated for one document) stays strict.
+  const subsetOfReadmeLedger =
+    !/(^|\/)README\.md$/.test(docPath) && /(^|\/)docs\/evidence\/claims\.md$/.test(ledgerPath);
+  if (hits.length === 0 && !subsetOfReadmeLedger)
     errors.push(`${where}: README text not found in ${docPath}: "${c.readmeText}"`);
   for (const h of hits) covered.push([h.index, h.index + h[0].length]);
 
