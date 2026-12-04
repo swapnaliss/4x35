@@ -3,26 +3,149 @@
 **SWIFT's MT messages died. Their addresses didn't.**
 
 4x35 turns the four 35-character free-text address lines in your supplier and employee records into
-bank-valid ISO 20022 structured addresses. Every field comes with its reason, nothing is invented,
-you approve every change, and your payment file is checked against your bank's published rules
-before the bank can reject it.
+ISO 20022 structured or hybrid addresses. Every field comes with its reason, nothing is invented, you
+approve every change, and your payment file is checked against your bank's published rules before it
+goes to the bank.
 
-> Built for Kiroween 2026 (category: Resurrection).
+> Built for Kiroween 2026 (category: Resurrection). All supplier, employee and payment data in the app,
+> the demo and the judge sandboxes is synthetic.
+
+## Judge quick start
+
+1. Open the app at <https://fourx35-7k5q.onrender.com> and sign in. Your judge credentials are in the
+   Devpost private field. Each judge has a sandbox workspace of their own, with the LLM step switched off.
+2. Use the seeded files or upload your own synthetic file. The sandbox holds a contractor list of 500
+   synthetic records (`contractors.csv`) and a payroll file (`payroll.pain.001.001.09.xml`), both ready
+   for review.
+3. Read the **health report**: what passes and what fails, by country, checked against the pack the
+   list was mapped with.
+4. Open the **review queue**. Bulk-approve the auto-approvable proposals, then step through the rest
+   with the keyboard. Each field shows where its value came from and why.
+5. **Link** the approved addresses into the payment file, then **pre-flight** it against a bank pack.
+6. **Export** the corrected payment file, the corrected list in its original layout, and the audit report.
+7. What resets: every sandbox is reset nightly at 03:00 UTC (its batches are removed and the seed is
+   written again). Uploads elsewhere are deleted after 30 days; judge sandboxes are kept until 2027-01-30.
 
 ## Problem
-_Placeholder, filled by M4-01: the bank notice, who suffers, evidence with sources._
+
+Banks are moving payment files from free-text addresses to structured ones. A bank notice quoted in an
+[IFS Community thread](https://community.ifs.com/finance-financials-42/structured-payment-requirement-creditor-tag-employee-payments-67460)
+(a user forum, May-Jul 2026) says the unstructured address field "will be ignored"
+by the bank's system and that other fields "will become mandatory". The people who feel it first:
+
+- **AP and payroll clerks**, whose payment files carry addresses the bank now ignores or refuses.
+- **ERP admins**, who "haven't managed to get this format correct" (same thread).
+- **Treasury teams**, whose creditor master data "often had only the country field populated"
+  ([Kyriba case study](https://www.kyriba.com/blog/iso-20022-address-mandate-enterprise-lessons/)).
+- **Anyone paying into Asia**, where district and town are split differently by country.
+
+Tools exist for banks and large treasury systems (Volante, Trace, Kyriba, NTT DATA's Addresstune).
+Small and mid-size payers have little. Every source, with its URL and retrieval date, is listed in
+[docs/evidence/sources.json](docs/evidence/sources.json). No cost-per-repair figure is claimed.
 
 ## Solution
-_Placeholder, filled by M4-01: upload → health report → review queue → link → pre-flight → export._
+
+The core journey, in eight steps:
+
+1. **Sign in** to a workspace.
+2. **Upload** a CSV or XLSX list, a pain.001 file (`pain.001.001.03`, `.09` or `.12`) or an MT101 file.
+3. **Map** the columns (auto-detected), pick a bank pack and the target form (structured or hybrid).
+4. **Health report**: what passes, what fails and why, by country.
+5. **Review queue**: sorted by risk, bulk approve, inline fixes, unknowns marked, provenance per field.
+6. **Link** approved addresses to the payment file by IBAN or account number plus normalised name.
+   Ambiguous matches go to review.
+7. **Pre-flight** the payment file against the pack, red to green per transaction.
+8. **Export** the corrected payment file, the corrected list in its original layout, and an audit report
+   (record, before, after, approver, pack version).
+
+<!-- OWNER TODO (M4-01 scope 6): capture one screenshot per step from production on synthetic data,
+     light theme, 1440 px wide, save them under docs/screenshots/, then replace this comment with:
+![Sign-in page of 4x35](docs/screenshots/01-sign-in.png)
+![Upload page with a contractor list being uploaded](docs/screenshots/02-upload.png)
+![Column mapping with the pack and the structured form selected](docs/screenshots/03-map.png)
+![Health report showing pass and fail counts by country](docs/screenshots/04-health.png)
+![Review queue with provenance shown for each field](docs/screenshots/05-review.png)
+![Link review matching approved addresses to payment transactions](docs/screenshots/06-link.png)
+![Pre-flight result per transaction, red, amber and green](docs/screenshots/07-preflight.png)
+![Export page with the corrected payment file, list and audit report](docs/screenshots/08-export.png)
+-->
+
+Three principles hold throughout:
+
+- **Never invent.** Every value carries its provenance: `span`, `transform`, `dataset`, `inferred`,
+  `human` or `external`. A value without provenance leaves the field empty and sends it to review.
+- **Never truncate.** A value that is too long is a finding, not a cut.
+- **A human approves every change.** The optional LLM step is opt-in per workspace and returns labels
+  and substrings of the input only, never values.
+
+### Measured end to end on production
+
+One scripted run of the demo storyboard on production, on the synthetic demo set (main `dfe8fbf`, run
+`sbmx7icfdj`, 2026-12-03). The figures are in
+[docs/evidence/storyboard-run-2026-12-03.json](docs/evidence/storyboard-run-2026-12-03.json).
+
+| Step | Result |
+|---|---|
+| Health of the list, checked against `cbpr-plus-generic@1.1.0`, structured | before review: 0 pass / 500 fail; after review: 171 pass / 329 fail |
+| Review | 81 auto-approvable, bulk-approved; then by keyboard 378 approved and 41 marked unknown |
+| Link | 482 matched, 6 ambiguous, 7 none |
+| Pre-flight of the payment file, checked against `nordea@1.1.0` | 494 transactions; before: 494 red; after: 337 red, 10 amber, 147 green |
+| Export | corrected pain.001 valid against the XSD with 0 findings; corrected list re-imports with its original headers unchanged; the audit report lists both file hashes |
+
+The records still failing come from rows whose text has no country and from a charset rule. They are
+shown as findings, not hidden. Since this run, main carries `nordea@1.2.0` and
+`cbpr-plus-generic@1.2.0`; the run has not been repeated on them.
 
 ## Why now
-_Placeholder, filled by M4-01: the cutover date being re-set, bank-level enforcement (sources)._
+
+- Swift postponed the removal of unstructured addresses on 27 Aug 2026, and no new date is set
+  ([The Paypers](https://thepaypers.com/payments/news/swift-extends-iso-20022-structured-address-deadline)).
+- Some market infrastructures keep their own dates: Taiwan 5 Oct 2026, Korea and Philippines 14 Nov 2026,
+  Malaysia Feb 2027 (as listed in Danske Bank's
+  [postal address notice](https://danskeci.com/ci/transaction-banking/instructions/integration-services/postal-address)).
+- Several bank guides still state 14/15 Nov 2026, and banks enforce parts of this already: Danske Bank
+  makes town name and country mandatory, and the bank notice in Problem ignores the free-text field.
+- The PMPG hybrid-address guidance sets the minimum for a hybrid address: town name and country
+  mandatory, at most two address lines, and no duplicated content.
 
 ## Architecture
-See [docs/architecture.md](docs/architecture.md) and the [ADRs](docs/adr/).
-_Diagram placeholder, filled by M4-01._
+
+```
+                Browser (React SPA)                    Crew app (own repo, chat channels)
+                      │ HTTPS, session cookie + CSRF          │ HTTPS, scoped API token
+══════════════════════╪═══════════ trust boundary ════════════╪═════════════════════════
+┌──────────────────── Render, Frankfurt: one container (MODE=all) ───────────────────┐
+│  Hono API ── authN/authZ ── rate limits ── zod validation                           │
+│     │                                                                               │
+│     ├── Ingest (worker threads with resourceLimits + timeout)                       │
+│     ├── Review · Linking · Pre-flight & Export · Identity · Audit                   │
+│     │            │                                                                  │
+│     │      packages/core (pure): structuring · rules · provenance checker           │
+│     │            ▲                                                                  │
+│     └── pg-boss worker (chunks ≤ 200) ──┘── LLM adapter ── cache ─────────────┐     │
+└────────────────────────────┬────────────────────────────────────────────────┼─────┘
+                             ▼                                                ▼ opt-in per workspace
+             Render Postgres 17 (data, jobs, audit, GeoNames/JP datasets)   Anthropic API
+                                                                            (trust boundary)
+Local only, no network: MCP server (stdio) and Kiro power, with bundled rule packs
+```
+
+A modular monolith in npm workspaces: `packages/{core,formats,rulepacks,db,llm,synth}`,
+`apps/{server,web,mcp}` and `integrations/kiro-power`. Hono with zod-openapi, Drizzle on Postgres,
+pg-boss jobs, a React SPA built with Vite, hosted on Render in Frankfurt. `packages/core` is pure: it
+does no I/O. Bank rule packs are versioned data with a source URL, a retrieval date and
+`effective_from`; the guides' text is never copied. Packs: `cbpr-plus-generic`, `nordea`, `danske`,
+`handelsbanken`, `seb`, `deutsche-bank`, `bnp-paribas`, `ing` and `zkb`.
+
+Full design: [docs/architecture.md](docs/architecture.md). Decisions: the [ADRs](docs/adr/), for example
+[provenance](docs/adr/0008-provenance.md), [rule packs](docs/adr/0009-rule-packs.md),
+[XML byte splice](docs/adr/0010-xml-byte-splice.md) and [the LLM span labeller](docs/adr/0014-llm-span-labeller.md).
 
 ## Accuracy
+
+Accuracy is reported per country with n. The block below is generated by the eval and kept exactly as
+generated. Precision on the hand-labelled set is in-sample and is not a headline figure.
+
 <!-- accuracy:begin -->
 <!-- Generated by `npm run eval:accuracy` (evals/accuracy/score.ts). Do not edit by hand. -->
 
@@ -139,24 +262,96 @@ The M2-24 synthetic set: 500 rows, 30 countries, generator seed 4035. Its refere
 - **Invented**: proposed values with no valid provenance. It must be 0; the CI job fails otherwise.
 <!-- accuracy:end -->
 
+The optional LLM labeller was also run live on 2026-12-03 (`claude-haiku-5-5`) with 0 invented values.
+That run measures agreement with earlier recorded responses and the cost, not accuracy, and it is never
+blended with the figures above: [evals/reports/llm-live.md](evals/reports/llm-live.md). The app shows
+the same report at [/accuracy](https://fourx35-7k5q.onrender.com/accuracy).
+
 ## Demo
-- App: https://fourx35-7k5q.onrender.com (serves `main`; `GET /healthz` reports the deployed commit). Judge credentials: in the Devpost submission (M3-09).
-- Video: _placeholder (M4-03)_.
+
+- App: <https://fourx35-7k5q.onrender.com> (serves `main`; `GET /healthz` reports the deployed commit).
+  Judge credentials are in the Devpost private field.
+- Video: _Placeholder, filled by M4-03 (video link)._
 
 ## How Kiro built it
-_Placeholder, filled by M4-02: specs, steering, hooks, custom agent, MCP, property tests, power, Crew app._
 
-## AI tools used
-- **Claude Code** (Anthropic, Claude Opus models) wrote most of the code, tests and docs under the owner's direction.
-- **Kiro** was used for the specs, steering, hooks and the Kiro power. The log of every Kiro session is in
-  [docs/kiro-usage.md](docs/kiro-usage.md).
-- The **hand-labelled reference set** used in the accuracy eval was drafted by Claude and sample-reviewed by the owner
-  (see [Accuracy](#accuracy)).
-- The optional **in-app LLM labeller** uses `claude-haiku-5-5`. It is opt-in per workspace and returns labels and
-  substrings of the input only, never values (ADR 0014).
+The full account is `docs/kiro-writeup.md` (M4-02). In short:
+
+- **Specs.** One spec per capability in [.kiro/specs/](.kiro/specs/): EARS requirements, a design with
+  named properties, and tasks. Work on a capability started from its tasks.
+- **Steering.** [.kiro/steering/](.kiro/steering/) holds the ISO 20022 address rules and the
+  never-invent rule, loaded when Kiro touches `packages/core` or `packages/rulepacks`.
+- **Hooks and a custom agent.** [.kiro/hooks/](.kiro/hooks/) re-run the pack tests and the property
+  tests on save and log finished spec tasks; the `rulepack-author` agent in [.kiro/agents/](.kiro/agents/)
+  drafts rule packs and checks its own output for copied guide text.
+- **MCP, power and Crew.** The project's own MCP server is wired in
+  [.kiro/settings/mcp.json](.kiro/settings/mcp.json); the `4x35` Kiro power and the Crew app are the
+  developer and chat surfaces (see Links).
+- **Property-based tests.** The named properties (never invent, exact spans, no truncation, never
+  auto-approve dataset values) are fast-check tests, each with a planted bug it must catch.
+
+Every Kiro session and its credit use is logged in [docs/kiro-usage.md](docs/kiro-usage.md).
+
+## Built with, and AI tools disclosure
+
+- **Kiro** (AWS): specs, steering, hooks, the custom agent, MCP, the power and the Crew app, as above.
+- **Claude Code** (Anthropic): ticket execution (branches, implementation, tests, pull requests) and
+  independent review, including the UI review of every frontend change. In the recorded spec sessions
+  Kiro wrote the specs and Claude Code wrote and ran the code around them.
+- **Claude (Opus 5.5)** drafted the 211 labels of the hand-labelled accuracy reference from the written
+  rules, without running or reading the pipeline; the owner reviewed a 20-record sample (see Accuracy).
+- **Claude Haiku 5.5** (`claude-haiku-5-5`) is the optional LLM labeller in the product. It is opt-in per
+  workspace, switched off in the judge sandboxes and off in the deterministic accuracy figures.
+- **Asset tools:** none used in this repository. Any tool used for the video is listed with the video.
+- The ticket and review workflow templates are standard development resources. **No code from any
+  earlier project** is used: only standard libraries, frameworks and templates.
+- Third-party data within its licence: chromium-i18n address metadata, GeoNames postal codes and Japan
+  Post romanised data. See [NOTICE](NOTICE) and the app's
+  [/attributions](https://fourx35-7k5q.onrender.com/attributions) page. Swift's address model is not used.
+
+## What this does not do
+
+- It does not send payments or connect to banks.
+- It does not certify compliance. A result says "checked against `<pack>@<version>`", with the pack's
+  source and retrieval date.
+- It does not translate MT to MX messages beyond addresses.
+- It does not replace the ERP or TMS; it round-trips to their formats.
+- It does not silently auto-fix anything: a human approves every change.
+- Accuracy for scripts and countries with little open data is measured and published per country, not
+  claimed.
+
+### Known limitations
+
+These are the entries accepted as limitations on the project backlog:
+
+- **Postal-code data.** GeoNames has no usable postcodes for AE, HK and TW and only partial codes for
+  GB, NL, CA, IE, CN and BR. The app never looks those up and reports partial coverage instead
+  ([docs/evidence/datasets.md](docs/evidence/datasets.md)).
+- **Hand-labelled set postcodes.** The GB, NL and CA rows of the hand-labelled set carry partial
+  postcodes, so their accuracy rows measure partial postcodes only (marked in the table).
+- **Demo postcodes.** Some postcodes in the synthetic demo set are not in the dataset extracts used by
+  the tests; production shows dataset values for them.
+- **Remaining failures in the demo run.** Rows whose text has no country, and a charset rule, keep some
+  records failing and some transactions red (see the measured run above).
+- **BNP Paribas pack.** It leaves out two debtor-address triggers in the guide (a currency outside the
+  EEA, and a creditor bank outside the EEA for direct debits); BNP Paribas fills the debtor address from
+  its own records. Its country list writes Angola as `AN`, a withdrawn code; the pack uses `AO`.
+- **Large files in Kiro.** Kiro shows only the start of a long tool result, so on a large payment file
+  the Kiro power reads the summary and the first transactions; the summary counts are complete.
+- **Old batches.** Lists uploaded before account linking existed must be uploaded again to be linked.
+- **Line breaks in XLSX cells.** The spreadsheet reader folds a CR LF inside a cell to LF.
+
+## Data and privacy
+
+All supplier, employee and payment data in tests, the demo and the sandboxes is synthetic. Uploads are
+deleted after 30 days; judge sandboxes are kept until 2027-01-30. The app's
+[/privacy](https://fourx35-7k5q.onrender.com/privacy) page states what is stored and for how long.
 
 ## Future vision
-_Placeholder, filled by M4-01._
+
+Continuous checks on the supplier master at entry time; more packs (every major bank, Fedwire, SEPA,
+CHAPS); the same review-plus-rules engine for other ISO 20022 data gaps (purpose codes, LEIs,
+remittance information); distribution through payroll bureaus and small banks.
 
 ## How to run
 
@@ -188,7 +383,14 @@ npm run test:integration
 ```
 
 Several checkouts (git worktrees) can run at once: each directory gets its own containers and
-volume, and `PORT_OFFSET=10 make up` moves Postgres to port 5442.
+volume, and `PORT_OFFSET=10 make up` moves Postgres to port `5442`.
 
-## Licence
-Apache-2.0. Third-party data attribution: [NOTICE](NOTICE).
+## Links
+
+- Crew app: [swapnaliss/4x35-crew](https://github.com/swapnaliss/4x35-crew) (Apache-2.0)
+- Kiro power: [integrations/kiro-power](integrations/kiro-power/README.md)
+- MCP server: [apps/mcp/README.md](apps/mcp/README.md)
+- In the app: [/accuracy](https://fourx35-7k5q.onrender.com/accuracy),
+  [/privacy](https://fourx35-7k5q.onrender.com/privacy),
+  [/attributions](https://fourx35-7k5q.onrender.com/attributions)
+- Licence: [Apache-2.0](LICENSE). Third-party data attribution: [NOTICE](NOTICE).
