@@ -58,17 +58,14 @@ The core journey, in eight steps:
 8. **Export** the corrected payment file, the corrected list in its original layout, and an audit report
    (record, before, after, approver, pack version).
 
-<!-- OWNER TODO (M4-01 scope 6): capture one screenshot per step from production on synthetic data,
-     light theme, 1440 px wide, save them under docs/screenshots/, then replace this comment with:
 ![Sign-in page of 4x35](docs/screenshots/01-sign-in.png)
 ![Upload page with a contractor list being uploaded](docs/screenshots/02-upload.png)
 ![Column mapping with the pack and the structured form selected](docs/screenshots/03-map.png)
 ![Health report showing pass and fail counts by country](docs/screenshots/04-health.png)
 ![Review queue with provenance shown for each field](docs/screenshots/05-review.png)
 ![Link review matching approved addresses to payment transactions](docs/screenshots/06-link.png)
-![Pre-flight result per transaction, red, amber and green](docs/screenshots/07-preflight.png)
-![Export page with the corrected payment file, list and audit report](docs/screenshots/08-export.png)
--->
+![Pre-flight of the payment file: pass, warning and fail counts before and after, checked against the pack](docs/screenshots/07-preflight.png)
+![Export page: the corrected list ready to download, with its SHA-256](docs/screenshots/08-export.png)
 
 Three principles hold throughout:
 
